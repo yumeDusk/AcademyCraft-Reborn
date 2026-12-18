@@ -16,6 +16,7 @@ import org.academy.internal.common.ability.electromaster.skills.lv4.IronSandArse
 import org.academy.internal.common.ability.electromaster.skills.lv4.Railgun;
 import org.academy.internal.common.ability.teleport.effect.NeedleDamage;
 import org.academy.internal.common.ability.teleport.effect.TeleportedItems;
+import org.academy.internal.common.world.entity.misaka.MisakaSisterEntity;
 import org.academy.internal.common.world.level.levelgen.structure.ImaginaryDistrictFragmentChunk;
 
 import java.util.HashMap;
@@ -77,7 +78,7 @@ public final class AttachmentTypes {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> IMAGINARY_DISTRICT_PERCEPTION =
             REGISTER.register("imaginary_district_perception", () -> AttachmentType.builder(DEFAULT_FALSE)
                     .serialize(Codec.BOOL.fieldOf("perception")).copyOnDeath()
-                    .sync((holder, player) -> holder == player, ByteBufCodecs.BOOL).build());
+                    .sync((holder, player) -> holder == player || holder instanceof MisakaSisterEntity, ByteBufCodecs.BOOL).build());
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> FRIENDLY_FIRE_ENABLED = REGISTER.register(
             "friendly_fire_enabled",
             () -> AttachmentType

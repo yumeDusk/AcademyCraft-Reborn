@@ -410,7 +410,12 @@ public final class DamagePenetrationGameTests {
             helper.assertTrue(invoker.academy$getDamageContainers().isEmpty(),
                     "Rejected hits must leave the damage-container stack empty");
 
-            invoker.academy$setDead(false);
+            target.discard();
+            target = new CountingCow(level);
+            target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20);
+            target.setNoAi(true);
+            target.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(4, 2, 5)));
+            level.addFreshEntity(target);
             target.setHealth(20);
             for (var amount : new float[]{0, -1, Float.NaN, Float.POSITIVE_INFINITY}) {
                 helper.assertTrue(!SkillDamageUtil.applyDirect(level, target, source, amount),
@@ -418,7 +423,7 @@ public final class DamagePenetrationGameTests {
                 helper.assertTrue(!target.hurtServer(level, source, amount),
                         "Invalid forwarded damage must be rejected: " + amount);
             }
-            helper.assertTrue(target.damageCalls == 1 && target.getHealth() == 20,
+            helper.assertTrue(target.damageCalls == 0 && target.getHealth() == 20,
                     "Invalid amounts must not enter the mutable damage pipeline");
             helper.assertTrue(SkillDamageUtil.applyDirect(level, target, source, 2),
                     "A living target must still accept a valid hit after rejected calls");

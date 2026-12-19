@@ -80,7 +80,7 @@ final class MixinInjectorMetadata {
     }
 
     static Object value(AnnotationNode annotation, String key) {
-        if (annotation != null && annotation.values != null) for (int i = 0; i < annotation.values.size(); i += 2)
+        if (annotation != null && annotation.values != null) for (int i = 0; i + 1 < annotation.values.size(); i += 2)
             if (key.equals(annotation.values.get(i))) return annotation.values.get(i + 1);
         return null;
     }

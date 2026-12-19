@@ -133,7 +133,7 @@ public final class HostileTargetGameTests {
 
     private static void selectors(GameTestHelper helper, ServerPlayer owner, ServerPlayer target) {
         var cannon = "meltdowner.skills.lv5.AutoCruiseBeamCannon$Events";
-        var magnetic = "electromaster.skills.lv3.MagneticWeapon$Context";
+        var magnetic = "electromaster.skills.lv3.magneticweapon.MagneticWeapon$Context";
         check(helper, !selector(cannon, "isDetectable", target, owner), "Unmarked players must not be cruise targets");
         check(helper, !selector(magnetic, "isEnemy", target, owner), "Unmarked players must not be magnetic targets");
         check(helper, !selector("program.CommonProgramExecutors", "isHostileTo", target, owner),

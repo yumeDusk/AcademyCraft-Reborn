@@ -183,6 +183,7 @@
     "client.MixinMisakaPacketBundleIngress",
     "client.MixinMisakaS2CPacket",
     "client.MixinMisakaClientPacketListener",
+    "client.MixinVectorClientPacketListener",
     "client.MixinMisakaClientLevel",
     "client.MixinMisakaClientTick",
     "client.MisakaClientLevelStorageAccess",

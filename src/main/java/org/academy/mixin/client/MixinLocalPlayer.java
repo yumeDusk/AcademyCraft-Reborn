@@ -1,6 +1,8 @@
 package org.academy.mixin.client;
 
 import org.academy.internal.client.ability.InputSovereignty;
+import org.academy.internal.common.ability.accelerator.reflection.VectorHealthSnapshot;
+import org.jspecify.annotations.Nullable;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -23,7 +25,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LocalPlayer.class)
-public abstract class MixinLocalPlayer extends AbstractClientPlayer implements ImagineBreakerHealthAccess {
+public abstract class MixinLocalPlayer extends AbstractClientPlayer implements ImagineBreakerHealthAccess, VectorHealthSnapshot.Receiver {
+    @Override
+    public VectorHealthSnapshot.@Nullable Session academy$vectorSession() {
+        var player = (LocalPlayer) (Object) this;
+        return (Object) player.connection instanceof VectorHealthSnapshot.Session session ? session : null;
+    }
+
     @Inject(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/ClientInput;tick()V"))
     private void academy$stepProbe(CallbackInfo ci) {
         InputSovereignty.stepped((LocalPlayer) (Object) this);

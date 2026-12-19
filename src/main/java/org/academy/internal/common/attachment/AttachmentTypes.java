@@ -8,6 +8,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.academy.internal.client.renderer.entity.layers.quantum.QuantumData;
+import org.academy.internal.common.ability.accelerator.reflection.VectorHealthSnapshot;
 import org.academy.internal.common.ability.accelerator.reflection.compat.VectorProjectileRedirectData;
 import org.academy.internal.common.ability.accelerator.flight.WingFlightPose;
 import org.academy.internal.common.ability.darkmatter.skills.lv5.SixWingFlightState;
@@ -69,10 +70,12 @@ public final class AttachmentTypes {
     /** Display-only projection, synchronized to tracking clients and never copied on death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> TRUE_HEALTH_CEILING = REGISTER.register(
             "true_health_ceiling", () -> AttachmentType.builder(() -> -1.0f).sync(ByteBufCodecs.FLOAT).build());
-    /** The local player uses the vanilla health packet. Tracking clients receive the reflection snapshot. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> VECTOR_PROTECTED_HEALTH = REGISTER.register(
             "vector_protected_health", () -> AttachmentType.builder(() -> -1.0f)
                     .sync((holder, observer) -> holder != observer, ByteBufCodecs.FLOAT).build());
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<VectorHealthSnapshot>> VECTOR_OWNER_HEALTH = REGISTER.register(
+            "vector_owner_health", () -> AttachmentType.builder(() -> VectorHealthSnapshot.EMPTY)
+                    .sync(VectorHealthSnapshot.SYNC).build());
     public static final Supplier<Boolean> DEFAULT_FALSE = () -> false;
     public static final Supplier<Boolean> DEFAULT_TRUE = () -> true;
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> IMAGINARY_DISTRICT_PERCEPTION =

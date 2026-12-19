@@ -78,6 +78,11 @@ public final class AttachmentTypes {
                     .sync(VectorHealthSnapshot.SYNC).build());
     public static final Supplier<Boolean> DEFAULT_FALSE = () -> false;
     public static final Supplier<Boolean> DEFAULT_TRUE = () -> true;
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<String>>> REMOVED_PLAYER_TAGS =
+            REGISTER.register("removed_player_tags", () -> AttachmentType.builder(() -> List.<String>of())
+                    .serialize(Codec.STRING.listOf(0, net.minecraft.world.entity.Entity.MAX_ENTITY_TAG_COUNT).fieldOf("tags"))
+                    .copyOnDeath().build());
+
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> IMAGINARY_DISTRICT_PERCEPTION =
             REGISTER.register("imaginary_district_perception", () -> AttachmentType.builder(DEFAULT_FALSE)
                     .serialize(Codec.BOOL.fieldOf("perception")).copyOnDeath()

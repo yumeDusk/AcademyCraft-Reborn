@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.darkmatter.skills.lv5;
 
+import org.academy.api.common.ability.sovereignty.ControlSovereignty;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -272,6 +273,7 @@ public final class DarkmatterSixWings extends Skill {
         private static void sync(ServerPlayer player) {
             var active = Skills.DARKMATTER_SIX_WINGS.get().isEnabled(player)
                     && player.isAlive() && !player.hasDisconnected();
+            ControlSovereignty.maintain(player, Skills.DARKMATTER_SIX_WINGS.get().getKey(), active);
             var type = AttachmentTypes.DARKMATTER_SIX_WINGS.get();
             if (player.getData(type) != active) {
                 player.setData(type, active);

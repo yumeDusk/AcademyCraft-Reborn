@@ -56,6 +56,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity implements VectorHealthLedger.Access {
+    @org.spongepowered.asm.mixin.Unique private int academy$previousHurtTime;
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void academy$sampleHurtTime(CallbackInfo ci) {
+        if ((Object) this instanceof net.minecraft.world.entity.player.Player player)
+            academy$previousHurtTime = player.hurtTime;
+    }
+
+    @Inject(method = "tick", at = @At("RETURN"))
+    private void academy$restoreHurtTime(CallbackInfo ci) {
+        if (academy$previousHurtTime > 1 && (Object) this instanceof net.minecraft.world.entity.player.Player player
+                && player.hurtTime == 0 && org.academy.internal.common.entitycontrol.EntityMotionGuard.protectReset(player))
+            player.hurtTime = academy$previousHurtTime - 1;
+    }
+    @Inject(method = "stopUsingItem", at = @At("HEAD"), cancellable = true)
+    private void academy$guardItemUse(CallbackInfo ci) {
+        if (org.academy.internal.common.entitycontrol.EntityMotionGuard.externalReset((LivingEntity) (Object) this))
+            ci.cancel();
+    }
     @Inject(method = "randomTeleport(DDDZLnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)
     private void academy$guardRandomTeleport(double x, double y, double z, boolean showParticles,
             net.minecraft.world.item.ItemStack consumedStack, CallbackInfoReturnable<Boolean> cir) {

@@ -118,6 +118,7 @@ public final class AcademyCoremodProvider implements ClassProcessorProvider {
     private static final class InputMutationProcessor implements net.neoforged.neoforgespi.transformation.ClassProcessor {
         private final StartupClassIndexes startupIndexes;
         private InputFieldOwnership inputFields;
+        private final SovereigntySettings settings = SovereigntySettings.load(java.nio.file.Path.of("config", "academy-server.json"));
         private Set<String> targets = Set.of();
 
         private InputMutationProcessor(StartupClassIndexes startupIndexes) {
@@ -126,7 +127,9 @@ public final class AcademyCoremodProvider implements ClassProcessorProvider {
 
         @Override public void link(LinkContext context) {
             inputFields = new InputFieldOwnership(context.bytecodeProvider());
-            targets = startupIndexes.get().inputMutations();
+            var selected = new java.util.HashSet<>(startupIndexes.get().inputMutations());
+            for (var site : settings.methods()) selected.add(site.substring(0, site.indexOf('.')));
+            targets = Set.copyOf(selected);
         }
         @Override public ProcessorName name() { return new ProcessorName("academy", "input_mutation_boundary"); }
         @Override public Set<ProcessorName> runsAfter() {
@@ -138,6 +141,9 @@ public final class AcademyCoremodProvider implements ClassProcessorProvider {
         }
         @Override public ComputeFlags processClass(TransformationContext context) {
             int changed = TemporalInputTransformer.apply(context.node(), field -> inputFields.isInputField(context.node(), field));
+            int guarded = SovereigntyTransformer.apply(context.node(), settings, inputFields);
+            if (guarded != 0) context.audit("control-sovereignty", Integer.toString(guarded));
+            changed += guarded;
             if (changed > 0) context.audit("temporal-input-writes", Integer.toString(changed));
             return changed == 0 ? ComputeFlags.NO_REWRITE : ComputeFlags.COMPUTE_FRAMES;
         }

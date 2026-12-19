@@ -23,6 +23,12 @@ final class MixinInjectorMetadata {
     MixinInjectorMetadata() { this(MixinInjectorMetadata::readSource); }
     MixinInjectorMetadata(BytecodeProvider bytecode) { this.bytecode = bytecode; }
 
+    static java.util.Optional<String> mergedSource(MethodNode method) {
+        var annotation = annotation(method.visibleAnnotations, MERGED);
+        if (annotation == null) annotation = annotation(method.invisibleAnnotations, MERGED);
+        return java.util.Optional.ofNullable(string(annotation, "mixin"));
+    }
+
     private static byte[] readSource(String name) throws ClassNotFoundException {
         // The transformation BytecodeProvider rejects Mixin classes as runtime class loads.
         // Read the unique original mod resource directly instead of entering that pipeline.

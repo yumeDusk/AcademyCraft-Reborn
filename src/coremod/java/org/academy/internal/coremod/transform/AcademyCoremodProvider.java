@@ -81,7 +81,7 @@ public final class AcademyCoremodProvider implements ClassProcessorProvider {
     private static final class AuxiliaryHealthProcessor implements net.neoforged.neoforgespi.transformation.ClassProcessor {
         private final StartupClassIndexes startupIndexes;
         private VectorHealthFieldIndex index;
-        private ExternalVitalFlowIndex flows;
+        private ExternalVitalFlowIndex flows = new ExternalVitalFlowIndex();
         private Set<String> targets = Set.of();
 
         private AuxiliaryHealthProcessor(StartupClassIndexes startupIndexes) {
@@ -101,6 +101,7 @@ public final class AcademyCoremodProvider implements ClassProcessorProvider {
         }
         @Override public boolean handlesClass(SelectionContext context) {
             return !context.empty() && (targets.contains(context.type().getInternalName())
+                    || flows.target(context.type().getInternalName())
                     || ExternalVitalQueryTransformer.target(context.type().getInternalName()));
         }
         @Override public ComputeFlags processClass(TransformationContext context) {
@@ -109,7 +110,9 @@ public final class AcademyCoremodProvider implements ClassProcessorProvider {
             if (changed > 0) context.audit("auxiliary-health-fields", Integer.toString(changed));
             int guarded = ExternalVitalQueryTransformer.apply(context.node(), flows);
             if (guarded > 0) context.audit("external-vital-queries", Integer.toString(guarded));
-            return changed + guarded == 0 ? ComputeFlags.NO_REWRITE : ComputeFlags.COMPUTE_FRAMES;
+            int restrictions = ExternalVitalRestrictionTransformer.apply(context.node(), flows);
+            if (restrictions > 0) context.audit("external-vital-restrictions", Integer.toString(restrictions));
+            return changed + guarded + restrictions == 0 ? ComputeFlags.NO_REWRITE : ComputeFlags.COMPUTE_FRAMES;
         }
     }
 

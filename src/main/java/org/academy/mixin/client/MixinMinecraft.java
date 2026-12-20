@@ -164,6 +164,7 @@ public abstract class MixinMinecraft {
     @Inject(method = "close", at = @At("HEAD"), require = 0)
     private void close(CallbackInfo ci) {
         VectorReflectionClientRuntime.shutdown();
+        org.academy.AcademyCraftClient.closeClientResources();
         MentalIntrusionClientState.clearLocal();
         MentalResistanceClientState.clearLocal();
         PlayerControlClientState.clearLocal();

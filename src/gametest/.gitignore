@@ -14,6 +14,7 @@
 !**/common/ability/teleport/StructureTeleportSmoke.java
 !**/common/ability/teleport/chunk/ChunkStructureSwapSmoke.java
 !**/common/ability/teleport/chunk/ChunkSwapGameTests.java
+!**/common/ability/teleport/chunk/DeveloperChunkLeap.java
 **/PrecisionRedstoneSmoke.java
 
 !**/server/commands/**

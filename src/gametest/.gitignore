@@ -28,6 +28,7 @@
 !**/server/ability/gametest/AeromanipCostGameTests.java
 !**/server/ability/gametest/ControlSovereigntyGameTests.java
 !**/server/ability/gametest/HostileTargetGameTests.java
+!**/server/ability/gametest/LaminarCombatScenarios.java
 !**/server/ability/gametest/NativeCpRecoveryGameTests.java
 !**/server/ability/gametest/PropsGameTests.java
 !**/server/ability/gametest/VectorHealthCoremodGameTests.java

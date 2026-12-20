@@ -510,7 +510,6 @@ public final class LaminarCutter extends Skill {
                     SoundSource.PLAYERS, 0.65f, 1.15f);
             // The damage pipeline applies the skill's configured damage multiplier centrally.
             var flatDamage = baseDamage(tier)
-                    * context.system().getPlayerAbilityPowerMultiplier(player.getUUID())
                     * context.system().getPlayerDamageMultiplier(player.getUUID())
                     * damageScale;
             var cutPlane = new CutPlane(origin, bladeNormal);

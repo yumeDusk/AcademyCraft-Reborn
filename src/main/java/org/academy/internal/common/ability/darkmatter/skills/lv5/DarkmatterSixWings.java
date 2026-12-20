@@ -30,6 +30,7 @@ import org.academy.api.client.util.ClientUtil;
 import org.academy.api.common.ability.AbilityLevel;
 import org.academy.api.common.ability.DevCondition;
 import org.academy.api.common.ability.Skill;
+import org.academy.api.common.damage.DamageComposition;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.common.effect.CutPlane;
 import org.academy.api.common.gson.TypeHandler;
@@ -376,7 +377,9 @@ public final class DarkmatterSixWings extends Skill {
                     || !Server.isActive(player) || !(event.getNewDamage() > 0.0f)) return;
             var penetration = Server.darkmatterPenetration(DarkmatterPhase.beta(player));
             if (penetration > 0.0f) {
-                event.setNewDamage(event.getNewDamage() / (1.0f - penetration));
+                var healthPart = DamageComposition.maximumHealthPart(event.getEntity(), event.getSource());
+                event.setNewDamage(DamageComposition.scaleFixedPart(
+                        event.getNewDamage(), healthPart, 1.0f / (1.0f - penetration)));
             }
         }
     }

@@ -87,7 +87,7 @@ public final class DamagePenetrationGameTests {
         return player;
     }
 
-    private static void reset(LivingEntity target, boolean protection, float absorption) {
+    public static void reset(LivingEntity target, boolean protection, float absorption) {
         org.academy.internal.common.entitycontrol.TrueHealthOffsetRuntime.clear(target);
         org.academy.internal.common.entitycontrol.EntityControlApi.clearTemporaryTrueHealthCap(target);
         target.removeAllEffects();
@@ -460,6 +460,7 @@ public final class DamagePenetrationGameTests {
             verifyDischarge(helper, attacker);
             verifyParalysisImmunity(helper, attacker);
             verifyDirectEntryValidation(helper, attacker);
+            org.academy.internal.common.ability.program.ProgramDamageGameTests.verify(helper, attacker, cow, defender);
         } finally {
             cow.discard();
             helper.getLevel().getServer().getPlayerList().remove(defender);

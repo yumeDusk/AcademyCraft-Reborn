@@ -114,6 +114,24 @@ public final class WideAreaInterference extends Skill {
         ), context -> {
             if (context.action() == InputConstants.PRESS) Client.open();
         });
+        InputSystem.addKeyBinding(Client.KEY_NAME_COORDINATED_EMPOWER, Client.CONFIG.getKeyBinding(
+                Client.KEY_NAME_COORDINATED_EMPOWER,
+                InputSystem.combo(
+                        InputSystem.InputType.KEYBOARD,
+                        InputConstants.KEY_C,
+                        InputConstants.PRESS,
+                        InputConstants.MOD_ALT
+                )
+        ), _ -> Client.toggleCoordinatedEmpower());
+        InputSystem.addKeyBinding(Client.KEY_NAME_WIDE_AREA_EMPOWER, Client.CONFIG.getKeyBinding(
+                Client.KEY_NAME_WIDE_AREA_EMPOWER,
+                InputSystem.combo(
+                        InputSystem.InputType.KEYBOARD,
+                        InputConstants.KEY_V,
+                        InputConstants.PRESS,
+                        InputConstants.MOD_ALT
+                )
+        ), _ -> Client.toggleWideAreaEmpower());
         MisakaNetworkClient.NETWORK_MANAGER.register(ClientPackets.class);
     }
 
@@ -138,7 +156,35 @@ public final class WideAreaInterference extends Skill {
                 )
         );
         public static final String KEY_NAME_OPEN = SkillNames.WIDE_AREA_INTERFERENCE + "_open";
+        public static final String KEY_NAME_COORDINATED_EMPOWER = SkillNames.WIDE_AREA_INTERFERENCE + "_coordinated_empower";
+        public static final String KEY_NAME_WIDE_AREA_EMPOWER = SkillNames.WIDE_AREA_INTERFERENCE + "_wide_area_empower";
         public static Config CONFIG = new Config();
+
+        private static void toggleCoordinatedEmpower() {
+            if (org.academy.api.client.util.ClientUtil.hasScreen()
+                    || !AbilitySystemClient.canUseSkill(Skills.WIDE_AREA_INTERFERENCE.get())) return;
+            MisakaNetworkClient.send(new CommandPacket(
+                    MentaloutRequestGuard.nextClientSequence(),
+                    Action.COORDINATED_EMPOWER,
+                    List.of(),
+                    BlockPos.ZERO,
+                    BlockPos.ZERO,
+                    null
+            ));
+        }
+
+        private static void toggleWideAreaEmpower() {
+            if (org.academy.api.client.util.ClientUtil.hasScreen()
+                    || !AbilitySystemClient.canUseSkill(Skills.WIDE_AREA_INTERFERENCE.get())) return;
+            MisakaNetworkClient.send(new CommandPacket(
+                    MentaloutRequestGuard.nextClientSequence(),
+                    Action.WIDE_AREA_EMPOWER,
+                    List.of(),
+                    BlockPos.ZERO,
+                    BlockPos.ZERO,
+                    null
+            ));
+        }
 
         private Client() {
         }

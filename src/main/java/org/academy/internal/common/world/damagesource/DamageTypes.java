@@ -5,8 +5,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.registries.Registries;
+import org.academy.api.common.ability.Skill;
+import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.AcademyCraft;
 import org.academy.api.common.damage.DamageSettlement;
+import org.academy.api.common.damage.AsphyxiationDamageSource;
 import org.academy.api.common.damage.LawDetonationDamageSource;
 
 import java.util.Set;
@@ -52,6 +57,7 @@ public final class DamageTypes {
     public static boolean usesResistanceBackdoor(DamageSource source) {
         return org.academy.api.common.damage.TrueHealthDamageSource.matches(source)
                 || source instanceof org.academy.api.common.damage.LawDetonationDamageSource
+                || source instanceof AsphyxiationDamageSource
                 || source != null && (source.is(VEC) || source.is(CTA) || source.is(ZERO_DIMENSION_POINT))
                 || AbilityDamageProfiles.uses(source, DamageSettlement.TRUE_HEALTH);
     }
@@ -66,9 +72,23 @@ public final class DamageTypes {
                 || AbilityDamageProfiles.uses(type, DamageSettlement.TRUE_HEALTH);
     }
 
+    public static final class FullLaminarCut extends SkillDamageSource {
+        public FullLaminarCut(ServerPlayer player, Skill skill) {
+            super(player.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(LAMINAR_CUT),
+                    player, player, skill);
+        }
+
+        @Override
+        public boolean is(net.minecraft.tags.TagKey<DamageType> tag) {
+            return tag == net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR || super.is(tag);
+        }
+    }
+
     public static boolean usesDirectActuallyHurt(DamageSource source) {
         return org.academy.api.common.damage.TrueHealthDamageSource.matches(source)
                 || source instanceof org.academy.api.common.damage.LawDetonationDamageSource
+                || source instanceof AsphyxiationDamageSource
+                || source instanceof FullLaminarCut
                 || source != null && DIRECT_ACTUALLY_HURT_TYPES.stream().anyMatch(source::is)
                 || AbilityDamageProfiles.uses(source, DamageSettlement.DIRECT)
                 || AbilityDamageProfiles.uses(source, DamageSettlement.TRUE_HEALTH);
@@ -81,6 +101,7 @@ public final class DamageTypes {
     public static boolean usesVerifiedTrueHealth(DamageSource source) {
         return org.academy.api.common.damage.TrueHealthDamageSource.matches(source)
                 || source instanceof org.academy.api.common.damage.LawDetonationDamageSource
+                || source instanceof AsphyxiationDamageSource
                 || source != null && VERIFIED_TRUE_HEALTH_TYPES.stream().anyMatch(source::is)
                 || AbilityDamageProfiles.uses(source, DamageSettlement.TRUE_HEALTH);
     }

@@ -14,19 +14,24 @@ import org.academy.AcademyCraft;
 import org.academy.api.common.damage.DamageComposition;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.server.ability.program.ProgramSpacePolicy;
-import org.academy.api.server.damage.LivingDamageIntentEvent;
 import org.academy.api.server.entity.VitalSuppressionLease;
-import org.academy.api.server.entity.VitalSuppressionService;
+import org.academy.internal.common.ability.accelerator.reflection.ActorVectorReflection;
+import org.academy.internal.common.ability.accelerator.skills.lv4.VectorReflection;
+import org.academy.internal.common.ability.accelerator.skills.lv5.CrossingTheAbyss;
+import org.academy.internal.common.attachment.AttachmentTypes;
+import org.academy.internal.common.entitycontrol.TrueHealthOffsetRuntime;
 import org.academy.internal.common.world.damagesource.DamageTypes;
-import org.academy.internal.common.world.damagesource.SkillDamageUtil;
+import org.academy.internal.common.world.damagesource.FriendlyFireSetting;
+import org.academy.internal.server.entity.EntityExecutionRuntime;
+import org.academy.internal.server.entity.VitalSuppressionRuntime;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 
-/** Only explicit program damage sites consume the origin; ordinary skill sources never inherit it. */
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
 public final class ProgramDamage {
     private static final ScopedValue<Origin> ACTION = ScopedValue.newInstance();
@@ -35,9 +40,22 @@ public final class ProgramDamage {
 
     private ProgramDamage() {}
 
+    private static ProgramSpacePolicy.@Nullable Mode captureMode(ServerPlayer actor) {
+        if (actor.getData(AttachmentTypes.CROSSING_THE_ABYSS_ACTIVE.get())
+                && !actor.isSpectator() && CrossingTheAbyss.Server.isActive(actor)) {
+            return new ProgramSpacePolicy.Mode(AcademyCraft.academy("crossing_the_abyss/" + actor.getUUID()),
+                    true, CrossingTheAbyss.Server.damageEpoch(actor));
+        }
+        return ProgramSpacePolicy.capture(actor);
+    }
+
+    private static boolean stillEnabled(ServerPlayer actor, ProgramSpacePolicy.Mode mode) {
+        return mode.enabled() && mode.equals(captureMode(actor));
+    }
+
     static ProgramActionTransaction.ProgramAction bind(ProgramActionTransaction.ProgramAction action,
             ServerPlayer actor, UUID invocation, int node, Identifier nodeType) {
-        var mode = ProgramSpacePolicy.capture(actor);
+        var mode = captureMode(actor);
         if (mode == null) return action;
         var origin = new Origin(actor, invocation, node, nodeType, mode);
         return new ProgramActionTransaction.ProgramAction() {
@@ -63,34 +81,153 @@ public final class ProgramDamage {
         if (projection != null) {
             if (origin == null || origin.actor != actor || !projection.permits(actor, target, true)) return false;
         } else if (actor.level() != target.level()) return false;
-        if (origin == null || origin.actor != actor || !origin.mode.stillEnabled(actor)) return ordinary.getAsBoolean();
-        if (!(target.level() instanceof ServerLevel level)
-                || !ProgramProjection.accepts(actor, level, target, true)) return false;
-        var hit = new Hit(origin, level, target, original, projection);
-        return DamageComposition.withMaximumHealthPart(target, hit, percentage,
-                () -> SkillDamageUtil.applyVerifiedTrueHealth(target, hit, amount));
+        if (origin == null || origin.actor != actor || !stillEnabled(actor, origin.mode)) return ordinary.getAsBoolean();
+        return DamageComposition.withMaximumHealthPart(target, original, percentage,
+                () -> reduce(actor, origin.mode, target, original, amount, projection));
     }
 
-    /** Called before the legacy suppression provider so one observation owns both ceilings and one death. */
-    public static void suppress(LivingDamageIntentEvent event) {
-        if (!(event.source() instanceof Hit hit) || !hit.valid(hit.origin.actor, event.getEntity())) return;
-        var actor = hit.origin.actor;
-        var target = event.getEntity();
+    public static ProgramSpacePolicy.@Nullable Mode activeMode(DamageSource source) {
+        if (!(source instanceof SkillDamageSource) || source instanceof Hit
+                || !(source.getEntity() instanceof ServerPlayer actor)) return null;
+        var origin = capture();
+        if (origin != null && origin.actor == actor && stillEnabled(actor, origin.mode)) {
+            return origin.mode;
+        }
+        if (actor.getData(AttachmentTypes.CROSSING_THE_ABYSS_ACTIVE.get())
+                && CrossingTheAbyss.Server.isActive(actor)) {
+            var mode = captureMode(actor);
+            if (mode != null && mode.enabled()) return mode;
+        }
+        return null;
+    }
+
+    /**
+     * Applies Crossing-the-Abyss life reduction after OutputControl, KineticEnergyApplied,
+     * TrueDamageCompatibility.notifyCustomHurt, and VectorReflection/ActorVectorReflection.
+     */
+    public static boolean applyAbyssAfterAmplification(LivingEntity target, DamageSource source,
+                                                       float attackAmount, float beforeHealth,
+                                                       ProgramSpacePolicy.Mode mode) {
+        if (!(source.getEntity() instanceof ServerPlayer actor) || !(target.level() instanceof ServerLevel level)
+                || !level.getServer().isSameThread() || !(attackAmount > 0.0f) || !Float.isFinite(attackAmount)
+                || !Float.isFinite(beforeHealth) || !(beforeHealth > 0.0f)
+                || source.getDirectEntity() == target || FriendlyFireSetting.shouldPrevent(actor, target)) {
+            return false;
+        }
+        if (ActorVectorReflection.protectedInstance(target)) {
+            return false;
+        }
         var key = new Key(actor.getUUID(), target.getUUID());
-        if (!SUPPRESSIONS.containsKey(key) && SUPPRESSIONS.size() >= MAX_SUPPRESSIONS) return;
-        var lease = VitalSuppressionService.suppressDamageIntent(event, hit.origin.mode.source(),
-                VitalSuppressionService.UNTIL_RELEASED, actor, () -> hit.valid(actor, target));
-        if (lease == null || !lease.isActive()) return;
-        var previous = SUPPRESSIONS.put(key, new Suppression(actor, target, hit.level, hit.origin.mode, lease));
+        if (!SUPPRESSIONS.containsKey(key) && SUPPRESSIONS.size() >= MAX_SUPPRESSIONS) return false;
+        float remaining = Math.max(0.0f, beforeHealth - attackAmount);
+        if (!(remaining < beforeHealth)) return false;
+        var lease = VitalSuppressionRuntime.acquireAbyss(target, mode.source(), remaining);
+        if (!lease.isActive()) return false;
+        var previous = SUPPRESSIONS.put(key, new Suppression(actor, target, level, mode, lease));
         if (previous != null) previous.lease.close();
+        var intentEvent = new org.academy.api.server.damage.LivingDamageIntentEvent(
+                target, source, beforeHealth, target.getAbsorptionAmount(), attackAmount, true);
+        intentEvent.markProjectionApplied(mode.source());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(intentEvent);
+        float inflicted = Math.max(0.0f, beforeHealth - remaining);
+        target.getCombatTracker().recordDamage(source, inflicted);
+        target.setLastHurtByPlayer(actor, 100);
+        target.setLastHurtByMob(actor);
+        var invoker = (org.academy.mixin.common.LivingEntityDamageInvoker) target;
+        invoker.academy$setLastHurt(attackAmount);
+        invoker.academy$setLastDamageSource(source);
+        invoker.academy$setLastDamageStamp(level.getGameTime());
+        boolean lethal = remaining <= 0.0f;
+        if (lethal) {
+            org.academy.api.server.entity.EntityDeathService.completeLethalDamage(level, target, source);
+            var hit = source instanceof SkillDamageSource skillSource
+                    ? new Hit(actor, mode, level, target, skillSource, null)
+                    : null;
+            if (hit != null) {
+                EntityExecutionRuntime.completeAbyss(actor, target, hit, mode.source().withSuffix("/lethal_damage"),
+                        () -> lease.isActive() && hit.valid(actor, target));
+            } else {
+                EntityExecutionRuntime.completeAbyss(actor, target, source, mode.source().withSuffix("/lethal_damage"),
+                        lease::isActive);
+            }
+        }
+        org.academy.internal.common.world.damagesource.SkillDamageUtil.completeDamageFeedback(target, source, lethal);
+        org.academy.internal.common.world.damagesource.DamageCompletionDeclaration.publish(
+                target, source, attackAmount, inflicted);
+        return true;
+    }
+
+    public static Optional<Boolean> reduceSkill(LivingEntity target, DamageSource source, float amount) {
+        if (!(source instanceof SkillDamageSource skill) || source instanceof Hit
+                || !(source.getEntity() instanceof ServerPlayer actor)) return Optional.empty();
+        var origin = capture();
+        if (origin != null && origin.actor == actor && stillEnabled(actor, origin.mode)) {
+            return Optional.of(reduce(actor, origin.mode, target, skill, amount, null));
+        }
+        if (!actor.getData(AttachmentTypes.CROSSING_THE_ABYSS_ACTIVE.get())
+                || !CrossingTheAbyss.Server.isActive(actor)) return Optional.empty();
+        var mode = captureMode(actor);
+        if (mode == null || !mode.enabled()) return Optional.empty();
+        return Optional.of(reduce(actor, mode, target, skill, amount, null));
+    }
+
+    private static boolean reduce(ServerPlayer actor, ProgramSpacePolicy.Mode mode, LivingEntity target,
+                                  SkillDamageSource original, float amount, @Nullable ProgramProjection projection) {
+        if (!(amount > 0) || !Float.isFinite(amount) || original.getDirectEntity() == target
+                || !(target.level() instanceof ServerLevel level) || !level.getServer().isSameThread()
+                || projection == null && actor.level() != level
+                || !ProgramProjection.accepts(actor, level, target, true)
+                || FriendlyFireSetting.shouldPrevent(actor, target)) return false;
+        amount = org.academy.internal.common.ability.level0.skills.OutputControl.adjustDamage(original, amount);
+        amount = org.academy.internal.common.ability.accelerator.skills.lv2.KineticEnergyApplied.Events
+                .augmentActorTrueDamage(target, original, amount);
+        if (!(amount > 0) || !Float.isFinite(amount)) return false;
+        org.academy.internal.common.world.damagesource.TrueDamageCompatibility
+                .notifyCustomHurt(target, level, original, amount);
+        if (ActorVectorReflection.protectedInstance(target)) {
+            amount = target instanceof ServerPlayer defender
+                    ? VectorReflection.Server.hurtServer(defender, level, original, amount).getRight()
+                    : ActorVectorReflection.intercept(target, original, amount);
+            if (!(amount > 0) || !Float.isFinite(amount) || ActorVectorReflection.protectedInstance(target)) return false;
+        }
+        var key = new Key(actor.getUUID(), target.getUUID());
+        if (!SUPPRESSIONS.containsKey(key) && SUPPRESSIONS.size() >= MAX_SUPPRESSIONS) return false;
+        float before = TrueHealthOffsetRuntime.effectiveHealth(target);
+        if (before == Float.POSITIVE_INFINITY) before = target.getMaxHealth();
+        if (!Float.isFinite(before) || !(before > 0)) return false;
+        float remaining = Math.max(0, before - amount);
+        if (!(remaining < before)) return false;
+        var lease = VitalSuppressionRuntime.acquireAbyss(target, mode.source(), remaining);
+        if (!lease.isActive()) return false;
+        var previous = SUPPRESSIONS.put(key, new Suppression(actor, target, level, mode, lease));
+        if (previous != null) previous.lease.close();
+        var intentEvent = new org.academy.api.server.damage.LivingDamageIntentEvent(
+                target, original, before, target.getAbsorptionAmount(), amount, true);
+        intentEvent.markProjectionApplied(mode.source());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(intentEvent);
+        float inflicted = Math.max(0.0f, before - remaining);
+        target.getCombatTracker().recordDamage(original, inflicted);
+        target.setLastHurtByPlayer(actor, 100);
+        target.setLastHurtByMob(actor);
+        var invoker = (org.academy.mixin.common.LivingEntityDamageInvoker) target;
+        invoker.academy$setLastHurt(amount);
+        invoker.academy$setLastDamageSource(original);
+        invoker.academy$setLastDamageStamp(level.getGameTime());
+        boolean lethal = remaining == 0;
+        if (lethal) {
+            org.academy.api.server.entity.EntityDeathService.completeLethalDamage(level, target, original);
+            var hit = new Hit(actor, mode, level, target, original, projection);
+            EntityExecutionRuntime.completeAbyss(actor, target, hit, mode.source().withSuffix("/lethal_damage"),
+                    () -> lease.isActive() && hit.valid(actor, target));
+        }
+        org.academy.internal.common.world.damagesource.SkillDamageUtil.completeDamageFeedback(target, original, lethal);
+        org.academy.internal.common.world.damagesource.DamageCompletionDeclaration.publish(
+                target, original, amount, inflicted);
+        return true;
     }
 
     public static boolean permitsLethal(DamageSource source, LivingEntity actor, LivingEntity target) {
         return source instanceof Hit hit && hit.projection != null && hit.valid(actor, target);
-    }
-
-    public static boolean ownsCeiling(DamageSource source, LivingEntity target) {
-        return source instanceof Hit hit && hit.target == target;
     }
 
     public static int suppressedTargets(ServerPlayer player) {
@@ -98,8 +235,16 @@ public final class ProgramDamage {
     }
 
     public static void release(ServerPlayer player) {
+        release(player, false);
+    }
+
+    public static void releaseInactive(ServerPlayer player) {
+        release(player, true);
+    }
+
+    private static void release(ServerPlayer player, boolean inactiveOnly) {
         SUPPRESSIONS.values().removeIf(state -> {
-            if (state.actor != player) return false;
+            if (state.actor != player || inactiveOnly && stillEnabled(player, state.mode)) return false;
             state.lease.close();
             return true;
         });
@@ -112,7 +257,7 @@ public final class ProgramDamage {
         SUPPRESSIONS.values().removeIf(state -> {
             if (state.lease.isActive() && state.target.level() == state.level && state.target.isAlive()
                     && !state.target.isRemoved() && state.mode.equals(active.computeIfAbsent(
-                    state.actor, ProgramSpacePolicy::capture))) return false;
+                    state.actor, ProgramDamage::captureMode))) return false;
             state.lease.close();
             return true;
         });
@@ -146,18 +291,20 @@ public final class ProgramDamage {
 
     /** One object per authorized impact. No arbitrary CTA, reflected or reused source can authorize another victim. */
     private static final class Hit extends SkillDamageSource {
-        private final Origin origin;
+        private final ServerPlayer owner;
+        private final ProgramSpacePolicy.Mode mode;
         private final ServerLevel level;
         private final LivingEntity target;
         private final @Nullable ProgramProjection projection;
         private final int tick;
         private final boolean hostility;
 
-        private Hit(Origin origin, ServerLevel level, LivingEntity target, SkillDamageSource source,
+        private Hit(ServerPlayer owner, ProgramSpacePolicy.Mode mode, ServerLevel level, LivingEntity target, SkillDamageSource source,
                     @Nullable ProgramProjection projection) {
             super(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.CTA),
-                    source.getDirectEntity(), origin.actor, source.getSkill(), source.electricalChargePoints());
-            this.origin = origin;
+                    source.getDirectEntity(), owner, source.getSkill(), source.electricalChargePoints());
+            this.owner = owner;
+            this.mode = mode;
             this.level = level;
             this.target = target;
             this.projection = projection;
@@ -170,10 +317,10 @@ public final class ProgramDamage {
         }
 
         private boolean valid(LivingEntity actor, LivingEntity victim) {
-            return actor == origin.actor && target == victim && tick == level.getServer().getTickCount()
-                    && target.level() == level && origin.mode.stillEnabled(origin.actor)
-                    && (projection != null ? projection.permits(origin.actor, target, false)
-                    : actor.level() == level && ProgramProjection.accepts(origin.actor, level, target, false));
+            return actor == owner && target == victim && tick == level.getServer().getTickCount()
+                    && target.level() == level && stillEnabled(owner, mode)
+                    && (projection != null ? projection.permits(owner, target, false)
+                    : actor.level() == level && ProgramProjection.accepts(owner, level, target, false));
         }
     }
 }

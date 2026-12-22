@@ -39,6 +39,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.common.data.AbilityData;
+import org.academy.api.common.vanilla.OpenScreenPacket;
 import org.academy.api.server.ability.AbilitySystemServer;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.Skills;
@@ -319,6 +320,9 @@ public final class ChunkSwapGameTests {
             try {
                 enableChunkLeap(helper, player);
                 level.setBlock(sourceBlock, Blocks.GOLD_BLOCK.defaultBlockState(), 3);
+                DeveloperChunkLeap.place(player, sourceBlock.north(5));
+                DeveloperChunkLeap.place(player, sourceBlock.south(7));
+                DeveloperChunkLeap.checkPartialSelection(helper, sourceBlock.south(7), targetBlock.south(7));
                 ChunkMapViewService.onViewRequest(player, new ChunkLeapPackets.ViewRequestPacket(target.bounds(), 1, 5));
                 ChunkSwapService.onSwapRequest(player, new ChunkLeapPackets.SwapRequestPacket(
                         op, selection, level.dimension(), to.x(), to.z(), false));
@@ -334,6 +338,13 @@ public final class ChunkSwapGameTests {
                         helper.assertTrue(level.getBlockState(sourceBlock).isAir()
                                         && level.getBlockState(targetBlock).is(Blocks.GOLD_BLOCK),
                                 "The request must exchange real blocks across the selected chunk pair");
+                        for (var offset : List.of(-5, 7)) {
+                            DeveloperChunkLeap.verify(helper, player, sourceBlock.south(offset), targetBlock.south(offset), () -> {
+                                player.connection.getConnection().flushChannel();
+                                return mock.drain(Set.of(OpenScreenPacket.class)).stream()
+                                        .map(message -> (OpenScreenPacket) message.packet()).toList();
+                            });
+                        }
                     } finally {
                         cleanup.run();
                     }

@@ -9,6 +9,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.academy.AcademyCraft;
+import org.academy.internal.common.structure.upgrade.damage.LiveStructureDamage;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.common.vfx.SkillVfxState;
 import org.academy.api.server.ability.AbilityCastPresentation;
@@ -69,12 +70,21 @@ public final class ProgramBeamRuntime {
     }
 
     @SubscribeEvent
+    public static void retry(ServerTickEvent.Pre event) {
+        if (PENDING.stream().anyMatch(shot -> shot.deferred)) settle(event.getServer(), true);
+    }
+
+    @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
+        settle(event.getServer(), false);
+    }
+
+    private static void settle(net.minecraft.server.MinecraftServer server, boolean retry) {
         var ready = new ArrayList<Shot>();
         var iterator = PENDING.iterator();
         while (iterator.hasNext()) {
             var shot = iterator.next();
-            if (shot.level.getServer() != event.getServer()) continue;
+            if (shot.level.getServer() != server || shot.deferred != retry) continue;
             if (!shot.available()) {
                 iterator.remove();
                 shot.visual.finish(shot.path.start());
@@ -82,7 +92,6 @@ public final class ProgramBeamRuntime {
             }
             long now = shot.level.getGameTime();
             if (now >= shot.fireAt) {
-                iterator.remove();
                 ready.add(shot);
             } else if (now >= shot.nextSample) {
                 shot.nextSample = now + 20;
@@ -90,13 +99,22 @@ public final class ProgramBeamRuntime {
             }
         }
         for (var shot : ready) {
+            if (shot.pulse.destroysBlocks() && !LiveStructureDamage.hasPathBudget(server, shot.owner.getUUID(),
+                    MeltdownerBeamActions.hasMeltingSurface(shot.pulse.skill()))) {
+                shot.deferred = true;
+                continue;
+            }
+            if (!PENDING.remove(shot)) continue;
             try {
-                if (shot.available()) shot.fire();
+                if (shot.available() && !shot.fire()) {
+                    shot.deferred = true;
+                    PENDING.add(shot);
+                    continue;
+                }
             } catch (RuntimeException failure) {
                 AcademyCraft.LOGGER.warn("Program beam failed during settlement", failure);
-            } finally {
-                shot.visual.finish(shot.path.start());
             }
+            shot.visual.finish(shot.path.start());
         }
     }
 
@@ -117,6 +135,7 @@ public final class ProgramBeamRuntime {
         final long fireAt;
         final boolean bypassOutput = OutputControl.isOutputAdjustmentBypassed();
         final SkillVfxRuntime.BeamPresentation visual;
+        boolean deferred;
         long nextSample;
 
         Shot(ServerLevel level, ServerPlayer owner, LinearSegment path, MeltdownerBeamActions.Pulse pulse,
@@ -140,14 +159,16 @@ public final class ProgramBeamRuntime {
                     && pulse.skill().isEnabled(owner) && level.hasChunkAt(BlockPos.containing(path.start()));
         }
 
-        void fire() {
+        boolean fire() {
             var attack = bypassOutput
                     ? OutputControl.callWithoutOutputAdjustment(() -> MeltdownerBeamActions.firePulse(level, owner, path, pulse))
                     : MeltdownerBeamActions.firePulse(level, owner, path, pulse);
-            visual.update(snapshot(delay, attack));
+            if (attack.isEmpty()) return false;
+            visual.update(snapshot(delay, attack.orElseThrow()));
             if (pulse.skill() == Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get()) {
                 AbilityCastPresentation.triggerPose(owner, SkillCastPoseId.MELT_PALM_BEAM, 10);
             }
+            return true;
         }
 
         SkillVfxState.Beam snapshot(int charge, ResolvedLinearAttack attack) {

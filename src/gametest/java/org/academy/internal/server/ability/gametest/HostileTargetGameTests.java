@@ -108,6 +108,7 @@ public final class HostileTargetGameTests {
     private static void registerTests(RegisterGameTestsEvent event) {
         for (var scenario : List.of(
                 "routes", "selectors", "precision", "end_precision", "terrain", "automatic", "expiry", "protection",
+                "empower_graph", "empower_invalid", "empower_rollback",
                 "erosion_fragments", "erosion_pulse", "erosion_cruise", "erosion_rejected", "erosion_removed",
                 "cta_friendly_fire", "cleanup", "cruise", "zero_dimension", "beam_reload", "beam_burst",
                 "cut_manual_open", "cut_manual_reflection", "cut_manual_deviation",
@@ -913,6 +914,8 @@ public final class HostileTargetGameTests {
             }
             try {
                 switch (scenario) {
+                    case "empower_graph", "empower_invalid", "empower_rollback" ->
+                            EmpowermentScenarios.run(helper, attacker, other, scenario);
                     case "erosion_pulse" -> erosionPulse(helper, attacker);
                     case "routes" -> routes(helper, attacker, other);
                     case "selectors" -> selectors(helper, attacker, other);

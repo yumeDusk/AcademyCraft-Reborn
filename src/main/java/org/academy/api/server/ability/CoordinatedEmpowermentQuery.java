@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Public query surface for Mentalout Coordinated Empowerment & Wide-Area Empowerment.
+ * Public query surface for Mentalout Coordinated Empowerment &amp; Wide-Area Empowerment.
  * Allows category runtimes (Electromaster, Meltdowner, Teleport, Aeromanip, Accelerator, etc.)
  * to inspect active synergy links without coupling directly to Mentalout internals.
  */

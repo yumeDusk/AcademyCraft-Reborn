@@ -740,8 +740,9 @@ public final class PlayerControlSessionManager {
 
     private static PlayerControlFrame normalizeDirectFrame(ServerPlayer subject, PlayerControlFrame frame) {
         PlayerMovementMode mode;
-        if (subject.isPassenger()) {
-            var id = BuiltInRegistries.ENTITY_TYPE.getKey(subject.getVehicle().getType()).getPath();
+        var vehicle = subject.getVehicle();
+        if (vehicle != null) {
+            var id = BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType()).getPath();
             if (id.equals("boat") || id.endsWith("_boat")) mode = PlayerMovementMode.BOAT;
             else if (id.contains("minecart")) mode = PlayerMovementMode.RAIL;
             else mode = PlayerMovementMode.MOUNT;

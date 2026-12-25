@@ -313,9 +313,9 @@ public final class ProgramVm {
                     throw packageFailure("package_cycle_or_depth_limit", name);
                 }
                 var definition = AbilityProgramDefinitions.require(library.category());
-                var compiled = definition.compile(target.program(), library.capabilities());
-                if (!compiled.valid()) throw packageFailure("package_compile_failed", name);
-                if (pure && compiled.program().nodes().values().stream().anyMatch(node ->
+                var compiled = definition.compile(target.program(), library.capabilities()).programIfValid();
+                if (compiled == null) throw packageFailure("package_compile_failed", name);
+                if (pure && compiled.nodes().values().stream().anyMatch(node ->
                         node.role().requiresFlow() && !node.typeId().equals(ProgramPackageNodes.RETURN))) {
                     throw packageFailure("package_requires_flow", name);
                 }
@@ -327,7 +327,7 @@ public final class ProgramVm {
                 }
                 var path = new ArrayList<>(packagePath);
                 path.add(name);
-                child = new Session(compiled.program(), variables, List.copyOf(path),
+                child = new Session(compiled, variables, List.copyOf(path),
                         new ProgramVmContext.PackageFrame(bound, required, pure ? "flow" : currentFlowInput,
                                 exit -> pure || program.flowEndpoint(nodeId, exit) != null));
                 packageCalls.put(nodeId, child);

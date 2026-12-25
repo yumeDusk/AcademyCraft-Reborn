@@ -240,7 +240,7 @@ public final class AbilityProgramEditorClient {
         ));
     }
 
-    static boolean validBook(Identifier category, ProgramBook book) {
+    static boolean validBook(Identifier category, @Nullable ProgramBook book) {
         if (book == null
                 || book.schemaVersion() != ProgramBook.CURRENT_SCHEMA_VERSION
                 || book.slots().size() != SLOT_COUNT) {
@@ -263,20 +263,17 @@ public final class AbilityProgramEditorClient {
     static ProgramBook decodeBook(Identifier category, @Nullable String encoded) {
         if (encoded == null || encoded.isBlank()) return ProgramBook.empty(SLOT_COUNT);
         try {
-            var decoded = ProgramBookCodec.decode(Base64.getDecoder().decode(encoded));
-            if (decoded.valid()) {
-                var book = decoded.book();
-                if (book.schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
-                        && book.slots().size() > 0
-                        && book.slots().size() <= SLOT_COUNT
-                        && book.hasCompatiblePrograms(category)) {
-                    var definition = AbilityProgramDefinitions.find(category);
-                    if (definition != null) {
-                        var lookup = definition.nodeLookup();
-                        book = ProgramStoredGraphRecovery.book(ProgramGraphMigrations.migrateBook(book, category, lookup), lookup);
-                    }
-                    return book.resize(SLOT_COUNT);
+            var book = ProgramBookCodec.decode(Base64.getDecoder().decode(encoded)).bookIfValid();
+            if (book != null && book.schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
+                    && book.slots().size() > 0
+                    && book.slots().size() <= SLOT_COUNT
+                    && book.hasCompatiblePrograms(category)) {
+                var definition = AbilityProgramDefinitions.find(category);
+                if (definition != null) {
+                    var lookup = definition.nodeLookup();
+                    book = ProgramStoredGraphRecovery.book(ProgramGraphMigrations.migrateBook(book, category, lookup), lookup);
                 }
+                return book.resize(SLOT_COUNT);
             }
         } catch (IllegalArgumentException ignored) {
             // Invalid local configuration is isolated to this category and replaced with an empty book.
@@ -320,10 +317,10 @@ public final class AbilityProgramEditorClient {
     private static @Nullable AbilityProgram decodeDraft(Identifier category, String encoded) {
         if (encoded.isEmpty() || encoded.length() > ((ProgramBookCodec.MAX_BOOK_ENCODED_BYTES + 2) / 3) * 4) return null;
         try {
-            var decoded = ProgramBookCodec.decode(Base64.getDecoder().decode(encoded));
-            if (decoded.valid() && decoded.book().schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
-                    && decoded.book().slots().size() == 1) {
-                var draft = decoded.book().slot(0).program();
+            var book = ProgramBookCodec.decode(Base64.getDecoder().decode(encoded)).bookIfValid();
+            if (book != null && book.schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
+                    && book.slots().size() == 1) {
+                var draft = book.slot(0).program();
                 if (draft != null && draft.schemaVersion() == AbilityProgram.CURRENT_SCHEMA_VERSION
                         && draft.category().equals(category)) {
                     var definition = AbilityProgramDefinitions.find(category);
@@ -457,8 +454,8 @@ public final class AbilityProgramEditorClient {
 
     private static void handleSyncInternal(Identifier category, byte[] encoded, boolean dismissedStarter) {
         if (!isSupportedCategoryId(category)) return;
-        var decoded = ProgramBookCodec.decode(encoded);
-        if (!decoded.valid() || !validBook(category, decoded.book())) return;
+        var book = ProgramBookCodec.decode(encoded).bookIfValid();
+        if (!validBook(category, book)) return;
         var player = Minecraft.getInstance().player;
         if (player == null) return;
         if (activeSession != null && activeSession.category.getKey().equals(category)) activeSession.stopObserving();
@@ -467,17 +464,17 @@ public final class AbilityProgramEditorClient {
         var state = state(player.getUUID(), category);
         state.extensionCompatible = true;
         if (!state.serverSynchronized
-                && shouldImportCachedBook(decoded.book(), state.saved)) {
+                && shouldImportCachedBook(book, state.saved)) {
             if (!state.importPending) {
                 state.importPending = true;
                 ProgramNetworkMetrics.sendToServer(new AbilityProgramManager.ImportPacket(
-                        category, decoded.book().revision(), ProgramBookCodec.encode(state.saved)));
+                        category, book.revision(), ProgramBookCodec.encode(state.saved)));
             }
             return;
         }
         var selected = Math.clamp(state.saved.selectedSlot(), 0, SLOT_COUNT - 1);
         var packageResult = state.packageResult;
-        state.install(decoded.book().select(selected));
+        state.install(book.select(selected));
         state.serverSynchronized = true;
         state.importPending = false;
         if (packageResult != null) {

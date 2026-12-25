@@ -156,18 +156,15 @@ public final class AbilityProgramManager {
                     return ProgramBookCodec.decode(bytes);
                 }
             });
-            if (decoded.valid()) {
-                var book = decoded.book();
-                if (book.schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
-                        && book.slots().size() > 0
-                        && book.slots().size() <= SLOT_COUNT
-                        && book.hasCompatiblePrograms(category)) {
-                    var definition = AbilityProgramDefinitions.find(category);
-                    try (var ignored = ProgramAutomaticMetrics.stage(ProgramAutomaticMetrics.Stage.BOOK_MIGRATE)) {
-                        return (definition == null ? book
-                                : ProgramGraphMigrations.migrateBook(
-                                book, category, definition.nodeLookup())).resize(SLOT_COUNT);
-                    }
+            var book = decoded.bookIfValid();
+            if (book != null && book.schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
+                    && book.slots().size() > 0
+                    && book.slots().size() <= SLOT_COUNT
+                    && book.hasCompatiblePrograms(category)) {
+                var definition = AbilityProgramDefinitions.find(category);
+                try (var ignored = ProgramAutomaticMetrics.stage(ProgramAutomaticMetrics.Stage.BOOK_MIGRATE)) {
+                    return (definition == null ? book
+                            : ProgramGraphMigrations.migrateBook(book, category, definition.nodeLookup())).resize(SLOT_COUNT);
                 }
             }
         } catch (IllegalArgumentException ignored) {
@@ -1124,7 +1121,8 @@ public final class AbilityProgramManager {
                 return;
             }
             var decoded = ProgramBookCodec.decode(packet.book);
-            if (!decoded.valid() || !validBook(category, decoded.book())) {
+            var book = decoded.bookIfValid();
+            if (!validBook(category, book)) {
                 result(player, packet.category, 0, FeedbackType.ERROR,
                         current.revision(),
                         decoded.diagnostic() == ProgramBookCodec.Diagnostic.TOO_LARGE
@@ -1136,7 +1134,7 @@ public final class AbilityProgramManager {
             var definition = AbilityProgramDefinitions.require(category);
             var lookup = definition.nodeLookup();
             var migrated = ProgramStoredGraphRecovery.book(
-                    ProgramGraphMigrations.migrateBook(decoded.book(), category, lookup), lookup);
+                    ProgramGraphMigrations.migrateBook(book, category, lookup), lookup);
             if (!ProgramPackageValidation.valid(migrated.packages(), definition, capabilities)) {
                 result(player, packet.category, migrated.selectedSlot(), FeedbackType.ERROR, current.revision(),
                         ResultCode.INVALID_PROGRAM, ProgramDiagnosticCode.INVALID_CONFIGURATION, -1, ProgramVmDiagnostic.NONE);
@@ -1203,17 +1201,17 @@ public final class AbilityProgramManager {
                 sync(player, category, current);
                 return;
             }
-            var packageEdit = ProgramBookCodec.isPackageEdit(packet.program)
-                    ? ProgramBookCodec.decode(packet.program) : null;
-            if (packageEdit != null && (!packageEdit.valid() || packageEdit.book().slots().size() != 1
-                    || packageEdit.book().packages().values().stream()
+            var editingPackages = ProgramBookCodec.isPackageEdit(packet.program);
+            var packageEdit = editingPackages ? ProgramBookCodec.decode(packet.program).bookIfValid() : null;
+            if (editingPackages && (packageEdit == null || packageEdit.slots().size() != 1
+                    || packageEdit.packages().values().stream()
                             .anyMatch(item -> !item.program().category().equals(category)))) {
                 result(player, packet.category, packet.slot, FeedbackType.ERROR, current.revision(),
                         ResultCode.INVALID_PROGRAM, null, -1, ProgramVmDiagnostic.NONE);
                 return;
             }
             var decoded = packageEdit == null ? ProgramBookCodec.decodeProgram(packet.program)
-                    : new ProgramBookCodec.ProgramDecodeResult(packageEdit.book().slot(0).program(),
+                    : new ProgramBookCodec.ProgramDecodeResult(packageEdit.slot(0).program(),
                             ProgramBookCodec.Diagnostic.OK);
             if (!decoded.valid()) {
                 result(player, packet.category, packet.slot, FeedbackType.ERROR,
@@ -1246,7 +1244,7 @@ public final class AbilityProgramManager {
             }
             var changed = current.replaceSlot(packet.slot, program).select(packet.slot);
             if (packageEdit != null) {
-                var packages = packageEdit.book().packages();
+                var packages = packageEdit.packages();
                 var definition = AbilityProgramDefinitions.require(category);
                 var capabilities = learnedCapabilities(playerData);
                 if (!ProgramPackageValidation.valid(packages, definition, capabilities)) {
@@ -1277,11 +1275,11 @@ public final class AbilityProgramManager {
             var resultCode = ResultCode.REVISION_CONFLICT;
             var stored = current;
             if (packet.expectedRevision == current.revision()) {
-                var decoded = ProgramBookCodec.decodePackageLibrary(packet.program);
+                var book = ProgramBookCodec.decodePackageLibrary(packet.program).bookIfValid();
                 resultCode = ResultCode.INVALID_PROGRAM;
-                if (decoded.valid() && ProgramPackageValidation.valid(decoded.book().packages(),
+                if (book != null && ProgramPackageValidation.valid(book.packages(),
                         AbilityProgramDefinitions.require(category), learnedCapabilities(playerData))) {
-                    var changed = current.withPackages(decoded.book().packages());
+                    var changed = current.withPackages(book.packages());
                     try {
                         if (changed != current) store(playerData, category, changed);
                         stored = changed;

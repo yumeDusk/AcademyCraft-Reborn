@@ -423,7 +423,8 @@ public final class MentalControlRuntime {
         if (attacker.level() != target.level() || !target.isAlive() || target.isRemoved()) {
             return AttackDecision.PASS;
         }
-        var state = stateIfPresent(attacker.level().getServer());
+        var server = attacker.level().getServer();
+        var state = stateIfPresent(server);
         if (state == null) {
             return MentalPerceptionRuntime.decision(attacker, target)
                     == PerceptionDecision.HIDDEN
@@ -446,7 +447,7 @@ public final class MentalControlRuntime {
         )) {
             var controlled = state.leases.effective(attacker.getUUID(), capability, now);
             if (controlled == null) continue;
-            var controller = attacker.level().getServer().getPlayerList()
+            var controller = server.getPlayerList()
                     .getPlayer(controlled.controllerId());
             if (controller != null && PvpSetting.shouldPrevent(controller, target)) {
                 return AttackDecision.DENY;
@@ -458,7 +459,7 @@ public final class MentalControlRuntime {
             synchronized (state) {
                 selectedGuardTarget = state.guardTargets.get(attacker.getUUID());
             }
-            var controller = attacker.level().getServer().getPlayerList().getPlayer(guard.controllerId());
+            var controller = server.getPlayerList().getPlayer(guard.controllerId());
             var protectsDestination = guardDirective.destination() instanceof ControlDestination.Entity(var uuid)
                     && uuid.equals(target.getUUID());
             var protectsController = controller != null && (target == controller

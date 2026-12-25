@@ -89,8 +89,8 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
 
     @Override
     public Set<PlayerMovementMode> modes(ServerPlayer subject) {
-        if (subject.isPassenger()) {
-            var vehicle = subject.getVehicle();
+        var vehicle = subject.getVehicle();
+        if (vehicle != null) {
             var mode = vehicleMode(vehicle, subject);
             return mode == null ? Set.of() : Set.of(mode);
         }
@@ -190,8 +190,9 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
         }
 
         private static PlayerMovementMode initialMode(ServerPlayer subject) {
-            if (subject.isPassenger()) {
-                var mode = vehicleMode(subject.getVehicle(), subject);
+            var vehicle = subject.getVehicle();
+            if (vehicle != null) {
+                var mode = vehicleMode(vehicle, subject);
                 return mode == null ? PlayerMovementMode.MOUNT : mode;
             }
             if (subject.isFallFlying()) return PlayerMovementMode.GLIDE;
@@ -696,7 +697,8 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
 
         private boolean canOccupy(BlockPos pos) {
             var level = subject.level();
-            var body = subject.isPassenger() ? subject.getVehicle() : subject;
+            var vehicle = subject.getVehicle();
+            var body = vehicle != null ? vehicle : subject;
             var box = body.getBoundingBox().move(
                     pos.getX() + 0.5 - body.getX(),
                     pos.getY() - body.getY(),

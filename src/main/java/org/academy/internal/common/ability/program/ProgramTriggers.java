@@ -15,6 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import org.academy.api.common.ability.program.AbilityProgram;
 import org.academy.api.common.ability.program.ProgramGraph;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -86,7 +87,7 @@ public final class ProgramTriggers {
     public static boolean matches(
             AbilityProgram program,
             Type expected,
-            CommonProgramNodeCatalog.MovementCondition movement,
+            CommonProgramNodeCatalog.@Nullable MovementCondition movement,
             long gameTime
     ) {
         var entry = triggerEntry(program);

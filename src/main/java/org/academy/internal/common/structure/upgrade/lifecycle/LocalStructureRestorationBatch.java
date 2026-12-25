@@ -19,6 +19,7 @@ import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.upgrade.StructureGridRestoration;
 import org.academy.internal.common.structure.space.NativeStructureTickets;
 import org.academy.internal.common.sublevel.*;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
@@ -181,10 +182,12 @@ public final class LocalStructureRestorationBatch {
     }
 
     private static void retain(Job job, String detail) {
-        String key = job.current.dimension() + "/" + job.current.id();
+        var current = job.current;
+        if (current == null) return;
+        String key = current.dimension() + "/" + current.id();
         if (job.host != null) {
             var runtime = SubLevelServer.runtime(job.host).orElse(null);
-            var body = runtime == null ? null : runtime.get(new SubLevelId(job.current.id())).orElse(null);
+            var body = runtime == null ? null : runtime.get(new SubLevelId(current.id())).orElse(null);
             if (body != null) detail += " at " + net.minecraft.core.BlockPos.containing(body.pose().worldOrigin()).toShortString();
         }
         job.retained.put(key, detail);
@@ -235,8 +238,8 @@ public final class LocalStructureRestorationBatch {
         final List<ChunkPos> chunks = new ArrayList<>();
         final Map<String, String> retained = new LinkedHashMap<>();
         final int total;
-        StructureRef current;
-        ServerLevel host;
+        @Nullable StructureRef current;
+        @Nullable ServerLevel host;
         long started;
         int processed, restored, alreadyAbsent, recoveryPending;
         boolean running = true;

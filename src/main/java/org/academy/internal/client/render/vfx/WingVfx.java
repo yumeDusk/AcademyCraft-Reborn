@@ -267,12 +267,13 @@ public final class WingVfx implements Vfx {
     }
 
     public static void enqueueBlackToWhiteTransition(int entityId) {
-        var minecraft = Minecraft.getInstance();
-        var entity = minecraft.level.getEntity(entityId);
+        var level = Minecraft.getInstance().level;
+        if (level == null) return;
+        var entity = level.getEntity(entityId);
         if (entity == null) return;
-        if (animationLevel != minecraft.level) {
+        if (animationLevel != level) {
             clearSweeps();
-            animationLevel = minecraft.level;
+            animationLevel = level;
         }
         BLACK_ATTACKS.remove(entityId);
         BLACK_TO_WHITE_TRANSITIONS.put(entityId, TemporalPresentationClock.sampleEntityTicks(entity));

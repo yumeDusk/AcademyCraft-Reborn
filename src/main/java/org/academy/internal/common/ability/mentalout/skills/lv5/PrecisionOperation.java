@@ -14,6 +14,7 @@ import org.academy.internal.common.ability.program.editor.PrecisionProgramExport
 import org.academy.internal.common.ability.program.migration.PrecisionProgramAliases;
 import org.academy.internal.common.ability.program.migration.PrecisionProgramBookMigrator;
 import org.academy.internal.common.skilldata.SkillData;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Base64;
@@ -25,12 +26,13 @@ import java.util.UUID;
  */
 public final class PrecisionOperation {
     private static final int SLOT_COUNT = AbilityProgramManager.SLOT_COUNT;
+    private static final UUID LEGACY_OWNER = new UUID(0L, 0L);
 
     private PrecisionOperation() {
     }
 
     public static Data normalizeData(Data data) {
-        return normalizeData(new UUID(0L, 0L), data);
+        return normalizeData(LEGACY_OWNER, data);
     }
 
     public static Data normalizeData(UUID ownerId, Data data) {
@@ -83,9 +85,11 @@ public final class PrecisionOperation {
                 || book.slots().size() > SLOT_COUNT) {
             return false;
         }
-        return book.slots().stream().allMatch(slot -> slot.empty()
-                || slot.program().schemaVersion() == AbilityProgram.CURRENT_SCHEMA_VERSION
-                && slot.program().category().equals(AbilityCategories.MENTALOUT.get().getKey()));
+        return book.slots().stream().allMatch(slot -> {
+            var program = slot.program();
+            return program == null || program.schemaVersion() == AbilityProgram.CURRENT_SCHEMA_VERSION
+                    && program.category().equals(AbilityCategories.MENTALOUT.get().getKey());
+        });
     }
 
     public static final class Data extends SkillData {
@@ -105,7 +109,7 @@ public final class PrecisionOperation {
         ));
         @SerializedName("programBook")
         private String encodedBook = "";
-        private transient ProgramBook cachedBook;
+        private transient @Nullable ProgramBook cachedBook;
 
         public long revision() {
             return revision;
@@ -120,7 +124,7 @@ public final class PrecisionOperation {
             return cachedBook;
         }
 
-        public AbilityProgram program(UUID ownerId, int slot) {
+        public @Nullable AbilityProgram program(UUID ownerId, int slot) {
             return programBook(ownerId).slot(Mth.clamp(slot, 0, SLOT_COUNT - 1)).program();
         }
 
@@ -134,8 +138,8 @@ public final class PrecisionOperation {
          * Legacy editor adapter. New runtime code should consume {@link #programBook(UUID)}.
          */
         public PrecisionGraph slot(int slot) {
-            normalizeData(this);
-            var exported = PrecisionProgramExporter.export(cachedBook.slot(Mth.clamp(slot, 0, 3)).program());
+            var book = programBook(LEGACY_OWNER);
+            var exported = PrecisionProgramExporter.export(book.slot(Mth.clamp(slot, 0, 3)).program());
             return exported.valid() ? exported.graph() : PrecisionGraph.EMPTY;
         }
 

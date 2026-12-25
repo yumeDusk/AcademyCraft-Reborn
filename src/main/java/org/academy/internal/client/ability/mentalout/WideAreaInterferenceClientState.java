@@ -433,7 +433,7 @@ public final class WideAreaInterferenceClientState {
         return godFocus;
     }
 
-    public static void setSelectionPreview(AABB box) {
+    public static void setSelectionPreview(@Nullable AABB box) {
         workPreviewBounds = box == null ? null : new Bounds(
                 BlockPos.containing(box.minX, box.minY, box.minZ),
                 BlockPos.containing(box.maxX - 1, box.maxY - 1, box.maxZ - 1));

@@ -51,7 +51,7 @@ public final class AbilityProgramEditorClient {
     private static final Map<String, State> STATES = new HashMap<>();
 
     private static Config config;
-    private static ModularProgramScreen screen;
+    private static @Nullable ModularProgramScreen screen;
     private static @Nullable Session activeSession;
     private static long executionSequence;
     private static boolean networkHandlersInitialized;
@@ -246,10 +246,7 @@ public final class AbilityProgramEditorClient {
                 || book.slots().size() != SLOT_COUNT) {
             return false;
         }
-        return book.packages().values().stream().allMatch(item -> item.program().category().equals(category))
-                && book.slots().stream().allMatch(slot -> slot.empty()
-                || slot.program().schemaVersion() == AbilityProgram.CURRENT_SCHEMA_VERSION
-                && slot.program().category().equals(category));
+        return book.hasCompatiblePrograms(category);
     }
 
     private static boolean emptyBook(ProgramBook book) {
@@ -272,10 +269,7 @@ public final class AbilityProgramEditorClient {
                 if (book.schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
                         && book.slots().size() > 0
                         && book.slots().size() <= SLOT_COUNT
-                        && book.packages().values().stream().allMatch(item -> item.program().category().equals(category))
-                        && book.slots().stream().allMatch(slot -> slot.empty()
-                        || slot.program().schemaVersion() == AbilityProgram.CURRENT_SCHEMA_VERSION
-                        && slot.program().category().equals(category))) {
+                        && book.hasCompatiblePrograms(category)) {
                     var definition = AbilityProgramDefinitions.find(category);
                     if (definition != null) {
                         var lookup = definition.nodeLookup();
@@ -1006,7 +1000,7 @@ public final class AbilityProgramEditorClient {
         private final Map<Integer, Boolean> truncatedTraces = new HashMap<>();
         private final String storageKey;
         private final @Nullable String draftKey;
-        private final AbilityProgram[] drafts = new AbilityProgram[SLOT_COUNT];
+        private final @Nullable AbilityProgram[] drafts = new AbilityProgram[SLOT_COUNT];
         private final long[] graphSinceRevision = new long[SLOT_COUNT];
         private final boolean[] draftMatchesRunGraph = new boolean[SLOT_COUNT];
         private ProgramBook saved;

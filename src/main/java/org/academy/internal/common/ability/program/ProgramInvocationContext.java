@@ -26,7 +26,7 @@ public final class ProgramInvocationContext {
     private final UUID programId;
     private final int slot;
     private final ProgramTriggers.Type trigger;
-    private final CommonProgramNodeCatalog.MovementCondition movement;
+    private final CommonProgramNodeCatalog.@Nullable MovementCondition movement;
     private final long loopIndex;
     private final @Nullable Object damageAttacker;
     private final @Nullable Float damageAmount;
@@ -77,7 +77,7 @@ public final class ProgramInvocationContext {
             UUID programId,
             int slot,
             ProgramTriggers.Type trigger,
-            CommonProgramNodeCatalog.MovementCondition movement,
+            CommonProgramNodeCatalog.@Nullable MovementCondition movement,
             long loopIndex,
             @Nullable Object damageAttacker,
             @Nullable Float damageAmount,
@@ -91,7 +91,7 @@ public final class ProgramInvocationContext {
             UUID programId,
             int slot,
             ProgramTriggers.Type trigger,
-            CommonProgramNodeCatalog.MovementCondition movement,
+            CommonProgramNodeCatalog.@Nullable MovementCondition movement,
             long loopIndex,
             @Nullable Object damageAttacker,
             @Nullable Float damageAmount,

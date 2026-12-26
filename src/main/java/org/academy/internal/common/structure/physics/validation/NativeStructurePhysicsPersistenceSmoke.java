@@ -381,12 +381,16 @@ public final class NativeStructurePhysicsPersistenceSmoke {
     }
 
     private void assertChest() {
-        require(storage(moving).getBlockEntity(CELL) instanceof ChestBlockEntity, "Real chest block entity was not restored");
-        var chest = (ChestBlockEntity) storage(moving).getBlockEntity(CELL);
+        if (!(storage(moving).getBlockEntity(CELL) instanceof ChestBlockEntity chest)) {
+            throw new IllegalStateException("Real chest block entity was not restored");
+        }
         require(chest.getItem(0).is(Items.DIAMOND) && chest.getItem(0).getCount() == 7, "Checkpoint lost or duplicated chest inventory");
         for (int slot = 1; slot < chest.getContainerSize(); slot++) require(chest.getItem(slot).isEmpty(), "Unexpected fixture chest contents");
-        if (oracle != null) require(moving.world().read(CELL).blockEntityData().equals(oracle.getCompoundOrEmpty("moving").getCompoundOrEmpty("chest")),
-                "Complete chest NBT changed across checkpoint/recovery");
+        if (oracle != null) {
+            var data = moving.world().read(CELL).blockEntityData();
+            require(data != null && data.equals(oracle.getCompoundOrEmpty("moving").getCompoundOrEmpty("chest")),
+                    "Complete chest NBT changed across checkpoint/recovery");
+        }
     }
 
     private NativeStructureManifest.Entry entry(StructureHandle handle) {
@@ -409,7 +413,8 @@ public final class NativeStructurePhysicsPersistenceSmoke {
         tag.putString("id", ref.id().toString()); tag.putString("dimension", ref.dimension().toString());
         tag.putString("backend", ref.backend().toString()); tag.putLong("generation", ref.generation());
         tag.putString("runtime", handle.runtimeId().toString()); tag.putInt("slot", entry.slot());
-        tag.put("pose", writePose(handle.pose())); tag.put("motion", writeMotion(entry.physicsAttachment().motion()));
+        tag.put("pose", writePose(handle.pose()));
+        tag.put("motion", writeMotion(entry.requirePhysicsAttachment().motion()));
         if (handle == moving) tag.put("chest", handle.world().read(CELL).blockEntityData());
         return tag;
     }

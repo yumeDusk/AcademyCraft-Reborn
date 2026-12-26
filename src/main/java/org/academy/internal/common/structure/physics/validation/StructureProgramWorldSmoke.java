@@ -230,7 +230,9 @@ public final class StructureProgramWorldSmoke implements AutoCloseable {
 
     private static ProgramGraph.Node node(AbilityProgramDefinition definition, int id,
                                           Identifier type, JsonObject config) {
-        return new ProgramGraph.Node(id, type, definition.nodeLookup().find(type).schemaVersion(), config);
+        var node = definition.nodeLookup().find(type);
+        if (node == null) throw new IllegalStateException("Unregistered structure program node: " + type);
+        return new ProgramGraph.Node(id, type, node.schemaVersion(), config);
     }
 
     private static ProgramGraph.Edge edge(int from, String output, int to, String input) {

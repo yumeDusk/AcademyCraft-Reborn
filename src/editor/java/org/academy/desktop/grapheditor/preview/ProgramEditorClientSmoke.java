@@ -118,7 +118,7 @@ public final class ProgramEditorClientSmoke {
             if (ticks == 260) inspectNode(2);
             if (ticks == 275) capture("text-split-inspector");
             if (ticks == 277) {
-                var current = (ModularProgramScreen) minecraft.gui.screen();
+                var current = editorScreen();
                 var zoom = doubleField(current, "zoom");
                 for (var index = 0; index < 10; index++) {
                     current.mouseScrolled(canvasField(current, "canvasX") + canvasField(current, "canvasW") - 15,
@@ -150,6 +150,7 @@ public final class ProgramEditorClientSmoke {
         var nodes = new ArrayList<ProgramGraph.Node>();
         for (var id : ids) {
             var entry = definition.editorCatalog().entry(id);
+            if (entry == null) throw new IllegalStateException("Missing text program node: " + id);
             nodes.add(new ProgramGraph.Node(nodes.size(), id, entry.type().schemaVersion(), entry.defaultConfiguration()));
         }
         var graph = new ProgramGraph(nodes, List.of(textEdge(0, "flow", 4, "flow"),
@@ -169,9 +170,14 @@ public final class ProgramEditorClientSmoke {
         return new ProgramGraph.Edge(new ProgramGraph.Endpoint(from, output), new ProgramGraph.Endpoint(to, input));
     }
 
+    private static ModularProgramScreen editorScreen() {
+        if (Minecraft.getInstance().gui.screen() instanceof ModularProgramScreen screen) return screen;
+        throw new IllegalStateException("Expected program editor at tick " + ticks);
+    }
+
     private static void inspectNode(int id) {
         try {
-            var screen = Minecraft.getInstance().gui.screen();
+            var screen = editorScreen();
             var select = ModularProgramScreen.class.getDeclaredMethod("selectNode", int.class);
             select.setAccessible(true);
             select.invoke(screen, id);
@@ -185,7 +191,7 @@ public final class ProgramEditorClientSmoke {
 
     private static void requireStarter(boolean expected) {
         try {
-            var screen = Minecraft.getInstance().gui.screen();
+            var screen = editorScreen();
             var method = ModularProgramScreen.class.getDeclaredMethod("showStarter");
             method.setAccessible(true);
             if (!Boolean.valueOf(expected).equals(method.invoke(screen))) {
@@ -197,7 +203,7 @@ public final class ProgramEditorClientSmoke {
     }
 
     private static void clickStarter(int offsetX, int offsetY) {
-        var screen = (ModularProgramScreen) Minecraft.getInstance().gui.screen();
+        var screen = editorScreen();
         var x = canvasField(screen, "canvasX");
         var y = canvasField(screen, "canvasY");
         var width = canvasField(screen, "canvasW");

@@ -436,13 +436,15 @@ public final class NativeStructurePhysicsRegionsSmoke {
     private void assertSaved(StructureHandle handle, UUID id, String key) {
         var saved = oracle.getCompoundOrEmpty(key); var entry = entry(handle, id);
         require(samePose(handle.pose(), readPose(saved.getCompoundOrEmpty("pose"))) && samePose(entry.pose(), handle.pose()), "Pending region advanced its saved pose");
-        require(entry.slot() == saved.getIntOr("slot", -1) && entry.physicsAttachment().regionId().equals(id)
-                        && entry.physicsAttachment().resumeAllowed() && writeMotion(entry.physicsAttachment().motion()).equals(saved.getCompoundOrEmpty("motion")),
+        var attachment = entry.requirePhysicsAttachment();
+        require(entry.slot() == saved.getIntOr("slot", -1) && attachment.regionId().equals(id)
+                        && attachment.resumeAllowed() && writeMotion(attachment.motion()).equals(saved.getCompoundOrEmpty("motion")),
                 "Pending region changed persistent identity, slot, motion or geometry digest");
     }
 
     private void assertSavedMatchesActual(StructureHandle handle, StructurePhysicsRegion region, StructureMotionState actual) {
-        var entry = entry(handle, region.id()); var motion = entry.physicsAttachment().motion();
+        var entry = entry(handle, region.id());
+        var motion = entry.requirePhysicsAttachment().motion();
         require(motion != null && samePose(entry.pose(), actual.pose())
                         && motion.linearVelocity().distanceToSqr(actual.linearVelocity()) < 1.0E-18
                         && motion.angularVelocity().distanceToSqr(actual.angularVelocity()) < 1.0E-18
@@ -483,11 +485,15 @@ public final class NativeStructurePhysicsRegionsSmoke {
     }
 
     private void assertChest() {
-        require(storage(a).getBlockEntity(CELL) instanceof ChestBlockEntity, "Real chest block entity missing");
-        var chest = (ChestBlockEntity) storage(a).getBlockEntity(CELL);
+        if (!(storage(a).getBlockEntity(CELL) instanceof ChestBlockEntity chest)) {
+            throw new IllegalStateException("Real chest block entity missing");
+        }
         require(chest.getItem(0).is(Items.DIAMOND) && chest.getItem(0).getCount() == 7, "Chest inventory was lost or duplicated");
         for (int slot = 1; slot < chest.getContainerSize(); slot++) require(chest.getItem(slot).isEmpty(), "Unexpected fixture chest contents");
-        if (oracle != null) require(a.world().read(CELL).blockEntityData().equals(oracle.getCompoundOrEmpty("a").getCompoundOrEmpty("chest")), "Complete chest NBT changed");
+        if (oracle != null) {
+            var data = a.world().read(CELL).blockEntityData();
+            require(data != null && data.equals(oracle.getCompoundOrEmpty("a").getCompoundOrEmpty("chest")), "Complete chest NBT changed");
+        }
     }
 
     private NativeStructureManifest.Entry entry(StructureHandle handle, UUID id) { return runtime.savedPhysicsEntries(host, id).stream().filter(value -> value.reference().equals(handle.reference())).findFirst().orElseThrow(); }
@@ -496,8 +502,10 @@ public final class NativeStructurePhysicsRegionsSmoke {
         tag.putString("id", ref.id().toString()); tag.putString("dimension", ref.dimension().toString()); tag.putString("backend", ref.backend().toString()); tag.putLong("generation", ref.generation());
         tag.putString("region", id.toString()); tag.putString("runtime", handle.runtimeId().toString()); tag.putInt("slot", entry.slot());
         tag.putString("session", diagnostics(handle == a ? regionA : regionB).sessionId().toString());
-        tag.put("pose", writePose(handle.pose())); tag.put("motion", writeMotion(entry.physicsAttachment().motion()));
-        tag.put("bounds", writeBounds(entry.physicsAttachment().bounds()));
+        var attachment = entry.requirePhysicsAttachment();
+        tag.put("pose", writePose(handle.pose()));
+        tag.put("motion", writeMotion(attachment.motion()));
+        tag.put("bounds", writeBounds(attachment.bounds()));
         if (handle == a) tag.put("chest", handle.world().read(CELL).blockEntityData()); return tag;
     }
 

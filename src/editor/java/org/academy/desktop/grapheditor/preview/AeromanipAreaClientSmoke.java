@@ -117,18 +117,24 @@ public final class AeromanipAreaClientSmoke {
             require(FlowSenseClient.markerCount() >= 96, "All 96 targets, including invisible targets, must be marked");
             require(FlowSenseClient.renderer().drawn() > 0, "Flow marker draw must run");
             capture("flow-through-wall");
-            server(p -> sentStart = FlowSenseRuntime.packetsSent());
+            server(() -> sentStart = FlowSenseRuntime.packetsSent());
         }
-        if (ticks == 120) server(p -> {
+        if (ticks == 120) server(() -> {
             sentEnd = FlowSenseRuntime.packetsSent();
             require(sentEnd - sentStart < 30, "Stationary 96-target packet rate must fall by over 90% from 768/sec");
             TARGETS.getFirst().setPos(70, 205, 170);
         });
         if (ticks == 140) {
             require(FlowSenseClient.markerCount() == 95, "Leaving range removes a marker");
-            server(p -> TARGETS.getFirst().setPos(0, 205, 172));
+            server(() -> TARGETS.getFirst().setPos(0, 205, 172));
         }
-        if (ticks == 170) reload = mc.reloadResourcePacks().thenRun(() -> server(p -> reloadHeartbeatAt = p.level().getGameTime() + 40));
+        if (ticks == 170) {
+            reload = mc.reloadResourcePacks()
+                    .thenRun(() -> server(p -> reloadHeartbeatAt = p.level().getGameTime() + 40))
+                    .whenComplete((_, error) -> {
+                        if (error != null) failure = error;
+                    });
+        }
         if (ticks == 220) {
             var field = FlowSenseClient.class.getDeclaredField("CACHE"); field.setAccessible(true);
             var cache = (org.academy.internal.client.ability.aeromanip.FlowObservationCache) field.get(null);
@@ -233,7 +239,7 @@ public final class AeromanipAreaClientSmoke {
             mob.setPos((i % 24 - 12) * .7, 205 + (i / 24 % 16) * .5 - 4, 170 + i / 384);
             mob.setNoAi(true); mob.setNoGravity(true); mob.setInvulnerable(true); mob.setInvisible(i % 2 == 0);
             mob.setSilent(true); mob.addTag("academy_area_smoke");
-            mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+            SmokeClient.setMaxHealth(mob, 1000);
             mob.setHealth(1000); p.level().addFreshEntity(mob); TARGETS.add(mob);
         }
     }
@@ -314,10 +320,12 @@ public final class AeromanipAreaClientSmoke {
                 .filter(effect -> effect.assetKey().contains("aeromanip_vacuum_sustained") && !effect.isStopped())
                 .findFirst().orElseThrow();
     }
+    private static void server(Runnable task) {
+        SmokeClient.onServer(task, error -> failure = error);
+    }
+
     private static void server(Consumer<ServerPlayer> action) {
-        var mc = Minecraft.getInstance(); var id = mc.player.getUUID();
-        mc.getSingleplayerServer().execute(() -> { try { action.accept(mc.getSingleplayerServer().getPlayerList().getPlayer(id)); }
-            catch (Throwable problem) { failure = problem; } });
+        SmokeClient.onServer(action, error -> failure = error);
     }
     private static void require(boolean value, String message) { if (!value) throw new IllegalStateException(message); }
     private static Path output() { return Path.of(System.getProperty("academy.aeromanipAreaOutput")); }

@@ -173,7 +173,7 @@ public final class InterferenceFieldClientSmoke {
             lifecycleActor=p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.cow.Cow.class,p.getBoundingBox().inflate(100)).getFirst();
             DarkmatterGraphEffects.interference(lifecycleActor,AREA);
         });
-        if(ticks==445) server(p -> lifecycleActor.discard());
+        if(ticks==445) server(() -> lifecycleActor.discard());
         if(ticks==449) require(InterferenceFieldClient.activeCount()==0,"Removing a tracked caster clears its field");
         if(ticks==450) {
             require(InterferenceFieldClient.activeCount()==0,"Pitched range expires");
@@ -194,9 +194,10 @@ public final class InterferenceFieldClientSmoke {
     }
 
     private static void synthetic(int id, DirectionalArea area) {
-        lastSyntheticTick=Minecraft.getInstance().level.getGameTime();
+        var level = SmokeClient.getLevel();
+        lastSyntheticTick = level.getGameTime();
         InterferenceFieldClient.accept(new org.academy.internal.common.network.DarkmatterVisualPacket(
-                Minecraft.getInstance().level.dimension().identifier(),
+                level.dimension().identifier(),
                 org.academy.internal.common.network.DarkmatterVisualPacket.Kind.INTERFERENCE,
                 id,true,area.origin(),1,2,(float)area.radius(),0,false,1,area));
     }
@@ -270,12 +271,12 @@ public final class InterferenceFieldClientSmoke {
         if (!condition) throw new IllegalStateException(message);
         System.out.println("[interference-field-smoke] " + message);
     }
+    private static void server(Runnable task) {
+        SmokeClient.onServer(task, error -> serverFailure = error);
+    }
+
     private static void server(Consumer<ServerPlayer> task) {
-        var mc = Minecraft.getInstance(); var id = mc.player.getUUID();
-        mc.getSingleplayerServer().execute(() -> {
-            try { task.accept(mc.getSingleplayerServer().getPlayerList().getPlayer(id)); }
-            catch (Throwable failure) { serverFailure = failure; }
-        });
+        SmokeClient.onServer(task, error -> serverFailure = error);
     }
     private static void capture(String name) {
         var output = Path.of(System.getProperty("academy.interferenceFieldOutput")).resolve(name + ".png");

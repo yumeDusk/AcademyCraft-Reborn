@@ -41,9 +41,9 @@ public final class PrecisionOperation {
         if (data.cachedBook != null) return data;
         if (data.encodedBook != null && !data.encodedBook.isBlank()) {
             try {
-                var decoded = ProgramBookCodec.decode(Base64.getDecoder().decode(data.encodedBook));
-                if (decoded.valid() && validBook(decoded.book())) {
-                    data.installBook(decoded.book().resize(SLOT_COUNT));
+                var book = ProgramBookCodec.decode(Base64.getDecoder().decode(data.encodedBook)).bookIfValid();
+                if (book != null && validBook(book)) {
+                    data.installBook(book.resize(SLOT_COUNT));
                     return data;
                 }
             } catch (IllegalArgumentException ignored) {

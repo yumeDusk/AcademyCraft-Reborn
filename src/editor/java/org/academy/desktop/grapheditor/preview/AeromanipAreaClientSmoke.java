@@ -8,6 +8,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.Vec3;
@@ -89,7 +90,7 @@ public final class AeromanipAreaClientSmoke {
             server(p -> {
                 owner = p;
                 p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities();
-                p.teleportTo(p.level().getServer().getLevel(net.minecraft.world.level.Level.OVERWORLD),
+                p.teleportTo(Objects.requireNonNull(p.level().getServer().getLevel(Level.OVERWORLD), "Missing fixture overworld"),
                         .5, 205, 160.5, Set.of(), 0, 4, false);
                 var system = AbilitySystemServer.getSystem(p);
                 system.interruptActiveSkills(p);
@@ -217,10 +218,10 @@ public final class AeromanipAreaClientSmoke {
                 Skills.FLOW_SENSE.get().toggle(p);
             });
         }
-        if (ticks == 940) server(p -> p.teleportTo(p.level().getServer().getLevel(net.minecraft.world.level.Level.NETHER),
+        if (ticks == 940) server(p -> p.teleportTo(Objects.requireNonNull(p.level().getServer().getLevel(Level.NETHER), "Missing fixture nether"),
                 .5, 205, 160.5, Set.of(), 0, 4, false));
         if (ticks == 980) {
-            require(mc.level.dimension().equals(net.minecraft.world.level.Level.NETHER) && FlowSenseClient.markerCount() == 0,
+            require(mc.level.dimension().equals(Level.NETHER) && FlowSenseClient.markerCount() == 0,
                     "Changing dimension clears old observations");
             require(matrixDone, "Query matrix must finish");
             REPORT.append("Actual skill checks: 96 markers, invisible + wall, movement removal, reload, disable, vacuum damage/lease/visual, bubble owner/pet/exit/stop: PASS\n");

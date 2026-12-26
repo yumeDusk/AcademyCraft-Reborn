@@ -85,7 +85,7 @@ public final class LinearAttackExecutor {
             LinearSegment segment,
             LinearAttackPayload payload,
             boolean reflected,
-            LivingEntity reflector,
+            @Nullable LivingEntity reflector,
             @Nullable Entity excludedEntity,
             @Nullable Set<Entity> excludedFoldHits
     ) {
@@ -114,7 +114,7 @@ public final class LinearAttackExecutor {
         var segmentHits = new HashSet<Entity>();
         var source = reflected
                 ? ReflectedSkillDamageSource.from(
-                payload.outgoingDamageSource(), reflector, payload.skill(), payload.subject())
+                payload.outgoingDamageSource(), Objects.requireNonNull(reflector), payload.skill(), payload.subject())
                 : payload.outgoingDamageSource();
         for (var target : candidates) {
             if (!segmentHits.add(target)) continue;

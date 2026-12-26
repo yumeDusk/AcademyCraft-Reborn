@@ -119,7 +119,7 @@ public final class HighSpeedJetNozzle extends Entity {
     }
 
     public void attachToStructure(
-            UUID ownerUuid,
+            @Nullable UUID ownerUuid,
             StructureRef support,
             BlockPos supportOffset,
             Direction face
@@ -199,11 +199,11 @@ public final class HighSpeedJetNozzle extends Entity {
     }
 
     /** A trusted split may change the support identity, without renewing activation or ownership. */
-    public boolean rebindFragment(StructureMount expected, UUID expectedOwner, StructureRef child) {
+    public boolean rebindFragment(StructureMount expected, @Nullable UUID expectedOwner, StructureRef child) {
         return rebindFragment(expected, expectedOwner, child, expected.offset(), expected.face());
     }
 
-    public boolean rebindFragment(StructureMount expected, UUID expectedOwner, StructureRef child,
+    public boolean rebindFragment(StructureMount expected, @Nullable UUID expectedOwner, StructureRef child,
                                   BlockPos childOffset, Direction childFace) {
         if (isRemoved() || !(level() instanceof ServerLevel host)
                 || childOffset == null || childFace == null

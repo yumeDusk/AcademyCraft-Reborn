@@ -72,7 +72,7 @@ public final class AbilityProgramTriggerRuntime {
         }
     }
 
-    static Identifier currentTriggerSkill(UUID player) {
+    static @Nullable Identifier currentTriggerSkill(UUID player) {
         return TRIGGER_SKILLS.get(player);
     }
 

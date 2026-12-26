@@ -65,6 +65,7 @@ public final class ProgramFactorSpatialNodes {
                             return value(new ProgramFactor.Entity(redirected.getUUID()));
                         }
                         var subject = inputs.first("entity").isPresent() ? entity(context, inputs, "entity") : caster(context);
+                        if (subject == null) return value(ProgramFactor.Empty.INSTANCE);
                         var eye = resolver.positionOf(subject, ProgramEntityPositionAnchor.EYES);
                         var direction = resolver.lookDirectionOf(subject);
                         return eye.isEmpty() || direction.isEmpty() ? value(ProgramFactor.Empty.INSTANCE)

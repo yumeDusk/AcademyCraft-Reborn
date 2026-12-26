@@ -359,8 +359,11 @@ public final class NativeStructureMultiplayerClientSmoke {
                 player.onGround(), player.horizontalCollision));
     }
     private static void click(Minecraft mc, ChestMenu menu, int slot, int button, ContainerInput input) {
-        require(mc.gameMode != null, "Missing real client game mode");
-        mc.gameMode.handleContainerInput(menu.containerId, slot, button, input, mc.player);
+        var gameMode = mc.gameMode;
+        var player = mc.player;
+        if (gameMode == null) throw new IllegalStateException("Missing real client game mode");
+        if (player == null) throw new IllegalStateException("Missing player for container input");
+        gameMode.handleContainerInput(menu.containerId, slot, button, input, player);
     }
     private static void releaseMining(Minecraft mc) {
         mc.options.keyAttack.setDown(false);

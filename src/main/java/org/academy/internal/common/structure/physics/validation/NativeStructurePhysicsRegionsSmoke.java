@@ -32,6 +32,7 @@ import org.academy.internal.common.structure.physics.NativeStructurePhysicsAttac
 import org.academy.internal.common.structure.physics.NativeStructurePhysicsGeometry;
 import org.academy.internal.common.structure.space.NativeStructureManifest;
 import org.joml.Quaterniond;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -41,6 +42,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 /** Explicit two-JVM fixture for independent regions in the same real host world. */
@@ -506,7 +508,11 @@ public final class NativeStructurePhysicsRegionsSmoke {
         tag.put("pose", writePose(handle.pose()));
         tag.put("motion", writeMotion(attachment.motion()));
         tag.put("bounds", writeBounds(attachment.bounds()));
-        if (handle == a) tag.put("chest", handle.world().read(CELL).blockEntityData()); return tag;
+        if (handle == a) {
+            var chest = Objects.requireNonNull(handle.world().read(CELL).blockEntityData(), "Missing chest data at checkpoint");
+            tag.put("chest", chest);
+        }
+        return tag;
     }
 
     private void next(Phase next) { phase = next; age = 0; AcademyCraft.LOGGER.info("NATIVE_STRUCTURE_PHYSICS_REGIONS_PHASE stage={} phase={} ticks={}", STAGE, phase, ticks); }
@@ -631,7 +637,7 @@ public final class NativeStructurePhysicsRegionsSmoke {
     private static void put(StructureHandle handle, BlockPos pos, StructureBlockData data) { require(handle.world().compareAndSet(pos, handle.world().read(pos), data) == StructureWriteResult.APPLIED, "Fixture block write failed"); }
     private static void expectRejected(Runnable action, String message) { boolean rejected = false; try { action.run(); } catch (IllegalStateException | IllegalArgumentException expected) { rejected = true; } require(rejected, message); }
     private static void expectStateRejected(Runnable action, String message) { boolean rejected = false; try { action.run(); } catch (IllegalStateException expected) { rejected = true; } require(rejected, message); }
-    private static CompoundTag writeMotion(NativeStructurePhysicsAttachment.Motion motion) { require(motion != null, "No coherent saved motion"); var tag = new CompoundTag(); tag.put("linear", writeVector(motion.linearVelocity())); tag.put("angular", writeVector(motion.angularVelocity())); tag.put("com", writeVector(motion.localCenterOfMass())); tag.putBoolean("sleeping", motion.sleeping()); tag.putString("digest", motion.geometryDigest()); return tag; }
+    private static CompoundTag writeMotion(NativeStructurePhysicsAttachment.@Nullable Motion motion) { if (motion == null) throw new IllegalStateException("No coherent saved motion"); var tag = new CompoundTag(); tag.put("linear", writeVector(motion.linearVelocity())); tag.put("angular", writeVector(motion.angularVelocity())); tag.put("com", writeVector(motion.localCenterOfMass())); tag.putBoolean("sleeping", motion.sleeping()); tag.putString("digest", motion.geometryDigest()); return tag; }
     private static CompoundTag writeVector(Vec3 value) { var tag = new CompoundTag(); tag.putDouble("x", value.x); tag.putDouble("y", value.y); tag.putDouble("z", value.z); return tag; }
     private static Vec3 readVector(CompoundTag tag) { return new Vec3(tag.getDoubleOr("x", Double.NaN), tag.getDoubleOr("y", Double.NaN), tag.getDoubleOr("z", Double.NaN)); }
     private static CompoundTag writeBounds(AABB bounds) { var tag = writeVector(bounds.getMinPosition()); tag.put("max", writeVector(bounds.getMaxPosition())); return tag; }

@@ -262,7 +262,8 @@ public final class AbilityProgramManager {
                     compiled = definition.compile(program, capabilities);
                 }
                 var executionSlot = slot;
-                if (!compiled.valid()) { ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.COMPILE_INVALID); continue; }
+                var executable = compiled.programIfValid();
+                if (executable == null) { ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.COMPILE_INVALID); continue; }
                 var loopKey = new LoopExecutionKey(player.getUUID(), category, slot, program.id());
                 if (trigger == ProgramTriggers.Type.LOOP
                         && gameTime < FAILED_LOOP_RETRY_AT.getOrDefault(loopKey, Long.MIN_VALUE)) {
@@ -284,7 +285,7 @@ public final class AbilityProgramManager {
                 ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.ADMISSION_ATTEMPT);
                 try (var ignored = ProgramAutomaticMetrics.stage(ProgramAutomaticMetrics.Stage.EXECUTE)) {
                     outcome = OutputControl.callWithoutOutputAdjustment(() -> adapter.execute(
-                            compiled.program(), player, ProgramTriggers.costMultiplier(program),
+                            executable, player, ProgramTriggers.costMultiplier(program),
                             executionSlot, invocation));
                 }
                 ProgramAutomaticMetrics.count(!outcome.successful()
@@ -614,12 +615,12 @@ public final class AbilityProgramManager {
             }
             if (!consumeAutomaticRunBudget(owner.getUUID(), level.getGameTime())) return;
             var capabilities = learnedCapabilities(data);
-            var compiled = AbilityProgramDefinitions.require(category).compile(behavior.program(), capabilities);
-            if (!compiled.valid()) return;
+            var compiled = AbilityProgramDefinitions.require(category).compile(behavior.program(), capabilities).programIfValid();
+            if (compiled == null) return;
             var invocation = new ProgramInvocationContext(key, 0, null, null, 0, null, null, null);
             invocation.bindPackages(category, library, capabilities);
             invocation.bindBlockEvent(event, arguments);
-            OutputControl.callWithoutOutputAdjustment(() -> executeDarkmatter(compiled.program(), owner, 1, 0, invocation));
+            OutputControl.callWithoutOutputAdjustment(() -> executeDarkmatter(compiled, owner, 1, 0, invocation));
         } finally {
             ACTIVE_BLOCK_EVENTS.remove(owner.getUUID());
         }
@@ -1357,7 +1358,8 @@ public final class AbilityProgramManager {
             }
             var compiled = AbilityProgramDefinitions.require(category).compile(
                     program, learnedCapabilities(playerData));
-            if (!compiled.valid()) {
+            var executable = compiled.programIfValid();
+            if (executable == null) {
                 var diagnostic = compiled.diagnostics().getFirst();
                 result(player, packet.category, packet.slot, FeedbackType.ERROR,
                         current.revision(), ResultCode.INVALID_PROGRAM,
@@ -1391,7 +1393,7 @@ public final class AbilityProgramManager {
                 sync(player, category, changed);
                 return;
             }
-            if (!ProgramTriggers.acceptsManualExecution(compiled.program())) return;
+            if (!ProgramTriggers.acceptsManualExecution(executable)) return;
             if (ServerProgramScheduler.contains(
                     player.level().getServer(),
                     new ServerProgramScheduler.SessionKey(
@@ -1416,7 +1418,7 @@ public final class AbilityProgramManager {
             ProgramRunObservations.begin(player, category, packet.slot, program.id(), current.revision(), invocation);
             var outcome = OutputControl.callWithoutOutputAdjustment(
                     () -> adapter.execute(
-                            compiled.program(),
+                            executable,
                             player,
                             1.0f,
                             packet.slot,

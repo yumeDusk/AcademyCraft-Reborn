@@ -1269,8 +1269,9 @@ public final class MentaloutGameTests {
                 helper.runAtTickTime(10L, () -> {
                     helper.assertTrue(zombie.getTarget() == null,
                             "Path control retained the vanilla villager target");
-                    var attackTarget = zombie.getBrain().getMemoryInternal(MemoryModuleType.ATTACK_TARGET);
-                    helper.assertTrue(attackTarget == null || attackTarget.isEmpty(),
+                    var attackTarget = Objects.requireNonNullElse(
+                            zombie.getBrain().getMemoryInternal(MemoryModuleType.ATTACK_TARGET), Optional.empty());
+                    helper.assertTrue(attackTarget.isEmpty(),
                             "Path control retained a vanilla ATTACK_TARGET memory");
                 });
                 helper.runAtTickTime(150L, () -> {
@@ -1394,8 +1395,8 @@ public final class MentaloutGameTests {
                             + ", path=" + path + ", canReach="
                             + (path == null ? null : path.canReach()));
                     helper.assertValueEqual(
-                            handle.failureReason().orElse(null),
-                            ControlFailureReason.UNREACHABLE_DESTINATION,
+                            handle.failureReason(),
+                            Optional.of(ControlFailureReason.UNREACHABLE_DESTINATION),
                             "Unreachable path failure reason"
                     );
                     finish(helper, controller, handle);

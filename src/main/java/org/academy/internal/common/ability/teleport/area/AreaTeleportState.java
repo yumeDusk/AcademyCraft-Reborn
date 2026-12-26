@@ -39,7 +39,7 @@ public final class AreaTeleportState {
 
     public static @Nullable Region complete(UUID player, ResourceKey<Level> dimension, BlockPos second, int maxAxis) {
         var state = STATES.get(player);
-        if (state == null || state.pending == null || !state.dimension.equals(dimension)) return null;
+        if (state == null || state.pending == null || state.dimension == null || !state.dimension.equals(dimension)) return null;
         state.selected = clamp(dimension, state.pending, second, Math.clamp(maxAxis, 1, MAX_REGION_SIZE));
         state.pending = null;
         return state.selected;
@@ -187,7 +187,7 @@ public final class AreaTeleportState {
     }
 
     private static final class State {
-        private ResourceKey<Level> dimension;
+        private @Nullable ResourceKey<Level> dimension;
         private @Nullable BlockPos pending;
         private @Nullable Region selected;
         private @Nullable ResourceKey<Level> destinationDimension;

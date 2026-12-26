@@ -35,6 +35,7 @@ import org.academy.internal.common.structure.physics.NativeStructurePhysics;
 import org.academy.internal.common.structure.physics.NativeStructurePhysicsAttachment;
 import org.academy.internal.common.structure.space.NativeStructureManifest;
 import org.joml.Quaterniond;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -44,6 +45,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 /** Three real JVMs, one disposable world: checkpoint, unavailable engine, explicit recovery. */
@@ -415,7 +417,10 @@ public final class NativeStructurePhysicsPersistenceSmoke {
         tag.putString("runtime", handle.runtimeId().toString()); tag.putInt("slot", entry.slot());
         tag.put("pose", writePose(handle.pose()));
         tag.put("motion", writeMotion(entry.requirePhysicsAttachment().motion()));
-        if (handle == moving) tag.put("chest", handle.world().read(CELL).blockEntityData());
+        if (handle == moving) {
+            var chest = Objects.requireNonNull(handle.world().read(CELL).blockEntityData(), "Missing chest data at checkpoint");
+            tag.put("chest", chest);
+        }
         return tag;
     }
 
@@ -591,8 +596,8 @@ public final class NativeStructurePhysicsPersistenceSmoke {
         try { action.run(); } catch (IllegalStateException expected) { rejected = true; }
         require(rejected, message);
     }
-    private static CompoundTag writeMotion(NativeStructurePhysicsAttachment.Motion motion) {
-        require(motion != null, "Checkpoint has no coherent saved motion");
+    private static CompoundTag writeMotion(NativeStructurePhysicsAttachment.@Nullable Motion motion) {
+        if (motion == null) throw new IllegalStateException("Checkpoint has no coherent saved motion");
         var tag = new CompoundTag(); tag.put("linear", writeVector(motion.linearVelocity())); tag.put("angular", writeVector(motion.angularVelocity()));
         tag.put("com", writeVector(motion.localCenterOfMass())); tag.putBoolean("sleeping", motion.sleeping()); tag.putString("digest", motion.geometryDigest()); return tag;
     }

@@ -433,7 +433,7 @@ public final class PlayerControlSessionManager {
         }
         var controlling = BY_CONTROLLER.get(player.getUUID());
         if (controlling != null && controlling.state != State.CLOSED) {
-            correct(player, controlling.controllerAnchor, packet.getYRot(player.getYRot()),
+            correct(player, Objects.requireNonNull(controlling.controllerAnchor), packet.getYRot(player.getYRot()),
                     packet.getXRot(player.getXRot()));
             return true;
         }
@@ -1068,7 +1068,7 @@ public final class PlayerControlSessionManager {
         }
     }
 
-    private static Session findSession(ServerPlayer player) {
+    private static @Nullable Session findSession(ServerPlayer player) {
         var session = BY_CONTROLLER.get(player.getUUID());
         return session != null ? session : BY_SUBJECT.get(player.getUUID());
     }
@@ -1090,11 +1090,11 @@ public final class PlayerControlSessionManager {
         return next;
     }
 
-    private static boolean matches(Session session, UUID id, long revision) {
+    private static boolean matches(@Nullable Session session, UUID id, long revision) {
         return session != null && session.id.equals(id) && session.revision == revision;
     }
 
-    private static boolean matches(MobSession session, UUID id, long revision) {
+    private static boolean matches(@Nullable MobSession session, UUID id, long revision) {
         return session != null && session.id.equals(id) && session.revision == revision;
     }
 
@@ -1991,7 +1991,7 @@ public final class PlayerControlSessionManager {
         private final ServerPlayer subject;
         private final @Nullable ControlHandle handle;
         private final long readyDeadline;
-        private final Anchor controllerAnchor;
+        private final @Nullable Anchor controllerAnchor;
         private final ArrayDeque<AuthorizedFrame> authorizedFrames = new ArrayDeque<>();
         private final ArrayDeque<AcknowledgedFrame> acknowledgedFrames = new ArrayDeque<>();
         private State state = State.HANDSHAKE;
@@ -2027,7 +2027,7 @@ public final class PlayerControlSessionManager {
                 @Nullable ControlHandle handle,
                 long readyDeadline,
                 long now,
-                Anchor controllerAnchor,
+                @Nullable Anchor controllerAnchor,
                 Vec3 lastGoodPosition
         ) {
             this.id = id;

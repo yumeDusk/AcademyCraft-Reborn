@@ -88,8 +88,8 @@ public final class SkillVfxClient {
             replica = new Replica(mirror, packet.state, now);
             ACTIVE.put(packet.id, replica);
             replica.apply(now);
-            if (mirror instanceof HighSpeedElectronBeam) VfxManager.INSTANCE.spawn(replica.beamVfx);
-            else PlasmaVfxClient.spawnCharge((Plasma) mirror);
+            if (replica.beamVfx != null) VfxManager.INSTANCE.spawn(replica.beamVfx);
+            else if (mirror instanceof Plasma plasma) PlasmaVfxClient.spawnCharge(plasma);
         } else {
             boolean firstFire = packet.state instanceof SkillVfxState.Beam b && b.fired()
                     && replica.state instanceof SkillVfxState.Beam old && !old.fired();

@@ -4,6 +4,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameType;
 import net.neoforged.api.distmarker.Dist;
@@ -33,7 +34,7 @@ public final class ElectromasterReworkClientSmoke {
     private static volatile boolean ready;
     private static int total, ticks;
     private static volatile LivingEntity target;
-    private static volatile net.minecraft.world.entity.Entity magnetTarget;
+    private static volatile Entity magnetTarget;
     private static volatile float before;
     private static double holdDistanceBefore;
     private static double pushedDistance;
@@ -195,10 +196,11 @@ public final class ElectromasterReworkClientSmoke {
         }
     }
 
-    private static net.minecraft.world.entity.Entity clientTarget() {
-        var entity = Minecraft.getInstance().level == null || magnetTarget == null ? null
-                : Minecraft.getInstance().level.getEntity(magnetTarget.getId());
-        require(entity != null, "Controlled target is present on the client");
+    private static Entity clientTarget() {
+        var level = Minecraft.getInstance().level;
+        var target = magnetTarget;
+        var entity = level == null || target == null ? null : level.getEntity(target.getId());
+        if (entity == null) throw new IllegalStateException("Controlled target is present on the client");
         return entity;
     }
 

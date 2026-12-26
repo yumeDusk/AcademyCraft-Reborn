@@ -47,7 +47,7 @@ public final class ChunkMapClientState {
         private int total;
 
         /** Tile of {@code texelCount} ARGB values for a chunk, or null when it has not arrived. */
-        public synchronized int[] tile(int chunkX, int chunkZ) {
+        public synchronized int @Nullable [] tile(int chunkX, int chunkZ) {
             return tiles.get(ChunkPos.pack(chunkX, chunkZ));
         }
 

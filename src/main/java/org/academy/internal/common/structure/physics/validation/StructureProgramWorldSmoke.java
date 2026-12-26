@@ -95,8 +95,9 @@ public final class StructureProgramWorldSmoke implements AutoCloseable {
             default -> throw new IllegalArgumentException(category);
         };
         var compiled = definition.compile(graph, Set.of(Identifier.fromNamespaceAndPath("academy", skill)));
-        require(compiled.valid(), "Graph compilation: " + compiled.diagnostics());
-        vm = new ProgramVm.Session(compiled.program());
+        var executable = compiled.programIfValid();
+        if (executable == null) throw new IllegalStateException("Graph compilation: " + compiled.diagnostics());
+        vm = new ProgramVm.Session(executable);
         executors = definition.executors();
         Object runtime = switch (category) {
             case "accelerator" -> new ServerAcceleratorProgramRuntime(player);
@@ -107,7 +108,7 @@ public final class StructureProgramWorldSmoke implements AutoCloseable {
         var available = ability.getPlayerAvailableCP(player.getUUID());
         ability.setPlayerAvailableCP(player.getUUID(), 0);
         var deniedFrame = new ProgramExecutionFrame(ProgramActionTransaction.sequential(), runtime);
-        var denied = new ProgramVm.Session(compiled.program()).run(host.getGameTime(), 1024, executors, deniedFrame);
+        var denied = new ProgramVm.Session(executable).run(host.getGameTime(), 1024, executors, deniedFrame);
         require(denied.status() == ProgramVmResult.Status.FAILED && denied.nodeId() == 2,
                 "Unpaid extraction reached downstream actions: " + denied);
         require(host.getBlockState(seed).is(Blocks.IRON_BLOCK), "Unpaid extraction mutated source blocks");

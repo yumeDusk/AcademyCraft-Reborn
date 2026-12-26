@@ -27,7 +27,7 @@ public interface LivingEntityDamageInvoker {
     void academy$playSecondaryHurtSound(DamageSource source);
 
     @Invoker("getDeathSound")
-    SoundEvent academy$getDeathSound();
+    @Nullable SoundEvent academy$getDeathSound();
 
     @Invoker("getSoundVolume")
     float academy$getSoundVolume();

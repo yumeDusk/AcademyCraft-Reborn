@@ -1241,8 +1241,9 @@ public final class WideAreaInterferenceScreen extends UiScreen {
             if (dragMode == DragMode.SELECT) return true;
             var face = editableWorkBox() ? hoveredFace(mouseX, mouseY) : null;
             var step = (int) Math.signum(scrollY) * (controlDown() ? 4 : 1);
-            if (face != null || dragMode == DragMode.RESIZE) {
-                resizeWorkBox(resizeFace != null ? resizeFace : face, step);
+            var activeFace = resizeFace != null ? resizeFace : face;
+            if (activeFace != null && (face != null || dragMode == DragMode.RESIZE)) {
+                resizeWorkBox(activeFace, step);
             } else if (dragMode == DragMode.REGION || dragMode == DragMode.HIDE) {
                 if (altDown() && dragMode != DragMode.HIDE || shiftDown()) {
                     regionVerticalOffset += step;
@@ -1396,9 +1397,11 @@ public final class WideAreaInterferenceScreen extends UiScreen {
 
     private void completeRegionCommand() {
         var level = minecraft.level;
-        if (level == null || armedAction == null || regionFirst == null || regionLast == null) return;
+        if (level == null || armedAction == null) return;
+        var bounds = selectionBounds();
+        if (bounds == null) return;
         try {
-            var region = WorkSelection.region(level.dimension().identifier(), selectionBounds());
+            var region = WorkSelection.region(level.dimension().identifier(), bounds);
             if (armedAction == WideAreaInterference.Action.WORK) {
                 workFirst = region.minimum();
                 workLast = region.maximum();
@@ -1423,6 +1426,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     }
 
     private @Nullable ScreenPoint handlePosition(Direction face, int extra) {
+        if (workFirst == null || workLast == null) return null;
         var center = Vec3.atCenterOf(workFirst).add(Vec3.atCenterOf(workLast)).scale(0.5);
         var corner = face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? workLast : workFirst;
         var axis = face.getAxis();
@@ -1462,6 +1466,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     }
 
     private void dragFace(double dx, double dy) {
+        if (resizeFace == null) return;
         var start = handlePosition(resizeFace, 0);
         var end = handlePosition(resizeFace, 1);
         if (start == null || end == null) return;
@@ -1476,7 +1481,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
 
     private void resizeWorkBox(Direction face, int step) {
         var level = minecraft.level;
-        if (level == null) return;
+        if (level == null || workFirst == null || workLast == null) return;
         var next = new RtsWorkBox(workFirst, workLast).resize(face, step, level.getMinY(), level.getMaxY());
         workFirst = next.first();
         workLast = next.last();
@@ -1593,7 +1598,8 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     }
 
     private @Nullable BlockHitResult raycastBlockHit(double mouseX, double mouseY) {
-        if (minecraft.level == null) return null;
+        var player = minecraft.player;
+        if (minecraft.level == null || player == null) return null;
         var camera = minecraft.gameRenderer.mainCamera();
         var origin = camera.position();
         var direction = rayDirection(mouseX, mouseY);
@@ -1602,7 +1608,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
                 origin.add(direction.scale(WideAreaInterferenceClientState.pickDistance())),
                 ClipContext.Block.OUTLINE,
                 ClipContext.Fluid.NONE,
-                minecraft.player) {
+                player) {
             @Override
             public VoxelShape getBlockShape(BlockState state, BlockGetter level, BlockPos pos) {
                 return WideAreaInterferenceClientState.isBlockHidden(pos)

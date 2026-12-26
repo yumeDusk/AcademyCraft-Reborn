@@ -43,8 +43,17 @@ class NativeStructurePhysicsRegionsTest {
         assertEquals(List.of(expectedSecond, expectedFirst),
                 NativeStructurePhysics.describeSaved(List.of(other, inactiveFailed, active)));
         assertThrows(UnsupportedOperationException.class, descriptions::clear);
-        assertTrue(active.physicsAttachment().resumeAllowed());
+        assertTrue(active.requirePhysicsAttachment().resumeAllowed());
         assertFalse(inactiveFailed.active());
+    }
+
+    @Test
+    void detachedEntriesRemainValidButCannotStandInForSavedMembers() {
+        var attached = entry(1, FIRST, FIRST_BOUNDS, true, true);
+        var detached = attached.withPhysicsAttachment(null);
+        assertNull(detached.physicsAttachment());
+        assertThrows(NullPointerException.class, () -> NativeStructurePhysics.describeSaved(List.of(attached, detached)));
+        assertSame(attached.physicsAttachment(), attached.requirePhysicsAttachment());
     }
 
     @Test

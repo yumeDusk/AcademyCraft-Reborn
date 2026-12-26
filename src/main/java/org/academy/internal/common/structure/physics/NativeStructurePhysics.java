@@ -67,7 +67,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
         var region = createRegion(host, id, saved.bounds());
         for (var entry : runtime.savedPhysicsEntries(host, id)) if (entry.active()) {
             region.members.put(entry.reference(), new Member(entry.reference(),
-                    runtime.resolve(entry.reference()).orElse(null), entry.physicsAttachment().motion()));
+                    runtime.resolve(entry.reference()).orElse(null), entry.requirePhysicsAttachment().motion()));
         }
         region.status = StructurePhysicsRegion.Status.PAUSED;
         region.diagnostic = "awaiting_saved_geometry";
@@ -89,7 +89,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
         var expected = runtime.savedPhysicsEntries(host, id);
         if (expected.isEmpty()) return new Recovery(RecoveryStatus.REJECTED, null, "unknown_saved_region");
         var old = regions.get(id);
-        if (expected.stream().allMatch(entry -> entry.physicsAttachment().resumeAllowed())) {
+        if (expected.stream().allMatch(entry -> entry.requirePhysicsAttachment().resumeAllowed())) {
             return old != null && old.status == StructurePhysicsRegion.Status.READY
                     ? new Recovery(RecoveryStatus.RECOVERED, old, "already_recovered")
                     : new Recovery(RecoveryStatus.REJECTED, null, "region_does_not_require_recovery");
@@ -135,7 +135,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
             var limits = new AABB(host.getWorldBorder().getMinX(), host.getMinY(), host.getWorldBorder().getMinZ(),
                     host.getWorldBorder().getMaxX(), host.getMaxY(), host.getWorldBorder().getMaxZ());
             var bounds = NativeStructureRecoveryBounds.plan(id, host.dimension().identifier(),
-                    expected.getFirst().physicsAttachment().bounds(), occupied, reservations(), limits);
+                    expected.getFirst().requirePhysicsAttachment().bounds(), occupied, reservations(), limits);
             if (library == null) library = NativePhysicsLibrary.openConfigured();
             candidate = new Region(host, id, bounds);
             candidate.busy = true;
@@ -237,7 +237,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
         var descriptions = new LinkedHashMap<UUID, StructurePhysicsRegionInfo>();
         var layout = new ArrayList<NativeStructurePhysicsRegionLayout.Region>();
         for (var entry : entries) {
-            var attachment = Objects.requireNonNull(entry.physicsAttachment());
+            var attachment = entry.requirePhysicsAttachment();
             layout.add(new NativeStructurePhysicsRegionLayout.Region(attachment.regionId(),
                     entry.reference().dimension(), attachment.bounds()));
             var previous = descriptions.get(attachment.regionId());
@@ -252,7 +252,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
     private List<NativeStructurePhysicsRegionLayout.Region> reservations() {
         var reservations = new ArrayList<NativeStructurePhysicsRegionLayout.Region>();
         for (var entry : runtime.savedPhysicsEntries()) {
-            var attachment = Objects.requireNonNull(entry.physicsAttachment());
+            var attachment = entry.requirePhysicsAttachment();
             reservations.add(new NativeStructurePhysicsRegionLayout.Region(attachment.regionId(),
                     entry.reference().dimension(), attachment.bounds()));
         }
@@ -779,7 +779,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
                 member.invalidated = false;
                 if (parked) {
                     member.restoring = true;
-                    member.restoreMotion = entry.physicsAttachment().motion();
+                    member.restoreMotion = entry.requirePhysicsAttachment().motion();
                 }
             }
             try { disposeWorld(); }
@@ -795,15 +795,16 @@ public final class NativeStructurePhysics implements AutoCloseable {
             // Only an explicit structure load makes an inactive checkpoint eligible to join.
             // A member unloaded from this live cohort parks the whole cohort until it is loaded again.
             for (var entry : runtime.savedPhysicsEntries(host, id)) {
-                if (!entry.physicsAttachment().bounds().equals(bounds)) {
+                var attachment = entry.requirePhysicsAttachment();
+                if (!attachment.bounds().equals(bounds)) {
                     pause("saved_region_bounds_changed"); return;
                 }
-                if (!entry.physicsAttachment().resumeAllowed()) {
+                if (!attachment.resumeAllowed()) {
                     pause("saved_region_requires_reassembly"); return;
                 }
                 if (entry.active() && !members.containsKey(entry.reference())) {
                     members.put(entry.reference(), new Member(entry.reference(),
-                            runtime.resolve(entry.reference()).orElse(null), entry.physicsAttachment().motion()));
+                            runtime.resolve(entry.reference()).orElse(null), attachment.motion()));
                     rebuildRequired = true;
                 }
             }

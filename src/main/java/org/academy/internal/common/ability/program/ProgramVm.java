@@ -40,11 +40,13 @@ public final class ProgramVm {
     }
 
     public static final class Session {
+        private record PackageCall(Session child, ProgramVmContext.PackageFrame frame) {}
+
         private final CompiledProgram program;
         private final Map<CompiledProgram.OutputKey, ProgramValue<?>> latchedOutputs = new HashMap<>();
         private final Map<String, Object> executorState = new HashMap<>();
         private final ArrayDeque<ProgramGraph.Endpoint> returnNodes = new ArrayDeque<>();
-        private final Map<Integer, Session> packageCalls = new HashMap<>();
+        private final Map<Integer, PackageCall> packageCalls = new HashMap<>();
         private final List<String> packagePath;
         private final ProgramVmContext.@Nullable PackageFrame packageFrame;
         private final Map<String, ProgramValue<?>> variables;
@@ -299,8 +301,8 @@ public final class ProgramVm {
         private ProgramNodeStep invokePackage(int nodeId, ProgramPackageNodes.Call call, ProgramInputView inputs,
                 boolean pure, ProgramInvocationContext.PackageLibrary library, long gameTime, Fuel budget,
                 ProgramExecutorLookup executors, @Nullable Object attachment) {
-            var child = packageCalls.get(nodeId);
-            if (child == null) {
+            var active = packageCalls.get(nodeId);
+            if (active == null) {
                 var name = inputs.first("package_name").map(value -> (String) value.value()).orElse(call.name());
                 var target = library.entries().get(name);
                 if (target == null || !target.program().category().equals(library.category())) {
@@ -327,16 +329,17 @@ public final class ProgramVm {
                 }
                 var path = new ArrayList<>(packagePath);
                 path.add(name);
-                child = new Session(compiled, variables, List.copyOf(path),
-                        new ProgramVmContext.PackageFrame(bound, required, pure ? "flow" : currentFlowInput,
-                                exit -> pure || program.flowEndpoint(nodeId, exit) != null));
-                packageCalls.put(nodeId, child);
+                var frame = new ProgramVmContext.PackageFrame(bound, required, pure ? "flow" : currentFlowInput,
+                        exit -> pure || program.flowEndpoint(nodeId, exit) != null);
+                active = new PackageCall(new Session(compiled, variables, List.copyOf(path), frame), frame);
+                packageCalls.put(nodeId, active);
             }
+            var child = active.child;
             var result = child.resumeExportedBody();
             if (result == null) result = child.runSlice(gameTime, budget, executors, attachment);
             if (result == null) {
-                return ProgramNodeStep.call(Objects.requireNonNull(child.packageFrame.outlet),
-                        Objects.requireNonNull(child.packageFrame.outputs));
+                return ProgramNodeStep.call(Objects.requireNonNull(active.frame.outlet),
+                        Objects.requireNonNull(active.frame.outputs));
             }
             switch (result.status()) {
                 case FUEL_EXHAUSTED -> throw new FuelExhausted();
@@ -362,13 +365,13 @@ public final class ProgramVm {
                             && frame.invocation().map(ProgramInvocationContext::loopStopRequested).orElse(false)) {
                         return ProgramNodeStep.stop();
                     }
-                    var outputs = child.packageFrame.outputs;
+                    var outputs = active.frame.outputs;
                     if (outputs == null && pure) {
                         throw packageFailure("package_outputs_unavailable", child.packagePath.getLast());
                     }
                     var values = outputs == null ? Map.<String, ProgramValue<?>>of() : outputs;
                     if (pure) return ProgramNodeStep.data(values);
-                    if (child.packageFrame.outlet != null) return ProgramNodeStep.next(child.packageFrame.outlet, values);
+                    if (active.frame.outlet != null) return ProgramNodeStep.next(active.frame.outlet, values);
                     return call.signature().outputs().stream().anyMatch(port -> port.type().equals(ProgramValueTypes.FLOW))
                             ? ProgramNodeStep.stop() : ProgramNodeStep.next("flow", values);
                 }
@@ -398,9 +401,9 @@ public final class ProgramVm {
                 return complete();
             }
             var resume = returnNodes.pop();
-            var child = packageCalls.get(resume.nodeId());
-            if (child != null) {
-                child.pendingLoopControl = directive;
+            var active = packageCalls.get(resume.nodeId());
+            if (active != null) {
+                active.child.pendingLoopControl = directive;
                 enter(resume);
                 return null;
             }

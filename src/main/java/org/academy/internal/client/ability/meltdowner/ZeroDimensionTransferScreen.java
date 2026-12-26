@@ -325,10 +325,14 @@ public final class ZeroDimensionTransferScreen extends UiScreen {
         for (int i = 0; i < state.consent().size(); i++) label(i + 2, Component.literal(state.consent().get(i)));
     }
 
+    private Session reviewSession() {
+        return Objects.requireNonNull(state.session(), "Transfer review requires a session");
+    }
+
     private void review() {
-        var session = state.session();
-        label(0, () -> text("source", coordinate(state.session().source())));
-        label(1, () -> text("destination", coordinate(state.session().destination())));
+        var session = reviewSession();
+        label(0, () -> text("source", coordinate(reviewSession().source())));
+        label(1, () -> text("destination", coordinate(reviewSession().destination())));
         int row = 2;
         if (session.quote() != null) label(row++, text("quote", number(session.quote().cp()), session.quote().iterationPoints()));
         if (session.status() == Status.SELECTING) {
@@ -343,7 +347,7 @@ public final class ZeroDimensionTransferScreen extends UiScreen {
         int y = top + panelHeight - 24;
         if (page == Page.REVIEW) {
             fixed(0, 2, y, text("cancel"), Style.ACTION, () -> send(Action.CANCEL, "", -1, null));
-            if (state.session().status() == Status.READY) {
+            if (reviewSession().status() == Status.READY) {
                 fixed(1, 2, y, text("commit"), Style.PRIMARY, () -> send(Action.COMMIT, "", -1, null));
             }
         } else if (page == Page.HOME) {
@@ -610,9 +614,11 @@ public final class ZeroDimensionTransferScreen extends UiScreen {
         g.fill(left + 8, bodyBottom + 1, right, bodyBottom + 2, SkillGuiTokens.DIVIDER_INNER);
         Component status = error;
         if (status == null && !state.message().isEmpty()) status = Component.translatable("message.academy.zero_transfer." + state.message());
-        if (page == Page.REVIEW && status == null) status = Component.translatable("message.academy.zero_transfer." + state.session().detail());
-        if (page == Page.REVIEW && state.session().status() == Status.CHARGING)
-            status = text("review_progress", ZeroDimensionTransferClient.remaining());
+        if (page == Page.REVIEW) {
+            var session = reviewSession();
+            if (status == null) status = Component.translatable("message.academy.zero_transfer." + session.detail());
+            if (session.status() == Status.CHARGING) status = text("review_progress", ZeroDimensionTransferClient.remaining());
+        }
         if (status == null && page == Page.HOME && draft.mode() != Mode.CUT) status = text("prepare_fee");
         if (status != null) {
             int statusColor = error != null ? SkillGuiTokens.SEMANTIC_DANGER : SkillGuiTokens.TEXT_SECONDARY;

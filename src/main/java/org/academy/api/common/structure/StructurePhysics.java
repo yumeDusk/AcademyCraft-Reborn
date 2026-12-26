@@ -168,7 +168,7 @@ public final class StructurePhysics {
         AABB required = null;
         for (var member : runtime.savedPhysicsEntries(host, region.id())) {
             var handle = runtime.resolve(member.reference()).orElse(null);
-            if (!member.active() || member.quarantined() || !member.physicsAttachment().resumeAllowed()
+            if (!member.active() || member.quarantined() || !member.requirePhysicsAttachment().resumeAllowed()
                     || handle == null || handle.lifecycle() != StructureLifecycle.ACTIVE) {
                 throw new IllegalStateException("The overlapping physics region has an unavailable saved member");
             }

@@ -961,8 +961,7 @@ public final class HighSpeedJetStructureService {
             return;
         }
         switch (session.stage) {
-            case AWAITING_PHYSICS -> tickAwait(player, session);
-            case THRUSTING -> tickThrust(player, session);
+            case AWAITING_PHYSICS, THRUSTING -> tickPhysics(player, session);
             case SABLE_DIRECT -> tickSableDirect(player, session);
             case CAPTURING -> throw new IllegalStateException("A held session cannot be capturing");
         }
@@ -1441,10 +1440,12 @@ public final class HighSpeedJetStructureService {
         AcademyCraft.LOGGER.info("High-Speed Jet launch started for {} with {} blocks", reference, blockCount);
     }
 
-    private static void tickAwait(ServerPlayer player, Session session) {
-        var region = session.region;
+    private static void tickPhysics(ServerPlayer player, Session session) {
+        boolean awaiting = session.stage == Stage.AWAITING_PHYSICS;
+        var region = Objects.requireNonNull(session.region, "Native jet session requires a physics region");
         if (region.status() == StructurePhysicsRegion.Status.FAILED) {
-            AcademyCraft.LOGGER.error("High-Speed Jet region failed before thrust: {}", region.diagnostic());
+            AcademyCraft.LOGGER.error(awaiting ? "High-Speed Jet region failed before thrust: {}"
+                    : "High-Speed Jet region failed during thrust: {}", region.diagnostic());
             stopSession(player.getUUID(), session.launchId, "region_failed");
             return;
         }
@@ -1462,6 +1463,12 @@ public final class HighSpeedJetStructureService {
             return;
         }
         session.graceTicks = 0;
+        if (awaiting) acquireThrust(player, session, region, motion);
+        else tickThrust(player, session, region, motion);
+    }
+
+    private static void acquireThrust(ServerPlayer player, Session session, StructurePhysicsRegion region,
+                                      StructureMotionState motion) {
         var command = thrustCommand(player, session, motion);
         if (command == null) {
             stopSession(player.getUUID(), session.launchId, "support_unresolved");
@@ -1487,27 +1494,8 @@ public final class HighSpeedJetStructureService {
         session.stage = Stage.THRUSTING;
     }
 
-    private static void tickThrust(ServerPlayer player, Session session) {
-        var region = session.region;
-        if (region.status() == StructurePhysicsRegion.Status.FAILED) {
-            AcademyCraft.LOGGER.error("High-Speed Jet region failed during thrust: {}", region.diagnostic());
-            stopSession(player.getUUID(), session.launchId, "region_failed");
-            return;
-        }
-        if (region.status() != StructurePhysicsRegion.Status.READY) {
-            if (++session.graceTicks > REGION_UNAVAILABLE_GRACE_TICKS) {
-                stopSession(player.getUUID(), session.launchId, "region_unavailable");
-            }
-            return;
-        }
-        var motion = region.motion(session.reference).orElse(null);
-        if (motion == null) {
-            if (++session.graceTicks > REGION_UNAVAILABLE_GRACE_TICKS) {
-                stopSession(player.getUUID(), session.launchId, "motion_unavailable");
-            }
-            return;
-        }
-        session.graceTicks = 0;
+    private static void tickThrust(ServerPlayer player, Session session, StructurePhysicsRegion region,
+                                   StructureMotionState motion) {
         if (!nozzleGate(player, session)) {
             stopSession(player.getUUID(), session.launchId, "nozzle_ended");
             return;
@@ -1532,8 +1520,8 @@ public final class HighSpeedJetStructureService {
             return;
         }
         session.launchSpeed = Math.max(session.launchSpeed, motion.linearVelocity().length());
-        followRegion(player, session, motion);
-        applyImpacts(player, session, motion);
+        followRegion(player, session, region, motion);
+        applyImpacts(player, session, region, motion);
     }
 
     /**
@@ -1632,9 +1620,10 @@ public final class HighSpeedJetStructureService {
                 && nozzle.isAttachedTo(session.reference);
     }
 
-    private static void followRegion(ServerPlayer player, Session session, StructureMotionState motion) {
+    private static void followRegion(ServerPlayer player, Session session, StructurePhysicsRegion region,
+                                     StructureMotionState motion) {
         if (!(player.level() instanceof ServerLevel level)) return;
-        if (!followRegion(level, session.reference, session.region, motion)) {
+        if (!followRegion(level, session.reference, region, motion)) {
             stopSession(player.getUUID(), session.launchId, "follow_rebase_failed");
         }
     }
@@ -1680,9 +1669,10 @@ public final class HighSpeedJetStructureService {
         }
     }
 
-    private static void applyImpacts(ServerPlayer player, Session session, StructureMotionState motion) {
+    private static void applyImpacts(ServerPlayer player, Session session, StructurePhysicsRegion region,
+                                     StructureMotionState motion) {
         if (!(player.level() instanceof ServerLevel level)) return;
-        var projection = projection(level, session.reference, session.region.bounds().inflate(16.0));
+        var projection = projection(level, session.reference, region.bounds().inflate(16.0));
         if (projection == null) return;
         var boxes = projection.worldCollisionBoxes();
         if (boxes.isEmpty()) return;

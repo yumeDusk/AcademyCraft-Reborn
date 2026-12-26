@@ -407,7 +407,7 @@ public final class NativeStructureRuntime implements StructureBackend {
                 || expected.isEmpty() || expected.size() != replacements.size()) {
             throw new IllegalStateException("Saved physics cohort changed during recovery");
         }
-        if (expected.stream().allMatch(entry -> entry.physicsAttachment().resumeAllowed())) {
+        if (expected.stream().allMatch(entry -> entry.requirePhysicsAttachment().resumeAllowed())) {
             throw new IllegalStateException("Only failed physics checkpoints can be recovered");
         }
         var replacementById = new LinkedHashMap<UUID, Entry>();
@@ -425,7 +425,7 @@ public final class NativeStructureRuntime implements StructureBackend {
                     || !before.withPhysicsAttachment(replacement.physicsAttachment()).equals(replacement)) {
                 throw new IllegalStateException("Recovery must preserve the complete active cohort and its content identity");
             }
-            var attachment = Objects.requireNonNull(replacement.physicsAttachment());
+            var attachment = replacement.requirePhysicsAttachment();
             if (!attachment.regionId().equals(regionId) || !attachment.resumeAllowed()) {
                 throw new IllegalArgumentException("Recovery cannot transfer a region identity");
             }
@@ -475,7 +475,7 @@ public final class NativeStructureRuntime implements StructureBackend {
     public List<Entry> savedPhysicsEntries(ServerLevel host, UUID regionId) {
         Objects.requireNonNull(regionId, "regionId");
         return savedPhysicsEntries(host).stream()
-                .filter(entry -> entry.physicsAttachment().regionId().equals(regionId)).toList();
+                .filter(entry -> entry.requirePhysicsAttachment().regionId().equals(regionId)).toList();
     }
 
     /** Internal control publication. Disk flushing retains the same pose/motion pair. */
@@ -509,7 +509,7 @@ public final class NativeStructureRuntime implements StructureBackend {
         var rebased = new ArrayList<Entry>(entries.size());
         for (var entry : entries) {
             requirePhysicsMetadataMutable(entry);
-            var attachment = Objects.requireNonNull(entry.physicsAttachment());
+            var attachment = entry.requirePhysicsAttachment();
             if (!attachment.bounds().equals(oldBounds)) {
                 throw new IllegalStateException("Region attachments diverged before a rebase");
             }

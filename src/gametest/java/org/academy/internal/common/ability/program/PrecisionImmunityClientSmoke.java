@@ -283,7 +283,8 @@ public final class PrecisionImmunityClientSmoke {
         var definition = AbilityProgramDefinitions.require(category);
         var builder = new JsonObject();
         builder.addProperty("inputs", 2);
-        var debug = definition.editorCatalog().entry(CommonProgramNodeIds.DEBUG_OUTPUT).defaultConfiguration().getAsJsonObject();
+        var debugEntry = Objects.requireNonNull(definition.editorCatalog().entry(CommonProgramNodeIds.DEBUG_OUTPUT));
+        var debug = debugEntry.defaultConfiguration().getAsJsonObject();
         var graph = new ProgramGraph(List.of(
                 node(0, category.equals(PrecisionProgramNodeCatalog.MENTALOUT)
                         ? PrecisionProgramNodeIds.ON_CAST : BaseAbilityProgramDefinition.entryId(category), new JsonObject()),
@@ -320,9 +321,11 @@ public final class PrecisionImmunityClientSmoke {
     @SuppressWarnings("unchecked")
     private static ProgramNodeStep filter(Identifier category, Identifier id, List<?> values, Object runtime) {
         var definition = AbilityProgramDefinitions.require(category);
-        var type = (ProgramNodeType<Object>) definition.nodeLookup().find(id);
+        var type = (ProgramNodeType<Object>)
+                Objects.requireNonNull(definition.nodeLookup().find(id));
         var config = type.configurationCodec().parse(JsonOps.INSTANCE, new JsonObject()).getOrThrow();
-        var executor = (ProgramNodeExecutor<Object>) definition.executors().find(id);
+        var executor = (ProgramNodeExecutor<Object>)
+                Objects.requireNonNull(definition.executors().find(id));
         var context = new ProgramVmContext(0, new HashMap<>(), new HashMap<>(),
                 new ProgramExecutionFrame(ProgramActionTransaction.sequential(), runtime));
         return executor.execute(context, config, new ProgramInputView(Map.of("entities",

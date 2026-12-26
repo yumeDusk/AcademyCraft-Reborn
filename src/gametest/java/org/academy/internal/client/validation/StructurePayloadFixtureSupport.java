@@ -16,13 +16,19 @@ final class StructurePayloadFixtureSupport {
     static final boolean ENABLED = Boolean.getBoolean("academy.structurePayloadRoutes");
     static void chest(ServerPlayer player, BlockPos position) {
         player.level().setBlock(position, Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true), 2);
-        ((Container) player.level().getBlockEntity(position)).setItem(0, new ItemStack(Items.DIAMOND, 19));
+        if (!(player.level().getBlockEntity(position) instanceof Container container)) {
+            throw new IllegalStateException("Missing fixture chest");
+        }
+        container.setItem(0, new ItemStack(Items.DIAMOND, 19));
     }
     static void verify(ServerPlayer player, StructureRef reference, BlockPos local) {
         var data = StructureSpaces.resolve(player.level().getServer(), reference).orElseThrow().world().read(local);
         if (!data.state().is(Blocks.CHEST) || !data.state().getValue(BlockStateProperties.WATERLOGGED)) throw new IllegalStateException("route lost waterlogged chest");
         var entity = BlockEntity.loadStatic(local, data.state(), data.blockEntityData(), player.level().registryAccess());
-        var stack = ((Container) entity).getItem(0);
+        if (!(entity instanceof Container container)) {
+            throw new IllegalStateException("Route lost chest container");
+        }
+        var stack = container.getItem(0);
         if (!stack.is(Items.DIAMOND) || stack.getCount() != 19) throw new IllegalStateException("route lost inventory");
     }
     static boolean cleanup(ServerPlayer player, StructureRef reference) {

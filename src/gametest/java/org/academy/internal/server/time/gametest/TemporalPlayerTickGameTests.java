@@ -53,6 +53,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.academy.internal.common.entitycontrol.GameTestAttributes.requireAttribute;
+
 /** End-to-end pause, slowdown, acceleration and rollback coverage for players. */
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
 public final class TemporalPlayerTickGameTests {
@@ -140,7 +142,9 @@ public final class TemporalPlayerTickGameTests {
             if (outbound instanceof ClientboundPlayerPositionPacket packet) teleport = packet;
             io.netty.util.ReferenceCountUtil.release(outbound);
         }
-        helper.assertTrue(teleport != null, "Test player did not receive a teleport packet");
+        if (teleport == null) {
+            throw helper.assertionException(Component.literal("Test player did not receive a teleport packet"));
+        }
         player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(teleport.id()));
         player.setNoGravity(true);
         return player;
@@ -370,7 +374,7 @@ public final class TemporalPlayerTickGameTests {
         private void beginMindDestruction() {
             PvpSetting.trySetPvpEnabled(controlled, true);
             PvpSetting.trySetPvpEnabled(reference, true);
-            controlled.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            requireAttribute(controlled, Attributes.MAX_HEALTH).setBaseValue(1000);
             controlled.setHealth(1000);
             try {
                 var start = MindDestruction.class

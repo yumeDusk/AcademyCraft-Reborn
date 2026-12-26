@@ -175,9 +175,10 @@ public final class TemporalLifecycleGameTests {
 
         private void startRegion() {
             var revived = level.getEntity(victim.getUUID());
-            helper.assertTrue(timeline.mode() == TemporalTimeline.Mode.PAUSED
-                    && revived != null && revived.position().distanceToSqr(start) < 1e-8,
-                    "The new numeric entity ID broke the recording branch");
+            if (timeline.mode() != TemporalTimeline.Mode.PAUSED
+                    || revived == null || !(revived.position().distanceToSqr(start) < 1e-8)) {
+                throw helper.assertionException(Component.literal("The new numeric entity ID broke the recording branch"));
+            }
             timeline.close();
             revived.discard();
             victim = spawn(1, 1, false);

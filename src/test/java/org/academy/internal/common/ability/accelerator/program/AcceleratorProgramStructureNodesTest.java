@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertEntry;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -48,29 +49,31 @@ class AcceleratorProgramStructureNodesTest {
                 AcceleratorProgramNodeIds.STRUCTURE_RELEASE,
                 AcceleratorProgramNodeIds.STRUCTURE_STATICIZE
         )) {
-            assertNotNull(AcceleratorProgramNodeCatalog.INSTANCE.find(id), id.toString());
+            var node = AcceleratorProgramNodeCatalog.INSTANCE.find(id);
+            assertNotNull(node, id.toString());
             assertNotNull(definition.executors().find(id), id.toString());
             assertNotNull(catalog.entry(id), id.toString());
             assertEquals(Set.of(AcceleratorProgramCapabilities.STRUCTURE),
-                    AcceleratorProgramNodeCatalog.INSTANCE.find(id).scope().requiredCapabilities(),
+                    node.scope().requiredCapabilities(),
                     id.toString());
         }
-        var extract = catalog.entry(AcceleratorProgramNodeIds.STRUCTURE_EXTRACT)
+        var extract = assertEntry(catalog, AcceleratorProgramNodeIds.STRUCTURE_EXTRACT)
                 .defaultConfiguration().getAsJsonObject();
         assertEquals(1, extract.get("tier").getAsInt());
         assertEquals(0, extract.get("budget").getAsInt());
-        var move = catalog.entry(AcceleratorProgramNodeIds.STRUCTURE_MOVE)
+        var move = assertEntry(catalog, AcceleratorProgramNodeIds.STRUCTURE_MOVE)
                 .defaultConfiguration().getAsJsonObject();
         assertEquals(1.0f, move.get("duration_seconds").getAsFloat());
-        var launch = catalog.entry(AcceleratorProgramNodeIds.STRUCTURE_LAUNCH)
+        var launch = assertEntry(catalog, AcceleratorProgramNodeIds.STRUCTURE_LAUNCH)
                 .defaultConfiguration().getAsJsonObject();
         assertEquals(AcceleratorProgramStrength.STANDARD.wireId(), launch.get("strength").getAsInt());
         var invalidExtract = extract.deepCopy();
         invalidExtract.addProperty("tier", 3);
         assertNull(catalog.schema(AcceleratorProgramNodeIds.STRUCTURE_EXTRACT, invalidExtract));
         var rotate = catalog.entry(AcceleratorProgramNodeIds.STRUCTURE_ROTATE);
+        assertNotNull(rotate);
         assertTrue(rotate.visible());
-        assertTrue(catalog.entry(AcceleratorProgramNodeIds.STRUCTURE_STATICIZE).visible());
+        assertTrue(assertEntry(catalog, AcceleratorProgramNodeIds.STRUCTURE_STATICIZE).visible());
     }
 
     @Test

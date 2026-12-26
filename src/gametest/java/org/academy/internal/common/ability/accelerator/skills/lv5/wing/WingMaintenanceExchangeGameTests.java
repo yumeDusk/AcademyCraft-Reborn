@@ -53,6 +53,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.ArrayList;
 
+import static org.academy.internal.common.entitycontrol.GameTestAttributes.requireAttribute;
+
 /** Real player, formal toggle handler and encoded CP/skill synchronization regression. */
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
 public final class WingMaintenanceExchangeGameTests {
@@ -115,12 +117,12 @@ public final class WingMaintenanceExchangeGameTests {
             targets.add(victim);
             victim.setNoAi(true);
             victim.setNoGravity(true);
-            victim.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            requireAttribute(victim, Attributes.MAX_HEALTH).setBaseValue(1000);
             victim.setHealth(1000);
             victim.setPos(WingBladeGeometry.dashPoint(player.position(), player.getLookAngle(), 1.0 / 8, 24));
             float before = system.getPlayerAvailableCP(player.getUUID());
             var dash = WhiteWingActionsRuntime.tryAction(forged, WhiteWingAction.DASH, null, target -> target == victim, 1);
-            helper.assertTrue(dash != null, "Canonical player dash was rejected");
+            if (dash == null) throw helper.assertionException(Component.literal("Canonical player dash was rejected"));
             closeTo(helper, system.getPlayerAvailableCP(player.getUUID()), before - actionCost(fixture, WhiteWingAction.DASH),
                     "Forged context bypassed the player's real dash account");
             WhiteWingActionsRuntime.tick(player);
@@ -166,7 +168,9 @@ public final class WingMaintenanceExchangeGameTests {
             helper.assertTrue(skill.getEffectiveProficiencyMilestone(player) == 0, "Fixture unexpectedly gained a real milestone");
 
             var drain = AbilitySystemServer.resourceAccount(player, skill).debit(system.getPlayerAvailableCP(player.getUUID()));
-            helper.assertTrue(drain != null, "Real CP depletion reservation was rejected");
+            if (drain == null) {
+                throw helper.assertionException(Component.literal("Real CP depletion reservation was rejected"));
+            }
             helper.assertTrue(system.getPlayerStatus(player.getUUID()) == AbilityData.Status.NORMAL,
                     "Provisional debit entered overload before commit");
             drain.commit();
@@ -178,7 +182,9 @@ public final class WingMaintenanceExchangeGameTests {
             float guardCost = actionCost(pending, WhiteWingAction.GUARD);
             var reserve = AbilitySystemServer.resourceAccount(pending.player, skill)
                     .debit(pending.system.getPlayerAvailableCP(pending.player.getUUID()) - guardCost);
-            helper.assertTrue(reserve != null, "Pending-commit fixture reservation failed");
+            if (reserve == null) {
+                throw helper.assertionException(Component.literal("Pending-commit fixture reservation failed"));
+            }
             reserve.commit();
             var pendingGuard = WhiteWingActionsRuntime.tryAction(pending.player, WhiteWingAction.GUARD, null, 1);
             helper.assertTrue(pendingGuard != null && WhiteWingActionsRuntime.epoch(pending.player) >= 0,
@@ -440,11 +446,15 @@ public final class WingMaintenanceExchangeGameTests {
                 closeTo(helper, system.getPlayerAvailableCP(uuid), 60, "Exchange must spend only the 20-CP difference");
                 helper.assertTrue(data.getPersistedSkillEnabled(target.getKeyString()).orElse(false)
                         && !data.getPersistedSkillEnabled(old.getKeyString()).orElse(true), "Enabled state was not persisted");
-                helper.assertTrue(sync.cp != null && sync.skills != null, "Exchange did not queue both CP and skill synchronization");
-                closeTo(helper, sync.cp.getAbilityData().getAvailableCP(), 60, "Synchronized CP disagrees with the ledger");
-                helper.assertTrue(sync.skills.getSkillDataMap().get(target.getKeyString()).isEnabled()
-                        && !sync.skills.getSkillDataMap().get(old.getKeyString()).isEnabled(), "Synchronized skill states disagree");
-                helper.assertTrue(sync.cp.getSkillOccupations().stream().anyMatch(snapshot ->
+                var cpSync = sync.cp;
+                var skillSync = sync.skills;
+                if (cpSync == null || skillSync == null) {
+                    throw helper.assertionException(Component.literal("Exchange did not queue both CP and skill synchronization"));
+                }
+                closeTo(helper, cpSync.getAbilityData().getAvailableCP(), 60, "Synchronized CP disagrees with the ledger");
+                helper.assertTrue(skillSync.getSkillDataMap().get(target.getKeyString()).isEnabled()
+                        && !skillSync.getSkillDataMap().get(old.getKeyString()).isEnabled(), "Synchronized skill states disagree");
+                helper.assertTrue(cpSync.getSkillOccupations().stream().anyMatch(snapshot ->
                         snapshot.skillId().equals(old.getKeyString()) && snapshot.occupiedCp() == 7),
                         "Synchronized CP omitted the retained attack occupation");
                 verifyReverseSwitch(helper, player, timed);
@@ -473,7 +483,9 @@ public final class WingMaintenanceExchangeGameTests {
         var black = Skills.BLACK_WING.get();
         var occupations = system.getPlayerData(uuid).getMutableCpOccupations();
         var guard = WhiteWingActionsRuntime.tryAction(player, WhiteWingAction.GUARD, null, 1);
-        helper.assertTrue(guard != null, "Reverse-switch fixture could not start its guard");
+        if (guard == null) {
+            throw helper.assertionException(Component.literal("Reverse-switch fixture could not start its guard"));
+        }
         WhiteWingActionsRuntime.tick(player);
         helper.assertTrue(HealthLossGuards.hasProtection(player) && player.isNoGravity(),
                 "Reverse-switch fixture lacks an active guard and flight source");

@@ -68,7 +68,9 @@ public final class SubLevelMiningDropsGameTests {
     private static void verify(GameTestHelper helper) {
         var host = helper.getLevel();
         var storage = host.getServer().getLevel(NativeStructureDimensions.PLOT_KEY);
-        helper.assertTrue(storage != null, "The real shared plot dimension must be loaded");
+        if (storage == null) {
+            throw helper.assertionException(Component.literal("The real shared plot dimension must be loaded"));
+        }
         var profile = new GameProfile(UUID.randomUUID(), "mining-drops");
         var player = new ServerPlayer(host.getServer(), host, profile,
                 CommonListenerCookie.createInitial(profile, false).clientInformation());

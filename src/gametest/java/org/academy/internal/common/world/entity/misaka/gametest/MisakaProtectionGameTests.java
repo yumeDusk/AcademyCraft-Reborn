@@ -42,6 +42,9 @@ import org.academy.mixin.common.ServerLevelEntityManagerAccessor;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+
+import static org.academy.internal.common.entitycontrol.GameTestAttributes.requireAttribute;
 
 /** Real mapped methods, backing fields, callbacks and collection views; no privileged test bypass. */
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
@@ -131,8 +134,8 @@ public final class MisakaProtectionGameTests {
         var sister = spawn(helper, 9);
         var modifier = new AttributeModifier(AcademyCraft.academy("misaka_attribute_regression"),
                 0.05, AttributeModifier.Operation.ADD_VALUE);
-        for (var attribute : List.of(cow.getAttribute(Attributes.MOVEMENT_SPEED),
-                cow.getAttribute(Attributes.MAX_HEALTH), sister.getAttribute(Attributes.MOVEMENT_SPEED),
+        for (var attribute : List.of(requireAttribute(cow, Attributes.MOVEMENT_SPEED),
+                requireAttribute(cow, Attributes.MAX_HEALTH), requireAttribute(sister, Attributes.MOVEMENT_SPEED),
                 new AttributeInstance(Attributes.MAX_HEALTH, ignored -> {}))) {
             helper.assertTrue(MisakaVitalState.beforeAttributeMutation(attribute),
                     "Unprotected attributes need no authenticated caller");
@@ -153,7 +156,7 @@ public final class MisakaProtectionGameTests {
         if (attackedDuringEvent == null || event.getEntity() != attackedDuringEvent) return;
         var sister = attackedDuringEvent;
         sister.setHealth(1);
-        sister.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1);
+        requireAttribute(sister, Attributes.MAX_HEALTH).setBaseValue(1);
         ((LivingEntityDamageInvoker) sister).academy$setDead(true);
         sister.deathTime = 100;
         sister.setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
@@ -187,7 +190,7 @@ public final class MisakaProtectionGameTests {
         helper.assertFalse(sister.isIncapacitated(), "committed recovery leaves incap");
         helper.assertFalse(sister.rosterRecord().orElseThrow().incapacitated, "recovery syncs the roster");
         var restored = EntityTypes.MISAKA_SISTER.get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.DIMENSION_TRAVEL);
-        helper.assertTrue(restored != null, "dimension replacement factory");
+        if (restored == null) throw helper.assertionException(Component.literal("dimension replacement factory"));
         restored.restoreFrom(sister);
         near(helper, 10, restored.getHealth(), "save and restore preserve accepted health without an implicit heal");
         helper.assertFalse(restored.isIncapacitated(), "saved recovered state remains recovered");
@@ -195,6 +198,7 @@ public final class MisakaProtectionGameTests {
 
     private static void identityAndState(GameTestHelper helper, MisakaSisterEntity sister) {
         var identity = sister.getMisakaUuid();
+        if (identity == null) throw helper.assertionException(Component.literal("Admitted sister lacks roster identity"));
         int serial = sister.getSerial();
         var record = sister.rosterRecord().orElseThrow();
         var roster = org.academy.internal.server.world.level.storage.MisakaSisterRoster.get(helper.getLevel().getServer());
@@ -266,7 +270,7 @@ public final class MisakaProtectionGameTests {
         @SuppressWarnings("unchecked")
         var sections = ((PersistentEntitySectionManagerAccessor<Entity>) (Object) manager).academy$getSectionStorage();
         var section = sections.getSection(SectionPos.asLong(sister.blockPosition()));
-        helper.assertTrue(section != null, "registered section");
+        if (section == null) throw helper.assertionException(Component.literal("registered section"));
         section.remove(sister);
         helper.assertTrue(section.getEntities().anyMatch(entity -> entity == sister), "section deletion rejected");
         @SuppressWarnings("unchecked")
@@ -312,6 +316,7 @@ public final class MisakaProtectionGameTests {
     }
 
     private static java.lang.reflect.Field declaredField(Class<?> owner, String name) throws NoSuchFieldException {
+        Objects.requireNonNull(owner, "owner");
         for (var type = owner; type != null; type = type.getSuperclass()) {
             try { return type.getDeclaredField(name); } catch (NoSuchFieldException ignored) {}
         }

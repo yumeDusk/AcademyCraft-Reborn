@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertEntry;
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertNode;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AcceleratorProgramExecutionBridgeTest {
@@ -129,24 +131,22 @@ class AcceleratorProgramExecutionBridgeTest {
             assertEquals(AcceleratorProgramNodeCatalog.ACCELERATOR,
                     entry.exclusiveCategory().orElseThrow());
         }
-        assertFalse(catalog.entry(CommonProgramNodeIds.ENTITY_LOOK_DIRECTION)
+        assertFalse(assertEntry(catalog, CommonProgramNodeIds.ENTITY_LOOK_DIRECTION)
                 .categoryRestricted());
         assertEquals(AcceleratorProgramStrength.STANDARD,
                 ((AcceleratorProgramNodeCatalog.DisplacementConfiguration)
-                        AcceleratorProgramNodeCatalog.INSTANCE
-                                .find(AcceleratorProgramNodeIds.DISPLACE_TARGET)
+                        assertNode(AcceleratorProgramNodeCatalog.INSTANCE, AcceleratorProgramNodeIds.DISPLACE_TARGET)
                                 .configurationCodec()
                                 .parse(JsonOps.INSTANCE,
-                                        catalog.entry(AcceleratorProgramNodeIds.DISPLACE_TARGET)
+                                        assertEntry(catalog, AcceleratorProgramNodeIds.DISPLACE_TARGET)
                                                 .defaultConfiguration())
                                 .result()
                                 .orElseThrow()).tier());
         var shockwave = (AcceleratorProgramNodeCatalog.ShockwaveConfiguration)
-                AcceleratorProgramNodeCatalog.INSTANCE
-                        .find(AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE)
+                assertNode(AcceleratorProgramNodeCatalog.INSTANCE, AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE)
                         .configurationCodec()
                         .parse(JsonOps.INSTANCE,
-                                catalog.entry(AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE)
+                                assertEntry(catalog, AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE)
                                         .defaultConfiguration())
                         .result()
                         .orElseThrow();
@@ -157,7 +157,7 @@ class AcceleratorProgramExecutionBridgeTest {
         var invalid = new JsonObject();
         invalid.addProperty("strength", 3);
         assertNull(catalog.schema(AcceleratorProgramNodeIds.DISPLACE_TARGET, invalid));
-        var invalidShockwave = catalog.entry(AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE)
+        var invalidShockwave = assertEntry(catalog, AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE)
                 .defaultConfiguration().getAsJsonObject().deepCopy();
         invalidShockwave.addProperty("power", -0.01f);
         assertNull(catalog.schema(AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE, invalidShockwave));
@@ -171,14 +171,12 @@ class AcceleratorProgramExecutionBridgeTest {
         assertNull(definition.nodeLookup().find(AcceleratorProgramNodeIds.APPLY_VECTOR));
         assertNull(definition.nodeLookup().find(AcceleratorProgramNodeIds.KINETIC_IMPACT));
         assertEquals(Set.of(AcceleratorProgramCapabilities.KINETIC_SHOCKWAVE),
-                AcceleratorProgramNodeCatalog.INSTANCE
-                        .find(AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE)
+                assertNode(AcceleratorProgramNodeCatalog.INSTANCE, AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE)
                         .scope().requiredCapabilities());
         assertEquals(Set.of(AcceleratorProgramCapabilities.REDIRECT_PROJECTILE),
-                AcceleratorProgramNodeCatalog.INSTANCE
-                        .find(AcceleratorProgramNodeIds.REDIRECT_PROJECTILE)
+                assertNode(AcceleratorProgramNodeCatalog.INSTANCE, AcceleratorProgramNodeIds.REDIRECT_PROJECTILE)
                         .scope().requiredCapabilities());
-        var movement = catalog.entry(AcceleratorProgramNodeIds.DISPLACE_TARGET).defaultSchema();
+        var movement = assertEntry(catalog, AcceleratorProgramNodeIds.DISPLACE_TARGET).defaultSchema();
         assertEquals(ProgramValueTypes.FACTOR, movement.input("target").orElseThrow().type());
         assertEquals(ProgramValueTypes.VECTOR, movement.input("direction").orElseThrow().type());
         assertEquals(ProgramValueTypes.FLOAT, movement.input("strength").orElseThrow().type());
@@ -359,7 +357,9 @@ class AcceleratorProgramExecutionBridgeTest {
                 AcceleratorProgramCapabilities.KINETIC_SHOCKWAVE));
 
         assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-        assertEquals(5, compiled.program().entryNodeId());
+        var compiledProgram = compiled.program();
+        assertNotNull(compiledProgram);
+        assertEquals(5, compiledProgram.entryNodeId());
     }
 
     private static ProgramGraph.Node node(

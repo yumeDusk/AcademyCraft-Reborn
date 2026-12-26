@@ -95,8 +95,12 @@ class ProgramPackageVmTest {
         var decoded = ProgramBookCodec.decode(ProgramBookCodec.encode(original));
         assertTrue(decoded.valid());
         assertEquals(original, decoded.book());
-        var session = session(decoded.book().slot(0).program());
-        var frame = frame(packed.replacement(), decoded.book().packages());
+        var restored = decoded.book();
+        assertNotNull(restored);
+        var restoredProgram = restored.slot(0).program();
+        assertNotNull(restoredProgram);
+        var session = session(restoredProgram);
+        var frame = frame(packed.replacement(), restored.packages());
         var result = session.run(0, 100, definition.executors(), frame);
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status(), result.toString());
         assertEquals(new ProgramFactor.Numeric(39), session.variables().get("result").value());

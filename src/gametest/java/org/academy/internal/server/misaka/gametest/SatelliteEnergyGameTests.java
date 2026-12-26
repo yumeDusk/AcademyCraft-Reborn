@@ -47,6 +47,7 @@ import org.academy.internal.server.world.level.storage.WirelessNetworkData;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
@@ -178,6 +179,7 @@ public final class SatelliteEnergyGameTests {
                 helper.assertTrue(fixture.tower().getEnergyStored() == before, "Unauthorized requests do not drain the tower");
                 governance.grant(fixture.network(), receiver.getUUID(), receiver.getGameProfile().name(), MisakaNetworkPermission.ENERGY_USE);
                 var entry = MisakaRelayRegistry.get(server).get(fixture.satellite());
+                if (entry == null) throw helper.assertionException(Component.literal("Fixture satellite was not registered"));
                 entry.phase = MisakaRelayEntry.Phase.LAUNCHING;
                 helper.assertTrue(SatelliteEnergyService.chargeEquipment(receiver, receiver, fixture.network(), 1000) == 0,
                         "Launching satellites cannot route energy");
@@ -217,11 +219,13 @@ public final class SatelliteEnergyGameTests {
         var pos = helper.absolutePos(new BlockPos(5, 3, 2));
         level.setBlockAndUpdate(pos, Blocks.WIRELESS_NODE.get().defaultBlockState());
         level.setBlockAndUpdate(pos.east(), net.minecraft.world.level.block.Blocks.FURNACE.defaultBlockState());
-        var node = (WirelessNodeBlockEntity) level.getBlockEntity(pos);
+        var node = (WirelessNodeBlockEntity) Objects.requireNonNull(level.getBlockEntity(pos));
         node.setEnergyStored(30_000);
         var top = level.getCapability(Capabilities.Energy.BLOCK, pos, Direction.UP);
         var bottom = level.getCapability(Capabilities.Energy.BLOCK, pos, Direction.DOWN);
-        helper.assertTrue(top != null && top == bottom, "All node faces expose the same FE output");
+        if (top == null || top != bottom) {
+            throw helper.assertionException(Component.literal("All node faces expose the same FE output"));
+        }
         try (var transaction = Transaction.openRoot()) {
             helper.assertTrue(top.extract(20_000, transaction) == 20_000, "Pipes can extract through a face");
         }
@@ -248,8 +252,8 @@ public final class SatelliteEnergyGameTests {
         level.setBlockAndUpdate(pos, Blocks.WIRELESS_NODE.get().defaultBlockState());
         level.setBlockAndUpdate(source, Blocks.GEOTHERMAL_GEN.get().defaultBlockState());
         level.setBlockAndUpdate(source.above(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
-        var node = (WirelessNodeBlockEntity) level.getBlockEntity(pos);
-        var generator = (SolarGenBlockEntity) level.getBlockEntity(source);
+        var node = (WirelessNodeBlockEntity) Objects.requireNonNull(level.getBlockEntity(pos));
+        var generator = (SolarGenBlockEntity) Objects.requireNonNull(level.getBlockEntity(source));
         node.setEnergyStored(0);
         generator.setConnectedNodePosition(pos);
         var network = WirelessNetworkData.get(level);
@@ -284,6 +288,7 @@ public final class SatelliteEnergyGameTests {
         var fixture = prepare(level, pos, receiver);
         fixture.feed();
         var entry = registry.get(fixture.satellite());
+        if (entry == null) throw helper.assertionException(Component.literal("Fixture satellite was not registered"));
         helper.assertTrue(registry.isReceivingLivePower(entry.satelliteId), "The tower paid a real maintenance pulse");
         entry.unpoweredTicks = server.getAcademyCraftServer().getGenericConfig().misakaRelayCrashTicks - 1;
         helper.startSequence().thenWaitUntil(() -> helper.assertTrue(

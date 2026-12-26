@@ -27,6 +27,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertNode;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DarkmatterProgramExecutionBridgeTest {
@@ -47,16 +48,13 @@ class DarkmatterProgramExecutionBridgeTest {
                     entry.exclusiveCategory().orElseThrow());
         }
         assertEquals(Set.of(DarkmatterProgramCapabilities.DISASSEMBLE),
-                DarkmatterProgramNodeCatalog.INSTANCE
-                        .find(DarkmatterProgramNodeIds.DISASSEMBLE)
+                assertNode(DarkmatterProgramNodeCatalog.INSTANCE, DarkmatterProgramNodeIds.DISASSEMBLE)
                         .scope().requiredCapabilities());
         assertEquals(Set.of(DarkmatterProgramCapabilities.DARKMATTER_CUT),
-                DarkmatterProgramNodeCatalog.INSTANCE
-                        .find(DarkmatterProgramNodeIds.DARKMATTER_CUT)
+                assertNode(DarkmatterProgramNodeCatalog.INSTANCE, DarkmatterProgramNodeIds.DARKMATTER_CUT)
                         .scope().requiredCapabilities());
         assertEquals(Set.of(DarkmatterProgramCapabilities.CREATE_BEETLE),
-                DarkmatterProgramNodeCatalog.INSTANCE
-                        .find(DarkmatterProgramNodeIds.CREATE_BEETLE)
+                assertNode(DarkmatterProgramNodeCatalog.INSTANCE, DarkmatterProgramNodeIds.CREATE_BEETLE)
                         .scope().requiredCapabilities());
 
         var invalid = new JsonObject();

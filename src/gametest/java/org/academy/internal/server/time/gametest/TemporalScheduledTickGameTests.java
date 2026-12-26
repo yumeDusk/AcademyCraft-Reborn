@@ -128,14 +128,12 @@ public final class TemporalScheduledTickGameTests {
                     position,
                     Fluids.WATER
             );
-            helper.assertTrue(
-                    pausedBlockTick != null,
-                    "Paused block tick disappeared"
-            );
-            helper.assertTrue(
-                    pausedFluidTick != null,
-                    "Paused fluid tick disappeared"
-            );
+            if (pausedBlockTick == null) {
+                throw helper.assertionException(Component.literal("Paused block tick disappeared"));
+            }
+            if (pausedFluidTick == null) {
+                throw helper.assertionException(Component.literal("Paused fluid tick disappeared"));
+            }
             helper.assertValueEqual(
                     pausedBlockTick.triggerTick(),
                     initialNow + 1L,
@@ -188,14 +186,12 @@ public final class TemporalScheduledTickGameTests {
                         position,
                         Fluids.WATER
                 );
-                helper.assertTrue(
-                        resumedBlockTick != null,
-                        "Resumed block tick disappeared"
-                );
-                helper.assertTrue(
-                        resumedFluidTick != null,
-                        "Resumed fluid tick disappeared"
-                );
+                if (resumedBlockTick == null) {
+                    throw helper.assertionException(Component.literal("Resumed block tick disappeared"));
+                }
+                if (resumedFluidTick == null) {
+                    throw helper.assertionException(Component.literal("Resumed fluid tick disappeared"));
+                }
                 helper.assertValueEqual(
                         resumedBlockTick.triggerTick(),
                         resumedAt + ORIGINAL_DELAY,

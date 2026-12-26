@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -31,6 +32,7 @@ class ProgramConfigurationOptionsTest {
         var catalog = AbilityProgramDefinitions.mentalout().editorCatalog();
         var id = CommonProgramNodeIds.FACTOR_ENTITY_TYPE;
         var entry = catalog.entry(id);
+        assertNotNull(entry);
         var configuration = entry.defaultConfiguration().getAsJsonObject();
         var options = ProgramConfigurationOptions.options(entry, "type", configuration.get("type"));
         assertEquals(List.of("any", "living", "player", "mob", "hostile", "animal", "friendly", "projectile", "item"),
@@ -43,7 +45,9 @@ class ProgramConfigurationOptionsTest {
         configuration.addProperty("type", "minecraft:zombie");
         assertNull(catalog.schema(id, configuration));
         configuration.addProperty("type", "minecraft:player");
-        assertEquals("player", catalog.normalizeConfiguration(id, configuration).getAsJsonObject().get("type").getAsString());
+        var normalized = catalog.normalizeConfiguration(id, configuration);
+        assertNotNull(normalized);
+        assertEquals("player", normalized.getAsJsonObject().get("type").getAsString());
     }
 
     @Test
@@ -51,6 +55,7 @@ class ProgramConfigurationOptionsTest {
         var catalog = AbilityProgramDefinitions.require(MeltdownerProgramNodeCatalog.MELTDOWNER).editorCatalog();
         for (var id : List.of(MeltdownerProgramNodeIds.BLOCK_TRANSFER, MeltdownerProgramNodeIds.ENTITY_TRANSFER)) {
             var entry = catalog.entry(id);
+            assertNotNull(entry);
             var defaults = entry.defaultConfiguration().getAsJsonObject();
             assertEquals(false, defaults.get("fetch").getAsBoolean());
             assertEquals(List.of("false", "true"), values(ProgramConfigurationOptions.options(entry, "fetch", defaults.get("fetch"))));

@@ -40,6 +40,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertEntry;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramPaletteCatalogTest {
@@ -132,7 +133,7 @@ class ProgramPaletteCatalogTest {
         var catalog = AbilityProgramDefinitions.require(Identifier.parse("academy:electromaster")).editorCatalog();
         var retired = Identifier.parse("academy:program/electromaster/action/current_recharge");
         var current = Identifier.parse("academy:program/core/action/factor_current_recharge");
-        assertEquals(PresentationStatus.RETIRED, catalog.entry(retired).presentationStatus());
+        assertEquals(PresentationStatus.RETIRED, assertEntry(catalog, retired).presentationStatus());
         for (var layer : ProgramPaletteCatalog.Layer.values()) {
             var entries = catalog.entries();
             var nodes = members(cards(entries, allCapabilities(entries), layer, ""));
@@ -419,7 +420,7 @@ class ProgramPaletteCatalogTest {
             }
             assertEquals(1, members(cards(entries, capabilities, ProgramPaletteCatalog.Layer.ADVANCED, "union")).size());
             assertEquals(PresentationStatus.AVAILABLE,
-                    catalog.entry(ProgramFactorCatalog.variant(CommonProgramNodeIds.CASTER)).presentationStatus());
+                    assertEntry(catalog, ProgramFactorCatalog.variant(CommonProgramNodeIds.CASTER)).presentationStatus());
         }
     }
 

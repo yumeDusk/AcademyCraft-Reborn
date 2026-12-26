@@ -183,9 +183,10 @@ public final class PrecisionPresentationSmoke {
         var select = ModularProgramScreen.class.getDeclaredMethod("selectNode", int.class);
         select.setAccessible(true);
         select.invoke(screen, selectedId);
-        var description = ModularProgramScreen.class.getDeclaredMethod("nodeDescription", catalog.entry(ids.get(selectedId)).getClass());
+        var selectedEntry = Objects.requireNonNull(catalog.entry(ids.get(selectedId)));
+        var description = ModularProgramScreen.class.getDeclaredMethod("nodeDescription", selectedEntry.getClass());
         description.setAccessible(true);
-        var text = ((Component) description.invoke(screen, catalog.entry(ids.get(selectedId)))).getString();
+        var text = ((Component) description.invoke(screen, selectedEntry)).getString();
         check(!text.contains("screen.academy."), "unresolved description key");
         if (FACTOR_PORTS) return;
         var widthMethod = ModularProgramScreen.class.getDeclaredMethod("inspectorWidth");
@@ -196,7 +197,7 @@ public final class PrecisionPresentationSmoke {
         for (var line : lines) check(ProgramUiGraphics.fit(line, textWidth, ProgramUiGraphics.BODY_FONT_SIZE).equals(line),
                 "wrapped description would be truncated: " + line);
         if (scene.name().equals("legacy") || scene.name().equals("unreleased")) {
-            var status = catalog.entry(ids.get(selectedId)).presentationStatus();
+            var status = selectedEntry.presentationStatus();
             check(status.name().equals(scene.name().equals("legacy") ? "RETIRED" : "UNRELEASED"), "incorrect presentation state");
             check(text.contains(Component.translatable(status.titleTranslationKey()).getString())
                     && text.contains(Component.translatable(status.descriptionTranslationKey()).getString()), "missing presentation notice");

@@ -155,9 +155,10 @@ public final class TemporalLivingReplayGameTests {
             helper.assertTrue(target.getHealth() == 8 && target.getRemainingFireTicks() == 6
                     && target.getAirSupply() == 189 && target.getTicksFrozen() == 7, "Missing recorded vital state");
             var effect = target.getEffect(MobEffects.SPEED);
-            helper.assertTrue(effect != null && effect.getDuration() == 4 && effect.getAmplifier() == 1
-                    && !target.hasEffect(MobEffects.GLOWING) && target.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed,
-                    "Effect duration, amplifier or attribute was not restored");
+            if (effect == null || effect.getDuration() != 4 || effect.getAmplifier() != 1
+                    || target.hasEffect(MobEffects.GLOWING) || target.getAttributeValue(Attributes.MOVEMENT_SPEED) != speed) {
+                throw helper.assertionException(Component.literal("Effect duration, amplifier or attribute was not restored"));
+            }
             var hidden = ((TemporalHiddenEffectAccess) effect).academy$hiddenEffect();
             helper.assertTrue(hidden != null && hidden.getDuration() == 80, "Lost the previous effect layer");
             helper.assertTrue(target.getMainHandItem() == main && target.getOffhandItem() == off,

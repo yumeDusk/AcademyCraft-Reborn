@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertEntry;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramStructureOrientationNodesTest {
@@ -36,7 +37,7 @@ class ProgramStructureOrientationNodesTest {
             for (var action : List.of("reset_orientation", "spin")) {
                 var nodeId = id(category, action);
                 var node = type(definition, nodeId);
-                var defaults = definition.editorCatalog().entry(nodeId).defaultConfiguration();
+                var defaults = assertEntry(definition.editorCatalog(), nodeId).defaultConfiguration();
                 var decoded = node.configurationCodec().parse(JsonOps.INSTANCE, defaults).getOrThrow();
                 assertEquals(1, node.schemaVersion());
                 assertNotNull(definition.executors().find(nodeId));
@@ -83,8 +84,10 @@ class ProgramStructureOrientationNodesTest {
                         Identifier.parse("academy:" + category), graph, ProgramEditorLayout.EMPTY);
                 var decoded = ProgramBookCodec.decodeProgram(ProgramBookCodec.encodeProgram(program));
                 assertTrue(decoded.valid());
-                assertEquals(program, decoded.program());
-                var compiled = definition(category).compile(decoded.program().graph(), Set.of(capability(category)));
+                var restored = decoded.program();
+                assertNotNull(restored);
+                assertEquals(program, restored);
+                var compiled = definition(category).compile(restored.graph(), Set.of(capability(category)));
                 assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
                 assertEquals(new JsonObject(), decoded.program().graph().nodes().stream()
                         .filter(node -> node.id() == 4).findFirst().orElseThrow().configuration());
@@ -311,7 +314,7 @@ class ProgramStructureOrientationNodesTest {
     private static Object configuration(String category, Identifier nodeId) {
         var definition = definition(category);
         return type(definition, nodeId).configurationCodec().parse(JsonOps.INSTANCE,
-                definition.editorCatalog().entry(nodeId).defaultConfiguration()).getOrThrow();
+                assertEntry(definition.editorCatalog(), nodeId).defaultConfiguration()).getOrThrow();
     }
 
     @SuppressWarnings("unchecked")

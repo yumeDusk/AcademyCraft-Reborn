@@ -66,7 +66,7 @@ public final class ProgramNetworkBenchmarkGameTests {
                     Collections.nCopies(AbilityProgramManager.SLOT_COUNT, new ProgramBook.Slot(graph)));
             var programBytes = ProgramBookCodec.encodeProgram(graph);
             var bookBytes = ProgramBookCodec.encode(book);
-            check(ProgramBookCodec.decode(bookBytes).book().equals(book), "ten-slot binary book roundtrip changed");
+            check(book.equals(ProgramBookCodec.decode(bookBytes).book()), "ten-slot binary book roundtrip changed");
             var payloads = corpus(graph.category(), programBytes, bookBytes);
             var meter = ManagementFactory.getThreadMXBean();
             for (var payload : payloads) {

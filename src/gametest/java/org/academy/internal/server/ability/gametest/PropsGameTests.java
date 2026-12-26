@@ -53,6 +53,8 @@ import org.academy.internal.common.world.damagesource.DamageTypes;
 import java.util.List;
 import java.util.UUID;
 
+import static org.academy.internal.common.entitycontrol.GameTestAttributes.requireAttribute;
+
 /** Real player events and ability loot tables, including controlled breakers without tools. */
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
 public final class PropsGameTests {
@@ -267,8 +269,8 @@ public final class PropsGameTests {
         }
     }
     private static void attributes(GameTestHelper helper, ServerPlayer player) {
-        var step = player.getAttribute(Attributes.STEP_HEIGHT).getBaseValue();
-        var knockback = player.getAttribute(Attributes.ATTACK_KNOCKBACK);
+        var step = requireAttribute(player, Attributes.STEP_HEIGHT).getBaseValue();
+        var knockback = requireAttribute(player, Attributes.ATTACK_KNOCKBACK);
         var legacyKnockback = AcademyCraft.academy("attribute_bonus.muscle_knockback");
         var otherKnockback = AcademyCraft.academy("props_test.other_knockback");
         knockback.addOrReplacePermanentModifier(new AttributeModifier(
@@ -282,8 +284,8 @@ public final class PropsGameTests {
         };
         for (var sample : cases) {
             var value = sample[0];
-            player.getAttribute(PlayerAttributes.MUSCLE_STRENGTH).setBaseValue(value);
-            player.getAttribute(PlayerAttributes.DEXTERITY).setBaseValue(value);
+            requireAttribute(player, PlayerAttributes.MUSCLE_STRENGTH).setBaseValue(value);
+            requireAttribute(player, PlayerAttributes.DEXTERITY).setBaseValue(value);
             PlayerAttributeRuntime.syncPlayer(player);
             close(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE),
                     1.0 + sample[1], "Melee damage cap/milestones");
@@ -296,16 +298,16 @@ public final class PropsGameTests {
             close(helper, player.getAttributeValue(Attributes.STEP_HEIGHT),
                     step + PropsMath.dexterityStepHeightBonus(value), "Step threshold/removal");
         }
-        player.getAttribute(PlayerAttributes.DEXTERITY).setBaseValue(2_000.0);
+        requireAttribute(player, PlayerAttributes.DEXTERITY).setBaseValue(2_000.0);
         PlayerAttributeRuntime.syncPlayer(player);
         close(helper, player.getAttributeValue(Attributes.SAFE_FALL_DISTANCE), 6.0,
                 "Dexterity extends the safe fall distance with its jump height");
         helper.assertTrue(!player.causeFallDamage(5.1, 1.0f, player.damageSources().fall()),
                 "Landing from a full dexterity jump must not cause fall damage");
-        player.getAttribute(PlayerAttributes.ENDURANCE).setBaseValue(50.0);
+        requireAttribute(player, PlayerAttributes.ENDURANCE).setBaseValue(50.0);
         PlayerAttributeRuntime.syncPlayer(player);
         close(helper, player.getMaxHealth(), 21.0, "50 endurance adds one health");
-        player.getAttribute(PlayerAttributes.NEURAL_ACTIVITY).setBaseValue(100.0);
+        requireAttribute(player, PlayerAttributes.NEURAL_ACTIVITY).setBaseValue(100.0);
         close(helper, PlayerAttributeRuntime.neuralIterationMultiplier(player), 1.01, "Neural iteration");
     }
 
@@ -368,7 +370,7 @@ public final class PropsGameTests {
     private static void damage(GameTestHelper helper, ServerPlayer player) {
         var data = AbilitySystemServer.getSystem(player).getPlayerData(player.getUUID()).getPropsData();
         var target = helper.spawn(EntityTypes.COW, new BlockPos(2, 2, 2));
-        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100.0);
+        requireAttribute(target, Attributes.MAX_HEALTH).setBaseValue(100.0);
         target.setHealth(100.0f);
         target.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 18.0f);
         close(helper, data.total(), 3.6, "Damage above ten is not capped");
@@ -385,7 +387,7 @@ public final class PropsGameTests {
         var pos = helper.absolutePos(new BlockPos(2, 2, 2));
         var state = Blocks.DIAMOND_ORE.defaultBlockState();
         var subject = helper.spawn(EntityTypes.COW, new BlockPos(3, 2, 2));
-        player.getAttribute(PlayerAttributes.PERCEPTION).setBaseValue(2_000.0);
+        requireAttribute(player, PlayerAttributes.PERCEPTION).setBaseValue(2_000.0);
         var total = 0;
         for (var sample = 0; sample < 256; sample++) {
             total += AbilityBlockDrops.getDrops(player, state, level, pos, null, subject, ItemStack.EMPTY)
@@ -397,7 +399,7 @@ public final class PropsGameTests {
             helper.assertTrue(BlockLootPlayerContext.current() == player,
                     "Direct destruction and secondary drops inherit the caster");
         }
-        player.getAttribute(PlayerAttributes.PERCEPTION).setBaseValue(100.0);
+        requireAttribute(player, PlayerAttributes.PERCEPTION).setBaseValue(100.0);
         var looting = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING);
         var source = new DamageSource(level.registryAccess()
                 .lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.ELECTRO_DAMAGE), player);

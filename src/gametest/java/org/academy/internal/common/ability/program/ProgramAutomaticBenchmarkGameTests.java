@@ -176,8 +176,9 @@ public final class ProgramAutomaticBenchmarkGameTests {
             byte[] encoded = ProgramBookCodec.encode(installed);
             check(ProgramBookCodec.decode(encoded).valid(), "book codec round trip rejected");
             row.put("book_sha256", hex(encoded)); row.put("book_bytes", encoded.length);
-            row.put("graph_nodes", installed.slot(0).program().graph().nodes().size());
-            row.put("graph_edges", installed.slot(0).program().graph().edges().size());
+            var firstGraph = Objects.requireNonNull(installed.slot(0).program()).graph();
+            row.put("graph_nodes", firstGraph.nodes().size());
+            row.put("graph_edges", firstGraph.edges().size());
             for (int i = 0; i < workload.players; i++) {
                 var peer = CapturedProgramPlayer.create(level, uuid("case-" + caseIndex + "-player-" + i), "auto-peer-" + i,
                         center.add(i % 8 * .6 - 2, 0, i / 8 * .6 - 1));
@@ -300,7 +301,7 @@ public final class ProgramAutomaticBenchmarkGameTests {
             int count = 0;
             for (var peer : peers) for (int slot = 0; slot < workload.graphs; slot++) {
                 if (ServerProgramScheduler.contains(level.getServer(), new ServerProgramScheduler.SessionKey(
-                        peer.player().getUUID(), CATEGORY, installed.slot(slot).program().id(), slot))) count++;
+                        peer.player().getUUID(), CATEGORY, Objects.requireNonNull(installed.slot(slot).program()).id(), slot))) count++;
             }
             return count;
         }

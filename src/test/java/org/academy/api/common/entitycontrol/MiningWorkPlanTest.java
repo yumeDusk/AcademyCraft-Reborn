@@ -90,7 +90,9 @@ class MiningWorkPlanTest {
         var plan = plan();
         plan.refresh(0, true, pos -> MiningWorkPlan.Eligibility.ELIGIBLE);
         var first = plan.claim(UUID.randomUUID(), Vec3.ZERO, 0, pos -> true);
+        assertNotNull(first);
         var second = plan.claim(UUID.randomUUID(), Vec3.ZERO, 0, pos -> true);
+        assertNotNull(second);
         assertEquals(2, first.getY());
         assertEquals(2, second.getY());
         assertNotEquals(first, second);

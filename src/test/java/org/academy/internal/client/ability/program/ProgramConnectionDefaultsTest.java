@@ -18,7 +18,9 @@ class ProgramConnectionDefaultsTest {
                 ProgramValueTypes.BIG_INTEGER, ProgramValueTypes.BOOLEAN}) {
             var configuration = ProgramConfigurationOptions.defaultsForConnection(catalog, entry, type, true);
             assertNotNull(configuration, type.toString());
-            assertEquals(type, catalog.schema(entry.id(), configuration).outputs().getFirst().type());
+            var schema = catalog.schema(entry.id(), configuration);
+            assertNotNull(schema);
+            assertEquals(type, schema.outputs().getFirst().type());
         }
         assertEquals("integer", entry.defaultConfiguration().getAsJsonObject().get("type").getAsString());
         assertNull(ProgramConfigurationOptions.defaultsForConnection(
@@ -33,6 +35,7 @@ class ProgramConnectionDefaultsTest {
                 catalog, entry, ProgramValueTypes.FLOAT, false);
         assertNotNull(configuration);
         var schema = catalog.schema(entry.id(), configuration);
+        assertNotNull(schema);
         assertEquals(ProgramValueTypes.FLOAT, schema.input("left").orElseThrow().type());
         assertEquals(ProgramValueTypes.FLOAT, schema.input("right").orElseThrow().type());
     }

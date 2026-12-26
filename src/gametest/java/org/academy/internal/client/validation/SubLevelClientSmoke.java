@@ -68,6 +68,7 @@ import org.academy.internal.common.world.entity.structure.NativeStructureProject
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Objects;
 
 /** Real integrated-client visual probe for a captured SubLevel. */
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID, value = Dist.CLIENT)
@@ -754,7 +755,8 @@ public final class SubLevelClientSmoke {
         if (Boolean.getBoolean("academy.sublevel.defaultPathProbe")) {
             if (!visualFramingRequested) {
                 visualFramingRequested = true;
-                minecraft.getSingleplayerServer().execute(() -> prepareVisualFrame(minecraft.getSingleplayerServer()));
+                var server = Objects.requireNonNull(minecraft.getSingleplayerServer());
+                server.execute(() -> prepareVisualFrame(server));
                 return;
             }
             var center = visualCenter;
@@ -1238,11 +1240,12 @@ public final class SubLevelClientSmoke {
     private static void aimAtCell(Minecraft minecraft, NativeStructureProjectionEntity projection, BlockPos local) {
         var target = projection.renderPose(1.0F).localToWorldPoint(new Vec3(
                 local.getX() + 0.5, local.getY() + 0.5, local.getZ() + 0.5));
-        var eye = minecraft.player.getEyePosition();
+        var player = Objects.requireNonNull(minecraft.player);
+        var eye = player.getEyePosition();
         var delta = target.subtract(eye);
         var horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
-        minecraft.player.setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)));
-        minecraft.player.setXRot((float) Math.toDegrees(-Math.atan2(delta.y, horizontal)));
+        player.setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)));
+        player.setXRot((float) Math.toDegrees(-Math.atan2(delta.y, horizontal)));
     }
 
     private static void aimAt(Minecraft minecraft, NativeStructureProjectionEntity projection) {
@@ -1251,11 +1254,12 @@ public final class SubLevelClientSmoke {
         var cell = cells.get(cells.size() - 1);
         var target = projection.renderPose(1.0F).localToWorldPoint(new Vec3(
                 cell.position().getX() + 0.5, cell.position().getY() + 0.5, cell.position().getZ() + 0.5));
-        var eye = minecraft.player.getEyePosition();
+        var player = Objects.requireNonNull(minecraft.player);
+        var eye = player.getEyePosition();
         var delta = target.subtract(eye);
         var horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
-        minecraft.player.setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)));
-        minecraft.player.setXRot((float) Math.toDegrees(-Math.atan2(delta.y, horizontal)));
+        player.setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)));
+        player.setXRot((float) Math.toDegrees(-Math.atan2(delta.y, horizontal)));
     }
 
     private static void probeSkillPermission(MinecraftServer server) {

@@ -35,9 +35,10 @@ final class StructureSelectionEditorSmoke {
                     CommonProgramNodeIds.FILTER_STRUCTURE_BLOCKS, CommonProgramNodeIds.FILTER_STRUCTURE_SOURCE));
             for (int index = 0; index < types.size(); index++) {
                 var entry = catalog.entry(types.get(index));
-                if (!entry.visible() || Component.translatable(entry.translationKey()).getString().equals(entry.translationKey())
+                if (entry == null || !entry.visible()
+                        || Component.translatable(entry.translationKey()).getString().equals(entry.translationKey())
                         || Component.translatable(entry.descriptionTranslationKey()).getString().equals(entry.descriptionTranslationKey())) {
-                    throw new IllegalStateException("Missing editor node or translation: " + entry.id());
+                    throw new IllegalStateException("Missing editor node or translation: " + types.get(index));
                 }
             }
             var graphTypes = new ArrayList<>(List.of(BaseAbilityProgramDefinition.entryId(category), CommonProgramNodeIds.WORLD_POSITION_CONSTANT,
@@ -49,7 +50,7 @@ final class StructureSelectionEditorSmoke {
                     CommonProgramNodeIds.FILTER_STRUCTURE_SOURCE, CommonProgramNodeIds.STRUCTURE_VALID));
             var nodes = new ArrayList<ProgramGraph.Node>();
             for (int index = 0; index < graphTypes.size(); index++) {
-                var entry = catalog.entry(graphTypes.get(index));
+                var entry = Objects.requireNonNull(catalog.entry(graphTypes.get(index)));
                 var config = entry.defaultConfiguration();
                 if (index == 2) config.getAsJsonObject().addProperty("value", 8.0);
                 nodes.add(new ProgramGraph.Node(index, entry.id(), 1, config));

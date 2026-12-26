@@ -60,9 +60,11 @@ import org.academy.internal.common.world.level.block.entity.WirelessNodeBlockEnt
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import static org.academy.api.common.ability.program.ProgramValueTypes.*;
+import static org.academy.internal.common.entitycontrol.GameTestAttributes.requireAttribute;
 
 /** Restricted test-only policy, never installed in a client, ordinary server, or an addon session. */
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
@@ -102,6 +104,7 @@ public final class ProgramSpaceGameTest {
     private static void verify(GameTestHelper helper, ServerPlayer player) {
         var local = player.level();
         var remote = local.getServer().getLevel(Level.NETHER);
+        if (remote == null) throw helper.assertionException(Component.literal("Missing Nether dimension"));
         var system = AbilitySystemServer.getSystem(player);
         system.setPlayerAbilityCategory(player.getUUID(), AbilityCategories.ELECTROMASTER.get());
         system.setPlayerLevel(player.getUUID(), 5);
@@ -122,8 +125,8 @@ public final class ProgramSpaceGameTest {
         try {
             local.setBlock(netherPos, node, Block.UPDATE_CLIENTS);
             remote.setBlock(netherPos, node, Block.UPDATE_CLIENTS);
-            var localEnergy = (WirelessNodeBlockEntity) local.getBlockEntity(netherPos);
-            var remoteEnergy = (WirelessNodeBlockEntity) remote.getBlockEntity(netherPos);
+            var localEnergy = (WirelessNodeBlockEntity) Objects.requireNonNull(local.getBlockEntity(netherPos));
+            var remoteEnergy = (WirelessNodeBlockEntity) Objects.requireNonNull(remote.getBlockEntity(netherPos));
             localEnergy.setEnergyStored(0);
             remoteEnergy.setEnergyStored(0);
             var denied = new Run(player).address(remote, netherPos);
@@ -189,7 +192,7 @@ public final class ProgramSpaceGameTest {
 
             var point = Vec3.atCenterOf(netherPos);
             victim.setPos(point.x, point.y + 1, point.z);
-            victim.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            requireAttribute(victim, Attributes.MAX_HEALTH).setBaseValue(1000);
             victim.setHealth(1000);
             check(remote.addFreshEntity(victim), "Could not add remote victim");
             check(remote.getEntity(victim.getUUID()) == victim, "Remote fixture chunk is not tracking its entities");
@@ -509,7 +512,7 @@ public final class ProgramSpaceGameTest {
             var id = inputs.first("entity").isPresent() ? MeltdownerProgramNodeIds.ENTITY_TRANSFER
                     : MeltdownerProgramNodeIds.BLOCK_TRANSFER;
             var executor = (ProgramNodeExecutor<ProgramGroupAction.Configuration<MeltdownerProgramNodeCatalog.TransferConfiguration>>)
-                    AbilityProgramDefinitions.require(category).executors().find(id);
+                    Objects.requireNonNull(AbilityProgramDefinitions.require(category).executors().find(id));
             context.enterNode(1001, id);
             return executor.execute(context, new ProgramGroupAction.Configuration<>(
                     new MeltdownerProgramNodeCatalog.TransferConfiguration(false, 1, 1, 1, 0), false), inputs);
@@ -586,6 +589,7 @@ public final class ProgramSpaceGameTest {
         Instance(TestData<Holder<TestEnvironmentDefinition<?>>> data) { super(data); }
         @Override public void run(GameTestHelper helper) {
             var remote = helper.getLevel().getServer().getLevel(Level.NETHER);
+            if (remote == null) throw helper.assertionException(Component.literal("Missing Nether dimension"));
             var pos = fixturePosition(helper);
             int x = pos.getX() >> 4, z = pos.getZ() >> 4;
             // The fixture generates and saves the destination, then drops all tickets before admission.

@@ -28,7 +28,8 @@ public final class StructureGroupEditorSmoke {
             var definition = AbilityProgramDefinitions.require(program.category());
             for (var node : program.graph().nodes()) if (node.type().getPath().endsWith("_group")) {
                 var entry = definition.editorCatalog().entry(node.type());
-                if (!entry.visible() || Component.translatable(entry.translationKey()).getString().equals(entry.translationKey())
+                if (entry == null || !entry.visible()
+                        || Component.translatable(entry.translationKey()).getString().equals(entry.translationKey())
                         || Component.translatable(entry.descriptionTranslationKey()).getString().equals(entry.descriptionTranslationKey())) {
                     throw new IllegalStateException("Missing group translation: " + node.type());
                 }

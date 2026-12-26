@@ -32,6 +32,8 @@ import org.academy.internal.common.world.damagesource.TrueDamageCompatibility;
 import java.util.*;
 import java.util.function.Consumer;
 
+import static org.academy.internal.common.entitycontrol.GameTestAttributes.requireAttribute;
+
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
 public final class ShieldSuppressionGameTests {
     private static final Identifier TYPE = AcademyCraft.academy("shield_suppression_function");
@@ -68,7 +70,7 @@ public final class ShieldSuppressionGameTests {
         var subject = helper.spawn(EntityTypes.COW, 2, 3, 2);
         subject.setNoAi(true);
         subject.setNoGravity(true);
-        subject.getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(12);
+        requireAttribute(subject, Attributes.MAX_ABSORPTION).setBaseValue(12);
         subject.setAbsorptionAmount(8);
         var leases = new ArrayList<ShieldSuppressionLease>();
         var receipts = new ArrayList<ShieldDamageCommitEvent>();
@@ -173,7 +175,7 @@ public final class ShieldSuppressionGameTests {
 
     private static void verifyHurtNotification(GameTestHelper helper) {
         var subject = new NotificationCow(helper.getLevel());
-        subject.getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(12);
+        requireAttribute(subject, Attributes.MAX_ABSORPTION).setBaseValue(12);
         subject.setAbsorptionAmount(8);
         CUSTOM.put(subject, new float[]{8, Float.POSITIVE_INFINITY});
         ALIASES.put(subject.alias, subject);

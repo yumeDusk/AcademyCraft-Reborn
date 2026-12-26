@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import org.academy.api.common.ability.program.*;
 import org.academy.api.common.profiler.AcademyProfiler;
 import org.academy.internal.client.validation.PrecisionPerformanceGraphs;
+import org.academy.internal.common.ability.program.compile.CompiledProgram;
 import org.academy.internal.common.ability.program.compile.ProgramCompileResult;
 import org.academy.internal.common.ability.program.compile.ProgramCompiler;
 import org.junit.jupiter.api.AfterEach;
@@ -102,8 +103,8 @@ class ProgramCompilationCacheTest {
         var calls = new AtomicInteger();
         var first = compile(cache, graph(CommonProgramNodeIds.INTEGER_CONSTANT, firstConfig), Set.of(), calls);
         var second = compile(cache, graph(CommonProgramNodeIds.INTEGER_CONSTANT, secondConfig), Set.of(), calls);
-        assertEquals(0, ((CommonProgramNodeCatalog.IntegerConfiguration) first.program().nodes().get(1).configuration()).value());
-        assertEquals(1, ((CommonProgramNodeCatalog.IntegerConfiguration) second.program().nodes().get(1).configuration()).value());
+        assertEquals(0, ((CommonProgramNodeCatalog.IntegerConfiguration) compiledProgram(first).nodes().get(1).configuration()).value());
+        assertEquals(1, ((CommonProgramNodeCatalog.IntegerConfiguration) compiledProgram(second).nodes().get(1).configuration()).value());
         assertEquals(2, calls.get());
         assertEquals(2, cache.stats().entries());
     }
@@ -118,9 +119,9 @@ class ProgramCompilationCacheTest {
         var second = compile(cache, graph(CommonProgramNodeIds.FLOAT_CONSTANT, negative), Set.of(), calls);
         assertNotSame(first, second);
         assertNotEquals(Double.doubleToRawLongBits(((CommonProgramNodeCatalog.FloatConfiguration)
-                        first.program().nodes().get(1).configuration()).value()),
+                        compiledProgram(first).nodes().get(1).configuration()).value()),
                 Double.doubleToRawLongBits(((CommonProgramNodeCatalog.FloatConfiguration)
-                        second.program().nodes().get(1).configuration()).value()));
+                        compiledProgram(second).nodes().get(1).configuration()).value()));
         var ordered = new JsonObject(); ordered.addProperty("value", 7); ordered.addProperty("unused", "safe");
         var reversed = new JsonObject(); reversed.addProperty("unused", "safe"); reversed.addProperty("value", 7);
         var canonical = compile(cache, graph(CommonProgramNodeIds.INTEGER_CONSTANT, ordered), Set.of(), calls);
@@ -138,8 +139,8 @@ class ProgramCompilationCacheTest {
         var first = compile(cache, graph, Set.of(), calls);
         value.set(2);
         var second = compile(cache, graph, Set.of(), calls);
-        assertEquals(1, ((CommonProgramNodeCatalog.IntegerConfiguration) first.program().nodes().get(1).configuration()).value());
-        assertEquals(2, ((CommonProgramNodeCatalog.IntegerConfiguration) second.program().nodes().get(1).configuration()).value());
+        assertEquals(1, ((CommonProgramNodeCatalog.IntegerConfiguration) compiledProgram(first).nodes().get(1).configuration()).value());
+        assertEquals(2, ((CommonProgramNodeCatalog.IntegerConfiguration) compiledProgram(second).nodes().get(1).configuration()).value());
         assertEquals(2, calls.get());
         assertEquals(0, cache.stats().entries());
         assertEquals(0, cache.stats().identityGraphs());
@@ -161,11 +162,11 @@ class ProgramCompilationCacheTest {
             calls.incrementAndGet(); return ProgramCompiler.compile(graph, context, lookup);
         });
         assertTrue(first.valid());
-        ((MutableConfiguration) first.program().nodes().get(1).configuration()).values().add("modified");
+        ((MutableConfiguration) compiledProgram(first).nodes().get(1).configuration()).values().add("modified");
         var second = cache.compile(graph, context, types, () -> {
             calls.incrementAndGet(); return ProgramCompiler.compile(graph, context, lookup);
         });
-        assertEquals(List.of("original"), ((MutableConfiguration) second.program().nodes().get(1).configuration()).values());
+        assertEquals(List.of("original"), ((MutableConfiguration) compiledProgram(second).nodes().get(1).configuration()).values());
         assertEquals(2, calls.get());
         assertEquals(0, cache.stats().entries());
 
@@ -299,6 +300,12 @@ class ProgramCompilationCacheTest {
             assertEquals(0, DEFINITION.compilationCacheStats().weight());
             assertEquals(0, DEFINITION.compilationCacheStats().identityGraphs());
         }
+    }
+
+    private static CompiledProgram compiledProgram(ProgramCompileResult result) {
+        var program = result.program();
+        assertNotNull(program, () -> result.diagnostics().toString());
+        return program;
     }
 
     private static ProgramCompileResult compile(ProgramCompilationCache cache, ProgramGraph graph,

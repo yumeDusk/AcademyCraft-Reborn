@@ -43,6 +43,7 @@ class ProgramPortTextTest {
     void selectionUsesTheConfiguredMemberKindAndRetainsBothCornerPurposes() throws IOException {
         var catalog = AbilityProgramDefinitions.mentalout().editorCatalog();
         var entry = catalog.entry(CommonProgramNodeIds.FACTOR_BOX_TARGETS);
+        assertNotNull(entry);
         var configuration = entry.defaultConfiguration().getAsJsonObject();
         var zh = language("zh_cn");
         for (var kind : Map.of("block", "向量集合", "entity", "实体集合", "structure", "结构集合").entrySet()) {

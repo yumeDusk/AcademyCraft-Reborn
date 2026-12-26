@@ -105,6 +105,7 @@ class ProgramBookTest {
         assertEquals(data.revision(), migrated.book().revision());
         assertTrue(migrated.book().slot(0).empty());
         var program = migrated.book().slot(1).program();
+        assertNotNull(program);
         assertEquals(PrecisionProgramNodeCatalog.MENTALOUT, program.category());
         assertTrue(program.graph().nodes().stream().anyMatch(node ->
                 node.type().equals(PrecisionProgramNodeIds.ON_CAST)));
@@ -118,12 +119,9 @@ class ProgramBookTest {
         var firstOwner = UUID.fromString("71c69c7a-6524-4f2f-9a41-d716280f4d3a");
         var otherOwner = UUID.fromString("cb291e61-847d-458b-9765-30c05ccb0a44");
 
-        var first = PrecisionProgramBookMigrator.migrate(firstOwner, data)
-                .book().slot(0).program().id();
-        var repeated = PrecisionProgramBookMigrator.migrate(firstOwner, data)
-                .book().slot(0).program().id();
-        var other = PrecisionProgramBookMigrator.migrate(otherOwner, data)
-                .book().slot(0).program().id();
+        var first = migratedProgram(firstOwner, data).id();
+        var repeated = migratedProgram(firstOwner, data).id();
+        var other = migratedProgram(otherOwner, data).id();
 
         assertEquals(first, repeated);
         assertNotEquals(first, other);
@@ -137,12 +135,16 @@ class ProgramBookTest {
         var firstOwner = UUID.fromString("a7227268-f8c0-4e33-8830-bae262352796");
         var otherOwner = UUID.fromString("8e797611-d098-4862-8e26-e3933cb2ca00");
 
-        var first = PrecisionProgramBookMigrator.migrate(firstOwner, data)
-                .book().slot(0).program().id();
-        var other = PrecisionProgramBookMigrator.migrate(otherOwner, copy)
-                .book().slot(0).program().id();
+        var first = migratedProgram(firstOwner, data).id();
+        var other = migratedProgram(otherOwner, copy).id();
 
         assertNotEquals(first, other);
+    }
+
+    private static AbilityProgram migratedProgram(UUID owner, PrecisionOperation.Data data) {
+        var program = PrecisionProgramBookMigrator.migrate(owner, data).book().slot(0).program();
+        assertNotNull(program);
+        return program;
     }
 
     private static PrecisionGraph precisionGraph() {

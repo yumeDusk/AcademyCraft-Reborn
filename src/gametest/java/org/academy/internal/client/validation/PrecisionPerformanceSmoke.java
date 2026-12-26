@@ -306,8 +306,9 @@ public final class PrecisionPerformanceSmoke {
         var changed = new ProgramEditorDocument(expected, definition, session.capabilities).moveNode(
                 id, position.x() + 11, position.y() + 7);
         check(changed.successful(), "real document move failed");
-        call("setProgram", new Class<?>[]{AbilityProgram.class, boolean.class}, changed.document().program(), true);
-        check(program().equals(changed.document().program()), "UI did not install the edited document");
+        var edited = changed.orElseThrow().program();
+        call("setProgram", new Class<?>[]{AbilityProgram.class, boolean.class}, edited, true);
+        check(program().equals(edited), "UI did not install the edited document");
         var movedView = call("node", new Class<?>[]{int.class}, id);
         check(((Number) property(movedView, "x")).doubleValue() == position.x() + 11
                 && ((Number) property(movedView, "y")).doubleValue() == position.y() + 7,
@@ -318,7 +319,8 @@ public final class PrecisionPerformanceSmoke {
         check(((Number) property(restoredView, "x")).doubleValue() == position.x()
                 && ((Number) property(restoredView, "y")).doubleValue() == position.y(),
                 "NodeView position cache was stale after undo");
-        call("redo"); check(program().equals(changed.document().program()), "redo lost edit");
+        call("redo");
+        check(program().equals(edited), "redo lost edit");
         call("undo"); assertUnchanged();
         schemaAndValidationInvalidationChecks();
         var centerX = number("canvasX") + number("canvasW") / 2.0;
@@ -398,7 +400,7 @@ public final class PrecisionPerformanceSmoke {
 
     private static void validateReload(Minecraft client, String key) throws Exception {
         call("syncLayout");
-        var entry = definition.editorCatalog().entry(CommonProgramNodeIds.SCALAR_CONSTANT);
+        var entry = Objects.requireNonNull(definition.editorCatalog().entry(CommonProgramNodeIds.SCALAR_CONSTANT));
         var label = Component.translatable(entry.translationKey()).getString();
         check(!label.equals(entry.translationKey()), "unresolved localized value label after reload");
         var search = field("search");

@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertEntry;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -52,28 +53,29 @@ class ElectromasterProgramStructureNodesTest {
                 ElectromasterProgramNodeIds.STRUCTURE_RELEASE,
                 ElectromasterProgramNodeIds.STRUCTURE_STATICIZE
         )) {
-            assertNotNull(ElectromasterProgramNodeCatalog.INSTANCE.find(id), id.toString());
+            var node = ElectromasterProgramNodeCatalog.INSTANCE.find(id);
+            assertNotNull(node, id.toString());
             assertNotNull(definition.executors().find(id), id.toString());
             assertNotNull(catalog.entry(id), id.toString());
             assertEquals(Set.of(ElectromasterProgramCapabilities.STRUCTURE),
-                    ElectromasterProgramNodeCatalog.INSTANCE.find(id).scope().requiredCapabilities(),
+                    node.scope().requiredCapabilities(),
                     id.toString());
         }
-        var extract = catalog.entry(ElectromasterProgramNodeIds.STRUCTURE_EXTRACT)
+        var extract = assertEntry(catalog, ElectromasterProgramNodeIds.STRUCTURE_EXTRACT)
                 .defaultConfiguration().getAsJsonObject();
         assertEquals(0, extract.get("budget").getAsInt());
         assertFalse(extract.get("force_magnetize").getAsBoolean());
-        var move = catalog.entry(ElectromasterProgramNodeIds.STRUCTURE_MOVE)
+        var move = assertEntry(catalog, ElectromasterProgramNodeIds.STRUCTURE_MOVE)
                 .defaultConfiguration().getAsJsonObject();
         assertEquals(1.0f, move.get("duration_seconds").getAsFloat());
-        var launch = catalog.entry(ElectromasterProgramNodeIds.STRUCTURE_LAUNCH)
+        var launch = assertEntry(catalog, ElectromasterProgramNodeIds.STRUCTURE_LAUNCH)
                 .defaultConfiguration().getAsJsonObject();
         assertEquals(1.0f, launch.get("power").getAsFloat());
         var invalidExtract = extract.deepCopy();
         invalidExtract.addProperty("budget", 300);
         assertNull(catalog.schema(ElectromasterProgramNodeIds.STRUCTURE_EXTRACT, invalidExtract));
-        assertTrue(catalog.entry(ElectromasterProgramNodeIds.STRUCTURE_ROTATE).visible());
-        assertTrue(catalog.entry(ElectromasterProgramNodeIds.STRUCTURE_STATICIZE).visible());
+        assertTrue(assertEntry(catalog, ElectromasterProgramNodeIds.STRUCTURE_ROTATE).visible());
+        assertTrue(assertEntry(catalog, ElectromasterProgramNodeIds.STRUCTURE_STATICIZE).visible());
     }
 
     @Test

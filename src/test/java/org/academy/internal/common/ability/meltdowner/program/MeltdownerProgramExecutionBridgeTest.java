@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertNode;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MeltdownerProgramExecutionBridgeTest {
@@ -49,16 +50,13 @@ class MeltdownerProgramExecutionBridgeTest {
                     entry.exclusiveCategory().orElseThrow());
         }
         assertEquals(Set.of(MeltdownerProgramCapabilities.ELECTRON_BEAM),
-                MeltdownerProgramNodeCatalog.INSTANCE
-                        .find(MeltdownerProgramNodeIds.ELECTRON_BEAM)
+                assertNode(MeltdownerProgramNodeCatalog.INSTANCE, MeltdownerProgramNodeIds.ELECTRON_BEAM)
                         .scope().requiredCapabilities());
         assertEquals(Set.of(MeltdownerProgramCapabilities.MINING_BEAM),
-                MeltdownerProgramNodeCatalog.INSTANCE
-                        .find(MeltdownerProgramNodeIds.MINING_BEAM)
+                assertNode(MeltdownerProgramNodeCatalog.INSTANCE, MeltdownerProgramNodeIds.MINING_BEAM)
                         .scope().requiredCapabilities());
         assertEquals(Set.of(MeltdownerProgramCapabilities.ATOMIC_JET),
-                MeltdownerProgramNodeCatalog.INSTANCE
-                        .find(MeltdownerProgramNodeIds.ATOMIC_JET)
+                assertNode(MeltdownerProgramNodeCatalog.INSTANCE, MeltdownerProgramNodeIds.ATOMIC_JET)
                         .scope().requiredCapabilities());
 
         var targetAim = new JsonObject();
@@ -128,7 +126,9 @@ class MeltdownerProgramExecutionBridgeTest {
                         MeltdownerProgramNodeCatalog.MELTDOWNER)
                 .compile(graph, Set.of(MeltdownerProgramCapabilities.ELECTRON_BEAM));
         assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-        assertEquals(2, compiled.program().entryNodeId());
+        var compiledProgram = compiled.program();
+        assertNotNull(compiledProgram);
+        assertEquals(2, compiledProgram.entryNodeId());
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
 
@@ -291,6 +291,7 @@ class MeltdownerProgramExecutionBridgeTest {
                 boolean destroyBlocks,
                 boolean destroyProjectiles
         ) {
+            assertNotNull(direction);
             return action("electron:" + direction.x() + "," + direction.y() + ","
                     + direction.z() + ":" + power + ":" + destroyProjectiles);
         }
@@ -303,6 +304,7 @@ class MeltdownerProgramExecutionBridgeTest {
                 ProgramBlockPosition legacyBlock,
                 float power
         ) {
+            assertNotNull(legacyBlock);
             return action("mining:" + legacyBlock.dimension() + ":" + legacyBlock.x()
                     + "," + legacyBlock.y() + "," + legacyBlock.z() + ":" + power);
         }

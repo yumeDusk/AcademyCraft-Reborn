@@ -41,6 +41,7 @@ public final class ZeroDimensionOperationsGameTests {
     private static void exercise(GameTestHelper helper) {
         var level = helper.getLevel();
         var remote = level.getServer().getLevel(Level.NETHER);
+        if (remote == null) throw helper.assertionException(Component.literal("Missing Nether dimension"));
         var caster = helper.spawn(EntityTypes.COW, 2, 3, 2);
         var target = helper.spawn(EntityTypes.COW, 5, 3, 5);
         caster.setNoAi(true); caster.setNoGravity(true);
@@ -87,8 +88,9 @@ public final class ZeroDimensionOperationsGameTests {
                 .thenExecute(() -> {
                     helper.assertTrue(handle[0].commit(), "Fetch failed " + handle[0].detail());
                     var fetched = level.getEntity(target.getUUID());
-                    helper.assertTrue(fetched != null && fetched.position().distanceToSqr(caster.position().add(0, 0, 4)) < .001,
-                            "Fetch did not follow caster position");
+                    if (fetched == null || !(fetched.position().distanceToSqr(caster.position().add(0, 0, 4)) < .001)) {
+                        throw helper.assertionException(Component.literal("Fetch did not follow caster position"));
+                    }
                     helper.assertTrue(paid.equals(List.of(20f, 140f, 20f, 180f)), "Wrong fetch surcharge " + paid);
                     fetched.discard();
                     nearby[0] = helper.spawn(EntityTypes.COW, 5, 3, 5);
@@ -118,7 +120,8 @@ public final class ZeroDimensionOperationsGameTests {
                         "Block fetch did not become ready " + handle[0].detail()))
                 .thenExecute(() -> {
                     var arrival = BlockPos.containing(caster.position().add(0, 0, 4));
-                    helper.assertTrue(handle[0].preview().destinationBlocks().equals(List.of(arrival)), "Moving block preview became stale");
+                    var preview = handle[0].preview();
+                    helper.assertTrue(preview != null && preview.destinationBlocks().equals(List.of(arrival)), "Moving block preview became stale");
                     helper.assertTrue(handle[0].commit() && level.getBlockState(arrival).is(Blocks.STONE)
                             && remote.getBlockState(BlockPos.containing(end)).isAir(), "Block fetch did not commit its relocated preview");
                     helper.assertTrue(paid.equals(List.of(20f, 140f, 20f, 180f, 20f, 80f, 20f, 168f)), "Wrong candidate/block fetch payment " + paid);
@@ -127,6 +130,7 @@ public final class ZeroDimensionOperationsGameTests {
                             SpatialTransferOperations.Kind.ENTITY, new EntitySpatialTransfers.Address(level.dimension(), caster.position()),
                             new EntitySpatialTransfers.Address(level.dimension(), caster.position().add(4, 0, 0)), caster.getUUID(),
                             List.of(), Rotation.NONE, false, false, false), authority);
+                    if (handle[0] == null) throw helper.assertionException(Component.literal("Cancellation fixture was rejected"));
                     handle[0].cancel();
                     helper.assertTrue(handle[0].status() == SpatialTransferOperations.Status.CANCELLED && refunded.isEmpty(),
                             "User cancellation refunded the preparation fee");

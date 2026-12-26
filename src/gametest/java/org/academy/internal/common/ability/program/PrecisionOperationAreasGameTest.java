@@ -44,6 +44,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import static org.academy.internal.common.entitycontrol.GameTestAttributes.requireAttribute;
+
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
 public final class PrecisionOperationAreasGameTest {
     private static final Identifier ID = AcademyCraft.academy("precision_operation_areas");
@@ -85,7 +87,7 @@ public final class PrecisionOperationAreasGameTest {
         if (!skill.isEnabled(player)) ability.toggleSkill(player.getUUID(), skill.getKeyString());
 
         var attribute = player.getAttribute(PlayerAttributes.PRECISION_OPERATION_RANGE_MULTIPLIER);
-        helper.assertTrue(attribute != null, Component.literal("Player range attribute is missing"));
+        if (attribute == null) throw helper.assertionException(Component.literal("Player range attribute is missing"));
         var category = AcceleratorProgramNodeCatalog.ACCELERATOR;
         var query = new ServerProgramTargetResolver(player, category, 32);
         var point = player.position().add(30, 0, 0);
@@ -155,7 +157,7 @@ public final class PrecisionOperationAreasGameTest {
     private static void verifyRegisteredQueries(GameTestHelper helper, ServerPlayer player) {
         var level = player.level();
         var original = player.position();
-        var attribute = player.getAttribute(PlayerAttributes.PRECISION_OPERATION_RANGE_MULTIPLIER);
+        var attribute = requireAttribute(player, PlayerAttributes.PRECISION_OPERATION_RANGE_MULTIPLIER);
         var pos = Vec3.atCenterOf(helper.absolutePos(new BlockPos(4, 10, 4)));
         var target = new ArmorStand(level, pos.x, pos.y, pos.z);
         helper.assertTrue(level.addFreshEntity(target), Component.literal("Range fixture failed to spawn"));

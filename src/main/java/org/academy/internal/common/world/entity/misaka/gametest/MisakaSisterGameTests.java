@@ -8,7 +8,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestListener;
 import net.minecraft.gametest.framework.GameTestRunner;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.gametest.framework.TestData;
@@ -39,6 +41,7 @@ import org.academy.internal.server.world.level.storage.MisakaSisterRoster;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
@@ -279,13 +282,13 @@ public final class MisakaSisterGameTests {
             sister.syncFoodLevel();
             sister.setNoAi(true);
             sister.setNoGravity(true);
-            sister.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+            Objects.requireNonNull(sister.getAttribute(Attributes.KNOCKBACK_RESISTANCE)).setBaseValue(1);
             var zombie = helper.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, 2, 1, 1);
             zombie.setPersistenceRequired();
             // Keep the registered production target selector. Combat/wandering and neighboring
             // fixtures must not turn this target-acquisition check into a survival test.
             zombie.goalSelector.removeAllGoals(goal -> true);
-            zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(4);
+            Objects.requireNonNull(zombie.getAttribute(Attributes.FOLLOW_RANGE)).setBaseValue(4);
             zombie.setNoGravity(true);
             zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
             // MisakaSisterTargetGoal intentionally samples a random interval in production.
@@ -294,9 +297,10 @@ public final class MisakaSisterGameTests {
         });
         helper.succeedWhen(() -> {
             var zombie = spawned[0];
-            helper.assertTrue(zombie != null && !zombie.isRemoved(), "Zombie must survive fixture: "
-                    + (zombie == null ? "absent" : zombie.getRemovalReason() + " at " + zombie.position()
-                    + " sister=" + sister.position() + " difficulty=" + helper.getLevel().getDifficulty()));
+            if (zombie == null) throw helper.assertionException(Component.literal("Zombie must survive fixture: absent"));
+            helper.assertTrue(!zombie.isRemoved(), "Zombie must survive fixture: "
+                    + zombie.getRemovalReason() + " at " + zombie.position()
+                    + " sister=" + sister.position() + " difficulty=" + helper.getLevel().getDifficulty());
             helper.assertTrue(sister.getHealth() == sister.getMaxHealth()
                             && !sister.isStarving() && !sister.isIncapacitated() && sister.canBeSeenAsEnemy(),
                     "Target fixture must remain healthy and attackable: hp=" + sister.getHealth()
@@ -447,8 +451,9 @@ public final class MisakaSisterGameTests {
         helper.runAtTickTime(1L, () -> {
             var chestPos = helper.absolutePos(new BlockPos(2, 1, 1));
             var be = helper.getLevel().getBlockEntity(chestPos);
-            helper.assertTrue(be instanceof net.minecraft.world.Container, "Copper chest must be a container");
-            var container = (net.minecraft.world.Container) be;
+            if (!(be instanceof Container container)) {
+                throw helper.assertionException(Component.literal("Copper chest must be a container"));
+            }
             container.setItem(0, new ItemStack(Items.COOKED_BEEF));
             var record = sister.rosterRecord().orElseThrow();
             record.awakened = true;

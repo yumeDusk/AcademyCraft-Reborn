@@ -82,8 +82,9 @@ public final class AliceTemporalRateGameTests {
             helper.assertTrue(VectorReflection.Server.isActive(player), "Real reflection did not activate");
             var service = TemporalApi.get(player);
             var lease = reflectionLease(player);
-            helper.assertTrue(lease != null && lease.isActive() && lease.policy() == TemporalImmunityPolicy.ALL_RATES,
-                    "Reflection did not acquire its own all-rates lease");
+            if (lease == null || !lease.isActive() || lease.policy() != TemporalImmunityPolicy.ALL_RATES) {
+                throw helper.assertionException(Component.literal("Reflection did not acquire its own all-rates lease"));
+            }
             TemporalAuthorityGameTests.closeFromForeignArtifact(lease);
             helper.assertTrue(lease.isActive(), "Foreign code closed the actual reflection lease");
             try (var domain = new AliceDomain(player)) {

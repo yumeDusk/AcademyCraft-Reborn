@@ -116,6 +116,7 @@ class ProgramNumericUpgradesTest {
         for (var id : List.of(CommonProgramNodeIds.BOOLEAN_CONSTANT, CommonProgramNodeIds.INTEGER_CONSTANT,
                 CommonProgramNodeIds.BIG_INTEGER_CONSTANT, CommonProgramNodeIds.FLOAT_CONSTANT)) {
             var entry = DEFINITION.editorCatalog().entry(id);
+            assertNotNull(entry);
             var graph = new ProgramGraph(List.of(entry(), stop(), new ProgramGraph.Node(7, id, 1, entry.defaultConfiguration())),
                     List.of(edge(1, "flow", 2, "flow")));
             var constantProgram = program(graph);

@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertNode;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TeleportProgramExecutionBridgeTest {
@@ -51,16 +52,13 @@ class TeleportProgramExecutionBridgeTest {
                     entry.exclusiveCategory().orElseThrow());
         }
         assertEquals(Set.of(TeleportProgramCapabilities.SELF_TELEPORT),
-                TeleportProgramNodeCatalog.INSTANCE
-                        .find(TeleportProgramNodeIds.SELF_TELEPORT)
+                assertNode(TeleportProgramNodeCatalog.INSTANCE, TeleportProgramNodeIds.SELF_TELEPORT)
                         .scope().requiredCapabilities());
         assertEquals(Set.of(TeleportProgramCapabilities.ENTITY_TELEPORT),
-                TeleportProgramNodeCatalog.INSTANCE
-                        .find(TeleportProgramNodeIds.ENTITY_TELEPORT)
+                assertNode(TeleportProgramNodeCatalog.INSTANCE, TeleportProgramNodeIds.ENTITY_TELEPORT)
                         .scope().requiredCapabilities());
         assertEquals(Set.of(TeleportProgramCapabilities.SELF_TELEPORT),
-                TeleportProgramNodeCatalog.INSTANCE
-                        .find(TeleportProgramNodeIds.BLOCK_ITEM_TELEPORT)
+                assertNode(TeleportProgramNodeCatalog.INSTANCE, TeleportProgramNodeIds.BLOCK_ITEM_TELEPORT)
                         .scope().requiredCapabilities());
 
         var blockTeleport = new JsonObject();
@@ -124,7 +122,9 @@ class TeleportProgramExecutionBridgeTest {
                         TeleportProgramNodeCatalog.TELEPORT)
                 .compile(graph, Set.of(TeleportProgramCapabilities.SELF_TELEPORT));
         assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-        assertEquals(2, compiled.program().entryNodeId());
+        var compiledProgram = compiled.program();
+        assertNotNull(compiledProgram);
+        assertEquals(2, compiledProgram.entryNodeId());
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
 

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.*;
 
 import static org.academy.api.common.ability.program.ProgramStructureOrientationRuntime.*;
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertEntry;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramStructureGroupNodesTest {
@@ -25,8 +26,12 @@ class ProgramStructureGroupNodesTest {
             var definition = AbilityProgramDefinitions.require(Identifier.parse("academy:" + category));
             var id = action(category, action);
             var type = definition.nodeLookup().find(id);
-            var config = type.configurationCodec().parse(JsonOps.INSTANCE, definition.editorCatalog().entry(id).defaultConfiguration()).getOrThrow();
+            assertNotNull(type, id.toString());
+            var entry = definition.editorCatalog().entry(id);
+            assertNotNull(entry, id.toString());
+            var config = type.configurationCodec().parse(JsonOps.INSTANCE, entry.defaultConfiguration()).getOrThrow();
             @SuppressWarnings("unchecked") var executor = (ProgramNodeExecutor<Object>) definition.executors().find(id);
+            assertNotNull(executor, id.toString());
             var state = new HashMap<String, Object>();
             var context = new ProgramVmContext(0, new HashMap<>(), state, new ProgramExecutionFrame(new ProgramActionTransaction(), runtime));
             context.enterNode(7, id);
@@ -37,9 +42,10 @@ class ProgramStructureGroupNodesTest {
             assertEquals(ProgramNodeStep.Directive.CONTINUE, completed.directive());
             assertEquals(List.of(TARGET), completed.outputs().get("structures").value());
             assertEquals(1, runtime.starts); assertEquals(2, runtime.polls); assertTrue(state.isEmpty());
-            assertTrue(definition.editorCatalog().entry(id).visible());
-            assertEquals(ProgramValueTypes.STRUCTURE_SET, definition.editorCatalog().schema(id,
-                    definition.editorCatalog().entry(id).defaultConfiguration()).input("structures").orElseThrow().type());
+            assertTrue(entry.visible());
+            var schema = definition.editorCatalog().schema(id, entry.defaultConfiguration());
+            assertNotNull(schema, id.toString());
+            assertEquals(ProgramValueTypes.STRUCTURE_SET, schema.input("structures").orElseThrow().type());
         }
     }
 
@@ -49,7 +55,7 @@ class ProgramStructureGroupNodesTest {
             var id = action(category,action);
             var graph = new ProgramGraph(List.of(
                     new ProgramGraph.Node(0,BaseAbilityProgramDefinition.entryId(definition.category()),1,new JsonObject()),
-                    new ProgramGraph.Node(1,id,1,definition.editorCatalog().entry(id).defaultConfiguration())),
+                    new ProgramGraph.Node(1,id,1,assertEntry(definition.editorCatalog(), id).defaultConfiguration())),
                     List.of(edge(0,"flow",1,"flow")));
             var skill = Identifier.parse("academy:" + switch(category) {
                 case "accelerator" -> "kinetic_throw"; case "electromaster" -> "magnet_manipulation"; default -> "high_speed_jet";

@@ -42,6 +42,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
+import static org.academy.internal.common.entitycontrol.GameTestAttributes.requireAttribute;
 import static org.academy.internal.server.ability.gametest.HostileTargetGameTests.check;
 import static org.academy.internal.server.ability.gametest.HostileTargetGameTests.player;
 
@@ -95,7 +96,7 @@ public final class VectorHealthCoremodGameTests {
         data.setAcademyMaxCp(1000);
         data.getCpData().setMaxCP(1000);
         data.getCpData().setAvailableCP(1000);
-        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
+        requireAttribute(player, Attributes.MAX_HEALTH).setBaseValue(40);
         player.setHealth(20);
         player.invulnerableTime = 5;
 

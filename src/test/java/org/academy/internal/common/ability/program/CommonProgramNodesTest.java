@@ -33,6 +33,7 @@ import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertEntry;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CommonProgramNodesTest {
@@ -153,12 +154,12 @@ class CommonProgramNodesTest {
     @Test
     void mergedScalarArithmeticAndComparisonNodesDriveDynamicPortTypes() {
         var catalog = AbilityProgramDefinitions.mentalout().editorCatalog();
-        assertTrue(catalog.entry(CommonProgramNodeIds.SCALAR_CONSTANT).visible());
-        assertTrue(catalog.entry(CommonProgramNodeIds.NUMERIC_ARITHMETIC).visible());
-        assertTrue(catalog.entry(CommonProgramNodeIds.NUMERIC_COMPARE).visible());
-        assertFalse(catalog.entry(CommonProgramNodeIds.INTEGER_CONSTANT).visible());
-        assertFalse(catalog.entry(CommonProgramNodeIds.BIG_INTEGER_ADD).visible());
-        assertFalse(catalog.entry(CommonProgramNodeIds.FLOAT_GREATER).visible());
+        assertTrue(assertEntry(catalog, CommonProgramNodeIds.SCALAR_CONSTANT).visible());
+        assertTrue(assertEntry(catalog, CommonProgramNodeIds.NUMERIC_ARITHMETIC).visible());
+        assertTrue(assertEntry(catalog, CommonProgramNodeIds.NUMERIC_COMPARE).visible());
+        assertFalse(assertEntry(catalog, CommonProgramNodeIds.INTEGER_CONSTANT).visible());
+        assertFalse(assertEntry(catalog, CommonProgramNodeIds.BIG_INTEGER_ADD).visible());
+        assertFalse(assertEntry(catalog, CommonProgramNodeIds.FLOAT_GREATER).visible());
         var floatConfiguration = new JsonObject();
         floatConfiguration.addProperty("type", "float");
         floatConfiguration.addProperty("value", "1.5");

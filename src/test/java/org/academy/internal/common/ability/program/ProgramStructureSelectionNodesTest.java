@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertEntry;
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertSchema;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramStructureSelectionNodesTest {
@@ -88,8 +90,11 @@ class ProgramStructureSelectionNodesTest {
                     edge(6, "index", 8, "value")));
             var program = new AbilityProgram(1, UUID.randomUUID(), "structure selection", definition.category(), graph, ProgramEditorLayout.EMPTY);
             var decoded = ProgramBookCodec.decodeProgram(ProgramBookCodec.encodeProgram(program));
-            assertTrue(decoded.valid()); assertEquals(program, decoded.program());
-            var compiled = definition.compile(decoded.program().graph(), Set.of());
+            assertTrue(decoded.valid());
+            var restored = decoded.program();
+            assertNotNull(restored);
+            assertEquals(program, restored);
+            var compiled = definition.compile(restored.graph(), Set.of());
             assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
             var session = new ProgramVm.Session(compiled.program());
             var result = session.run(0, 1000, definition.executors(), (ForwardingProgramTargetResolver) Resolver::new);
@@ -99,10 +104,10 @@ class ProgramStructureSelectionNodesTest {
             assertEquals(2, session.variables().get("count").value());
             for (var id : List.of(CommonProgramNodeIds.STRUCTURES_AROUND, CommonProgramNodeIds.NEAREST_STRUCTURE,
                     CommonProgramNodeIds.NEAREST_STRUCTURE_TO_POSITION, CommonProgramNodeIds.FILTER_STRUCTURE_DISTANCE, DOMAIN.id("foreach"))) {
-                assertTrue(definition.editorCatalog().entry(id).visible());
+                assertTrue(assertEntry(definition.editorCatalog(), id).visible());
             }
             var control = Identifier.parse("academy:program/" + category + "/action/structure/control");
-            assertEquals(ProgramValueTypes.STRUCTURE_REFERENCE, definition.editorCatalog().schema(control, new JsonObject())
+            assertEquals(ProgramValueTypes.STRUCTURE_REFERENCE, assertSchema(definition.editorCatalog(), control, new JsonObject())
                     .input("structure").orElseThrow().type());
         }
     }
@@ -111,6 +116,7 @@ class ProgramStructureSelectionNodesTest {
         var type = CommonProgramNodeCatalog.INSTANCE.find(id);
         var configuration = type.configurationCodec().parse(JsonOps.INSTANCE, new JsonObject()).getOrThrow();
         @SuppressWarnings("unchecked") var executor = (ProgramNodeExecutor<Object>) CommonProgramExecutors.INSTANCE.find(id);
+        assertNotNull(executor, id.toString());
         return executor.execute(new ProgramVmContext(0, new HashMap<>(), new HashMap<>(), resolver), configuration, inputs);
     }
     private static ProgramInputView inputs(Object... entries) {

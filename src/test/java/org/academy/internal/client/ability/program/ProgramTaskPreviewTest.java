@@ -92,6 +92,7 @@ class ProgramTaskPreviewTest {
         var definition = AbilityProgramDefinitions.require(category);
         var id = AcademyCraft.academy("program/accelerator/action/structure/staticize");
         var entry = definition.editorCatalog().entry(id);
+        assertNotNull(entry);
         var program = new AbilityProgram(1, UUID.randomUUID(), "legacy", category,
                 new ProgramGraph(List.of(new ProgramGraph.Node(1, id, entry.type().schemaVersion(),
                         entry.defaultConfiguration())), List.of()), ProgramEditorLayout.EMPTY);
@@ -105,6 +106,7 @@ class ProgramTaskPreviewTest {
         var definition = AbilityProgramDefinitions.require(AcademyCraft.academy("meltdowner"));
         for (var id : List.of(MeltdownerProgramNodeIds.ELECTRON_BEAM, MeltdownerProgramNodeIds.MINING_BEAM)) {
             var entry = definition.editorCatalog().entry(id);
+            assertNotNull(entry);
             var graph = new ProgramGraph(List.of(
                     new ProgramGraph.Node(1, BaseAbilityProgramDefinition.entryId(definition.category()), 1, new JsonObject()),
                     new ProgramGraph.Node(2, id, entry.type().schemaVersion(), entry.defaultConfiguration())),

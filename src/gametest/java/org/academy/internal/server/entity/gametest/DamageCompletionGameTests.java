@@ -46,6 +46,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 
+import static org.academy.internal.common.entitycontrol.GameTestAttributes.requireAttribute;
+
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
 public final class DamageCompletionGameTests {
     private static final Identifier TYPE = AcademyCraft.academy("damage_completion_function");
@@ -185,7 +187,7 @@ public final class DamageCompletionGameTests {
             var cow = new CompletionCow(player.level(), refuseHurt);
             cow.setNoAi(true);
             cow.setNoGravity(true);
-            cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
+            requireAttribute(cow, Attributes.MAX_HEALTH).setBaseValue(40);
             cow.setHealth(40);
             cow.setPos(player.position().add(offset));
             require(player.level().addFreshEntity(cow), "Completion fixture admission failed");

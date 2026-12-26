@@ -24,6 +24,7 @@ import org.academy.internal.common.ability.program.registry.PrecisionProgramNode
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import static org.academy.internal.common.ability.mentalout.control.MentaloutEmpowermentRuntime.*;
@@ -63,7 +64,7 @@ final class EmpowermentScenarios {
     }
 
     private static ProgramGraph.Node node(int index, Identifier id) {
-        var entry = AbilityProgramDefinitions.mentalout().editorCatalog().entry(id);
+        var entry = Objects.requireNonNull(AbilityProgramDefinitions.mentalout().editorCatalog().entry(id), id::toString);
         return new ProgramGraph.Node(index, id, entry.type().schemaVersion(), entry.defaultConfiguration());
     }
 

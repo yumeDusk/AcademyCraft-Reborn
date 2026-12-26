@@ -434,7 +434,7 @@ final class SubLevelDirectSkillSmoke {
             KineticThrow.Server.handlePress(press);
             var diagnostic = VectorStructureService.diagnostic(player).orElseThrow(
                     () -> new IllegalStateException("legacy H packet rejected static structure"));
-            require(diagnostic.reference().equals(reference), "legacy H recaptured or replaced the content");
+            require(reference.equals(diagnostic.reference()), "legacy H recaptured or replaced the content");
             advance();
         } else if (phase == 10) {
             require(ticks <= 100, "legacy H did not finish physicalizing and launching");

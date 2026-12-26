@@ -81,6 +81,8 @@ class AbilityActorStateTest {
         var saved = MisakaSisterRecord.CODEC.encodeStart(JsonOps.INSTANCE, record).getOrThrow();
         var loaded = MisakaSisterRecord.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
         assertEquals(record.misakaUuid, loaded.misakaUuid);
-        assertEquals(70, loaded.ability.cp().current());
+        var ability = loaded.ability;
+        assertNotNull(ability);
+        assertEquals(70, ability.cp().current());
     }
 }

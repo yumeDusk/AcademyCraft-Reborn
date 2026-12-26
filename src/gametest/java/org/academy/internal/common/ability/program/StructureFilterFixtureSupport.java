@@ -55,7 +55,8 @@ public final class StructureFilterFixtureSupport {
     }
 
     private static List<?> filter(net.minecraft.resources.Identifier id, JsonObject config, List<ProgramStructureReference> values, ProgramTargetResolver resolver) {
-        @SuppressWarnings("unchecked") var executor = (ProgramNodeExecutor<Object>) CommonProgramExecutors.INSTANCE.find(id);
+        @SuppressWarnings("unchecked") var executor = (ProgramNodeExecutor<Object>)
+                Objects.requireNonNull(CommonProgramExecutors.INSTANCE.find(id));
         var parsed = CommonProgramNodeCatalog.INSTANCE.find(id).configurationCodec().parse(JsonOps.INSTANCE, config).getOrThrow();
         return (List<?>) executor.execute(new ProgramVmContext(0, new HashMap<>(), new HashMap<>(), resolver), parsed,
                 new ProgramInputView(Map.of("structures", List.of(new ProgramValue<>(ProgramValueTypes.STRUCTURE_SET, values)))))

@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertEntry;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -52,21 +53,22 @@ class AeromanipProgramStructureNodesTest {
                 AeromanipProgramNodeIds.STRUCTURE_RELEASE,
                 AeromanipProgramNodeIds.STRUCTURE_STATICIZE
         )) {
-            assertNotNull(AeromanipProgramNodeCatalog.INSTANCE.find(id), id.toString());
+            var node = AeromanipProgramNodeCatalog.INSTANCE.find(id);
+            assertNotNull(node, id.toString());
             assertNotNull(definition.executors().find(id), id.toString());
             assertNotNull(catalog.entry(id), id.toString());
             assertEquals(Set.of(AeromanipProgramCapabilities.STRUCTURE),
-                    AeromanipProgramNodeCatalog.INSTANCE.find(id).scope().requiredCapabilities(),
+                    node.scope().requiredCapabilities(),
                     id.toString());
         }
-        var extract = catalog.entry(AeromanipProgramNodeIds.STRUCTURE_EXTRACT)
+        var extract = assertEntry(catalog, AeromanipProgramNodeIds.STRUCTURE_EXTRACT)
                 .defaultConfiguration().getAsJsonObject();
         assertEquals(2, extract.get("radius").getAsInt());
         assertEquals(0, extract.get("budget").getAsInt());
-        var move = catalog.entry(AeromanipProgramNodeIds.STRUCTURE_MOVE)
+        var move = assertEntry(catalog, AeromanipProgramNodeIds.STRUCTURE_MOVE)
                 .defaultConfiguration().getAsJsonObject();
         assertEquals(1.0f, move.get("duration_seconds").getAsFloat());
-        var launch = catalog.entry(AeromanipProgramNodeIds.STRUCTURE_LAUNCH)
+        var launch = assertEntry(catalog, AeromanipProgramNodeIds.STRUCTURE_LAUNCH)
                 .defaultConfiguration().getAsJsonObject();
         assertEquals(1.0f, launch.get("power").getAsFloat());
         assertEquals(8.0f, launch.get("duration_seconds").getAsFloat());
@@ -77,8 +79,8 @@ class AeromanipProgramStructureNodesTest {
         invalidExtract.addProperty("radius", 2);
         invalidExtract.addProperty("budget", 300);
         assertNull(catalog.schema(AeromanipProgramNodeIds.STRUCTURE_EXTRACT, invalidExtract));
-        assertTrue(catalog.entry(AeromanipProgramNodeIds.STRUCTURE_ROTATE).visible());
-        assertTrue(catalog.entry(AeromanipProgramNodeIds.STRUCTURE_STATICIZE).visible());
+        assertTrue(assertEntry(catalog, AeromanipProgramNodeIds.STRUCTURE_ROTATE).visible());
+        assertTrue(assertEntry(catalog, AeromanipProgramNodeIds.STRUCTURE_STATICIZE).visible());
     }
 
     @Test
@@ -86,11 +88,13 @@ class AeromanipProgramStructureNodesTest {
         var definition = DeclaredProgramDefinitionFixture.require(
                 AeromanipProgramNodeCatalog.AEROMANIP);
         var legacy = AeromanipProgramNodeIds.LAUNCH_BLOCK_STRUCTURE;
-        assertNotNull(definition.nodeLookup().find(legacy));
+        var legacyNode = definition.nodeLookup().find(legacy);
+        assertNotNull(legacyNode);
         assertNotNull(definition.executors().find(legacy));
-        assertEquals(1, definition.nodeLookup().find(legacy).schemaVersion(),
+        assertEquals(1, legacyNode.schemaVersion(),
                 "the legacy node must not be bumped to a new schema version");
         var schema = definition.editorCatalog().schema(legacy, new JsonObject());
+        assertNotNull(schema);
         assertTrue(schema.input("block").orElseThrow().required());
         assertTrue(schema.input("direction").orElseThrow().required());
         assertTrue(schema.input("flow").orElseThrow().required());

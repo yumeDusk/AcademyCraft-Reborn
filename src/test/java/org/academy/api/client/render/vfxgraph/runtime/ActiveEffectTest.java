@@ -36,14 +36,20 @@ class ActiveEffectTest {
                     new Vector3f(), new Vector3f(0, 2, 0)), List.of(), 4, List.of());
             active.bindArcs("paths", _ -> visible[0] ? List.of(path) : List.of());
             active.tick(0.05f);
-            assertEquals(2, active.effect().arcBuffer().count());
+            assertArcCount(active, 2);
             active.reload(system);
             active.tick(0.05f);
-            assertEquals(2, active.effect().arcBuffer().count());
+            assertArcCount(active, 2);
             visible[0] = false;
             active.tick(0.05f);
-            assertEquals(0, active.effect().arcBuffer().count());
+            assertArcCount(active, 0);
         }
+    }
+
+    private static void assertArcCount(ActiveEffect active, int expected) {
+        var arcs = active.effect().arcBuffer();
+        assertNotNull(arcs);
+        assertEquals(expected, arcs.count());
     }
 
     @Test

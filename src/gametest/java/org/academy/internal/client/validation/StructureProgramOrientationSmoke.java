@@ -607,7 +607,8 @@ public final class StructureProgramOrientationSmoke {
 
     private static Identifier action(String action) { return AcademyCraft.academy("program/" + category.getPath() + "/action/structure/" + action); }
     private static ProgramGraph.Node node(AbilityProgramDefinition definition, int id, Identifier type, JsonObject config) {
-        return new ProgramGraph.Node(id, type, definition.nodeLookup().find(type).schemaVersion(), config);
+        var nodeType = Objects.requireNonNull(definition.nodeLookup().find(type), "Missing graph node type");
+        return new ProgramGraph.Node(id, type, nodeType.schemaVersion(), config);
     }
     private static ProgramGraph.Edge edge(int from, String output, int to, String input) {
         return new ProgramGraph.Edge(new ProgramGraph.Endpoint(from, output), new ProgramGraph.Endpoint(to, input));

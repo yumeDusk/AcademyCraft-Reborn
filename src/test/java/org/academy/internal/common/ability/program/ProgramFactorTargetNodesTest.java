@@ -168,6 +168,7 @@ class ProgramFactorTargetNodesTest {
         var inputs = new ProgramInputView(Map.of("y", List.of(number(6.5))));
         var executor = (ProgramNodeExecutor<CommonProgramNodeCatalog.VectorConfiguration>)
                 CommonProgramExecutors.INSTANCE.find(CommonProgramNodeIds.VECTOR_CONSTRUCT);
+                assertNotNull(executor);
         var resolved = type.resolveConfiguration(decoded, inputs);
         var context = new ProgramVmContext(0, new HashMap<>(), new HashMap<>(), null);
         assertEquals(new ProgramVector(-2.5, 6.5, 4.25),

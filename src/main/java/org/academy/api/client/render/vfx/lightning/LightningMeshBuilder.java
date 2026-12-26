@@ -6,20 +6,23 @@ import org.jspecify.annotations.Nullable;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.List;
+import java.util.Objects;
 
 public final class LightningMeshBuilder implements TubeMeshView {
     private static final int NOT_INITIALIZED = -1;
     private static final float DEG_TO_RAD = Mth.PI / 180.0f;
+    private static final float[] EMPTY_FLOATS = new float[0];
+    private static final int[] EMPTY_INDICES = new int[0];
 
     private int totalPointsCount = NOT_INITIALIZED;
     private int segmentResolution = NOT_INITIALIZED;
-    private float @Nullable [] positions;
-    private float @Nullable [] uvs;
-    private int @Nullable [] indices;
+    private float[] positions = EMPTY_FLOATS;
+    private float[] uvs = EMPTY_FLOATS;
+    private int[] indices = EMPTY_INDICES;
     private int vertexCount;
     private int indexCount;
-    private float @Nullable [] ringCos;
-    private float @Nullable [] ringSin;
+    private float[] ringCos = EMPTY_FLOATS;
+    private float[] ringSin = EMPTY_FLOATS;
     private long version;
 
     public void update(List<LightningBranch> lightningBranches, int segmentResolution, float segmentRadius) {
@@ -35,6 +38,13 @@ public final class LightningMeshBuilder implements TubeMeshView {
         var newTotalPointsCount = 0;
         for (var lightningBranch : lightningBranches) {
             newTotalPointsCount += lightningBranch.lightningPoints.size();
+            if (segmentResolution > 0) {
+                for (var point : lightningBranch.lightningPoints) {
+                    Objects.requireNonNull(point.position, "LightningPoint.position");
+                    Objects.requireNonNull(point.rightAxis, "LightningPoint.rightAxis");
+                    Objects.requireNonNull(point.upAxis, "LightningPoint.upAxis");
+                }
+            }
         }
 
         if (needMeshReconstruction(newTotalPointsCount, segmentResolution)) {
@@ -59,17 +69,17 @@ public final class LightningMeshBuilder implements TubeMeshView {
     public void clear() {
         totalPointsCount = NOT_INITIALIZED;
         segmentResolution = NOT_INITIALIZED;
-        positions = null;
-        uvs = null;
-        indices = null;
-        ringCos = null;
-        ringSin = null;
+        positions = EMPTY_FLOATS;
+        uvs = EMPTY_FLOATS;
+        indices = EMPTY_INDICES;
+        ringCos = EMPTY_FLOATS;
+        ringSin = EMPTY_FLOATS;
         vertexCount = 0;
         indexCount = 0;
     }
 
     public boolean isEmpty() {
-        return positions == null || vertexCount == 0;
+        return vertexCount == 0;
     }
 
     public int vertexCount() {
@@ -112,9 +122,7 @@ public final class LightningMeshBuilder implements TubeMeshView {
     }
 
     private boolean needMeshReconstruction(int pointsCount, int segmentResolution) {
-        return positions == null
-                || totalPointsCount != pointsCount
-                || this.segmentResolution != segmentResolution;
+        return totalPointsCount != pointsCount || this.segmentResolution != segmentResolution;
     }
 
     private void updatePointVertices(LightningPoint lightningPoint, float segmentRadius, int vertexIndex) {
@@ -132,7 +140,7 @@ public final class LightningMeshBuilder implements TubeMeshView {
     }
 
     private void ensureRingTables() {
-        if (ringCos != null && ringCos.length == segmentResolution) {
+        if (ringCos.length == segmentResolution) {
             return;
         }
         ringCos = new float[segmentResolution];

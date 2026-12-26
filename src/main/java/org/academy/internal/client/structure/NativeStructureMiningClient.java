@@ -172,20 +172,20 @@ public final class NativeStructureMiningClient {
         if (!(own ? UPDATES.acceptOwn(packet, ticks, current) : UPDATES.accept(packet, ticks, true))) return;
         // Vanilla view updates can arrive before this ACK and locally cancel an already-finished
         // target. Its terminal acknowledgement still owns the cooldown, but cannot revive it.
-        boolean terminal = packet.status() == NativeStructureMiningProgressPacket.Status.COMPLETED
-                || packet.status() == NativeStructureMiningProgressPacket.Status.ABORTED
-                || packet.status() == NativeStructureMiningProgressPacket.Status.REJECTED;
+        boolean terminal = switch (packet.status()) {
+            case STARTED, PROGRESS, READY -> false;
+            case COMPLETED, ABORTED, REJECTED -> true;
+        };
         if (!current && !(lastRequest && terminal)) return;
-        if (session != null) session.lastUpdateTick = ticks;
+        if (session != null) {
+            session.lastUpdateTick = ticks;
+            if (packet.status() == NativeStructureMiningProgressPacket.Status.READY) session.ready = true;
+        }
         lastStatus = packet.status();
         lastStage = packet.stage();
-        switch (packet.status()) {
-            case STARTED, PROGRESS -> { }
-            case READY -> session.ready = true;
-            case COMPLETED, ABORTED, REJECTED -> {
-                session = null;
-                cooldownUntil = ticks + 5;
-            }
+        if (terminal) {
+            session = null;
+            cooldownUntil = ticks + 5;
         }
     }
 

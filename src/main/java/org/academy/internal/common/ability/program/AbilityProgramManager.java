@@ -5,6 +5,7 @@ import org.academy.internal.common.ability.program.compile.ProgramBookCodec;
 import org.academy.internal.common.ability.program.compile.ProgramCompileResult;
 import org.academy.internal.common.ability.program.migrate.ProgramGraphMigrations;
 import org.academy.internal.common.ability.program.migrate.ProgramStoredGraphRecovery;
+import org.academy.internal.common.ability.program.registry.AbilityProgramDefinition;
 import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeCatalog;
 import org.academy.internal.common.ability.program.registry.PrecisionProgramNodeCatalog;
@@ -533,22 +534,24 @@ public final class AbilityProgramManager {
         Objects.requireNonNull(program);
         if (!addonAllowed(player, program)) return addonRejected("Category is unavailable or precision operations are locked");
         var data = AbilitySystemServer.getSystem(player).getPlayerData(player.getUUID());
-        var compiled = AbilityProgramDefinitions.require(program.category()).compile(program, learnedCapabilities(data));
-        if (!compiled.valid()) return new AbilityProgramService.Result(
-                AbilityProgramService.Status.REJECTED, -1, "Invalid program", compiled.diagnostics());
-        if (!ProgramTriggers.acceptsManualExecution(compiled.program())) return addonRejected("Entry requires an automatic trigger");
+        var definition = AbilityProgramDefinitions.require(program.category());
+        var compilation = definition.compile(program, learnedCapabilities(data));
+        var compiled = compilation.programIfValid();
+        if (compiled == null) return new AbilityProgramService.Result(
+                AbilityProgramService.Status.REJECTED, -1, "Invalid program", compilation.diagnostics());
+        if (!ProgramTriggers.acceptsManualExecution(compiled)) return addonRejected("Entry requires an automatic trigger");
         if (ServerProgramScheduler.contains(player.level().getServer(),
                 new ServerProgramScheduler.SessionKey(player.getUUID(), program.category(), program.id(), slot))) {
             return addonRejected("Program is already running");
         }
-        var adapter = executionAdapter(program.category());
+        var adapter = executionAdapter(definition);
         var invocation = new ProgramInvocationContext(program.id(), slot, null, null, 0, null, null, null);
         var saved = book(data, program.category(), player.getUUID());
         invocation.bindPackages(program.category(), saved.packages(), learnedCapabilities(data));
         // Add-ons may execute an unsaved graph with the same UUID. Never label that as the saved revision.
         if (program.equals(saved.slot(slot).program()))
             ProgramRunObservations.begin(player, program.category(), slot, program.id(), saved.revision(), invocation);
-        var result = OutputControl.callWithoutOutputAdjustment(() -> adapter.execute(compiled.program(), player, 1, slot, invocation));
+        var result = OutputControl.callWithoutOutputAdjustment(() -> adapter.execute(compiled, player, 1, slot, invocation));
         if (!result.successful()) ProgramRunObservations.rejected(invocation, result.nodeId(),
                 result.vmDiagnostic(), result.port(), result.detail());
         var status = !result.successful ? AbilityProgramService.Status.FAILED
@@ -698,10 +701,15 @@ public final class AbilityProgramManager {
     }
 
     private static @Nullable CategoryExecutionAdapter executionAdapter(Identifier category) {
+        var definition = AbilityProgramDefinitions.find(category);
+        return definition == null ? EXECUTION_ADAPTERS.get(category) : executionAdapter(definition);
+    }
+
+    private static CategoryExecutionAdapter executionAdapter(AbilityProgramDefinition definition) {
+        var category = definition.category();
         var builtin = EXECUTION_ADAPTERS.get(category);
         if (builtin != null) return builtin;
-        return AbilityProgramDefinitions.find(category) == null ? null : (program, player, costMultiplier, slot, invocation) -> {
-            var definition = AbilityProgramDefinitions.require(category);
+        return (program, player, costMultiplier, slot, invocation) -> {
             var transaction = ProgramActionTransaction.sequential();
             var targets = new ServerProgramTargetResolver(player, definition.category(),
                     ProgramFactor.Collection.MAX_MEMBERS);

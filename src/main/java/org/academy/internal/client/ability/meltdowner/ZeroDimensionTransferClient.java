@@ -97,19 +97,20 @@ public final class ZeroDimensionTransferClient {
         state = packet.state;
         var minecraft = Minecraft.getInstance();
         receivedAt = minecraft.level == null ? 0 : minecraft.level.getGameTime();
-        if (state.open() || !state.enabled()) awaitingOpen = false;
+        if (packet.state.open() || !packet.state.enabled()) awaitingOpen = false;
         if (picking()) {
             // A passive sync or delayed OPEN must not steal the cursor during aiming.
-            if (state.enabled() && !active()) return;
+            if (packet.state.enabled() && !active()) return;
             ZeroDimensionWorldPick.finish(false);
-            if (state == null) return;
         }
+        var next = state;
+        if (next == null) return;
         if (minecraft.gui.screen() instanceof ZeroDimensionTransferScreen screen) {
-            screen.accept(state);
-        } else if (minecraft.gui.screen() == null && state.enabled()
+            screen.accept(next);
+        } else if (minecraft.gui.screen() == null && next.enabled()
                 && AbilitySystemClient.canToggleSkill(Skills.ZERO_DIMENSION_POINT.get())
-                && (state.open() || state.session() != null && state.session().status() == Status.SELECTING)) {
-            minecraft.gui.setScreen(new ZeroDimensionTransferScreen(state));
+                && (next.open() || next.session() != null && next.session().status() == Status.SELECTING)) {
+            minecraft.gui.setScreen(new ZeroDimensionTransferScreen(next));
         }
         var current = state;
         if (current != null && !current.message().isEmpty() && minecraft.player != null && minecraft.gui.screen() == null) {

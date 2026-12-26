@@ -51,7 +51,7 @@ public final class DirectionalFieldRenderer {
     private static final Vector4f PROJECTED_POINT = new Vector4f();
     private static final Vector4f CLEAR_COLOR = new Vector4f();
 
-    private record Targets(TextureTarget surface, TextureTarget volume) { }
+    private record Targets(TextureTarget surface, TextureTarget volume, GpuBuffer uniforms) { }
     private record ScreenRect(int x, int y, int width, int height) { }
     public record Field(DirectionalArea area, DirectionalFieldStyle style, long sampleTick) {
         private static final long LIVE = Long.MIN_VALUE;
@@ -121,7 +121,7 @@ public final class DirectionalFieldRenderer {
         encoder.clearColorTexture(current.volume.getColorTexture(), CLEAR_COLOR);
         for (int start = 0; start < fields.size();) {
             int end = Field.batchEnd(fields, start);
-            writeUniforms(level, camera, inverse, fields, start, end, sunX, sunY);
+            writeUniforms(current.uniforms, level, camera, inverse, fields, start, end, sunX, sunY);
             draw(current, current.surface.getColorTextureView(), SURFACE, null);
             draw(current, current.volume.getColorTextureView(), VOLUME, volumeBounds(current.volume, camera, viewProjection, fields, start, end));
             start = end;
@@ -139,7 +139,7 @@ public final class DirectionalFieldRenderer {
         var surface = new TextureTarget("Directional surface illumination", main.width, main.height, false, GpuFormat.RGBA8_UNORM);
         try {
             targets = new Targets(surface, new TextureTarget("Directional air scattering",
-                    Math.max(1, main.width / 2), Math.max(1, main.height / 2), false, GpuFormat.RGBA8_UNORM));
+                    Math.max(1, main.width / 2), Math.max(1, main.height / 2), false, GpuFormat.RGBA8_UNORM), uniforms);
             return targets;
         } catch (RuntimeException | Error failure) {
             surface.destroyBuffers();
@@ -147,8 +147,8 @@ public final class DirectionalFieldRenderer {
         }
     }
 
-    private static void writeUniforms(ClientLevel level, Vec3 camera, Matrix4fc inverse, List<Field> fields, int start, int end,
-                                      float sunX, float sunY) {
+    private static void writeUniforms(GpuBuffer buffer, ClientLevel level, Vec3 camera, Matrix4fc inverse,
+                                      List<Field> fields, int start, int end, float sunX, float sunY) {
         int count = end - start;
         var sample = BlockPos.containing(fields.get(start).area().origin());
         float light = Math.max(level.getBrightness(LightLayer.BLOCK, sample),
@@ -184,7 +184,7 @@ public final class DirectionalFieldRenderer {
                 var style = i < count ? fields.get(start + i).style() : DirectionalFieldStyle.DEFAULT;
                 b.putVec4(style.surfaceStrength(), style.airStrength(), style.edgeWidth(), style.scatterSamples());
             }
-            RenderSystem.getDevice().createCommandEncoder().writeToBuffer(uniforms.slice(), b.get());
+            RenderSystem.getDevice().createCommandEncoder().writeToBuffer(buffer.slice(), b.get());
         }
     }
 
@@ -235,7 +235,7 @@ public final class DirectionalFieldRenderer {
                     pass.bindTexture("SelectedMask", WorldSurfaceMasks.selected().getColorTextureView(), nearest);
                 }
             }
-            pass.setUniform("DirectionalField", uniforms.slice());
+            pass.setUniform("DirectionalField", current.uniforms.slice());
             pass.setVertexBuffer(0, Render.Buffers.getInstance().getFSQuadVBNDC().slice());
             var indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
             pass.setIndexBuffer(indices.getBuffer(6), indices.type());

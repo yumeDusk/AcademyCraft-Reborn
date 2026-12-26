@@ -1293,7 +1293,7 @@ public final class TemporalRuntime implements TemporalService {
         var active = new HashSet<UUID>();
         for (var entityId : protectedEntityIds()) {
             var entity = resolveEntity(entityId);
-            if (!shouldTrack(entity, null)) continue;
+            if (entity == null || !shouldTrack(entity, null)) continue;
             active.add(entityId);
 
             var state = wallClockDebtStates.computeIfAbsent(
@@ -1863,13 +1863,13 @@ public final class TemporalRuntime implements TemporalService {
     }
 
     private void snapshotTrackedEntities(
-            ServerLevel expectedLevel,
+            @Nullable ServerLevel expectedLevel,
             Map<UUID, TickSnapshot> destination
     ) {
         destination.clear();
         for (var entityId : protectedEntityIds()) {
             var entity = resolveEntity(entityId);
-            if (!shouldTrack(entity, expectedLevel)) continue;
+            if (entity == null || !shouldTrack(entity, expectedLevel)) continue;
             destination.put(entityId, new TickSnapshot(
                     entity.tickCount,
                     entity.level().dimension(),
@@ -1879,7 +1879,7 @@ public final class TemporalRuntime implements TemporalService {
     }
 
     private void runFallbacks(
-            ServerLevel expectedLevel,
+            @Nullable ServerLevel expectedLevel,
             Map<UUID, TickSnapshot> snapshots,
             ForcedTickReason reason,
             boolean onePerHeartbeat
@@ -1887,7 +1887,7 @@ public final class TemporalRuntime implements TemporalService {
         for (var entry : Map.copyOf(snapshots).entrySet()) {
             var entity = resolveEntity(entry.getKey());
             var snapshot = entry.getValue();
-            if (!shouldFallback(entity, expectedLevel, snapshot)) continue;
+            if (entity == null || !shouldFallback(entity, expectedLevel, snapshot)) continue;
             forceTick((ServerLevel) entity.level(), entity, reason, onePerHeartbeat);
         }
         snapshots.clear();
@@ -1895,7 +1895,7 @@ public final class TemporalRuntime implements TemporalService {
 
     private boolean shouldFallback(
             Entity entity,
-            ServerLevel expectedLevel,
+            @Nullable ServerLevel expectedLevel,
             TickSnapshot snapshot
     ) {
         if (snapshot.heartbeat != heartbeat || !shouldTrack(entity, expectedLevel)) {
@@ -1989,7 +1989,7 @@ public final class TemporalRuntime implements TemporalService {
         ));
     }
 
-    private Entity resolveEntity(UUID entityId) {
+    private @Nullable Entity resolveEntity(UUID entityId) {
         var player = server.getPlayerList().getPlayer(entityId);
         if (player != null) return player;
         for (var level : server.getAllLevels()) {
@@ -1999,8 +1999,8 @@ public final class TemporalRuntime implements TemporalService {
         return null;
     }
 
-    private boolean shouldTrack(Entity entity, ServerLevel expectedLevel) {
-        if (entity == null || entity.isRemoved() || entity.isPassenger()) return false;
+    private boolean shouldTrack(Entity entity, @Nullable ServerLevel expectedLevel) {
+        if (entity.isRemoved() || entity.isPassenger()) return false;
         if (!(entity.level() instanceof ServerLevel level) || level.getServer() != server) {
             return false;
         }

@@ -72,8 +72,9 @@ final class LoadedChunkView implements BlockGetter {
         for (var entry : cells.entrySet()) {
             var position = entry.getKey();
             var observed = entry.getValue();
-            var chunk = host.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
-            if (chunk != observed.chunk() || chunk.getBlockState(position) != observed.state()
+            var chunk = observed.chunk();
+            if (host.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4) != chunk
+                    || chunk.getBlockState(position) != observed.state()
                     || chunk.getBlockEntities().get(position) != observed.entity()) return false;
         }
         return true;

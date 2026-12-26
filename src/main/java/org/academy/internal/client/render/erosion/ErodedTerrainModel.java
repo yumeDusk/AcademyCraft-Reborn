@@ -34,11 +34,12 @@ public final class ErodedTerrainModel extends DelegateBlockStateModel {
     private ErodedTerrainModel(BlockStateModel original) { super(original); }
 
     @SubscribeEvent public static void cool(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
-        var level = Minecraft.getInstance().level;
+        var current = Minecraft.getInstance().level;
         if (COOLING.isEmpty()) return;
         COOLING.forEach((active, until) -> {
+            var level = active.level;
             var section = active.section;
-            if (active.level != level || !level.hasChunk(section.x(), section.z())) {
+            if (level != current || !level.hasChunk(section.x(), section.z())) {
                 COOLING.remove(active, until);
                 return;
             }

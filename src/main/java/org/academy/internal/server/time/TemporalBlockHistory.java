@@ -173,10 +173,7 @@ public final class TemporalBlockHistory implements AutoCloseable {
         }
         if (overflow) throw new IllegalStateException("Block timeline exceeded its per-tick budget");
         if (tick > firstTick) {
-            for (var change : pending.values()) {
-                if (change.last == null) continue;
-                retain(tick, change);
-            }
+            for (var change : pending.values()) retain(tick, change);
         }
         pending.clear();
         pendingDrops = 0;
@@ -184,15 +181,16 @@ public final class TemporalBlockHistory implements AutoCloseable {
     }
 
     private void retain(long tick, Change change) {
-        if (change.abilityHarvest && change.dropState == null
-                || change.dropState != null && (change.before == null || change.dropState != change.before.state()
-                || !change.last.isAir())) {
+        var last = change.last;
+        if (last == null) return;
+        var before = change.before;
+        if (before == null || change.abilityHarvest && change.dropState == null
+                || change.dropState != null && (change.dropState != before.state() || !last.isAir())) {
             change.rejected = true;
-        }
-        if (!change.rejected) {
+        } else if (!change.rejected) {
             change.after = TemporalBlockImage.current(level, change.pos);
-            if (change.after == null || change.after.state() != change.last) change.rejected = true;
-            else if (change.before.equals(change.after) && change.drops.isEmpty()) return;
+            if (change.after == null || change.after.state() != last) change.rejected = true;
+            else if (before.equals(change.after) && change.drops.isEmpty()) return;
         }
         if (change.rejected) {
             change.before = change.after = null;

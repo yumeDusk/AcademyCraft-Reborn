@@ -115,8 +115,9 @@ final class OrientationWorldSnapshot implements ExtractionPlanner.ObstacleSnapsh
         for (var cell : cells.entrySet()) {
             var position = cell.getKey();
             var observed = cell.getValue();
-            var chunk = host.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
-            if (chunk != observed.chunk || chunk.getBlockState(position) != observed.state
+            var chunk = observed.chunk;
+            if (host.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4) != chunk
+                    || chunk.getBlockState(position) != observed.state
                     || chunk.getBlockEntities().get(position) != observed.entity) return false;
         }
         for (var other : bodies) {

@@ -1206,10 +1206,12 @@ public final class WideAreaInterferenceScreen extends UiScreen {
             var completed = dragMode;
             if (completed == DragMode.SELECT) completeWorldSelection();
             else if (completed == DragMode.REGION) completeRegionCommand();
-            else if (completed == DragMode.HIDE && regionFirst != null && regionLast != null) {
+            else if (completed == DragMode.HIDE) {
                 var box = selectionBounds();
-                WideAreaInterferenceClientState.hideRegion(BlockPos.containing(box.minX, box.minY, box.minZ),
-                        BlockPos.containing(box.maxX - 1, box.maxY - 1, box.maxZ - 1));
+                if (box != null) {
+                    WideAreaInterferenceClientState.hideRegion(BlockPos.containing(box.minX, box.minY, box.minZ),
+                            BlockPos.containing(box.maxX - 1, box.maxY - 1, box.maxZ - 1));
+                }
             }
             dragMode = DragMode.NONE;
             resizeFace = null;

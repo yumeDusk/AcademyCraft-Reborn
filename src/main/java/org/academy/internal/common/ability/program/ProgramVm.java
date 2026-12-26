@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
  * Resumable, fuel-metered interpreter. Exhausting a time slice never blocks the server tick.
  */
 public final class ProgramVm {
+    private static final Identifier FACTOR_SELECT = AcademyCraft.academy("program/core/logic/factor_select");
     private static final ProgramInputView NO_INPUTS = new ProgramInputView(Map.of());
     private static final ProgramValue<?> EMPTY_COLLECTION = new ProgramValue<>(ProgramValueTypes.FACTOR_COLLECTION,
             new ProgramFactor.Collection(List.of()));
@@ -481,8 +482,10 @@ public final class ProgramVm {
                 return NO_INPUTS;
             }
             var values = new HashMap<String, List<ProgramValue<?>>>();
+            String selectedBranch = null;
             for (var input : node.schema().inputs()) {
                 if (input.type().equals(ProgramValueTypes.FLOW)) continue;
+                if (selectedBranch != null && !input.name().equals(selectedBranch)) continue;
                 if (planningFilter && input.type().equals(ProgramValueTypes.FACTOR_COLLECTION)) {
                     values.put(input.name(), List.of(EMPTY_COLLECTION));
                     continue;
@@ -549,6 +552,9 @@ public final class ProgramVm {
                             ProgramVmDiagnostic.MISSING_INPUT_VALUE, node.id(), input.name(), null);
                 }
                 if (!resolved.isEmpty()) values.put(input.name(), resolved);
+                if (node.typeId().equals(FACTOR_SELECT) && input.name().equals("condition")) {
+                    selectedBranch = ProgramFactorNodes.selectedPort((Boolean) resolved.getFirst().value());
+                }
             }
             return new ProgramInputView(values);
         }

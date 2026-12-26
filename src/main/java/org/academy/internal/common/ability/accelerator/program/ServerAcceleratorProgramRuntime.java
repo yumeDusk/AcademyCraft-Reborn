@@ -47,6 +47,7 @@ import org.academy.api.server.ability.AbilityCastResult;
 import org.academy.internal.common.ability.program.ProgramActionTransaction;
 import org.academy.internal.common.ability.program.ProgramActionFailure;
 import org.academy.internal.common.ability.program.ProgramProjection;
+import org.academy.internal.common.ability.program.ProgramProjectionIndex;
 import org.academy.internal.common.ability.program.CheckedProgramTarget;
 import org.academy.api.server.ability.program.PrecisionTarget;
 import org.academy.internal.common.ability.program.ProgramStructureCaptureMonitor;
@@ -276,7 +277,7 @@ public final class ServerAcceleratorProgramRuntime implements AcceleratorProgram
                                     || ProgramProjection.loaded(level, projectile.blockPosition()) != null
                                             && level.mayInteract(player, projectile.blockPosition()))));
             if (effectiveRadius > localRadius) {
-                org.academy.internal.common.ability.program.ProgramProjectionIndex.distant(player, level, center, localRadius, effectiveRadius, entity -> {
+                ProgramProjectionIndex.distant(player, level, center, localRadius, effectiveRadius, Projectile.class, entity -> {
                     if (entity instanceof Projectile projectile && isIncomingProjectile(player, center, projectile)
                             && ProgramProjection.loaded(level, projectile.blockPosition()) != null
                             && level.mayInteract(player, projectile.blockPosition())) {

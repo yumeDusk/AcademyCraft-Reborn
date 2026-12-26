@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -23,6 +24,8 @@ import org.academy.api.server.ability.AbilitySystemServer;
 import org.academy.api.server.ability.program.PrecisionOperationAreas;
 import org.academy.api.server.ability.program.ProgramSpacePolicy;
 import org.academy.AcademyCraft;
+import org.academy.internal.common.ability.accelerator.program.ServerAcceleratorProgramRuntime;
+import org.academy.internal.common.ability.accelerator.reflection.compat.VectorProjectileRedirects;
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeCatalog.EntityKind;
 import org.academy.api.common.ability.electromaster.MagneticTargets;
 import org.academy.api.common.ability.program.*;
@@ -287,21 +290,28 @@ public final class ProgramFactorSpatialNodes {
             query("query/threat_projectiles", UNIT, false, List.of(), output("value", FACTOR_COLLECTION),
                     ProgramNodeScope.COMMON, (context, config, inputs) -> {
                         var player = caster(context);
-                        return collection(org.academy.internal.common.ability.accelerator.program.ServerAcceleratorProgramRuntime
+                        return collection(ServerAcceleratorProgramRuntime
                                 .incomingProjectiles(player, ProgramSpacePolicy.canProject(player) ? Double.MAX_VALUE : queryLimit(player)).stream()
                                 .map(projectile -> (ProgramFactor) new ProgramFactor.Entity(projectile.getUUID())).toList());
                     }),
             query("query/reflected_projectiles", UNIT, false, List.of(), output("value", FACTOR_COLLECTION),
-                    ACCELERATOR, (context, config, inputs) -> collection(
-                            org.academy.internal.common.ability.accelerator.reflection.compat.VectorProjectileRedirects
-                                    .recentBy(caster(context)).stream().limit(ProgramFactor.Collection.MAX_MEMBERS)
-                                    .map(id -> (ProgramFactor) new ProgramFactor.Entity(id)).toList())),
+                    ACCELERATOR, (context, config, inputs) -> {
+                        var player = caster(context);
+                        var resolver = resolver(context);
+                        return collection(VectorProjectileRedirects.recentBy(player).stream()
+                                .map(player.level()::getEntity)
+                                .filter(shot -> shot instanceof Projectile && resolver.positionOf(shot).isPresent())
+                                .limit(ProgramFactor.Collection.MAX_MEMBERS)
+                                .map(shot -> (ProgramFactor) new ProgramFactor.Entity(shot.getUUID())).toList());
+                    }),
             query("filter/reflected_factor", UNIT, false, List.of(requiredInput("collection", FACTOR_COLLECTION)),
                     output("value", FACTOR_COLLECTION), ACCELERATOR, (context, config, inputs) -> {
-                        var recent = Set.copyOf(org.academy.internal.common.ability.accelerator.reflection.compat.VectorProjectileRedirects
+                        var recent = Set.copyOf(VectorProjectileRedirects
                                 .recentBy(caster(context)));
-                        return collection(factors(inputs).stream().filter(factor -> factor instanceof ProgramFactor.Entity ref
-                                && recent.contains(ref.id())).toList());
+                        return collection(factors(inputs).stream().filter(factor -> {
+                            var shot = entity(context, factor);
+                            return shot instanceof Projectile && recent.contains(shot.getUUID());
+                        }).toList());
                     }),
             query("filter/magnetic_factor", UNIT, false, List.of(requiredInput("collection", FACTOR_COLLECTION)),
                     output("value", FACTOR_COLLECTION), ELECTROMASTER, (context, config, inputs) ->

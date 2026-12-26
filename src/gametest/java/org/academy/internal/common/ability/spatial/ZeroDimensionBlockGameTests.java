@@ -107,6 +107,11 @@ public final class ZeroDimensionBlockGameTests {
         for (var position : ready.preview().destinations()) destination.setBlockAndUpdate(position, Blocks.AIR.defaultBlockState());
         for (var position : pair.preview().destinations()) destination.setBlockAndUpdate(position, Blocks.AIR.defaultBlockState());
         source.setBlockAndUpdate(from, Blocks.STONE.defaultBlockState());
+        var direct = BlockTransferRuntime.directTranslation(actor, from, new BlockPos(1, 0, 0),
+                (level, position) -> true, false);
+        helper.assertTrue(direct.status() == BlockSpatialTransfers.Status.READY && direct.preview() == null
+                        && source.getBlockState(from).is(Blocks.STONE) && source.getBlockState(from.east()).isAir(),
+                "Direct preview must not expose a plan or move blocks " + direct);
         var withVacancy = new BlockSpatialTransfers.Request(source.dimension(), List.of(from, from.east()),
                 destination.dimension(), to, Rotation.NONE);
         var vacancy = BlockSpatialTransfers.prepare(actor, withVacancy, (level, position) -> true);

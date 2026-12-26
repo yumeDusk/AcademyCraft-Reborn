@@ -4,6 +4,7 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 import java.nio.ByteBuffer;
+import java.util.AbstractList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -48,6 +49,45 @@ class LightningMeshBuilderTest {
                 assertEquals(2f, mesh.positions()[0]);
                 assertEquals(2f, mesh.positions()[2]);
             }
+        }
+    }
+
+    @Test
+    void meshUsesThePointItValidatedEvenForALiveView() {
+        var mesh = new LightningMeshBuilder();
+        for (var resolution : new int[]{4, 4, 6}) {
+            var reads = new int[2];
+            var points = new AbstractList<LightningPoint>() {
+                @Override
+                public LightningPoint get(int index) {
+                    return ++reads[index] == 1 ? point(index) : new LightningPoint();
+                }
+
+                @Override
+                public int size() {
+                    return reads.length;
+                }
+            };
+            mesh.update(List.of(new LightningBranch(0, 0, 1, 1, points)), resolution, 1);
+            assertArrayEquals(new int[]{1, 1}, reads);
+            assertEquals(1f, mesh.positions()[resolution * 3 + 2]);
+        }
+    }
+
+    @Test
+    void failedRadiusReadKeepsThePublishedMeshAndItsNextUpdateUsable() {
+        var mesh = new LightningMeshBuilder();
+        mesh.update(branch(point(0), point(1)), 4, 1);
+        var positions = mesh.positions();
+        var initial = positions.clone();
+        for (var resolution : new int[]{4, 6}) {
+            var input = branch(point(2), point(3));
+            assertThrows(ArrayIndexOutOfBoundsException.class, () -> mesh.update(input, resolution, 1, new float[]{2}));
+            assertSame(positions, mesh.positions());
+            assertArrayEquals(initial, positions);
+            mesh.update(branch(point(0), point(1)), 4, 1);
+            assertSame(positions, mesh.positions());
+            assertArrayEquals(initial, positions);
         }
     }
 

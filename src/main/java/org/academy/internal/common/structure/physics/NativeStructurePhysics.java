@@ -136,8 +136,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
                     host.getWorldBorder().getMaxX(), host.getMaxY(), host.getWorldBorder().getMaxZ());
             var bounds = NativeStructureRecoveryBounds.plan(id, host.dimension().identifier(),
                     expected.getFirst().requirePhysicsAttachment().bounds(), occupied, reservations(), limits);
-            if (library == null) library = NativePhysicsLibrary.openConfigured();
-            candidate = new Region(host, id, bounds);
+            candidate = new Region(host, id, bounds, openLibrary());
             candidate.busy = true;
             var geometry = new LinkedHashMap<Member, NativeStructurePhysicsGeometry.Snapshot>();
             for (var entry : captured.entrySet()) {
@@ -277,6 +276,11 @@ public final class NativeStructurePhysics implements AutoCloseable {
         }
     }
 
+    private NativePhysicsLibrary openLibrary() throws IOException {
+        if (library == null) library = NativePhysicsLibrary.openConfigured();
+        return library;
+    }
+
     private Region createRegion(ServerLevel host, UUID id, AABB bounds) {
         requireHost(host);
         Objects.requireNonNull(bounds);
@@ -293,15 +297,14 @@ public final class NativeStructurePhysics implements AutoCloseable {
         catch (IllegalArgumentException conflict) {
             throw new IllegalStateException("Physics region conflicts with live or saved reservations", conflict);
         }
-        if (library == null) {
-            try {
-                library = NativePhysicsLibrary.openConfigured();
-            } catch (IOException | RuntimeException failure) {
-                // One stable failure type for callers; the actionable reason stays in the message.
-                throw new IllegalStateException("Structure physics is unavailable: " + failure.getMessage(), failure);
-            }
+        NativePhysicsLibrary backend;
+        try {
+            backend = openLibrary();
+        } catch (IOException | RuntimeException failure) {
+            // One stable failure type for callers; the actionable reason stays in the message.
+            throw new IllegalStateException("Structure physics is unavailable: " + failure.getMessage(), failure);
         }
-        var region = new Region(host, id, bounds);
+        var region = new Region(host, id, bounds, backend);
         regions.put(id, region);
         return region;
     }
@@ -431,6 +434,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
     public final class Region implements StructurePhysicsRegion {
         private final ServerLevel host;
         private final UUID id;
+        private final NativePhysicsLibrary backend;
         private AABB bounds;
         private PhysicsVector origin;
         private NativeStructureTerrainCache terrainCache;
@@ -449,10 +453,11 @@ public final class NativeStructurePhysics implements AutoCloseable {
         private long terrainEpoch;
         private long rebuilds;
 
-        private Region(ServerLevel host, UUID id, AABB bounds) {
+        private Region(ServerLevel host, UUID id, AABB bounds, NativePhysicsLibrary backend) {
             this.host = host;
             this.id = id;
             this.bounds = bounds;
+            this.backend = backend;
             origin = vector(bounds.getCenter());
             terrainCache = new NativeStructureTerrainCache(host, bounds, origin);
         }
@@ -838,11 +843,12 @@ public final class NativeStructurePhysics implements AutoCloseable {
                 var geometry = new LinkedHashMap<Member, NativeStructurePhysicsGeometry.Snapshot>();
                 int dynamicBoxes = 0;
                 for (var member : members.values()) {
-                    var next = StructureContexts.call(member.handle, ignored ->
-                            NativeStructurePhysicsGeometry.captureStructure(runtime.storageLevel(member.handle.reference()).orElseThrow()));
+                    var handle = member.requireHandle();
+                    var next = StructureContexts.call(handle, ignored ->
+                            NativeStructurePhysicsGeometry.captureStructure(runtime.storageLevel(handle.reference()).orElseThrow()));
                     geometry.put(member, next);
                     dynamicBoxes += next.boxes().size();
-                    if (!next.boxes().isEmpty()) requireContained(next.bounds(), member.handle.pose());
+                    if (!next.boxes().isEmpty()) requireContained(next.bounds(), handle.pose());
                     if (member.restoring && member.restoreMotion != null
                             && !member.restoreMotion.geometryDigest().equals(NativeStructurePhysicsGeometryDigest.of(next.boxes()))) {
                         pause("saved_geometry_mismatch"); return;
@@ -922,8 +928,9 @@ public final class NativeStructurePhysics implements AutoCloseable {
         private void stepWithControls() {
             // Shape/time callbacks have finished; invalid actors release only their own command.
             checkActors();
+            var activeWorld = Objects.requireNonNull(world, "Stepping physics bodies requires an active world");
             if (members.values().stream().noneMatch(member -> member.controls.control().isPresent())) {
-                world.step(0.05, 3);
+                activeWorld.step(0.05, 3);
                 return;
             }
             double duration = 0.05 / 3;
@@ -947,7 +954,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
                         impulse.body.applyImpulse(impulse.value, impulse.point);
                     }
                 }
-                world.step(duration, 1);
+                activeWorld.step(duration, 1);
                 for (var member : members.values()) if (member.hasBody()) {
                     requireContained(member.geometry.bounds(), pose(member.primaryBody().state().pose()));
                     for (var body : member.bodies) {
@@ -959,7 +966,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
 
         private void replaceWorld(Map<Member, NativeStructurePhysicsGeometry.Snapshot> geometry,
                                   NativeStructurePhysicsGeometry.Snapshot nextTerrain) {
-            var candidate = library.createWorld(origin, new PhysicsVector(0, -9.81, 0));
+            var candidate = backend.createWorld(origin, new PhysicsVector(0, -9.81, 0));
             var candidateBodies = new LinkedHashMap<Member, List<NativePhysicsBody>>();
             try {
                 var fixedPose = new PhysicsPose(origin, PhysicsQuaternion.IDENTITY);
@@ -969,7 +976,8 @@ public final class NativeStructurePhysics implements AutoCloseable {
                 for (var entry : geometry.entrySet()) {
                     var member = entry.getKey();
                     if (entry.getValue().boxes().isEmpty()) continue;
-                    var bodyPose = pose(member.handle.pose());
+                    var handle = member.requireHandle();
+                    var bodyPose = pose(handle.pose());
                     var bodies = new ArrayList<NativePhysicsBody>();
                     for (var batch : entry.getValue().batches()) {
                         bodies.add(candidate.createBody(BodyType.DYNAMIC, bodyPose, batch, 1, 0.6, 0, true));
@@ -988,7 +996,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
                         var angular = restored != null ? restored.angularVelocity() : previous.angularVelocity();
                         for (var body : bodies) {
                             // Preserve the old rigid velocity field at each batch's actual COM.
-                            var offset = member.handle.pose().localToWorldDirection(
+                            var offset = handle.pose().localToWorldDirection(
                                     vec(body.localCenterOfMass()).subtract(oldCenter));
                             var velocity = oldLinear.add(angular.cross(offset));
                             body.setVelocity(vector(velocity), vector(angular));
@@ -1029,10 +1037,11 @@ public final class NativeStructurePhysics implements AutoCloseable {
             if (server.getLevel(host.dimension()) != host || !host.tickRateManager().runsNormally()) return false;
             var temporal = TemporalApi.get(server);
             for (var member : members.values()) {
-                var anchor = member.handle.pose().worldOrigin();
+                var handle = member.requireHandle();
+                var anchor = handle.pose().worldOrigin();
                 var geometry = captured.getOrDefault(member, member.geometry);
                 if (geometry != null && !geometry.boxes().isEmpty()) {
-                    anchor = member.handle.pose().localToWorldPoint(geometry.bounds().getCenter());
+                    anchor = handle.pose().localToWorldPoint(geometry.bounds().getCenter());
                 }
                 if (temporal.effectiveScale(host, BlockPos.containing(anchor), TemporalChannel.ENTITY) != 1) return false;
             }
@@ -1082,8 +1091,9 @@ public final class NativeStructurePhysics implements AutoCloseable {
             var attachments = new LinkedHashMap<StructureHandle, NativeStructurePhysicsAttachment>();
             for (var member : members.values()) {
                 var motion = motions.get(member);
-                poses.put(member.handle, motion == null ? member.handle.pose() : motion.pose());
-                attachments.put(member.handle, attachment(member, motion));
+                var handle = member.requireHandle();
+                poses.put(handle, motion == null ? handle.pose() : motion.pose());
+                attachments.put(handle, attachment(member, motion));
             }
             runtime.publishPhysicsPoses(poses, attachments);
             motions.forEach((member, motion) -> {
@@ -1198,6 +1208,10 @@ public final class NativeStructurePhysics implements AutoCloseable {
             this.handle = handle;
             restoreMotion = motion;
             restoring = true;
+        }
+
+        private StructureHandle requireHandle() {
+            return Objects.requireNonNull(handle, "Physics member is not bound to a structure");
         }
 
         private boolean hasBody() { return !bodies.isEmpty(); }

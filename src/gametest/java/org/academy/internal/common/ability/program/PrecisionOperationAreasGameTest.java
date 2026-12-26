@@ -38,6 +38,7 @@ import org.academy.internal.common.ability.accelerator.program.AcceleratorProgra
 import org.academy.internal.common.ability.accelerator.program.AcceleratorProgramStrength;
 import org.academy.internal.common.ability.accelerator.program.ServerAcceleratorProgramRuntime;
 import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
+import org.jspecify.annotations.NonNull;
 
 import java.util.HashMap;
 import java.util.List;
@@ -225,7 +226,7 @@ public final class PrecisionOperationAreasGameTest {
             super(info);
         }
 
-        @Override public void run(GameTestHelper helper) {
+        @Override public void run(@NonNull GameTestHelper helper) {
             try (var peer = CapturedProgramPlayer.create(helper.getLevel(), UUID.randomUUID(), "range-peer",
                     helper.absoluteVec(new Vec3(-37.5, 5, 4.5)))) {
                 verify(helper, peer.player());
@@ -236,9 +237,9 @@ public final class PrecisionOperationAreasGameTest {
             helper.succeed();
         }
 
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
 
-        @Override protected MutableComponent typeDescription() {
+        @Override protected @NonNull MutableComponent typeDescription() {
             return Component.literal("Precision operation range attributes and bound-block targeting");
         }
     }

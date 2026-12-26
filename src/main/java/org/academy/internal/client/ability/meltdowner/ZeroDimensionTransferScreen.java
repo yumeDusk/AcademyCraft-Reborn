@@ -19,6 +19,7 @@ import org.academy.internal.client.gui.chrome.SkillTypography;
 import org.academy.internal.common.gui.AcademyTextStyle;
 import org.academy.api.server.ability.spatial.SpatialTransferOperations.Status;
 import org.academy.internal.common.ability.meltdowner.skills.lv5.ZeroDimensionPoint;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -570,7 +571,7 @@ public final class ZeroDimensionTransferScreen extends UiScreen {
         };
     }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    @Override public void extractRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         SkillChromeDraw.drawTerminalFrame(g, left, top, panelWidth, panelHeight);
         SkillChromeDraw.drawTitleAccentTick(g, left + 8, top + 7, 10, SkillGuiTokens.ACCENT_MELTDOWNER);
@@ -641,7 +642,7 @@ public final class ZeroDimensionTransferScreen extends UiScreen {
             this.row = row;
             if (AcademyGuiFont.get().width(title) > width - 6) setTooltip(Tooltip.create(AcademyTextStyle.apply(title)));
         }
-        @Override protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        @Override protected void extractContents(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
             boolean focus = isHoveredOrFocused();
             boolean selected = style == Style.SELECTED;
             boolean primary = style == Style.PRIMARY;

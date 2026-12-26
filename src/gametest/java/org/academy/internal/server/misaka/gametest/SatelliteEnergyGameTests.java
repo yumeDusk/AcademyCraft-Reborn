@@ -44,6 +44,7 @@ import org.academy.internal.server.world.level.storage.MisakaNetworkGovernance;
 import org.academy.internal.server.world.level.storage.MisakaRelayEntry;
 import org.academy.internal.server.world.level.storage.MisakaRelayRegistry;
 import org.academy.internal.server.world.level.storage.WirelessNetworkData;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Map;
@@ -204,12 +205,12 @@ public final class SatelliteEnergyGameTests {
         }
 
         @Override
-        public MapCodec<? extends GameTestInstance> codec() {
+        public @NonNull MapCodec<? extends GameTestInstance> codec() {
             return CODEC;
         }
 
         @Override
-        protected MutableComponent typeDescription() {
+        protected @NonNull MutableComponent typeDescription() {
             return Component.literal("Satellite energy routing and equipment charging");
         }
     }

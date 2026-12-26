@@ -36,6 +36,7 @@ import org.academy.internal.common.ability.program.registry.AbilityProgramDefini
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds;
 import org.academy.internal.common.structure.space.NativeStructureTickets;
 import org.academy.mixin.common.ServerLevelEntityManagerAccessor;
+import org.jspecify.annotations.NonNull;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -450,8 +451,8 @@ public final class ProgramAutomaticBenchmarkGameTests {
     private static final class Instance extends GameTestInstance {
         private static final MapCodec<Instance> CODEC = TestData.CODEC.xmap(Instance::new, Instance::info);
         Instance(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { new Scenario(helper).start(); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Natural automatic player workload"); }
+        @Override public void run(@NonNull GameTestHelper helper) { new Scenario(helper).start(); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Natural automatic player workload"); }
     }
 }

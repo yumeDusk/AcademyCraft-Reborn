@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.Vec3;
 
 import org.academy.internal.common.structure.transaction.PayloadIsolation;
+import org.jspecify.annotations.NonNull;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -41,12 +42,12 @@ final class SubLevelContainer implements Container {
 
     @Override public int getContainerSize() { return chest.getContainerSize(); }
     @Override public boolean isEmpty() { return chest.isEmpty(); }
-    @Override public ItemStack getItem(int slot) { return chest.getItem(slot); }
-    @Override public ItemStack removeItem(int slot, int amount) { return chest.removeItem(slot, amount); }
-    @Override public ItemStack removeItemNoUpdate(int slot) { return chest.removeItemNoUpdate(slot); }
-    @Override public void setItem(int slot, ItemStack stack) { chest.setItem(slot, stack); }
+    @Override public @NonNull ItemStack getItem(int slot) { return chest.getItem(slot); }
+    @Override public @NonNull ItemStack removeItem(int slot, int amount) { return chest.removeItem(slot, amount); }
+    @Override public @NonNull ItemStack removeItemNoUpdate(int slot) { return chest.removeItemNoUpdate(slot); }
+    @Override public void setItem(int slot, @NonNull ItemStack stack) { chest.setItem(slot, stack); }
     @Override public void setChanged() { chest.setChanged(); }
-    @Override public boolean stillValid(Player player) {
+    @Override public boolean stillValid(@NonNull Player player) {
         var runtime = SubLevelServer.runtime(host).orElse(null);
         var body = runtime == null ? null : runtime.get(subLevelId).orElse(null);
         var entity = body == null ? null : runtime.storage().blockEntity(body.plot(), local);
@@ -68,5 +69,5 @@ final class SubLevelContainer implements Container {
     }
     @Override public void clearContent() { chest.clearContent(); }
     @Override public int getMaxStackSize() { return chest.getMaxStackSize(); }
-    @Override public boolean canPlaceItem(int slot, ItemStack stack) { return chest.canPlaceItem(slot, stack); }
+    @Override public boolean canPlaceItem(int slot, @NonNull ItemStack stack) { return chest.canPlaceItem(slot, stack); }
 }

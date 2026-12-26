@@ -11,6 +11,7 @@ import org.academy.internal.common.ability.aeromanip.program.AeromanipProgramCap
 import org.academy.internal.common.ability.electromaster.program.ElectromasterProgramCapabilities;
 import org.academy.internal.common.ability.program.compile.ProgramBookCodec;
 import org.academy.internal.common.ability.program.registry.*;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -336,9 +337,9 @@ class ProgramStructureOrientationNodesTest {
         private boolean blocked;
         private boolean unavailable;
         private boolean throwsFailure;
-        private ProgramStructurePose pose;
+        private @Nullable ProgramStructurePose pose;
 
-        @Override public Operation rotateOrientation(ProgramStructureControl control, ProgramStructurePose pose) {
+        @Override public Operation rotateOrientation(ProgramStructureControl control, @Nullable ProgramStructurePose pose) {
             this.pose = pose;
             return begin(control);
         }

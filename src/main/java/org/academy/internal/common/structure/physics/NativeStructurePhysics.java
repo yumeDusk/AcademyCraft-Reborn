@@ -14,6 +14,7 @@ import org.academy.internal.common.structure.BlockStructureOrientedBox;
 import org.academy.internal.common.structure.NativeStructureRuntime;
 import org.academy.internal.common.structure.space.NativeStructureDimensions;
 import org.academy.internal.common.structure.space.NativeStructureManifest;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -462,10 +463,10 @@ public final class NativeStructurePhysics implements AutoCloseable {
             terrainCache = new NativeStructureTerrainCache(host, bounds, origin);
         }
 
-        @Override public UUID id() { requireThread(); return id; }
-        @Override public AABB bounds() { requireThread(); return bounds; }
-        @Override public Status status() { requireThread(); return status; }
-        @Override public String diagnostic() { requireThread(); return diagnostic; }
+        @Override public @NonNull UUID id() { requireThread(); return id; }
+        @Override public @NonNull AABB bounds() { requireThread(); return bounds; }
+        @Override public @NonNull Status status() { requireThread(); return status; }
+        @Override public @NonNull String diagnostic() { requireThread(); return diagnostic; }
         @Override public boolean hasActiveControl() {
             requireThread();
             return members.values().stream().anyMatch(member -> member.controls.occupied());
@@ -480,7 +481,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
          * across the migration; other regions and their checkpoints are untouched.
          */
         @Override
-        public boolean rebind(AABB newBounds) {
+        public boolean rebind(@NonNull AABB newBounds) {
             requireThread();
             Objects.requireNonNull(newBounds, "newBounds");
             if (newBounds.equals(bounds)) return false;
@@ -546,7 +547,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
                     terrainBoxes.size(), rebuilds, terrainCache.diagnostics());
         }
 
-        @Override public void attach(StructureHandle handle) {
+        @Override public void attach(@NonNull StructureHandle handle) {
             requireMutable();
             Objects.requireNonNull(handle);
             if (!runtime.physicsAvailable(handle) || !handle.reference().dimension().equals(host.dimension().identifier())) {
@@ -563,7 +564,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
             pause("awaiting_geometry");
         }
 
-        @Override public boolean detach(StructureRef reference) {
+        @Override public boolean detach(@NonNull StructureRef reference) {
             requireMutable();
             var member = members.get(Objects.requireNonNull(reference));
             if (member == null) return false;
@@ -573,7 +574,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
             return true;
         }
 
-        @Override public Optional<StructureMotionState> motion(StructureRef reference) {
+        @Override public @NonNull Optional<StructureMotionState> motion(@NonNull StructureRef reference) {
             requireThread();
             var member = members.get(Objects.requireNonNull(reference));
             return member == null || member.invalidated || member.handle == null
@@ -588,7 +589,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
                     ? Optional.empty() : Optional.of(member.geometry.bounds());
         }
 
-        @Override public void setVelocity(StructureRef reference, Vec3 linear, Vec3 angular) {
+        @Override public void setVelocity(@NonNull StructureRef reference, @NonNull Vec3 linear, @NonNull Vec3 angular) {
             var member = controllable(reference);
             member.controls.requireUnleased();
             var linearValue = vector(Objects.requireNonNull(linear));
@@ -603,7 +604,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
             } catch (RuntimeException | AssertionError | LinkageError failure) { fail(failure); throw failure; }
         }
 
-        @Override public void applyImpulse(StructureRef reference, Vec3 impulse, Vec3 worldPoint) {
+        @Override public void applyImpulse(@NonNull StructureRef reference, @NonNull Vec3 impulse, @NonNull Vec3 worldPoint) {
             var member = controllable(reference);
             member.controls.requireUnleased();
             var value = vector(Objects.requireNonNull(impulse));
@@ -619,7 +620,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
             } catch (RuntimeException | AssertionError | LinkageError failure) { fail(failure); throw failure; }
         }
 
-        @Override public void setControl(StructureRef reference, StructurePhysicsControl control) {
+        @Override public void setControl(@NonNull StructureRef reference, @NonNull StructurePhysicsControl control) {
             var member = controllable(reference);
             validateControl(member, control);
             member.controls.setUnleased(control);
@@ -637,20 +638,20 @@ public final class NativeStructurePhysics implements AutoCloseable {
             }
         }
 
-        @Override public Optional<StructurePhysicsControl> control(StructureRef reference) {
+        @Override public @NonNull Optional<StructurePhysicsControl> control(@NonNull StructureRef reference) {
             requireThread();
             var member = members.get(Objects.requireNonNull(reference));
             return member == null || member.invalidated ? Optional.empty() : member.controls.control();
         }
 
-        @Override public boolean clearControl(StructureRef reference) {
+        @Override public boolean clearControl(@NonNull StructureRef reference) {
             requireMutable();
             var member = members.get(Objects.requireNonNull(reference));
             return member != null && member.controls.clearUnleased();
         }
 
-        @Override public Optional<StructurePhysicsLease> acquireControl(StructureRef reference, UUID controllerId,
-                                                                         StructurePhysicsControl control, int durationTicks) {
+        @Override public @NonNull Optional<StructurePhysicsLease> acquireControl(@NonNull StructureRef reference, @NonNull UUID controllerId,
+                                                                         @NonNull StructurePhysicsControl control, int durationTicks) {
             var member = controllable(reference);
             validateControl(member, control);
             return member.controls.acquire(controllerId, control, durationTicks)
@@ -660,9 +661,9 @@ public final class NativeStructurePhysics implements AutoCloseable {
                     });
         }
 
-        @Override public Optional<StructurePhysicsLease> acquireEntityControl(StructureRef reference, Entity actor,
-                                                                               UUID controllerId,
-                                                                               StructurePhysicsControl control,
+        @Override public @NonNull Optional<StructurePhysicsLease> acquireEntityControl(@NonNull StructureRef reference, @NonNull Entity actor,
+                                                                               @NonNull UUID controllerId,
+                                                                               @NonNull StructurePhysicsControl control,
                                                                                int durationTicks) {
             var member = controllable(reference);
             validateControl(member, control);
@@ -684,13 +685,13 @@ public final class NativeStructurePhysics implements AutoCloseable {
                 this.ticket = ticket;
             }
 
-            @Override public StructureRef reference() { requireThread(); return member.reference; }
-            @Override public UUID controllerId() { requireThread(); return ticket.controllerId(); }
-            @Override public State state() { requireThread(); return ticket.state(); }
+            @Override public @NonNull StructureRef reference() { requireThread(); return member.reference; }
+            @Override public @NonNull UUID controllerId() { requireThread(); return ticket.controllerId(); }
+            @Override public @NonNull State state() { requireThread(); return ticket.state(); }
             @Override public int remainingTicks() { requireThread(); return ticket.remainingTicks(); }
-            @Override public Optional<StructurePhysicsControl> control() { requireThread(); return ticket.control(); }
+            @Override public @NonNull Optional<StructurePhysicsControl> control() { requireThread(); return ticket.control(); }
 
-            @Override public void setControl(StructurePhysicsControl control) {
+            @Override public void setControl(@NonNull StructurePhysicsControl control) {
                 requireActiveMember();
                 validateControl(member, control);
                 ticket.setControl(control);

@@ -27,6 +27,7 @@ import org.academy.internal.common.sounds.SoundEvents;
 import org.academy.internal.common.world.damagesource.CtaFriendlyFireWhitelist;
 import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.academy.mixin.common.LivingEntityDamageInvoker;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkServer;
 
@@ -525,9 +526,9 @@ public final class EntityExecutionRuntime {
             if (phase == EntityExecutionStatePacket.REMOVED) removalBroadcastStarted = true;
         }
 
-        @Override public UUID executionId() { return context.executionId(); }
-        @Override public EntityExecutionState state() { return state; }
-        @Override public EntityExecutionReceipt receipt() { return receipt; }
+        @Override public @NonNull UUID executionId() { return context.executionId(); }
+        @Override public @NonNull EntityExecutionState state() { return state; }
+        @Override public @NonNull EntityExecutionReceipt receipt() { return receipt; }
         @Override public boolean tick() { return state == EntityExecutionState.PREPARING; }
 
         @Override

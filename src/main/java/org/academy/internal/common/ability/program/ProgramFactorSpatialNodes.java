@@ -30,6 +30,7 @@ import org.academy.api.common.structure.StructureQueries;
 import org.academy.internal.common.ability.program.registry.ProgramNodeExecutor;
 import org.academy.internal.common.world.entity.ability.DarkmatterBeetle;
 import org.academy.internal.common.world.level.block.DarkmatterConfigurableBlock;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -514,7 +515,7 @@ public final class ProgramFactorSpatialNodes {
                 || org.academy.internal.common.util.EnergyChargeHelper.hasBlockEnergyStorage(level, target.pos());
     }
 
-    private static ProgramFactor entityMetric(ProgramVmContext context, Entity entity, String kind) {
+    private static ProgramFactor entityMetric(ProgramVmContext context, @Nullable Entity entity, String kind) {
         if (entity == null || resolver(context).positionOf(entity).isEmpty()) return ProgramFactor.Empty.INSTANCE;
         if (kind.equals("registry_name")) return new ProgramFactor.Text(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
         if (entity instanceof LivingEntity living) {
@@ -719,11 +720,11 @@ public final class ProgramFactorSpatialNodes {
         throw new IllegalStateException("Spatial factor query requires a server player");
     }
 
-    private static Entity entity(ProgramVmContext context, ProgramInputView inputs, String port) {
+    private static @Nullable Entity entity(ProgramVmContext context, ProgramInputView inputs, String port) {
         return entity(context, (ProgramFactor) inputs.requireCompatible(port, FACTOR).value());
     }
 
-    static Entity entity(ProgramVmContext context, ProgramFactor value) {
+    static @Nullable Entity entity(ProgramVmContext context, ProgramFactor value) {
         var player = caster(context);
         if (value instanceof ProgramFactor.Projection phase && phase.entity().isPresent()) {
             var handle = ProgramProjection.handles(context).find(phase);

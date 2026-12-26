@@ -44,6 +44,7 @@ import org.academy.api.common.structure.BlockStructureSettlementMode;
 import org.academy.api.common.structure.BlockStructureSettlementResult;
 import org.academy.api.common.structure.BlockStructureSnapshot;
 import org.academy.internal.common.world.entity.structure.BlockStructureEntity;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Objects;
@@ -621,17 +622,17 @@ public final class BlockStructureSafetyGameTests {
         }
 
         @Override
-        public void run(GameTestHelper helper) {
+        public void run(@NonNull GameTestHelper helper) {
             verify(helper);
         }
 
         @Override
-        public MapCodec<? extends GameTestInstance> codec() {
+        public @NonNull MapCodec<? extends GameTestInstance> codec() {
             return CODEC;
         }
 
         @Override
-        protected MutableComponent typeDescription() {
+        protected @NonNull MutableComponent typeDescription() {
             return Component.literal("Block structure capture, settlement and inventory recovery safety");
         }
     }

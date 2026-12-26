@@ -31,6 +31,7 @@ import org.academy.internal.common.ability.program.migrate.ProgramGraphMigration
 import org.academy.internal.common.ability.program.migrate.ProgramStoredGraphRecovery;
 import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
 import org.academy.internal.common.gui.AcademyTextStyle;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.misaka.MisakaNetworkClient;
@@ -750,7 +751,7 @@ public final class AbilityProgramEditorClient {
         }
 
         @Override
-        public Component title() {
+        public @NonNull Component title() {
             return Component.translatable(
                     "screen.academy.program.editor.title",
                     Component.translatable(category.getDescriptionId())
@@ -785,7 +786,7 @@ public final class AbilityProgramEditorClient {
         }
 
         @Override
-        public void restoreDiagnostic(ModularProgramScreen screen, int slot) {
+        public void restoreDiagnostic(@NonNull ModularProgramScreen screen, int slot) {
             var failure = state.failures.get(slot);
             if (failure != null && (!failure.runtime() || state.displaysSavedRunGraph(slot))) {
                 screen.applyProgramResult(slot, revision(), failure.diagnostic(),
@@ -794,7 +795,7 @@ public final class AbilityProgramEditorClient {
         }
 
         @Override
-        public List<ProgramRunTrace.Step> lastRunTrace(int slot) {
+        public @NonNull List<ProgramRunTrace.Step> lastRunTrace(int slot) {
             return state.displaysSavedRunGraph(slot) ? state.runTraces.getOrDefault(slot, List.of()) : List.of();
         }
 
@@ -814,14 +815,14 @@ public final class AbilityProgramEditorClient {
         }
 
         @Override
-        public AbilityProgram editableProgram(int slot) {
+        public @NonNull AbilityProgram editableProgram(int slot) {
             slot = Math.clamp(slot, 0, SLOT_COUNT - 1);
             var draft = state.editable(slot);
             return draft == null ? emptyProgram(slot) : draft;
         }
 
         @Override
-        public AbilityProgram emptyProgram(int slot) {
+        public @NonNull AbilityProgram emptyProgram(int slot) {
             return AbilityProgramEditorClient.emptyProgram(playerId, category.getKey(), slot);
         }
 
@@ -831,7 +832,7 @@ public final class AbilityProgramEditorClient {
         }
 
         @Override
-        public Set<Identifier> capabilities() {
+        public @NonNull Set<Identifier> capabilities() {
             return capabilities;
         }
 
@@ -857,7 +858,7 @@ public final class AbilityProgramEditorClient {
         }
 
         @Override
-        public void updatePackages(Map<String, ProgramPackage> packages) {
+        public void updatePackages(@NonNull Map<String, ProgramPackage> packages) {
             if (state.packages().equals(packages)) return;
             try {
                 ProgramBookCodec.encodePackageEdit(null, packages);
@@ -928,7 +929,7 @@ public final class AbilityProgramEditorClient {
         }
 
         @Override
-        public void closed(ModularProgramScreen closed) {
+        public void closed(@NonNull ModularProgramScreen closed) {
             stopObserving();
             if (screen == closed) {
                 persistDrafts(state);
@@ -946,7 +947,7 @@ public final class AbilityProgramEditorClient {
         }
 
         @Override
-        public void observeRunStatus(ModularProgramScreen observingScreen, int slot, boolean visible) {
+        public void observeRunStatus(@NonNull ModularProgramScreen observingScreen, int slot, boolean visible) {
             var client = Minecraft.getInstance();
             if (!visible || observingScreen != screen || client.gui.screen() != screen || client.level == null
                     || client.player == null || !state.serverSynchronized || !state.extensionCompatible
@@ -1123,12 +1124,12 @@ public final class AbilityProgramEditorClient {
             }
 
             @Override
-            public Config getDefault() {
+            public @NonNull Config getDefault() {
                 return new Config();
             }
 
             @Override
-            public Class<Config> getTypeClass() {
+            public @NonNull Class<Config> getTypeClass() {
                 return Config.class;
             }
         }

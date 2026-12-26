@@ -26,6 +26,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.server.time.*;
 import org.academy.mixin.common.TemporalHiddenEffectAccess;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Set;
@@ -229,8 +230,8 @@ public final class TemporalLivingReplayGameTests {
     private static final class Instance extends GameTestInstance {
         private static final MapCodec<Instance> CODEC = TestData.CODEC.xmap(Instance::new, Instance::info);
         private Instance(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { new Session(helper).start(); }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Temporal state and inventory"); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override public void run(@NonNull GameTestHelper helper) { new Session(helper).start(); }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Temporal state and inventory"); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
     }
 }

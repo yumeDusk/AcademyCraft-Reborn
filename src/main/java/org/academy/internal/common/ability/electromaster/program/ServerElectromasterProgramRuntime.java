@@ -64,6 +64,7 @@ import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.sublevel.SubLevelStructureRefs;
 import org.academy.internal.common.util.EnergyChargeHelper;
 import org.academy.internal.common.world.damagesource.CtaFriendlyFireWhitelist;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
@@ -107,7 +108,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
     private long extractionDeadline;
     private final Map<UUID, ProgramStructureControl> issuedControls = new HashMap<>();
     @Override
-    public ProgramTargetResolver targetResolver() {
+    public @NonNull ProgramTargetResolver targetResolver() {
         return targets;
     }
 
@@ -132,17 +133,17 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
     }
 
     @Override
-    public Object caster() {
+    public @NonNull Object caster() {
         return targets.caster();
     }
 
     @Override
-    public Optional<Object> lookTarget() {
+    public @NonNull Optional<Object> lookTarget() {
         return targets.lookTarget();
     }
 
     @Override
-    public Optional<ProgramBlockPosition> lookBlockTarget() {
+    public @NonNull Optional<ProgramBlockPosition> lookBlockTarget() {
         return targets.lookBlockTarget();
     }
 
@@ -225,7 +226,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
             }
 
             @Override
-            public ProgramActionTransaction.Undo apply() {
+            public ProgramActionTransaction.@NonNull Undo apply() {
                 if (activeProjection != null || initialProjection != null || origin instanceof ProgramProjection) validate();
                 charge(Skills.ARC_GENERATE.get(), arcCost(power));
                 var system = AbilitySystemServer.getSystem(player);
@@ -322,7 +323,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
             }
 
             @Override
-            public ProgramActionTransaction.Undo apply() {
+            public ProgramActionTransaction.@NonNull Undo apply() {
                 if (activeProjection != null || initialProjection != null) validate();
                 return applyMagneticEntity(target, forceMagnetize, magneticMoveCost(power), this::move);
             }
@@ -585,7 +586,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
     }
 
     @Override
-    public ProgramStructureOperationResult finishStructureMovement(ProgramStructureControl control) {
+    public @NonNull ProgramStructureOperationResult finishStructureMovement(@NonNull ProgramStructureControl control) {
         var status = structureControlStatus(control);
         if (status.status() != ProgramStructureOperationResult.Status.COMPLETED) return status;
         if (SubLevelStructureRefs.isSubLevel(control.reference())) return subLevelControls.stopMovement(control);
@@ -593,7 +594,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
     }
 
     @Override
-    public ProgramStructureOperationResult structureControlStatus(ProgramStructureControl control) {
+    public @NonNull ProgramStructureOperationResult structureControlStatus(@NonNull ProgramStructureControl control) {
         requireCasterReady(Skills.MAGNET_MANIPULATION.get());
         var rejection = validateControl(control);
         return rejection == null ? org.academy.internal.common.ability.program.ProgramStructureControlChecks.inspect(player, control, actionReach)
@@ -635,25 +636,25 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
     }
 
     @Override
-    public Operation rotateOrientation(ProgramStructureControl control, @Nullable ProgramStructurePose pose) {
+    public @NonNull Operation rotateOrientation(@NonNull ProgramStructureControl control, @Nullable ProgramStructurePose pose) {
         requireCasterReady(Skills.MAGNET_MANIPULATION.get());
         return orientationControls.rotate(control, pose, Skills.MAGNET_MANIPULATION.get(), STRUCTURE_MOVE_COST * costMultiplier);
     }
 
     @Override
-    public Operation resetOrientation(ProgramStructureControl control, ResetRequest request) {
+    public @NonNull Operation resetOrientation(@NonNull ProgramStructureControl control, @NonNull ResetRequest request) {
         requireCasterReady(Skills.MAGNET_MANIPULATION.get());
         return orientationControls.reset(control, request, Skills.MAGNET_MANIPULATION.get(), STRUCTURE_MOVE_COST * costMultiplier);
     }
 
     @Override
-    public Operation spinStructure(ProgramStructureControl control, SpinRequest request) {
+    public @NonNull Operation spinStructure(@NonNull ProgramStructureControl control, @NonNull SpinRequest request) {
         requireCasterReady(Skills.MAGNET_MANIPULATION.get());
         return orientationControls.spin(control, request, Skills.MAGNET_MANIPULATION.get(), STRUCTURE_MOVE_COST * costMultiplier);
     }
 
     @Override
-    public Operation orientationStatus(ProgramStructureControl control, UUID operationId) {
+    public @NonNull Operation orientationStatus(ProgramStructureControl control, UUID operationId) {
         requireCasterReady(Skills.MAGNET_MANIPULATION.get());
         return orientationControls.status(control, operationId);
     }
@@ -663,20 +664,20 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
         return java.util.Optional.of(new ProgramVector(look.x, look.y, look.z));
     }
 
-    @Override public Operation moveStructures(java.util.List<ProgramStructureReference> structures, org.academy.api.common.ability.program.ProgramStructureMoveRequest request) {
+    @Override public @NonNull Operation moveStructures(java.util.List<ProgramStructureReference> structures, org.academy.api.common.ability.program.ProgramStructureMoveRequest request) {
         return groupControls.moveStructures(structures, request);
     }
 
-    @Override public Operation rotateStructures(java.util.List<ProgramStructureReference> structures, ProgramStructurePose pose) {
+    @Override public @NonNull Operation rotateStructures(java.util.List<ProgramStructureReference> structures, @NonNull ProgramStructurePose pose) {
         return groupControls.rotateStructures(structures, pose);
     }
-    @Override public Operation resetStructures(java.util.List<ProgramStructureReference> structures, ResetRequest request) {
+    @Override public @NonNull Operation resetStructures(java.util.List<ProgramStructureReference> structures, @NonNull ResetRequest request) {
         return groupControls.resetStructures(structures, request);
     }
-    @Override public Operation spinStructures(java.util.List<ProgramStructureReference> structures, SpinRequest request) {
+    @Override public @NonNull Operation spinStructures(java.util.List<ProgramStructureReference> structures, @NonNull SpinRequest request) {
         return groupControls.spinStructures(structures, request);
     }
-    @Override public Operation structureGroupStatus(UUID receipt) { return groupControls.structureGroupStatus(receipt); }
+    @Override public @NonNull Operation structureGroupStatus(@NonNull UUID receipt) { return groupControls.structureGroupStatus(receipt); }
     @Override public void closeStructureGroups() { groupControls.closeStructureGroups(); }
 
     @Override
@@ -988,7 +989,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
             }
 
             @Override
-            public ProgramActionTransaction.Undo apply() {
+            public ProgramActionTransaction.@NonNull Undo apply() {
                 validate();
                 charge(Skills.CURRENT_RECHARGE.get(), 15.0f);
                 var context = CurrentRecharge.Server.startProgramCharge(player, entity, block, projection);
@@ -1024,33 +1025,33 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
     }
 
     @Override
-    public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
+    public @NonNull Optional<ProgramWorldPosition> positionOf(@NonNull Object entityReference) {
         return targets.positionOf(entityReference);
     }
 
     @Override
-    public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+    public @NonNull Optional<ProgramDirection> lookDirectionOf(@NonNull Object entityReference) {
         return targets.lookDirectionOf(entityReference);
     }
 
     @Override
-    public List<?> entitiesAround(ProgramWorldPosition center, double radius) {
+    public @NonNull List<?> entitiesAround(@NonNull ProgramWorldPosition center, double radius) {
         return targets.entitiesAround(center, radius);
     }
 
     @Override
-    public Optional<ProgramBlockPosition> raycastBlock(
-            ProgramWorldPosition origin,
-            ProgramDirection direction,
+    public @NonNull Optional<ProgramBlockPosition> raycastBlock(
+            @NonNull ProgramWorldPosition origin,
+            @NonNull ProgramDirection direction,
             double maximumDistance
     ) {
         return targets.raycastBlock(origin, direction, maximumDistance);
     }
 
     @Override
-    public Optional<Object> raycastEntity(
-            ProgramWorldPosition origin,
-            ProgramDirection direction,
+    public @NonNull Optional<Object> raycastEntity(
+            @NonNull ProgramWorldPosition origin,
+            @NonNull ProgramDirection direction,
             double maximumDistance
     ) {
         return targets.raycastEntity(origin, direction, maximumDistance);

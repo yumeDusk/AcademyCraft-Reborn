@@ -28,6 +28,7 @@ import org.academy.internal.client.ability.mentalout.ProgramUiGraphics;
 import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds;
 import org.academy.internal.common.ability.teleport.program.TeleportProgramNodeCatalog;
+import org.jspecify.annotations.NonNull;
 
 import java.nio.file.Files;
 import java.util.List;
@@ -339,18 +340,18 @@ public final class PrecisionOptionsClientSmoke {
             return new ProgramGraph.Node(id, type, entry.type().schemaVersion(), config);
         }
 
-        @Override public Component title() { return Component.translatable("screen.academy.program.editor.title", TELEPORT ? "Teleport" : "Mental Out"); }
+        @Override public @NonNull Component title() { return Component.translatable("screen.academy.program.editor.title", TELEPORT ? "Teleport" : "Mental Out"); }
         @Override public boolean precisionRules() { return true; }
         @Override public int slotCount() { return 10; }
         @Override public int selectedSlot() { return 0; }
         @Override public long revision() { return 0; }
-        @Override public AbilityProgram editableProgram(int slot) { return program; }
-        @Override public AbilityProgram emptyProgram(int slot) { return initial; }
+        @Override public @NonNull AbilityProgram editableProgram(int slot) { return program; }
+        @Override public @NonNull AbilityProgram emptyProgram(int slot) { return initial; }
         @Override public AbilityProgram restoredProgram(int slot) { return initial; }
-        @Override public Set<Identifier> capabilities() { return Set.of(); }
-        @Override public void updateLocalProgram(int slot, AbilityProgram updated) { program = updated; }
+        @Override public @NonNull Set<Identifier> capabilities() { return Set.of(); }
+        @Override public void updateLocalProgram(int slot, @NonNull AbilityProgram updated) { program = updated; }
         @Override public void selectSlot(int slot) {}
         @Override public void saveProgram(int slot, AbilityProgram updated, long expectedRevision) {}
-        @Override public void closed(ModularProgramScreen screen) {}
+        @Override public void closed(@NonNull ModularProgramScreen screen) {}
     }
 }

@@ -23,6 +23,7 @@ import org.academy.internal.common.ability.mentalout.control.MentalPerceptionRun
 import org.academy.internal.common.ability.mentalout.precision.PrecisionOperationRuntime;
 import org.academy.internal.common.ability.mentalout.skills.lv5.MindDestruction;
 import org.academy.internal.common.network.PacketTypes;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -254,7 +255,7 @@ public final class MentalResistanceManager {
         }
     }
 
-    private static LivingEntity findSubject(MinecraftServer server, UUID subjectId) {
+    private static @Nullable LivingEntity findSubject(MinecraftServer server, UUID subjectId) {
         for (var level : server.getAllLevels()) {
             if (level.getEntity(subjectId) instanceof LivingEntity subject) return subject;
         }

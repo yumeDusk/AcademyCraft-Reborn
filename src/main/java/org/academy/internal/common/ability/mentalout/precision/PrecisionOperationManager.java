@@ -23,6 +23,7 @@ import org.academy.internal.common.ability.program.registry.CommonProgramNodeCat
 import org.academy.internal.common.ability.program.registry.PrecisionProgramNodeIds;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.skilldata.SkillData;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
 import org.misaka.api.common.network.annotation.PacketTarget;
@@ -575,7 +576,7 @@ public final class PrecisionOperationManager {
     }
 
     private record CompiledSlotResult(
-            CompiledProgram program,
+            @Nullable CompiledProgram program,
             PrecisionGraph.Diagnostic diagnostic,
             int nodeId,
             int port

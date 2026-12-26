@@ -24,6 +24,7 @@ import org.academy.internal.common.ability.program.registry.AbilityProgramDefini
 import org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition;
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds;
 import org.academy.internal.common.ability.program.registry.PrecisionProgramNodeIds;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -388,17 +389,17 @@ class ProgramPaletteCatalogTest {
 
     private record PaletteExtension(ProgramNodeEditorMetadata editorMetadata, ProgramNodeScope scope,
                                     Optional<String> paletteFamilyTranslationKey) implements ProgramNodeExtension<Boolean> {
-        @Override public Codec<Boolean> configurationCodec() { return MapCodec.unit(false).codec(); }
+        @Override public @NonNull Codec<Boolean> configurationCodec() { return MapCodec.unit(false).codec(); }
         @Override public int schemaVersion() { return 1; }
-        @Override public ProgramNodeSchema schema(Boolean configuration) { return ProgramNodeSchema.EMPTY; }
-        @Override public ProgramNodeRole role() {
+        @Override public @NonNull ProgramNodeSchema schema(@NonNull Boolean configuration) { return ProgramNodeSchema.EMPTY; }
+        @Override public @NonNull ProgramNodeRole role() {
             return editorMetadata.group() == ProgramNodeEditorMetadata.Group.ACTION
                     ? ProgramNodeRole.ACTION : ProgramNodeRole.QUERY;
         }
-        @Override public ProgramNodePurity purity() {
+        @Override public @NonNull ProgramNodePurity purity() {
             return role() == ProgramNodeRole.ACTION ? ProgramNodePurity.ACTION : ProgramNodePurity.WORLD_QUERY;
         }
-        @Override public ProgramNodeExecution<Boolean> execution() { return (_, _, _) -> ProgramNodeStep.data(Map.of()); }
+        @Override public @NonNull ProgramNodeExecution<Boolean> execution() { return (_, _, _) -> ProgramNodeStep.data(Map.of()); }
     }
 
     @Test

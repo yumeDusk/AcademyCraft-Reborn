@@ -14,6 +14,7 @@ import org.academy.internal.common.ability.program.editor.PrecisionProgramExport
 import org.academy.internal.common.ability.program.migration.PrecisionProgramAliases;
 import org.academy.internal.common.ability.program.migration.PrecisionProgramBookMigrator;
 import org.academy.internal.common.skilldata.SkillData;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -203,7 +204,7 @@ public final class PrecisionOperation {
         }
 
         @Override
-        public Identifier getType() {
+        public @NonNull Identifier getType() {
             return ID;
         }
     }

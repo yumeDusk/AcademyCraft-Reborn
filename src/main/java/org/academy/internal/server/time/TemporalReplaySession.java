@@ -12,6 +12,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.academy.api.server.time.*;
 import org.academy.internal.common.authority.CallerAuthority;
 import org.academy.internal.common.network.TemporalReplayState;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -78,11 +79,11 @@ final class TemporalReplaySession implements TemporalTimeline {
     }
 
     ServerLevel level() { return level; }
-    @Override public UUID id() { return id; }
-    @Override public TemporalScope scope() { return scope; }
-    @Override public Mode mode() { return mode; }
+    @Override public @NonNull UUID id() { return id; }
+    @Override public @NonNull TemporalScope scope() { return scope; }
+    @Override public @NonNull Mode mode() { return mode; }
     @Override public int availableTicks() { return mode == Mode.CLOSED ? 0 : history.available(); }
-    @Override public Profile profile() { return profile; }
+    @Override public @NonNull Profile profile() { return profile; }
     @Override public int skippedChanges() {
         return skipped + (blocks == null ? 0 : blocks.skipped()) + (life == null ? 0 : life.skipped())
                 + (adapters == null ? 0 : adapters.skipped());

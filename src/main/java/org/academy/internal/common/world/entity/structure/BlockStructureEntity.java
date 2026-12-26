@@ -36,6 +36,7 @@ import org.academy.internal.common.structure.BlockStructureSettlementMotion;
 import org.academy.internal.common.structure.BlockStructureTransferState;
 import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.academy.internal.common.world.entity.EntityTypes;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -126,7 +127,7 @@ public final class BlockStructureEntity extends Entity
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+    public void onSyncedDataUpdated(@NonNull EntityDataAccessor<?> accessor) {
         super.onSyncedDataUpdated(accessor);
         if (STRUCTURE.equals(accessor)) {
             structure = entityData.get(STRUCTURE);
@@ -407,7 +408,7 @@ public final class BlockStructureEntity extends Entity
     }
 
     @Override
-    protected AABB makeBoundingBox(Vec3 position) {
+    protected @NonNull AABB makeBoundingBox(@NonNull Vec3 position) {
         var snapshot = structure;
         if (snapshot == null || snapshot.isEmpty()) {
             return AABB.ofSize(position.add(0.0, 0.5, 0.0), 1.0, 1.0, 1.0);
@@ -474,12 +475,12 @@ public final class BlockStructureEntity extends Entity
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float amount) {
         return false;
     }
 
     @Override
-    public void setDeltaMovement(Vec3 velocity) {
+    public void setDeltaMovement(@NonNull Vec3 velocity) {
         super.setDeltaMovement(pendingTransfer == null ? finiteVelocity(velocity) : Vec3.ZERO);
         if (level().isClientSide()) return;
         var source = EntityMotionGuard.currentMotionSourceEntity();
@@ -490,12 +491,12 @@ public final class BlockStructureEntity extends Entity
     }
 
     @Override
-    public Entity asEntity() {
+    public @NonNull Entity asEntity() {
         return this;
     }
 
     @Override
-    public BlockStructureSnapshot snapshot() {
+    public @NonNull BlockStructureSnapshot snapshot() {
         return structure;
     }
 
@@ -516,7 +517,7 @@ public final class BlockStructureEntity extends Entity
     }
 
     @Override
-    public Vec3 velocity() {
+    public @NonNull Vec3 velocity() {
         return getDeltaMovement();
     }
 
@@ -531,7 +532,7 @@ public final class BlockStructureEntity extends Entity
     }
 
     @Override
-    public void setVelocity(Vec3 velocity) {
+    public void setVelocity(@NonNull Vec3 velocity) {
         if (pendingTransfer != null) return;
         setDeltaMovement(finiteVelocity(velocity));
         hurtMarked = true;
@@ -573,15 +574,15 @@ public final class BlockStructureEntity extends Entity
     }
 
     @Override
-    public BlockStructureRestoreResult restoreToGrid(
-            BlockStructurePlacementPolicy placementPolicy
+    public @NonNull BlockStructureRestoreResult restoreToGrid(
+            @NonNull BlockStructurePlacementPolicy placementPolicy
     ) {
         return BlockStructureManager.restore(this, placementPolicy);
     }
 
     @Override
-    public BlockStructureSettlementResult settleToGrid(
-            BlockStructurePlacementPolicy placementPolicy
+    public @NonNull BlockStructureSettlementResult settleToGrid(
+            @NonNull BlockStructurePlacementPolicy placementPolicy
     ) {
         return BlockStructureManager.settle(this, placementPolicy);
     }

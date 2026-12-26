@@ -41,6 +41,7 @@ import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTrans
 import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTransferServer;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.entitycontrol.EntityMotionGuard;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.UUID;
@@ -195,8 +196,8 @@ public final class ZeroDimensionPlayerGameTests {
     private static final class Instance extends GameTestInstance {
         static final MapCodec<Instance> CODEC = TestData.CODEC.xmap(Instance::new, Instance::info);
         Instance(TestData<Holder<TestEnvironmentDefinition<?>>> data) { super(data); }
-        @Override public void run(GameTestHelper helper) { exercise(helper); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("zero dimension players"); }
+        @Override public void run(@NonNull GameTestHelper helper) { exercise(helper); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("zero dimension players"); }
     }
 }

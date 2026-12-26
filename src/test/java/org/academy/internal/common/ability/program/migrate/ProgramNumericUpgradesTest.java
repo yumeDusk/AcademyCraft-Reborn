@@ -12,6 +12,7 @@ import org.academy.internal.common.ability.program.CommonProgramExecutors;
 import org.academy.internal.common.ability.program.compile.ProgramBookCodec;
 import org.academy.internal.common.ability.program.editor.ProgramEditorNodeCatalog;
 import org.academy.internal.common.ability.program.registry.*;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -324,16 +325,16 @@ class ProgramNumericUpgradesTest {
     }
 
     private static final class UnrelatedExtension implements ProgramNodeExtension<Boolean> {
-        @Override public Codec<Boolean> configurationCodec() { return MapCodec.unit(false).codec(); }
+        @Override public @NonNull Codec<Boolean> configurationCodec() { return MapCodec.unit(false).codec(); }
         @Override public int schemaVersion() { return 1; }
-        @Override public ProgramNodeRole role() { return ProgramNodeRole.VALUE; }
-        @Override public ProgramNodePurity purity() { return ProgramNodePurity.PURE; }
-        @Override public ProgramNodeScope scope() { return ProgramNodeScope.COMMON; }
-        @Override public ProgramNodeSchema schema(Boolean configuration) {
+        @Override public @NonNull ProgramNodeRole role() { return ProgramNodeRole.VALUE; }
+        @Override public @NonNull ProgramNodePurity purity() { return ProgramNodePurity.PURE; }
+        @Override public @NonNull ProgramNodeScope scope() { return ProgramNodeScope.COMMON; }
+        @Override public @NonNull ProgramNodeSchema schema(@NonNull Boolean configuration) {
             return new ProgramNodeSchema(List.of(), List.of(ProgramPortDefinition.output("value", ProgramValueTypes.INTEGER)));
         }
-        @Override public ProgramNodeExecution<Boolean> execution() { return (_, _, _) -> ProgramNodeStep.data(Map.of()); }
-        @Override public ProgramNodeEditorMetadata editorMetadata() {
+        @Override public @NonNull ProgramNodeExecution<Boolean> execution() { return (_, _, _) -> ProgramNodeStep.data(Map.of()); }
+        @Override public @NonNull ProgramNodeEditorMetadata editorMetadata() {
             return new ProgramNodeEditorMetadata(new JsonObject(), ProgramNodeEditorMetadata.Group.VALUE, "test.extension", "test.port.");
         }
     }

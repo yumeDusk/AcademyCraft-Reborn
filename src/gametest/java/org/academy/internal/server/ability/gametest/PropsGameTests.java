@@ -49,6 +49,7 @@ import org.academy.internal.common.attribute.BlockLootPlayerContext;
 import org.academy.internal.common.attribute.PlayerAttributeRuntime;
 import org.academy.internal.common.attribute.PropsMath;
 import org.academy.internal.common.world.damagesource.DamageTypes;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.UUID;
@@ -432,17 +433,17 @@ public final class PropsGameTests {
         }
 
         @Override
-        public void run(GameTestHelper helper) {
+        public void run(@NonNull GameTestHelper helper) {
             runScenario(helper, scenario);
         }
 
         @Override
-        public MapCodec<? extends GameTestInstance> codec() {
+        public @NonNull MapCodec<? extends GameTestInstance> codec() {
             return CODEC;
         }
 
         @Override
-        protected MutableComponent typeDescription() {
+        protected @NonNull MutableComponent typeDescription() {
             return Component.literal("P.R.O.P.S regression");
         }
     }

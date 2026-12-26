@@ -19,6 +19,7 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.aeromanip.skills.lv4.Flight;
 import org.academy.internal.common.ability.mentalout.control.PlayerControlSessionManager;
 import org.academy.internal.common.entitycontrol.EntityMotionGuard;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
@@ -30,7 +31,7 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
             {-1, -1}, {-1, 1}, {1, -1}, {1, 1}
     };
 
-    private static PlayerMovementMode vehicleMode(Entity vehicle, ServerPlayer subject) {
+    private static @Nullable PlayerMovementMode vehicleMode(Entity vehicle, ServerPlayer subject) {
         if (vehicle == null || vehicle.getControllingPassenger() != subject) return null;
         var id = BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType()).getPath();
         if (id.equals("boat") || id.endsWith("_boat")) return PlayerMovementMode.BOAT;
@@ -140,7 +141,7 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
         private final Set<PlayerMovementMode> supportedModes;
         private final PlayerControlSessionManager.PathSessionToken session;
         private final boolean selfControlled;
-        private Search search;
+        private @Nullable Search search;
         private List<NodeStep> path = List.of();
         private int pathIndex;
         private int unreachableAttempts;
@@ -152,13 +153,13 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
         private boolean clientBecameActive;
         private boolean complete;
         private boolean closed;
-        private ControlFailureReason failure;
-        private Skill autoEnabledFlight;
+        private @Nullable ControlFailureReason failure;
+        private @Nullable Skill autoEnabledFlight;
         private boolean autoEnabledVanillaFlight;
-        private Vec3 plannedGoal;
-        private Vec3 lastProgressPosition;
+        private @Nullable Vec3 plannedGoal;
+        private @Nullable Vec3 lastProgressPosition;
         private int lastProgressTick;
-        private PlayerMovementMode lastRequestedMode;
+        private @Nullable PlayerMovementMode lastRequestedMode;
 
         private PlayerPathBinding(
                 ControlContext context,
@@ -264,7 +265,7 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
             }
             if (search == null && pathIndex >= path.size()) resetSearch(goal);
             if (search != null) {
-                advanceSearch();
+                advanceSearch(search);
                 if (failure != null || search != null) return;
             }
             if (detectStall(goal)) return;
@@ -308,20 +309,20 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
             return true;
         }
 
-        private void advanceSearch() {
+        private void advanceSearch(Search activeSearch) {
             var budget = PlayerNavigationRuntime.claimExpansionBudget(
                     subject.level().getGameTime(), MAX_EXPANSIONS_PER_TICK);
             if (budget <= 0) return;
-            var result = search.expand(budget);
+            var result = activeSearch.expand(budget);
             if (result == SearchResult.RUNNING) return;
             if (result == SearchResult.FOUND) {
-                path = search.buildPath();
+                path = activeSearch.buildPath();
                 pathIndex = 0;
                 search = null;
                 unreachableAttempts = 0;
                 return;
             }
-            var reason = search.budgetExhausted
+            var reason = activeSearch.budgetExhausted
                     ? ControlFailureReason.PLANNING_BUDGET_EXHAUSTED
                     : ControlFailureReason.UNREACHABLE_DESTINATION;
             search = null;
@@ -486,7 +487,7 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
             search = new Search(BlockPos.containing(subject.position()), BlockPos.containing(goal));
         }
 
-        private Vec3 resolveGoal() {
+        private @Nullable Vec3 resolveGoal() {
             return switch (destination) {
                 case ControlDestination.Position position -> position.value();
                 case ControlDestination.Entity entity -> {
@@ -742,7 +743,7 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
                     .thenComparingDouble(SearchNode::heuristic));
             private final Map<NodeKey, SearchNode> best = new HashMap<>();
             private final Set<NodeKey> closed = new HashSet<>();
-            private SearchNode found;
+            private @Nullable SearchNode found;
             private boolean budgetExhausted;
 
             private Search(BlockPos start, BlockPos goal) {
@@ -781,7 +782,7 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
                 return SearchResult.RUNNING;
             }
 
-            private SearchNode pollOpen() {
+            private @Nullable SearchNode pollOpen() {
                 while (!open.isEmpty()) {
                     var result = open.remove();
                     if (best.get(result.key) == result && !closed.contains(result.key)) return result;
@@ -827,7 +828,7 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
     private record NodeStep(BlockPos pos, PlayerMovementMode mode) {
     }
 
-    private record SearchNode(NodeKey key, double cost, double heuristic, SearchNode parent) {
+    private record SearchNode(NodeKey key, double cost, double heuristic, @Nullable SearchNode parent) {
         private double score() {
             return cost + heuristic;
         }

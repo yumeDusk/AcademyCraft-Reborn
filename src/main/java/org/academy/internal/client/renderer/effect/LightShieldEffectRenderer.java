@@ -13,6 +13,7 @@ import org.academy.api.client.renderer.EffectRenderer;
 import org.academy.api.client.resources.R;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.NonNull;
 
 import static org.academy.AcademyCraft.academy;
 
@@ -66,7 +67,7 @@ public final class LightShieldEffectRenderer implements EffectRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, SubmitNodeCollector collector, int packedLight,
+    public void render(@NonNull PoseStack poseStack, @NonNull SubmitNodeCollector collector, int packedLight,
                        AvatarRenderState state, float yRot, float xRot) {
         if (!state.getRenderDataOrDefault(CONTEXT_KEY, false)) return;
         poseStack.pushPose();
@@ -78,7 +79,7 @@ public final class LightShieldEffectRenderer implements EffectRenderer {
     }
 
     @Override
-    public void renderFirstPerson(PoseStack poseStack, SubmitNodeCollector collector,
+    public void renderFirstPerson(@NonNull PoseStack poseStack, @NonNull SubmitNodeCollector collector,
                                   LocalPlayer player, int packedLight, float partialTick) {
         if (!player.getData(AttachmentTypes.LIGHT_SHIELD_ACTIVE.get())) return;
         poseStack.pushPose();

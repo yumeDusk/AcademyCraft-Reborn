@@ -47,6 +47,7 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.attribute.PlayerAttributeRuntime;
 import org.academy.internal.common.ability.aeromanip.targeting.AeromanipTargeting;
 import org.academy.mixin.common.LivingEntityDamageInvoker;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.UUID;
@@ -445,7 +446,7 @@ public final class DamagePenetrationGameTests {
         }
 
         @Override
-        protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
+        protected void actuallyHurt(@NonNull ServerLevel level, @NonNull DamageSource source, float amount) {
             damageCalls++;
             super.actuallyHurt(level, source, amount);
         }
@@ -483,17 +484,17 @@ public final class DamagePenetrationGameTests {
         }
 
         @Override
-        public void run(GameTestHelper helper) {
+        public void run(@NonNull GameTestHelper helper) {
             verify(helper);
         }
 
         @Override
-        public MapCodec<? extends GameTestInstance> codec() {
+        public @NonNull MapCodec<? extends GameTestInstance> codec() {
             return CODEC;
         }
 
         @Override
-        protected MutableComponent typeDescription() {
+        protected @NonNull MutableComponent typeDescription() {
             return Component.literal("Category penetration and direct air damage");
         }
     }

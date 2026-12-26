@@ -53,6 +53,7 @@ import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.entitycontrol.MultipartEntityTargeting;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.world.damagesource.PvpSetting;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -121,7 +122,7 @@ public final class DefensiveTeleport extends Skill {
         public static final String KEY_NAME_START = SkillNames.DEFENSIVE_TELEPORT + "_start";
         public static final String KEY_NAME_END = SkillNames.DEFENSIVE_TELEPORT + "_end";
         public static Config CONFIG = new Config();
-        private static SelectionContext current;
+        private static @Nullable SelectionContext current;
 
         private Client() {
         }

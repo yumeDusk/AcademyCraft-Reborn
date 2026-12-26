@@ -1,8 +1,10 @@
 package org.academy.internal.common.ability.program;
 
 import org.academy.api.common.profiler.AcademyProfiler;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -34,8 +36,8 @@ final class ProgramAutomaticMetrics {
     private static final long[] counts = new long[Counter.values().length];
     private static Set<UUID> owners = Set.of();
     private static boolean dispatchRecorded;
-    private static java.lang.management.ThreadMXBean cpu;
-    private static com.sun.management.ThreadMXBean allocation;
+    private static @Nullable ThreadMXBean cpu;
+    private static com.sun.management.@Nullable ThreadMXBean allocation;
     private static boolean restoreCpuDisabled, restoreAllocationDisabled;
 
     private ProgramAutomaticMetrics() {}

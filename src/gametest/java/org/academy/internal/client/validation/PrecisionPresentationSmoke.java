@@ -19,6 +19,7 @@ import org.academy.internal.common.ability.program.compile.ProgramBookCodec;
 import org.academy.internal.common.ability.program.editor.ProgramEditorDocument;
 import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
 import org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition;
+import org.jspecify.annotations.NonNull;
 
 import java.nio.file.Files;
 import java.util.*;
@@ -164,18 +165,18 @@ public final class PrecisionPresentationSmoke {
         var decoded = ProgramBookCodec.decodeProgram(ProgramBookCodec.encodeProgram(original));
         check(decoded.valid() && original.equals(decoded.program()), "codec changed example");
         screen = new ModularProgramScreen(new ModularProgramEditorSession() {
-            @Override public Component title() { return Component.literal("Precision A / " + scene.name()); }
+            @Override public @NonNull Component title() { return Component.literal("Precision A / " + scene.name()); }
             @Override public int slotCount() { return 1; }
             @Override public int selectedSlot() { return 0; }
             @Override public long revision() { return 0; }
-            @Override public AbilityProgram editableProgram(int slot) { return original; }
-            @Override public AbilityProgram emptyProgram(int slot) { return original; }
+            @Override public @NonNull AbilityProgram editableProgram(int slot) { return original; }
+            @Override public @NonNull AbilityProgram emptyProgram(int slot) { return original; }
             @Override public AbilityProgram restoredProgram(int slot) { return null; }
-            @Override public Set<Identifier> capabilities() { return Set.copyOf(capabilities); }
-            @Override public void updateLocalProgram(int slot, AbilityProgram value) { check(original.equals(value), "unexpected edit"); }
+            @Override public @NonNull Set<Identifier> capabilities() { return Set.copyOf(capabilities); }
+            @Override public void updateLocalProgram(int slot, @NonNull AbilityProgram value) { check(original.equals(value), "unexpected edit"); }
             @Override public void selectSlot(int slot) {}
             @Override public void saveProgram(int slot, AbilityProgram value, long revision) { throw new IllegalStateException("save forbidden in presentation fixture"); }
-            @Override public void closed(ModularProgramScreen value) {}
+            @Override public void closed(@NonNull ModularProgramScreen value) {}
             @Override public boolean showStarter() { return false; }
         });
         client.gui.setScreen(screen);

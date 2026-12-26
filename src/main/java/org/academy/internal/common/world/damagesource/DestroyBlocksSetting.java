@@ -15,6 +15,7 @@ import org.academy.api.server.ability.AbilityEffectPolicy;
 import org.academy.api.server.ability.SkillTuning;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
 import org.misaka.api.common.network.annotation.PacketTarget;
@@ -126,7 +127,7 @@ public final class DestroyBlocksSetting {
         return skill != null && usesIndependentBlockDestructionSetting(skill.getKeyString());
     }
 
-    static boolean usesIndependentBlockDestructionSetting(String skillId) {
+    static boolean usesIndependentBlockDestructionSetting(@Nullable String skillId) {
         return skillId != null && GLOBAL_SETTING_INDEPENDENT_SKILLS.contains(skillId);
     }
 

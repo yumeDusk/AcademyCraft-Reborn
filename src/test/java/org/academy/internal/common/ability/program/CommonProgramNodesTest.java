@@ -22,6 +22,7 @@ import org.academy.api.common.ability.program.ProgramTargetResolver;
 import org.academy.api.common.ability.program.ProgramValueTypes;
 import org.academy.api.common.ability.program.ProgramVector;
 import org.academy.api.common.ability.program.ProgramWorldPosition;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
@@ -1579,13 +1580,13 @@ class CommonProgramNodesTest {
 
     private record Run(ProgramVm.Session session, ProgramVmResult result) {}
 
-    private static ProgramVm.Session run(ProgramGraph graph, Object attachment) {
+    private static ProgramVm.Session run(ProgramGraph graph, @Nullable Object attachment) {
         var run = execute(graph, attachment);
         assertEquals(ProgramVmResult.Status.COMPLETED, run.result().status(), () -> run.result().toString());
         return run.session();
     }
 
-    private static Run execute(ProgramGraph graph, Object attachment) {
+    private static Run execute(ProgramGraph graph, @Nullable Object attachment) {
         var compiled = ProgramCompiler.compile(
                 graph,
                 new ProgramCompileContext(CATEGORY, Set.of(), ProgramLimits.DEFAULT),

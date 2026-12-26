@@ -39,6 +39,7 @@ import org.academy.mixin.common.LivingEntityDamageInvoker;
 import org.academy.mixin.common.LivingHealthDataAccessor;
 import org.academy.mixin.common.PersistentEntitySectionManagerAccessor;
 import org.academy.mixin.common.ServerLevelEntityManagerAccessor;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Map;
@@ -334,7 +335,7 @@ public final class MisakaProtectionGameTests {
         private Instance(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
 
         @Override
-        public void run(GameTestHelper helper) {
+        public void run(@NonNull GameTestHelper helper) {
             unrelatedAttributes(helper);
             health(helper, spawn(helper, 1));
             trueDamage(helper, spawn(helper, 3));
@@ -350,7 +351,7 @@ public final class MisakaProtectionGameTests {
             });
         }
 
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Misaka survival protection"); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Misaka survival protection"); }
     }
 }

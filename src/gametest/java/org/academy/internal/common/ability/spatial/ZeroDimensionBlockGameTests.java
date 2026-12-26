@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.server.ability.spatial.BlockSpatialTransfers;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Map;
@@ -200,8 +201,8 @@ public final class ZeroDimensionBlockGameTests {
     private static final class Instance extends GameTestInstance {
         static final MapCodec<Instance> CODEC = TestData.CODEC.xmap(Instance::new, Instance::info);
         Instance(TestData<Holder<TestEnvironmentDefinition<?>>> data) { super(data); }
-        @Override public void run(GameTestHelper helper) { exercise(helper); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("zero dimension blocks"); }
+        @Override public void run(@NonNull GameTestHelper helper) { exercise(helper); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("zero dimension blocks"); }
     }
 }

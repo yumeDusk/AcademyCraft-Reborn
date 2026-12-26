@@ -14,6 +14,7 @@ import org.academy.internal.common.ability.program.registry.DeclaredProgramDefin
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds;
 import org.academy.internal.common.ability.program.ProgramActionTransaction;
 import org.academy.internal.common.ability.program.ProgramVmResult;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -231,12 +232,12 @@ class ElectromasterProgramExecutionBridgeTest {
         private final List<String> applied = new ArrayList<>();
 
         @Override
-        public Object caster() {
+        public @NonNull Object caster() {
             return "caster";
         }
 
         @Override
-        public Optional<Object> lookTarget() {
+        public @NonNull Optional<Object> lookTarget() {
             return Optional.of("look_target");
         }
 
@@ -358,24 +359,24 @@ class ElectromasterProgramExecutionBridgeTest {
         }
 
         @Override
-        public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
+        public @NonNull Optional<ProgramWorldPosition> positionOf(@NonNull Object entityReference) {
             return Optional.empty();
         }
 
         @Override
-        public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+        public @NonNull Optional<ProgramDirection> lookDirectionOf(@NonNull Object entityReference) {
             return Optional.empty();
         }
 
         @Override
-        public List<?> entitiesAround(ProgramWorldPosition center, double radius) {
+        public @NonNull List<?> entitiesAround(@NonNull ProgramWorldPosition center, double radius) {
             return List.of();
         }
 
         @Override
-        public Optional<ProgramBlockPosition> raycastBlock(
-                ProgramWorldPosition origin,
-                ProgramDirection direction,
+        public @NonNull Optional<ProgramBlockPosition> raycastBlock(
+                @NonNull ProgramWorldPosition origin,
+                @NonNull ProgramDirection direction,
                 double maximumDistance
         ) {
             return Optional.empty();

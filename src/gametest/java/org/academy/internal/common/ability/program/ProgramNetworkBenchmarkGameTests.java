@@ -23,6 +23,7 @@ import org.academy.api.common.ability.program.*;
 import org.academy.api.common.profiler.AcademyProfiler;
 import org.academy.internal.client.validation.PrecisionPerformanceGraphs;
 import org.academy.internal.common.ability.program.compile.ProgramBookCodec;
+import org.jspecify.annotations.NonNull;
 import org.misaka.api.common.network.packet.Packet;
 
 import java.lang.management.ManagementFactory;
@@ -209,8 +210,8 @@ public final class ProgramNetworkBenchmarkGameTests {
     private static final class Instance extends GameTestInstance {
         private static final MapCodec<Instance> CODEC = TestData.CODEC.xmap(Instance::new, Instance::info);
         private Instance(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { ProgramNetworkBenchmarkGameTests.run(helper); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Program packet codec/envelope and mock-Connection measurements"); }
+        @Override public void run(@NonNull GameTestHelper helper) { ProgramNetworkBenchmarkGameTests.run(helper); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Program packet codec/envelope and mock-Connection measurements"); }
     }
 }

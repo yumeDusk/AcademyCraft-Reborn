@@ -32,6 +32,7 @@ import org.academy.api.common.structure.StructureTransactions;
 import org.academy.internal.common.structure.StructureBackendRouter;
 import org.academy.internal.common.structure.upgrade.lifecycle.LiveStructureProvenance;
 import org.academy.internal.common.structure.upgrade.lifecycle.SkillStructureRestoration;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Objects;
@@ -60,12 +61,12 @@ public final class KineticRestorationGameTests extends GameTestInstance {
     }
 
     @Override
-    public MapCodec<? extends GameTestInstance> codec() {
+    public @NonNull MapCodec<? extends GameTestInstance> codec() {
         return CODEC;
     }
 
     @Override
-    protected MutableComponent typeDescription() {
+    protected @NonNull MutableComponent typeDescription() {
         return Component.literal("Kinetic throw automatic restoration and chunk reload");
     }
 

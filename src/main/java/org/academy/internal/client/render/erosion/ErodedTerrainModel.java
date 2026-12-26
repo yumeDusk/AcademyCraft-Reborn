@@ -21,6 +21,7 @@ import org.academy.AcademyCraft;
 import org.academy.api.common.geometry.MaterialGrid;
 import org.academy.internal.common.erosion.BeamErosion;
 import org.academy.internal.common.erosion.ErodedBlocks;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -60,12 +61,12 @@ public final class ErodedTerrainModel extends DelegateBlockStateModel {
         return cell != null && cell.state() == state ? cell : null;
     }
 
-    @Override public @Nullable Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
+    @Override public @Nullable Object createGeometryKey(@NonNull BlockAndTintGetter level, @NonNull BlockPos pos, @NonNull BlockState state, @NonNull RandomSource random) {
         return cell(pos, state) == null ? delegate.createGeometryKey(level, pos, state, random) : null;
     }
 
-    @Override public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
-                                       List<BlockStateModelPart> parts) {
+    @Override public void collectParts(@NonNull BlockAndTintGetter level, @NonNull BlockPos pos, @NonNull BlockState state, @NonNull RandomSource random,
+                                       @NonNull List<BlockStateModelPart> parts) {
         var world = Minecraft.getInstance().level;
         var cell = world == null ? null : ErodedBlocks.at(world, pos);
         if (cell != null && cell.state() != state) cell = null;
@@ -177,7 +178,7 @@ public final class ErodedTerrainModel extends DelegateBlockStateModel {
     }
 
     private record Geometry(List<BakedQuad> mesh, Material.Baked particleMaterial, int materialFlags) implements BlockStateModelPart {
-        @Override public List<BakedQuad> getQuads(@Nullable Direction direction) { return direction == null ? mesh : List.of(); }
+        @Override public @NonNull List<BakedQuad> getQuads(@Nullable Direction direction) { return direction == null ? mesh : List.of(); }
         @Override public boolean useAmbientOcclusion() { return false; }
     }
 }

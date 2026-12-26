@@ -47,6 +47,7 @@ import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.FriendlyFireSetting;
 import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
+import org.jspecify.annotations.NonNull;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -118,7 +119,7 @@ public final class MindDestruction extends Skill {
     }
 
     @Override
-    public void initServer(MinecraftServerContext context) {
+    public void initServer(@NonNull MinecraftServerContext context) {
         MisakaNetworkServer.NETWORK_MANAGER.register(Server.class);
     }
 
@@ -322,12 +323,12 @@ public final class MindDestruction extends Skill {
                 }
 
                 @Override
-                public Config getDefault() {
+                public @NonNull Config getDefault() {
                     return new Config();
                 }
 
                 @Override
-                public Class<Config> getTypeClass() {
+                public @NonNull Class<Config> getTypeClass() {
                     return Config.class;
                 }
             }
@@ -470,7 +471,7 @@ public final class MindDestruction extends Skill {
         }
 
         @Override
-        public PacketType<ServerGamePacketListenerImpl, UsePacket> getPacketType() {
+        public @NonNull PacketType<ServerGamePacketListenerImpl, UsePacket> getPacketType() {
             return PacketTypes.MIND_DESTRUCTION_USE.get();
         }
     }

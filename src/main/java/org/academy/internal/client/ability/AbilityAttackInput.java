@@ -10,15 +10,16 @@ import org.academy.internal.client.ability.mentalout.MentalIntrusionClientState;
 import org.academy.internal.client.ability.mentalout.PlayerControlClientState;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PlayerLeftClickSwingPacket;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 
 import java.lang.ref.WeakReference;
 
 /** Logical attack input shared by maintained abilities, independent of melee animations. */
 public final class AbilityAttackInput {
-    private static WeakReference<LocalPlayer> inputPlayer = new WeakReference<>(null);
-    private static InputConstants.Key heldKey;
-    private static InputConstants.Key pendingKey;
+    private static WeakReference<@Nullable LocalPlayer> inputPlayer = new WeakReference<>(null);
+    private static InputConstants.@Nullable Key heldKey;
+    private static InputConstants.@Nullable Key pendingKey;
 
     private AbilityAttackInput() {}
 

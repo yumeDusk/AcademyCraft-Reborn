@@ -38,6 +38,7 @@ import org.academy.internal.common.world.entity.misaka.ai.MisakaForageFoodGoal;
 import org.academy.internal.common.world.entity.misaka.perception.PerceptionService;
 import org.academy.internal.server.misaka.MisakaComputeContribution;
 import org.academy.internal.server.world.level.storage.MisakaSisterRoster;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -246,16 +247,16 @@ public final class MisakaSisterGameTests {
             }
 
             @Override
-            public void testStructureLoaded(GameTestInfo testInfo) {}
+            public void testStructureLoaded(@NonNull GameTestInfo testInfo) {}
 
             @Override
-            public void testPassed(GameTestInfo testInfo, GameTestRunner runner) { releaseChunks(); }
+            public void testPassed(@NonNull GameTestInfo testInfo, @NonNull GameTestRunner runner) { releaseChunks(); }
 
             @Override
-            public void testFailed(GameTestInfo testInfo, GameTestRunner runner) { releaseChunks(); }
+            public void testFailed(@NonNull GameTestInfo testInfo, @NonNull GameTestRunner runner) { releaseChunks(); }
 
             @Override
-            public void testAddedForRerun(GameTestInfo original, GameTestInfo copy, GameTestRunner runner) { releaseChunks(); }
+            public void testAddedForRerun(@NonNull GameTestInfo original, @NonNull GameTestInfo copy, @NonNull GameTestRunner runner) { releaseChunks(); }
         });
         var minChunk = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO));
         var maxChunk = ChunkPos.containing(helper.absolutePos(maximum));
@@ -580,17 +581,17 @@ public final class MisakaSisterGameTests {
         }
 
         @Override
-        public void run(GameTestHelper helper) {
+        public void run(@NonNull GameTestHelper helper) {
             runner.accept(helper);
         }
 
         @Override
-        public MapCodec<? extends GameTestInstance> codec() {
+        public @NonNull MapCodec<? extends GameTestInstance> codec() {
             return CODEC;
         }
 
         @Override
-        protected MutableComponent typeDescription() {
+        protected @NonNull MutableComponent typeDescription() {
             return Component.literal(description);
         }
     }

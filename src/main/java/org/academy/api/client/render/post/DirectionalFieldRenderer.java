@@ -32,6 +32,7 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryStack;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /** Screen-space surface illumination and half-resolution, depth-clipped directional scattering. */
@@ -59,8 +60,8 @@ public final class DirectionalFieldRenderer {
         public Field(DirectionalArea area, DirectionalFieldStyle style) { this(area, style, LIVE); }
 
         public Field {
-            java.util.Objects.requireNonNull(area);
-            java.util.Objects.requireNonNull(style);
+            Objects.requireNonNull(area);
+            Objects.requireNonNull(style);
         }
 
         float seconds(long liveTick) {
@@ -223,16 +224,17 @@ public final class DirectionalFieldRenderer {
                 () -> "Directional field " + pipeline.getLocation(), output, Optional.empty())) {
             pass.setPipeline(pipeline);
             if (bounds != null) pass.enableScissor(bounds.x, bounds.y, bounds.width, bounds.height);
-            pass.bindTexture("SceneDepth", WorldSurfaceMasks.opaque().getDepthTextureView(), nearest);
+            pass.bindTexture("SceneDepth", Objects.requireNonNull(WorldSurfaceMasks.opaque()).getDepthTextureView(), nearest);
             if (pipeline == COMPOSITE) {
                 pass.bindTexture("SurfaceMask", current.surface.getColorTextureView(), nearest);
                 pass.bindTexture("VolumeMask", current.volume.getColorTextureView(), nearest);
             } else {
-                pass.bindTexture("TransparentDepth", WorldSurfaceMasks.transparent().getDepthTextureView(), nearest);
-                pass.bindTexture("TransparentMask", WorldSurfaceMasks.transparent().getColorTextureView(), nearest);
+                var transparent = Objects.requireNonNull(WorldSurfaceMasks.transparent());
+                pass.bindTexture("TransparentDepth", transparent.getDepthTextureView(), nearest);
+                pass.bindTexture("TransparentMask", transparent.getColorTextureView(), nearest);
                 if (pipeline == SURFACE) {
-                    pass.bindTexture("EntityMask", WorldSurfaceMasks.entities().getColorTextureView(), nearest);
-                    pass.bindTexture("SelectedMask", WorldSurfaceMasks.selected().getColorTextureView(), nearest);
+                    pass.bindTexture("EntityMask", Objects.requireNonNull(WorldSurfaceMasks.entities()).getColorTextureView(), nearest);
+                    pass.bindTexture("SelectedMask", Objects.requireNonNull(WorldSurfaceMasks.selected()).getColorTextureView(), nearest);
                 }
             }
             pass.setUniform("DirectionalField", current.uniforms.slice());

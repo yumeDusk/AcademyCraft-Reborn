@@ -30,6 +30,7 @@ import org.academy.internal.server.config.MusicConfig;
 import org.academy.internal.server.music.MusicRoomManager;
 import org.academy.internal.server.music.MusicRoomStore;
 import org.academy.internal.server.music.ServerJukeboxManager;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.UUID;
@@ -154,17 +155,17 @@ public final class MusicServerGameTests {
         }
 
         @Override
-        public void run(GameTestHelper helper) {
+        public void run(@NonNull GameTestHelper helper) {
             runScenario(helper, scenario);
         }
 
         @Override
-        public MapCodec<? extends GameTestInstance> codec() {
+        public @NonNull MapCodec<? extends GameTestInstance> codec() {
             return CODEC;
         }
 
         @Override
-        protected MutableComponent typeDescription() {
+        protected @NonNull MutableComponent typeDescription() {
             return Component.literal("Music server regression");
         }
     }

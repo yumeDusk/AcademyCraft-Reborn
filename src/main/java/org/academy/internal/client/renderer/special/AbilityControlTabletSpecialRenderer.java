@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import org.academy.api.client.resources.R;
 import org.academy.internal.common.world.item.Items;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.EnumMap;
@@ -31,7 +32,7 @@ public final class AbilityControlTabletSpecialRenderer implements SpecialModelRe
     private static final long OPEN_ANIMATION_MILLIS = 459L;
     private static final Map<LivingEntity, EnumMap<InteractionHand, HandAnimationState>> HAND_ANIMATIONS =
             new WeakHashMap<>();
-    private static final ThreadLocal<ArrayDeque<Long>> CURRENT_ANIMATION_TIMES = new ThreadLocal<>();
+    private static final ThreadLocal<@Nullable ArrayDeque<Long>> CURRENT_ANIMATION_TIMES = new ThreadLocal<>();
 
     private AbilityControlTabletSpecialRenderer() {
     }
@@ -173,7 +174,7 @@ public final class AbilityControlTabletSpecialRenderer implements SpecialModelRe
         return current;
     }
 
-    private static InteractionHand resolveHand(LivingEntity entity, ItemDisplayContext displayContext) {
+    private static @Nullable InteractionHand resolveHand(LivingEntity entity, ItemDisplayContext displayContext) {
         var renderedArm = switch (displayContext) {
             case FIRST_PERSON_RIGHT_HAND, THIRD_PERSON_RIGHT_HAND -> HumanoidArm.RIGHT;
             case FIRST_PERSON_LEFT_HAND, THIRD_PERSON_LEFT_HAND -> HumanoidArm.LEFT;

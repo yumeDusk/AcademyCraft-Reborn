@@ -26,6 +26,7 @@ import org.academy.internal.common.ability.program.registry.PrecisionProgramNode
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds;
 import org.academy.internal.server.world.level.storage.Player;
 import org.academy.internal.server.world.level.storage.WorldData;
+import org.jspecify.annotations.NonNull;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -263,7 +264,7 @@ public final class ProgramEditorClientSmoke {
         public void dismissStarterForWorld() { playerData.dismissProgramStarter(); }
 
         @Override
-        public Component title() {
+        public @NonNull Component title() {
             return Component.translatable("screen.academy.program.editor.title", "Mental Out");
         }
 
@@ -277,19 +278,19 @@ public final class ProgramEditorClientSmoke {
         public long revision() { return 0; }
 
         @Override
-        public AbilityProgram editableProgram(int slot) { return program; }
+        public @NonNull AbilityProgram editableProgram(int slot) { return program; }
 
         @Override
-        public AbilityProgram emptyProgram(int slot) { return empty; }
+        public @NonNull AbilityProgram emptyProgram(int slot) { return empty; }
 
         @Override
         public AbilityProgram restoredProgram(int slot) { return program; }
 
         @Override
-        public Set<Identifier> capabilities() { return Set.of(); }
+        public @NonNull Set<Identifier> capabilities() { return Set.of(); }
 
         @Override
-        public void updateLocalProgram(int slot, AbilityProgram updated) { program = updated; }
+        public void updateLocalProgram(int slot, @NonNull AbilityProgram updated) { program = updated; }
 
         @Override
         public void selectSlot(int slot) {
@@ -300,7 +301,7 @@ public final class ProgramEditorClientSmoke {
         }
 
         @Override
-        public void closed(ModularProgramScreen screen) {
+        public void closed(@NonNull ModularProgramScreen screen) {
         }
     }
 }

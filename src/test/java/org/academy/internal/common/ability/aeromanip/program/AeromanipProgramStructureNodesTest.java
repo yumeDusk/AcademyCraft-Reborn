@@ -14,6 +14,7 @@ import org.academy.internal.common.ability.program.migrate.ProgramGraphMigration
 import org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture;
 import org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition;
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -555,12 +556,12 @@ class AeromanipProgramStructureNodesTest {
         private double launchForce;
 
         @Override
-        public Object caster() {
+        public @NonNull Object caster() {
             return "caster";
         }
 
         @Override
-        public Optional<Object> lookTarget() {
+        public @NonNull Optional<Object> lookTarget() {
             return Optional.empty();
         }
 
@@ -645,7 +646,7 @@ class AeromanipProgramStructureNodesTest {
         }
 
         @Override
-        public ProgramStructureOperationResult structureControlStatus(ProgramStructureControl token) {
+        public @NonNull ProgramStructureOperationResult structureControlStatus(@NonNull ProgramStructureControl token) {
             requireControl(token);
             return ProgramStructureOperationResult.completed("control_active");
         }
@@ -744,24 +745,24 @@ class AeromanipProgramStructureNodesTest {
         }
 
         @Override
-        public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
+        public @NonNull Optional<ProgramWorldPosition> positionOf(@NonNull Object entityReference) {
             return Optional.empty();
         }
 
         @Override
-        public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+        public @NonNull Optional<ProgramDirection> lookDirectionOf(@NonNull Object entityReference) {
             return Optional.empty();
         }
 
         @Override
-        public List<?> entitiesAround(ProgramWorldPosition center, double radius) {
+        public @NonNull List<?> entitiesAround(@NonNull ProgramWorldPosition center, double radius) {
             return List.of();
         }
 
         @Override
-        public Optional<ProgramBlockPosition> raycastBlock(
-                ProgramWorldPosition origin,
-                ProgramDirection direction,
+        public @NonNull Optional<ProgramBlockPosition> raycastBlock(
+                @NonNull ProgramWorldPosition origin,
+                @NonNull ProgramDirection direction,
                 double maximumDistance
         ) {
             return Optional.empty();

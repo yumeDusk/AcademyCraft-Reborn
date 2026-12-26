@@ -28,6 +28,7 @@ import org.academy.internal.common.entitycontrol.*;
 import org.academy.internal.common.world.damagesource.CTAEntityActuallyHurt;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Objects;
@@ -209,7 +210,7 @@ public final class TrueHealthOffsetGameTests {
             int deaths;
             @Override public float getHealth() { return 100; }
             @Override public void setHealth(float value) {}
-            @Override public void die(DamageSource source) {
+            @Override public void die(@NonNull DamageSource source) {
                 deaths++;
                 super.die(source);
             }
@@ -265,8 +266,8 @@ public final class TrueHealthOffsetGameTests {
     private static final class OffsetTest extends GameTestInstance {
         private static final MapCodec<OffsetTest> CODEC = TestData.CODEC.xmap(OffsetTest::new, OffsetTest::info);
         private OffsetTest(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { verify(helper); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("True health projection"); }
+        @Override public void run(@NonNull GameTestHelper helper) { verify(helper); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("True health projection"); }
     }
 }

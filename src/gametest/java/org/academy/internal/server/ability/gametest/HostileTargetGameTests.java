@@ -36,6 +36,7 @@ import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTrans
 import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTransferPackets.Request;
 import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTransferPackets.Response;
 import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTransferServer;
+import org.jspecify.annotations.NonNull;
 import org.misaka.api.common.network.packet.S2CPacket;
 import org.academy.internal.common.network.PacketTypes;
 import net.minecraft.core.Holder;
@@ -873,7 +874,7 @@ public final class HostileTargetGameTests {
         }
 
         @Override
-        public void run(GameTestHelper helper) {
+        public void run(@NonNull GameTestHelper helper) {
             var attacker = player(helper, 2);
             var other = player(helper, 8);
             Runnable finish = () -> {
@@ -940,12 +941,12 @@ public final class HostileTargetGameTests {
         }
 
         @Override
-        public MapCodec<? extends GameTestInstance> codec() {
+        public @NonNull MapCodec<? extends GameTestInstance> codec() {
             return CODEC;
         }
 
         @Override
-        protected MutableComponent typeDescription() {
+        protected @NonNull MutableComponent typeDescription() {
             return Component.literal("Temporary hostile target regression");
         }
     }

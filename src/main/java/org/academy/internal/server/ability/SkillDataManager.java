@@ -9,6 +9,7 @@ import org.academy.api.common.data.AbilityData;
 import org.academy.api.common.registries.Registries;
 import org.academy.internal.common.skilldata.SkillData;
 import org.academy.internal.server.world.level.storage.Player;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkServer;
 
 import java.util.Map;
@@ -43,7 +44,7 @@ public class SkillDataManager implements AbilitySubsystem {
                 ? SkillActivity.EFFECTIVE : SkillActivity.ACTIVE;
     }
 
-    static ProficiencyEvent resolveContinuousEvent(boolean passive, SkillActivity activity) {
+    static @Nullable ProficiencyEvent resolveContinuousEvent(boolean passive, @Nullable SkillActivity activity) {
         if (passive) return ProficiencyEvent.PASSIVE_TICK;
         if (activity == SkillActivity.EFFECTIVE) return ProficiencyEvent.EFFECTIVE_TICK;
         if (activity == SkillActivity.ACTIVE) return ProficiencyEvent.ACTIVE_TICK;
@@ -66,7 +67,7 @@ public class SkillDataManager implements AbilitySubsystem {
         return previousSize - skillDataMap.size();
     }
 
-    private static SkillScope resolveSkillScope(String skillId) {
+    private static @Nullable SkillScope resolveSkillScope(String skillId) {
         var identifier = Identifier.tryParse(skillId);
         if (identifier == null) return null;
         return Registries.SKILLS.get(identifier)

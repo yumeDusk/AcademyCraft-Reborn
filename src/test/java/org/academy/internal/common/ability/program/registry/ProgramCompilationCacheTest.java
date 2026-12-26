@@ -11,6 +11,7 @@ import org.academy.internal.client.validation.PrecisionPerformanceGraphs;
 import org.academy.internal.common.ability.program.compile.CompiledProgram;
 import org.academy.internal.common.ability.program.compile.ProgramCompileResult;
 import org.academy.internal.common.ability.program.compile.ProgramCompiler;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -340,36 +341,36 @@ class ProgramCompilationCacheTest {
     private enum MutableEnum { VALUE { private final List<String> state = new ArrayList<>(); } }
 
     private static class MutableType implements ProgramNodeType<MutableConfiguration> {
-        @Override public Codec<MutableConfiguration> configurationCodec() {
+        @Override public @NonNull Codec<MutableConfiguration> configurationCodec() {
             return Codec.STRING.fieldOf("value").codec().xmap(value -> new MutableConfiguration(new ArrayList<>(List.of(value))),
                     value -> value.values().getFirst());
         }
         @Override public int schemaVersion() { return 1; }
-        @Override public ProgramNodeSchema schema(MutableConfiguration configuration) {
+        @Override public @NonNull ProgramNodeSchema schema(@NonNull MutableConfiguration configuration) {
             return new ProgramNodeSchema(List.of(ProgramPortDefinition.requiredInput("flow", ProgramValueTypes.FLOW)),
                     List.of(ProgramPortDefinition.output("flow", ProgramValueTypes.FLOW)));
         }
-        @Override public ProgramNodeRole role() { return ProgramNodeRole.CONTROL; }
-        @Override public ProgramNodePurity purity() { return ProgramNodePurity.PURE; }
-        @Override public ProgramNodeScope scope() { return ProgramNodeScope.category(CATEGORY); }
+        @Override public @NonNull ProgramNodeRole role() { return ProgramNodeRole.CONTROL; }
+        @Override public @NonNull ProgramNodePurity purity() { return ProgramNodePurity.PURE; }
+        @Override public @NonNull ProgramNodeScope scope() { return ProgramNodeScope.category(CATEGORY); }
     }
 
     private static final class ExtensionType implements ProgramNodeExtension<CommonProgramNodeCatalog.IntegerConfiguration> {
-        @Override public Codec<CommonProgramNodeCatalog.IntegerConfiguration> configurationCodec() {
+        @Override public @NonNull Codec<CommonProgramNodeCatalog.IntegerConfiguration> configurationCodec() {
             return CommonProgramNodeCatalog.IntegerConfiguration.CODEC;
         }
         @Override public int schemaVersion() { return 1; }
-        @Override public ProgramNodeSchema schema(CommonProgramNodeCatalog.IntegerConfiguration configuration) {
+        @Override public @NonNull ProgramNodeSchema schema(CommonProgramNodeCatalog.@NonNull IntegerConfiguration configuration) {
             return new ProgramNodeSchema(List.of(ProgramPortDefinition.requiredInput("flow", ProgramValueTypes.FLOW)),
                     List.of(ProgramPortDefinition.output("flow", ProgramValueTypes.FLOW)));
         }
-        @Override public ProgramNodeRole role() { return ProgramNodeRole.CONTROL; }
-        @Override public ProgramNodePurity purity() { return ProgramNodePurity.PURE; }
-        @Override public ProgramNodeScope scope() { return ProgramNodeScope.category(CATEGORY); }
-        @Override public ProgramNodeExecution<CommonProgramNodeCatalog.IntegerConfiguration> execution() {
+        @Override public @NonNull ProgramNodeRole role() { return ProgramNodeRole.CONTROL; }
+        @Override public @NonNull ProgramNodePurity purity() { return ProgramNodePurity.PURE; }
+        @Override public @NonNull ProgramNodeScope scope() { return ProgramNodeScope.category(CATEGORY); }
+        @Override public @NonNull ProgramNodeExecution<CommonProgramNodeCatalog.IntegerConfiguration> execution() {
             return (_, _, _) -> ProgramNodeStep.data(Map.of());
         }
-        @Override public ProgramNodeEditorMetadata editorMetadata() {
+        @Override public @NonNull ProgramNodeEditorMetadata editorMetadata() {
             var value = new JsonObject(); value.addProperty("value", 1);
             return new ProgramNodeEditorMetadata(value, ProgramNodeEditorMetadata.Group.FLOW, "test.custom", "test.port.");
         }

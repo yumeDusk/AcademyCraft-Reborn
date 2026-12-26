@@ -112,7 +112,7 @@ public final class HighSpeedJetStructureService {
         return candidateNozzles(player, center, radius, desiredDirection, casterRange).size();
     }
 
-    public static int countOwnedNozzles(ServerPlayer player, Vec3 center, double radius, Vec3 desiredDirection,
+    public static int countOwnedNozzles(ServerPlayer player, Vec3 center, double radius, @Nullable Vec3 desiredDirection,
                                         org.academy.internal.common.ability.program.ProgramReach.Area area) {
         return candidateNozzles(player.level().getEntitiesOfClass(HighSpeedJetNozzle.class,
                         new AABB(center, center).inflate(radius),
@@ -841,7 +841,7 @@ public final class HighSpeedJetStructureService {
      * Smallest usable physics region around the captured cells, with the launch direction's
      * axis extended inside the host room so one rebase covers a full calibrated step.
      */
-    static AABB regionBounds(
+    static @Nullable AABB regionBounds(
             List<BlockPos> positions,
             Vec3 movementDirection,
             double minimumY,
@@ -1736,7 +1736,7 @@ public final class HighSpeedJetStructureService {
         session.impactCount = Math.incrementExact(session.impactCount);
     }
 
-    private static NativeStructureProjectionEntity projection(
+    private static @Nullable NativeStructureProjectionEntity projection(
             ServerLevel level,
             StructureRef reference,
             AABB area
@@ -1747,7 +1747,7 @@ public final class HighSpeedJetStructureService {
         return null;
     }
 
-    private static AABB union(List<AABB> boxes) {
+    private static @Nullable AABB union(List<AABB> boxes) {
         AABB result = null;
         for (var box : boxes) result = result == null ? box : result.minmax(box);
         return result;
@@ -1759,7 +1759,7 @@ public final class HighSpeedJetStructureService {
                         Math.min(box.minZ - bounds.minZ, bounds.maxZ - box.maxZ)));
     }
 
-    private static AABB followBounds(
+    private static @Nullable AABB followBounds(
             AABB region,
             AABB occupied,
             Vec3 velocity,
@@ -1838,7 +1838,7 @@ public final class HighSpeedJetStructureService {
         return StructureBackendRouter.SABLE_ID.equals(reference.backend());
     }
 
-    private static HighSpeedJetNozzle targetNozzle(
+    private static @Nullable HighSpeedJetNozzle targetNozzle(
             ServerPlayer player,
             LaunchRequest request
     ) {
@@ -1883,7 +1883,7 @@ public final class HighSpeedJetStructureService {
     }
 
     private static List<HighSpeedJetNozzle> candidateNozzles(List<HighSpeedJetNozzle> owned, Vec3 center,
-                                                             double radius, Vec3 desiredDirection) {
+                                                             double radius, @Nullable Vec3 desiredDirection) {
         var normalizedDirection = normalizeNullable(desiredDirection);
         var radiusSquared = radius * radius;
         var result = new ArrayList<HighSpeedJetNozzle>();
@@ -1939,12 +1939,12 @@ public final class HighSpeedJetStructureService {
         return new BlockPos(minimumX, minimumY, minimumZ);
     }
 
-    private static Vec3 normalizeNullable(Vec3 direction) {
+    private static @Nullable Vec3 normalizeNullable(@Nullable Vec3 direction) {
         if (!finite(direction) || direction.lengthSqr() <= 1.0e-8) return null;
         return direction.normalize();
     }
 
-    private static boolean finite(Vec3 value) {
+    private static boolean finite(@Nullable Vec3 value) {
         return value != null
                 && Double.isFinite(value.x)
                 && Double.isFinite(value.y)
@@ -1960,8 +1960,8 @@ public final class HighSpeedJetStructureService {
 
     public record LaunchRequest(
             BlockPos seed,
-            Direction nozzleFace,
-            Vec3 desiredDirection,
+            @Nullable Direction nozzleFace,
+            @Nullable Vec3 desiredDirection,
             double structureRadius,
             float power,
             int durationTicks,
@@ -2125,7 +2125,7 @@ public final class HighSpeedJetStructureService {
         private final @Nullable LaunchRequest request;
         private final Map<HighSpeedJetNozzle, Integer> previousNozzleTicks;
         private final List<NozzleMount> mounts;
-        private final HighSpeedJetNozzle targetNozzle;
+        private final @Nullable HighSpeedJetNozzle targetNozzle;
         private final int blockCount;
         private final UUID controllerId = UUID.randomUUID();
         private final ProgramOrientationHandoff angularHandoff = new ProgramOrientationHandoff(controllerId);
@@ -2133,7 +2133,7 @@ public final class HighSpeedJetStructureService {
         private final Map<UUID, Long> impactTicks = new HashMap<>();
         private final boolean program;
         private Stage stage = Stage.AWAITING_PHYSICS;
-        private StructurePhysicsLease lease;
+        private @Nullable StructurePhysicsLease lease;
         private int remainingTicks;
         private int graceTicks;
         private int impactCount;
@@ -2156,7 +2156,7 @@ public final class HighSpeedJetStructureService {
                 @Nullable LaunchRequest request,
                 Map<HighSpeedJetNozzle, Integer> previousNozzleTicks,
                 List<NozzleMount> mounts,
-                HighSpeedJetNozzle targetNozzle,
+                @Nullable HighSpeedJetNozzle targetNozzle,
                 Vec3 launchDirection,
                 int blockCount,
                 @Nullable StructurePhysicsRegion region,

@@ -2,6 +2,7 @@ package org.academy.api.common.ability.program;
 
 import net.minecraft.resources.Identifier;
 import org.academy.api.common.structure.StructureRef;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -171,7 +172,7 @@ class ProgramStructureGroupControlTest {
             callback.accept("check");
             return member.target().equals(reject) ? "unavailable" : null;
         }
-        @Override public boolean acquire(ProgramStructureGroupControl.Member member) {
+        @Override public boolean acquire(ProgramStructureGroupControl.@NonNull Member member) {
             events.add(event("acquire", member));
             if (leases.containsKey(member.target())) return false;
             callback.accept("acquire");
@@ -179,7 +180,7 @@ class ProgramStructureGroupControlTest {
             if (member.target().equals(throwAcquire)) throw new IllegalStateException("acquisition failure after taking the lease");
             return true;
         }
-        @Override public Operation start(ProgramStructureGroupControl.Member member) {
+        @Override public @NonNull Operation start(ProgramStructureGroupControl.@NonNull Member member) {
             events.add(event("start", member));
             if (member.target().equals(failStart)) {
                 callback.accept("denied");
@@ -190,13 +191,13 @@ class ProgramStructureGroupControlTest {
             if (throwStart) throw new IllegalStateException("submission failed after starting work");
             return Operation.pending(id, "started");
         }
-        @Override public Operation status(ProgramStructureGroupControl.Member member, UUID receipt) {
+        @Override public @NonNull Operation status(ProgramStructureGroupControl.Member member, @NonNull UUID receipt) {
             assertEquals(running.get(member.target()), receipt);
             callback.accept("status");
             if (throwStatus) throw new IllegalStateException("poll failed");
             return complete.contains(member.target()) ? Operation.completed("done") : Operation.pending(changedReceipt ? UUID.randomUUID() : receipt, "running");
         }
-        @Override public void release(ProgramStructureGroupControl.Member member) {
+        @Override public void release(ProgramStructureGroupControl.@NonNull Member member) {
             events.add(event("release", member));
             callback.accept("release");
             if (leases.remove(member.target(), member.controlId())) running.remove(member.target());

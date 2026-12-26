@@ -25,7 +25,7 @@ import java.util.function.Consumer;
 public final class ProgramInvocationContext {
     private final UUID programId;
     private final int slot;
-    private final ProgramTriggers.Type trigger;
+    private final ProgramTriggers.@Nullable Type trigger;
     private final CommonProgramNodeCatalog.@Nullable MovementCondition movement;
     private final long loopIndex;
     private final @Nullable Object damageAttacker;
@@ -76,7 +76,7 @@ public final class ProgramInvocationContext {
     public ProgramInvocationContext(
             UUID programId,
             int slot,
-            ProgramTriggers.Type trigger,
+            ProgramTriggers.@Nullable Type trigger,
             CommonProgramNodeCatalog.@Nullable MovementCondition movement,
             long loopIndex,
             @Nullable Object damageAttacker,
@@ -90,7 +90,7 @@ public final class ProgramInvocationContext {
     public ProgramInvocationContext(
             UUID programId,
             int slot,
-            ProgramTriggers.Type trigger,
+            ProgramTriggers.@Nullable Type trigger,
             CommonProgramNodeCatalog.@Nullable MovementCondition movement,
             long loopIndex,
             @Nullable Object damageAttacker,

@@ -16,6 +16,7 @@ import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds
 import org.academy.internal.common.ability.program.ProgramActionTransaction;
 import org.academy.internal.common.ability.program.ProgramVmResult;
 import org.academy.internal.common.ability.aeromanip.charge.AeromanipChargeTier;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -418,12 +419,12 @@ class AeromanipProgramExecutionBridgeTest {
         private final List<String> applied = new ArrayList<>();
 
         @Override
-        public Object caster() {
+        public @NonNull Object caster() {
             return "caster";
         }
 
         @Override
-        public Optional<Object> lookTarget() {
+        public @NonNull Optional<Object> lookTarget() {
             return Optional.of("look_target");
         }
 
@@ -546,7 +547,7 @@ class AeromanipProgramExecutionBridgeTest {
         }
 
         @Override
-        public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
+        public @NonNull Optional<ProgramWorldPosition> positionOf(@NonNull Object entityReference) {
             return switch (String.valueOf(entityReference)) {
                 case "first" -> Optional.of(new ProgramWorldPosition(
                         Identifier.parse("minecraft:overworld"), 0.0, 64.0, 0.0));
@@ -557,19 +558,19 @@ class AeromanipProgramExecutionBridgeTest {
         }
 
         @Override
-        public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+        public @NonNull Optional<ProgramDirection> lookDirectionOf(@NonNull Object entityReference) {
             return Optional.empty();
         }
 
         @Override
-        public List<?> entitiesAround(ProgramWorldPosition center, double radius) {
+        public @NonNull List<?> entitiesAround(@NonNull ProgramWorldPosition center, double radius) {
             return List.of("first", "second", "third");
         }
 
         @Override
-        public Optional<ProgramBlockPosition> raycastBlock(
-                ProgramWorldPosition origin,
-                ProgramDirection direction,
+        public @NonNull Optional<ProgramBlockPosition> raycastBlock(
+                @NonNull ProgramWorldPosition origin,
+                @NonNull ProgramDirection direction,
                 double maximumDistance
         ) {
             return Optional.empty();

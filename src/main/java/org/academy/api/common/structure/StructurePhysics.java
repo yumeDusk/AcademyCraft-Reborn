@@ -9,6 +9,7 @@ import org.academy.internal.common.structure.StructureCapturePhysics;
 import org.academy.internal.common.structure.StructureBackendRouter;
 import org.academy.internal.common.structure.physics.NativePhysicsArtifact;
 import org.academy.internal.common.world.entity.structure.NativeStructureProjectionEntity;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.Locale;
@@ -147,7 +148,7 @@ public final class StructurePhysics {
         }
     }
 
-    private static AABB publishedBounds(ServerLevel host, StructureHandle handle) {
+    private static @Nullable AABB publishedBounds(ServerLevel host, StructureHandle handle) {
         var origin = handle.pose().worldOrigin();
         AABB occupied = null;
         for (var projection : host.getEntitiesOfClass(NativeStructureProjectionEntity.class,
@@ -158,7 +159,7 @@ public final class StructurePhysics {
         return occupied;
     }
 
-    private static AABB requireAdoptableCohort(ServerLevel host, NativeStructureRuntime runtime,
+    private static @Nullable AABB requireAdoptableCohort(ServerLevel host, NativeStructureRuntime runtime,
                                                StructurePhysicsRegion region) {
         if (region.status() != StructurePhysicsRegion.Status.READY
                 && !List.of("awaiting_saved_geometry", "awaiting_geometry", "awaiting_rebound_geometry")
@@ -180,7 +181,7 @@ public final class StructurePhysics {
     }
 
     /** Reuses existing slack, moving bounds only as far as all current bodies require. */
-    static AABB adoptionBounds(AABB previous, AABB required) {
+    static @Nullable AABB adoptionBounds(AABB previous, AABB required) {
         if (required.getXsize() > MAX_REGION_AXIS || required.getYsize() > MAX_REGION_AXIS
                 || required.getZsize() > MAX_REGION_AXIS) return null;
         double x = Math.max(previous.getXsize(), required.getXsize());

@@ -68,6 +68,7 @@ import org.academy.internal.common.structure.space.NativeStructureTickets;
 import org.academy.internal.common.world.entity.skill.HighSpeedJetNozzle;
 import org.academy.internal.common.world.level.block.entity.WirelessNodeBlockEntity;
 import org.academy.mixin.common.ServerLevelEntityManagerAccessor;
+import org.jspecify.annotations.NonNull;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -2303,49 +2304,49 @@ public final class ProgramAdvancedTaskGameTests {
     private static final class TemplateSpinInstance extends GameTestInstance {
         static final MapCodec<TemplateSpinInstance> CODEC = TestData.CODEC.xmap(TemplateSpinInstance::new, TemplateSpinInstance::info);
         TemplateSpinInstance(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { new Scenario(helper).start(Suite.TEMPLATE_SPIN); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Factor template spin"); }
+        @Override public void run(@NonNull GameTestHelper helper) { new Scenario(helper).start(Suite.TEMPLATE_SPIN); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Factor template spin"); }
     }
 
     private static final class TeleportDestinationInstance extends GameTestInstance {
         static final MapCodec<TeleportDestinationInstance> CODEC =
                 TestData.CODEC.xmap(TeleportDestinationInstance::new, TeleportDestinationInstance::info);
         TeleportDestinationInstance(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { new Scenario(helper).start(Suite.TELEPORT_DESTINATION); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Self-teleport fallback and rejection"); }
+        @Override public void run(@NonNull GameTestHelper helper) { new Scenario(helper).start(Suite.TELEPORT_DESTINATION); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Self-teleport fallback and rejection"); }
     }
 
     private static final class RechargeInstance extends GameTestInstance {
         static final MapCodec<RechargeInstance> CODEC = TestData.CODEC.xmap(RechargeInstance::new, RechargeInstance::info);
         RechargeInstance(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { new Scenario(helper).start(Suite.RECHARGE); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Low-battery recharge transfer and threshold"); }
+        @Override public void run(@NonNull GameTestHelper helper) { new Scenario(helper).start(Suite.RECHARGE); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Low-battery recharge transfer and threshold"); }
     }
 
     private static final class OwnedMovementInstance extends GameTestInstance {
         static final MapCodec<OwnedMovementInstance> CODEC = TestData.CODEC.xmap(OwnedMovementInstance::new, OwnedMovementInstance::info);
         OwnedMovementInstance(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { new Scenario(helper).start(Suite.OWNED_STRUCTURE); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Owned structure group movement"); }
+        @Override public void run(@NonNull GameTestHelper helper) { new Scenario(helper).start(Suite.OWNED_STRUCTURE); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Owned structure group movement"); }
     }
 
     private static final class DeferredInstance extends GameTestInstance {
         static final MapCodec<DeferredInstance> CODEC = TestData.CODEC.xmap(DeferredInstance::new, DeferredInstance::info);
         DeferredInstance(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { new Scenario(helper).start(Suite.DEFERRED); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Manual delayed precision error feedback"); }
+        @Override public void run(@NonNull GameTestHelper helper) { new Scenario(helper).start(Suite.DEFERRED); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Manual delayed precision error feedback"); }
     }
 
     private static final class Instance extends GameTestInstance {
         static final MapCodec<Instance> CODEC = TestData.CODEC.xmap(Instance::new, Instance::info);
         Instance(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { new Scenario(helper).start(Suite.ADVANCED); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Seven editable advanced ability tasks and real target snapshots"); }
+        @Override public void run(@NonNull GameTestHelper helper) { new Scenario(helper).start(Suite.ADVANCED); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Seven editable advanced ability tasks and real target snapshots"); }
     }
 }

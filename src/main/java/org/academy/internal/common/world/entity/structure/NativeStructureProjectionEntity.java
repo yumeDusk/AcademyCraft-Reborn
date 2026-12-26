@@ -25,6 +25,7 @@ import org.academy.internal.common.structure.space.NativeStructureViewState;
 import org.academy.internal.common.structure.space.NativeStructureLidTargets;
 import org.academy.internal.common.sublevel.SubLevelPoseInterpolation;
 import org.academy.internal.common.world.entity.EntityTypes;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
@@ -202,7 +203,7 @@ public final class NativeStructureProjectionEntity extends Entity implements Blo
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+    public void onSyncedDataUpdated(@NonNull EntityDataAccessor<?> accessor) {
         super.onSyncedDataUpdated(accessor);
         if (STATE.equals(accessor) || VIEW.equals(accessor)) {
             refreshAnchorAndBounds();
@@ -257,7 +258,7 @@ public final class NativeStructureProjectionEntity extends Entity implements Blo
     }
 
     @Override
-    protected AABB makeBoundingBox(Vec3 position) {
+    protected @NonNull AABB makeBoundingBox(@NonNull Vec3 position) {
         if (entityData == null || view().isEmpty()) return AABB.ofSize(position, 0.01, 0.01, 0.01);
         // The broad-phase box is the union of the actual collision shapes, not the model bounds
         // inflated by one block. A single full block therefore occupies exactly 1x1x1, while a
@@ -326,20 +327,20 @@ public final class NativeStructureProjectionEntity extends Entity implements Blo
     }
 
     @Override
-    protected boolean canAddPassenger(Entity passenger) {
+    protected boolean canAddPassenger(@NonNull Entity passenger) {
         return false;
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float amount) {
         return false;
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
     }
 }

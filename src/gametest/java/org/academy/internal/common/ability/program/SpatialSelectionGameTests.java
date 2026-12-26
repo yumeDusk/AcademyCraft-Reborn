@@ -31,6 +31,7 @@ import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.program.compile.ProgramCompiler;
 import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
 import org.academy.api.server.ability.AbilitySystemServer;
+import org.jspecify.annotations.NonNull;
 
 import java.util.*;
 
@@ -222,8 +223,8 @@ public final class SpatialSelectionGameTests {
     private static final class Instance extends GameTestInstance {
         private static final MapCodec<Instance> CODEC = TestData.CODEC.xmap(Instance::new, Instance::info);
         private Instance(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { verify(helper); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Spatial selection"); }
+        @Override public void run(@NonNull GameTestHelper helper) { verify(helper); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Spatial selection"); }
     }
 }

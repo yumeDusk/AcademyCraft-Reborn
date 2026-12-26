@@ -18,6 +18,7 @@ import org.academy.internal.common.ability.darkmatter.creature.DarkmatterCreatur
 import org.academy.internal.common.ability.darkmatter.skills.lv4.DarkmatterCreation;
 import org.academy.internal.common.world.entity.EntityTypes;
 import org.academy.internal.common.world.entity.ability.DarkmatterBeetle;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 
 import java.util.ArrayList;
@@ -63,15 +64,15 @@ public final class DarkmatterCreationScreen extends UiScreen {
     private boolean dirty;
     private int rosterPage;
     private int widgetCounter;
-    private TextInputWidget nameBox;
+    private @Nullable TextInputWidget nameBox;
     private FrameLayoutWidget panel;
-    private DarkmatterBeetle previewEntity;
+    private @Nullable DarkmatterBeetle previewEntity;
     private int panelWidth = PANEL_W;
     private int panelHeight = PANEL_H;
     private int panelX;
     private int panelY;
     private boolean compact;
-    private String summonStatus;
+    private @Nullable String summonStatus;
     private final List<ModuleHoverTarget> moduleHoverTargets = new ArrayList<>();
 
     public DarkmatterCreationScreen() {

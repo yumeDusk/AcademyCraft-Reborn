@@ -56,6 +56,7 @@ import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -840,7 +841,7 @@ public final class SpacialExcision extends Skill {
         return new UUID(buffer.readLong(), buffer.readLong());
     }
 
-    private static Identifier parseIdentifier(String value) {
+    private static @Nullable Identifier parseIdentifier(String value) {
         return Identifier.tryParse(value);
     }
 }

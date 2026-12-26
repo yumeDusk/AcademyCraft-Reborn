@@ -7,6 +7,7 @@ import org.academy.api.common.ability.program.*;
 import org.academy.api.common.structure.StructureRef;
 import org.academy.internal.common.ability.program.compile.ProgramBookCodec;
 import org.academy.internal.common.ability.program.registry.*;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -112,7 +113,7 @@ class ProgramStructureSelectionNodesTest {
         }
     }
 
-    private static ProgramNodeStep execute(Identifier id, ProgramInputView inputs, Object resolver) {
+    private static ProgramNodeStep execute(Identifier id, ProgramInputView inputs, @Nullable Object resolver) {
         var type = CommonProgramNodeCatalog.INSTANCE.find(id);
         var configuration = type.configurationCodec().parse(JsonOps.INSTANCE, new JsonObject()).getOrThrow();
         @SuppressWarnings("unchecked") var executor = (ProgramNodeExecutor<Object>) CommonProgramExecutors.INSTANCE.find(id);

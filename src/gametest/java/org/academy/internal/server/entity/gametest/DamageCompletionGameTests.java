@@ -40,6 +40,7 @@ import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
 import org.academy.mixin.common.LivingEntityDamageInvoker;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -250,11 +251,11 @@ public final class DamageCompletionGameTests {
             this.refuseHurt = refuseHurt;
         }
 
-        @Override public boolean hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount) {
+        @Override public boolean hurtServer(net.minecraft.server.level.ServerLevel level, @NonNull DamageSource source, float amount) {
             return !refuseHurt && super.hurtServer(level, source, amount);
         }
 
-        @Override public void onDamageTaken(DamageContainer completion) {
+        @Override public void onDamageTaken(@NonNull DamageContainer completion) {
             hurtNotifications++;
             if (rewriteCompletion) completion.setNewDamage(999);
             if (nestedDamage) {
@@ -267,8 +268,8 @@ public final class DamageCompletionGameTests {
             if (throwDamageCallback) throw new AssertionError("Expected completion callback failure");
         }
 
-        @Override public void die(DamageSource source) { deathCalls++; super.die(source); }
-        @Override protected void dropAllDeathLoot(net.minecraft.server.level.ServerLevel level, DamageSource source) {
+        @Override public void die(@NonNull DamageSource source) { deathCalls++; super.die(source); }
+        @Override protected void dropAllDeathLoot(net.minecraft.server.level.ServerLevel level, @NonNull DamageSource source) {
             lootCalls++;
             super.dropAllDeathLoot(level, source);
         }
@@ -297,7 +298,7 @@ public final class DamageCompletionGameTests {
                 throw failure;
             }
         }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Committed damage and death receipts"); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Committed damage and death receipts"); }
     }
 }

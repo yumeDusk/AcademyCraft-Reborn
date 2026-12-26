@@ -222,7 +222,7 @@ public final class MisakaOrbitalStrikeSupport {
         }
     }
 
-    public static void cancel(MinecraftServer server, UUID satelliteId) {
+    public static void cancel(@Nullable MinecraftServer server, UUID satelliteId) {
         if (server == null || satelliteId == null) {
             return;
         }

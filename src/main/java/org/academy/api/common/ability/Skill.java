@@ -80,7 +80,7 @@ public abstract class Skill {
     private boolean resolved;
     private final SkillScope scope;
     private final DataFactory dataFactory;
-    private final SkillStateType<?> stateType;
+    private final @Nullable SkillStateType<?> stateType;
     private final int maxSkillLevel;
     /**
      * 技能迭代时间间隔，单位为tick

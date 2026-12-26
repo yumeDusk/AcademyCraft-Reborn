@@ -50,6 +50,7 @@ import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.world.damagesource.FriendlyFireSetting;
 import org.academy.internal.common.world.damagesource.PvpSetting;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -911,7 +912,7 @@ public final class PlayerControlSessionManager {
         if (subject.containerMenu != subject.inventoryMenu) subject.closeContainer();
     }
 
-    private static LivingEntity raycastEntity(
+    private static @Nullable LivingEntity raycastEntity(
             ServerPlayer subject,
             double range,
             float yaw,
@@ -1072,7 +1073,7 @@ public final class PlayerControlSessionManager {
         return session != null ? session : BY_SUBJECT.get(player.getUUID());
     }
 
-    private static Session pathSession(PathSessionToken token) {
+    private static @Nullable Session pathSession(PathSessionToken token) {
         if (token == null) return null;
         var session = BY_SUBJECT.get(token.subjectId);
         return session != null && session.kind == Kind.PATH
@@ -1848,7 +1849,7 @@ public final class PlayerControlSessionManager {
     private record AcknowledgedFrame(long sequence, PlayerControlFrame frame, long appliedTick) {
     }
 
-    private record SerializedItemStack(Tag tag) {
+    private record SerializedItemStack(@Nullable Tag tag) {
         private static final SerializedItemStack EMPTY = new SerializedItemStack(null);
     }
 
@@ -1988,7 +1989,7 @@ public final class PlayerControlSessionManager {
         private final Kind kind;
         private final ServerPlayer controller;
         private final ServerPlayer subject;
-        private final ControlHandle handle;
+        private final @Nullable ControlHandle handle;
         private final long readyDeadline;
         private final Anchor controllerAnchor;
         private final ArrayDeque<AuthorizedFrame> authorizedFrames = new ArrayDeque<>();
@@ -2023,7 +2024,7 @@ public final class PlayerControlSessionManager {
                 Kind kind,
                 ServerPlayer controller,
                 ServerPlayer subject,
-                ControlHandle handle,
+                @Nullable ControlHandle handle,
                 long readyDeadline,
                 long now,
                 Anchor controllerAnchor,

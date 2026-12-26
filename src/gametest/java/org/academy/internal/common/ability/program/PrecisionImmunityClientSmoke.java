@@ -43,6 +43,7 @@ import org.academy.internal.common.ability.program.registry.*;
 import org.academy.internal.common.ability.teleport.program.*;
 import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.academy.internal.common.world.item.ItemDataComponents;
+import org.jspecify.annotations.NonNull;
 
 import java.nio.file.Files;
 import java.util.*;
@@ -394,18 +395,18 @@ public final class PrecisionImmunityClientSmoke {
     }
 
     private record MemorySession(AbilityProgram program) implements ModularProgramEditorSession {
-        @Override public Component title() { return Component.literal("Precision immunity regression"); }
+        @Override public @NonNull Component title() { return Component.literal("Precision immunity regression"); }
         @Override public int slotCount() { return 1; }
         @Override public int selectedSlot() { return 0; }
         @Override public long revision() { return 0; }
-        @Override public AbilityProgram editableProgram(int slot) { return program; }
-        @Override public AbilityProgram emptyProgram(int slot) { return program; }
+        @Override public @NonNull AbilityProgram editableProgram(int slot) { return program; }
+        @Override public @NonNull AbilityProgram emptyProgram(int slot) { return program; }
         @Override public AbilityProgram restoredProgram(int slot) { return null; }
-        @Override public Set<Identifier> capabilities() { return Set.of(); }
-        @Override public void updateLocalProgram(int slot, AbilityProgram value) {}
+        @Override public @NonNull Set<Identifier> capabilities() { return Set.of(); }
+        @Override public void updateLocalProgram(int slot, @NonNull AbilityProgram value) {}
         @Override public void selectSlot(int slot) {}
         @Override public void saveProgram(int slot, AbilityProgram value, long revision) { throw new IllegalStateException("Read-only smoke editor"); }
-        @Override public void closed(ModularProgramScreen screen) {}
+        @Override public void closed(@NonNull ModularProgramScreen screen) {}
         @Override public boolean showStarter() { return false; }
     }
 }

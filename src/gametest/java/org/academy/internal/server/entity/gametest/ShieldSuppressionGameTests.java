@@ -28,6 +28,7 @@ import org.academy.api.server.damage.ShieldDamageIntentEvent;
 import org.academy.api.server.entity.*;
 import org.academy.internal.common.ability.darkmatter.resource.DarkmatterAbsorption;
 import org.academy.internal.common.world.damagesource.TrueDamageCompatibility;
+import org.jspecify.annotations.NonNull;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -216,7 +217,7 @@ public final class ShieldSuppressionGameTests {
             super(EntityTypes.COW, level);
             alias = new ItemEntity(EntityTypes.ITEM, level);
         }
-        @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        @Override public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float amount) {
             notifications++;
             float before = getAbsorptionAmount();
             try (var direct = ShieldSuppressionService.beginDamage(this, source, ShieldSuppressionService.ABSORPTION, amount);
@@ -304,8 +305,8 @@ public final class ShieldSuppressionGameTests {
     private static final class ShieldTest extends GameTestInstance {
         private static final MapCodec<ShieldTest> CODEC = TestData.CODEC.xmap(ShieldTest::new, ShieldTest::info);
         private ShieldTest(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { verify(helper); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Independent vanilla and adapter shield suppression"); }
+        @Override public void run(@NonNull GameTestHelper helper) { verify(helper); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Independent vanilla and adapter shield suppression"); }
     }
 }

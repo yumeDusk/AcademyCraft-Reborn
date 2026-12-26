@@ -25,6 +25,7 @@ import org.academy.internal.common.ability.program.registry.DeclaredProgramDefin
 import org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition;
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds;
 import org.academy.internal.common.ability.program.registry.ProgramNodeLookup;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -376,7 +377,7 @@ class ProgramGraphMigrationTest {
     private static ProgramNodeType<JsonObject> testType(Identifier category, int schemaVersion) {
         return new ProgramNodeType<>() {
             @Override
-            public Codec<JsonObject> configurationCodec() {
+            public @NonNull Codec<JsonObject> configurationCodec() {
                 return com.mojang.serialization.MapCodec.unit(new JsonObject()).codec();
             }
 
@@ -386,7 +387,7 @@ class ProgramGraphMigrationTest {
             }
 
             @Override
-            public ProgramNodeSchema schema(JsonObject configuration) {
+            public @NonNull ProgramNodeSchema schema(@NonNull JsonObject configuration) {
                 return new ProgramNodeSchema(
                         List.of(),
                         List.of(org.academy.api.common.ability.program.ProgramPortDefinition.output(
@@ -394,17 +395,17 @@ class ProgramGraphMigrationTest {
             }
 
             @Override
-            public ProgramNodeRole role() {
+            public @NonNull ProgramNodeRole role() {
                 return ProgramNodeRole.ACTION;
             }
 
             @Override
-            public ProgramNodePurity purity() {
+            public @NonNull ProgramNodePurity purity() {
                 return ProgramNodePurity.PURE;
             }
 
             @Override
-            public ProgramNodeScope scope() {
+            public @NonNull ProgramNodeScope scope() {
                 return ProgramNodeScope.category(category);
             }
         };

@@ -56,6 +56,7 @@ import org.academy.internal.common.ability.teleport.program.TeleportProgramNodeC
 import org.academy.internal.common.ability.teleport.program.TeleportProgramNodeIds;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.level.block.entity.WirelessNodeBlockEntity;
+import org.jspecify.annotations.NonNull;
 
 import java.util.HashMap;
 import java.util.List;
@@ -605,8 +606,8 @@ public final class ProgramSpaceGameTest {
             trial.after(3, trial::checkDenied);
         }
 
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Precision phase space"); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Precision phase space"); }
     }
 
     private record Trial(GameTestHelper helper, ServerLevel remote, BlockPos pos, CapturedProgramPlayer peer) {

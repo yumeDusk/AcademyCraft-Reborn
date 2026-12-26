@@ -36,6 +36,7 @@ import org.academy.internal.common.ability.aeromanip.skills.lv5.AdiabaticCompres
 import org.academy.internal.common.ability.level0.skills.OutputControl;
 import org.academy.internal.common.ability.program.ProgramPowerScale;
 import org.academy.internal.common.skilldata.OutputControlData;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.UUID;
@@ -209,17 +210,17 @@ public final class AeromanipCostGameTests {
         }
 
         @Override
-        public void run(GameTestHelper helper) {
+        public void run(@NonNull GameTestHelper helper) {
             verify(helper);
         }
 
         @Override
-        public MapCodec<? extends GameTestInstance> codec() {
+        public @NonNull MapCodec<? extends GameTestInstance> codec() {
             return CODEC;
         }
 
         @Override
-        protected MutableComponent typeDescription() {
+        protected @NonNull MutableComponent typeDescription() {
             return Component.literal("Compressed-air costs and output scaling");
         }
     }

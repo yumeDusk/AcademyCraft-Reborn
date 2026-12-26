@@ -14,6 +14,7 @@ import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.StructureWriteResult;
 import org.academy.api.common.structure.StructureWorldAccess;
 import org.academy.AcademyCraft;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -39,12 +40,12 @@ public final class SubLevelStructureHandle implements StructureHandle {
     }
 
     @Override
-    public StructureRef reference() {
+    public @NonNull StructureRef reference() {
         return reference;
     }
 
     @Override
-    public StructureLifecycle lifecycle() {
+    public @NonNull StructureLifecycle lifecycle() {
         if (!SubLevelActivationRegistry.matches(subLevel.id(), runtimeId, reference.generation())) {
             return StructureLifecycle.UNLOADED;
         }
@@ -56,7 +57,7 @@ public final class SubLevelStructureHandle implements StructureHandle {
     }
 
     @Override
-    public UUID runtimeId() {
+    public @NonNull UUID runtimeId() {
         return runtimeId;
     }
 
@@ -66,13 +67,13 @@ public final class SubLevelStructureHandle implements StructureHandle {
     }
 
     @Override
-    public StructurePose pose() {
+    public @NonNull StructurePose pose() {
         requireActive();
         return subLevel.pose();
     }
 
     @Override
-    public void setPose(StructurePose pose) {
+    public void setPose(@NonNull StructurePose pose) {
         Objects.requireNonNull(pose, "pose");
         if (!SubLevelActivationRegistry.matches(subLevel.id(), runtimeId, reference.generation())) {
             throw new IllegalStateException("SubLevel handle belongs to an expired activation");
@@ -87,7 +88,7 @@ public final class SubLevelStructureHandle implements StructureHandle {
     }
 
     @Override
-    public StructureWorldAccess world() {
+    public @NonNull StructureWorldAccess world() {
         return new Access(reference, runtimeId, subLevel, storage);
     }
 
@@ -106,7 +107,7 @@ public final class SubLevelStructureHandle implements StructureHandle {
         }
 
         @Override
-        public StructureBlockData read(BlockPos localPosition) {
+        public @NonNull StructureBlockData read(@NonNull BlockPos localPosition) {
             requireBounds(localPosition);
             requireReady();
             var state = storage.blockState(subLevel.plot(), localPosition);
@@ -129,8 +130,8 @@ public final class SubLevelStructureHandle implements StructureHandle {
         }
 
         @Override
-        public StructureWriteResult compareAndSet(BlockPos localPosition, StructureBlockData expected,
-                                                  StructureBlockData replacement) {
+        public @NonNull StructureWriteResult compareAndSet(@NonNull BlockPos localPosition, @NonNull StructureBlockData expected,
+                                                  @NonNull StructureBlockData replacement) {
             var current = read(localPosition);
             if (storage.resident(subLevel.plot(), localPosition)
                     && org.academy.internal.common.structure.transaction.PayloadIsolation.denied(storage.level(), storage.worldPosition(subLevel.plot(), localPosition))) return StructureWriteResult.NOT_READY;

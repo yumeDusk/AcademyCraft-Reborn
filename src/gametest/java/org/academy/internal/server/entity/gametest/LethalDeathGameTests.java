@@ -42,6 +42,7 @@ import org.academy.api.server.entity.SimulatedLivingDeathEvent;
 import org.academy.mixin.common.LivingEntityDamageInvoker;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -273,7 +274,7 @@ public final class LethalDeathGameTests {
         private final List<Packet<?>> packets = new ArrayList<>();
         private RecordingConnection() { super(PacketFlow.SERVERBOUND); }
         @Override public boolean isMemoryConnection() { return true; }
-        @Override public void send(Packet<?> packet, ChannelFutureListener listener, boolean flush) {
+        @Override public void send(@NonNull Packet<?> packet, ChannelFutureListener listener, boolean flush) {
             packets.add(packet);
             super.send(packet, listener, flush);
         }
@@ -282,14 +283,14 @@ public final class LethalDeathGameTests {
     private static final class BypassingZombie extends Zombie {
         private int calls;
         private BypassingZombie(Level level) { super(EntityTypes.ZOMBIE, level); }
-        @Override public void die(DamageSource source) { calls++; setHealth(20); }
+        @Override public void die(@NonNull DamageSource source) { calls++; setHealth(20); }
     }
 
     private static final class DeathTest extends GameTestInstance {
         private static final MapCodec<DeathTest> CODEC = TestData.CODEC.xmap(DeathTest::new, DeathTest::info);
         private DeathTest(TestData<Holder<TestEnvironmentDefinition<?>>> info) { super(info); }
-        @Override public void run(GameTestHelper helper) { verify(helper); }
-        @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        @Override protected MutableComponent typeDescription() { return Component.literal("Lethal death lifecycle"); }
+        @Override public void run(@NonNull GameTestHelper helper) { verify(helper); }
+        @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Lethal death lifecycle"); }
     }
 }

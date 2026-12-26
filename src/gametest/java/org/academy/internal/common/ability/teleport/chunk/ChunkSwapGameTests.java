@@ -49,6 +49,7 @@ import org.academy.internal.common.ability.teleport.targeting.TeleportEntityLook
 import org.academy.internal.common.ability.teleport.targeting.TeleportSync;
 import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.sounds.SoundEvents;
+import org.jspecify.annotations.NonNull;
 import org.misaka.api.common.network.packet.S2CPacket;
 
 import java.util.ArrayList;
@@ -211,7 +212,7 @@ public final class ChunkSwapGameTests {
             var a = new ChunkPos(PASSENGER_CHUNK_X, CHUNK_A_Z);
             var b = new ChunkPos(PASSENGER_CHUNK_X + 1, CHUNK_A_Z);
             var distant = new ChunkPos(PASSENGER_CHUNK_X + 63, CHUNK_A_Z + 63);
-            var selection = ChunkLeapSelection.of(level.dimension(), List.of(a, b, distant));
+            var selection = Objects.requireNonNull(ChunkLeapSelection.of(level.dimension(), List.of(a, b, distant)));
             var owner = ChunkTicketLeaseManager.preloadOwner(UUID.randomUUID());
             var loading = ChunkTicketLeaseManager.loadSelection(level, owner, selection);
             helper.runAtTickTime(390, () -> ChunkTicketLeaseManager.release(owner));
@@ -769,12 +770,12 @@ public final class ChunkSwapGameTests {
         }
 
         @Override
-        public MapCodec<? extends GameTestInstance> codec() {
+        public @NonNull MapCodec<? extends GameTestInstance> codec() {
             return CODEC;
         }
 
         @Override
-        protected MutableComponent typeDescription() {
+        protected @NonNull MutableComponent typeDescription() {
             return Component.literal("Chunk leap swap: " + scenario.name().toLowerCase(Locale.ROOT));
         }
     }

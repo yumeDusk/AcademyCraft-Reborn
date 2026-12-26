@@ -37,6 +37,7 @@ import org.academy.internal.common.ability.teleport.program.ServerTeleportProgra
 import org.academy.internal.common.ability.teleport.program.TeleportProgramNodeCatalog;
 import org.academy.internal.common.ability.teleport.targeting.TeleportEntityLookup;
 import org.academy.internal.common.world.damagesource.PvpSetting;
+import org.jspecify.annotations.NonNull;
 
 import java.util.HashMap;
 import java.util.List;
@@ -68,8 +69,8 @@ public final class RelativeTeleportGameTest extends GameTestInstance {
                 Identifier.withDefaultNamespace("empty"), 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
-    @Override public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-    @Override protected MutableComponent typeDescription() { return Component.literal("Relative teleport targets"); }
+    @Override public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+    @Override protected @NonNull MutableComponent typeDescription() { return Component.literal("Relative teleport targets"); }
 
     @Override
     public void run(GameTestHelper helper) {

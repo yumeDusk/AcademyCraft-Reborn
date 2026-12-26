@@ -8,6 +8,7 @@ import org.academy.api.common.ability.program.*;
 import org.academy.internal.client.ability.mentalout.ModularProgramEditorSession;
 import org.academy.internal.client.ability.mentalout.ModularProgramScreen;
 import org.academy.internal.common.ability.program.registry.*;
+import org.jspecify.annotations.NonNull;
 
 import java.nio.file.Files;
 import java.util.*;
@@ -82,18 +83,18 @@ final class StructureSelectionEditorSmoke {
             var compiled = AbilityProgramDefinitions.require(category).compile(program.graph(), Set.of(Identifier.parse("academy:kinetic_throw")));
             if (!compiled.valid()) throw new IllegalStateException("Editor example is invalid: " + compiled.diagnostics());
             client.gui.setScreen(new ModularProgramScreen(new ModularProgramEditorSession() {
-                @Override public Component title() { return Component.literal(title); }
+                @Override public @NonNull Component title() { return Component.literal(title); }
                 @Override public int slotCount() { return 1; }
                 @Override public int selectedSlot() { return 0; }
                 @Override public long revision() { return 0; }
-                @Override public AbilityProgram editableProgram(int slot) { return program; }
-                @Override public AbilityProgram emptyProgram(int slot) { return program; }
+                @Override public @NonNull AbilityProgram editableProgram(int slot) { return program; }
+                @Override public @NonNull AbilityProgram emptyProgram(int slot) { return program; }
                 @Override public AbilityProgram restoredProgram(int slot) { return null; }
-                @Override public Set<Identifier> capabilities() { return Set.of(Identifier.parse("academy:kinetic_throw")); }
-                @Override public void updateLocalProgram(int slot, AbilityProgram value) {}
+                @Override public @NonNull Set<Identifier> capabilities() { return Set.of(Identifier.parse("academy:kinetic_throw")); }
+                @Override public void updateLocalProgram(int slot, @NonNull AbilityProgram value) {}
                 @Override public void selectSlot(int slot) {}
                 @Override public void saveProgram(int slot, AbilityProgram value, long revision) {}
-                @Override public void closed(ModularProgramScreen screen) {}
+                @Override public void closed(@NonNull ModularProgramScreen screen) {}
                 @Override public boolean showStarter() { return false; }
             }));
         }

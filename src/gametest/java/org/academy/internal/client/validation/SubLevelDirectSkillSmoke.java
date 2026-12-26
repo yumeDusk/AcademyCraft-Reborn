@@ -40,7 +40,7 @@ import org.academy.internal.common.ability.aeromanip.skills.lv4.HighSpeedJet;
 import org.academy.internal.common.ability.electromaster.magnet.MagneticStructureService;
 import org.academy.internal.common.ability.electromaster.skills.lv3.MagnetManipulation;
 import org.academy.internal.common.ability.program.ProgramStructureExtraction;
-import org.academy.internal.common.structure.physics.PhysicsVector;
+import org.academy.nativebridge.physics.PhysicsVector;
 import org.academy.internal.common.structure.NativeStructureRuntime;
 import org.academy.internal.common.world.entity.structure.NativeStructureProjectionEntity;
 import org.academy.internal.common.sublevel.SubLevelId;

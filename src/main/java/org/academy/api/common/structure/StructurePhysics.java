@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import org.academy.internal.common.structure.NativeStructureRuntime;
 import org.academy.internal.common.structure.StructureCapturePhysics;
 import org.academy.internal.common.structure.StructureBackendRouter;
-import org.academy.internal.common.structure.physics.NativePhysicsArtifact;
+import org.academy.internal.common.structure.physics.NativePhysicsRuntime;
 import org.academy.internal.common.world.entity.structure.NativeStructureProjectionEntity;
 import org.jspecify.annotations.Nullable;
 
@@ -37,7 +37,7 @@ public final class StructurePhysics {
             case SABLE -> Optional.empty();
             case NATIVE -> {
                 try {
-                    NativePhysicsArtifact.configured();
+                    NativePhysicsRuntime.configuredArtifact();
                     yield Optional.empty();
                 } catch (IOException | RuntimeException unavailable) {
                     yield Optional.of("native_physics_unavailable:" + unavailable.getMessage());
@@ -204,8 +204,8 @@ public final class StructurePhysics {
      * does not capture host blocks, attach structures automatically, or provide entity transport.
      *
      * <p>The solver resolves an explicit {@code academy.nativePhysics.library} / manifest pair,
-     * a game-directory deployment, or the project's signed in-JAR artifact. JDK 25 permits the
-     * FFM calls with a warning; set {@code -Dacademy.nativePhysics.requireNativeAccess=true} to
+     * a game-directory deployment, or the project's bundled JNI artifact. External libraries
+     * use the C ABI via FFM. Set {@code -Dacademy.nativePhysics.requireNativeAccess=true} to
      * enforce {@code --enable-native-access=ALL-UNNAMED}. Missing or invalid artifacts fail
      * explicitly, without another backend or simulated-success fallback.</p>
      *

@@ -1,5 +1,6 @@
 package org.academy.internal.common.structure.physics;
 
+import org.academy.nativebridge.physics.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -278,7 +279,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
     }
 
     private NativePhysicsLibrary openLibrary() throws IOException {
-        if (library == null) library = NativePhysicsLibrary.openConfigured();
+        if (library == null) library = NativePhysicsRuntime.openConfigured();
         return library;
     }
 

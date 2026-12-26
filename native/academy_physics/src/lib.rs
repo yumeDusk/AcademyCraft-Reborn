@@ -1,6 +1,7 @@
 //! Bounded standalone Rapier binding. No Minecraft state or foreign-owned objects are retained.
 
 mod contact_surface;
+mod jni_bridge;
 #[cfg(test)]
 mod trace_replay;
 #[cfg(test)]

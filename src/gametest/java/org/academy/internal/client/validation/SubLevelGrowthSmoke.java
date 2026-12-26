@@ -23,7 +23,7 @@ import org.academy.AcademyCraft;
 import org.academy.api.common.structure.*;
 import org.academy.api.common.structure.upgrade.*;
 import org.academy.internal.client.sublevel.SubLevelClientState;
-import org.academy.internal.common.structure.physics.*;
+import org.academy.nativebridge.physics.*;
 import org.academy.internal.common.structure.transaction.*;
 import org.academy.internal.common.structure.upgrade.lifecycle.*;
 import org.academy.internal.common.sublevel.*;

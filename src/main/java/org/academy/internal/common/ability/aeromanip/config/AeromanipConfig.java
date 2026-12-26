@@ -11,11 +11,8 @@ public final class AeromanipConfig {
     }
 
     public static AbilityConfig.AeromanipSettings settings(ServerPlayer player) {
-        var server = player.level().getServer();
-        if (!(server instanceof MinecraftServerContext context)) {
-            return new AbilityConfig.AeromanipSettings();
-        }
-        return context.getAcademyCraftServer().getAbilityConfig().aeromanip;
+        var config = abilityConfig(player);
+        return config == null ? new AbilityConfig.AeromanipSettings() : config.aeromanip;
     }
 
     /** Skill-specific extras (compressed air costs, timings) that have no canonical numeric meaning. */
@@ -46,7 +43,7 @@ public final class AeromanipConfig {
 
     private static @Nullable AbilityConfig abilityConfig(ServerPlayer player) {
         var server = player.level().getServer();
-        return server instanceof MinecraftServerContext context
+        return server instanceof MinecraftServerContext context && context.hasAcademyCraftServer()
                 ? context.getAcademyCraftServer().getAbilityConfig()
                 : null;
     }

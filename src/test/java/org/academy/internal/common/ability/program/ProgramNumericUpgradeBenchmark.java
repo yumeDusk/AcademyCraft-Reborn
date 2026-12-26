@@ -12,6 +12,7 @@ import org.academy.internal.common.ability.program.registry.BaseAbilityProgramDe
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds;
 import org.academy.internal.common.ability.program.registry.ProgramExecutorLookup;
 import org.academy.internal.common.ability.program.registry.ProgramNodeExecutor;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.lang.management.ManagementFactory;
@@ -26,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ProgramNumericUpgradeBenchmark {
     private static final Identifier CATEGORY = AcademyCraft.academy("accelerator");
     private static final int WARMUP = 32, SAMPLES = 128, BATCH = 4;
-    private static volatile Object blackhole;
+    private static volatile @Nullable Object blackhole;
 
     @Test
     void measureLegacyAndExplicitNumericGraphs() throws Exception {

@@ -624,8 +624,9 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
         }
         lastHandInteractGameTime = gameTime;
         MisakaSisterRosterSync.ensureRegistered(this);
+        var server = level().getServer();
         var record = rosterRecord().orElse(null);
-        if (record == null) {
+        if (server == null || record == null) {
             return InteractionResult.PASS;
         }
         String name = serverPlayer.getGameProfile().name();
@@ -647,7 +648,6 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
                 MisakaInteractionFeedback.refuse(this, serverPlayer);
                 return handledWithoutItem();
             }
-            var server = level().getServer();
             if (!MisakaVitalState.recover(this)) return handledWithoutItem();
             stack.shrink(1);
             MisakaSisterRosterSync.syncFromRecord(this, record);
@@ -679,12 +679,12 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
                 }
                 return handledWithoutItem();
             }
-            if (PerceptionService.tryBreakLimit(level().getServer(), record)) {
+            if (PerceptionService.tryBreakLimit(server, record)) {
                 stack.shrink(1);
                 MisakaSisterRosterSync.syncFromRecord(this, record);
-                MisakaSisterRoster.get(level().getServer()).setDirty();
+                MisakaSisterRoster.get(server).setDirty();
                 MisakaInteractionFeedback.promaxOk(this, serverPlayer);
-                InteractionGate.scheduleAfterInteract(level().getServer(), record, name);
+                InteractionGate.scheduleAfterInteract(server, record, name);
                 return InteractionResult.CONSUME;
             }
             MisakaInteractionFeedback.reconstructionBlocked(this, serverPlayer);
@@ -696,12 +696,12 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
                 MisakaInteractionFeedback.refuse(this, serverPlayer);
                 return handledWithoutItem();
             }
-            PerceptionService.awakenWithTower(record, name, level().getGameTime(), level().getServer());
+            PerceptionService.awakenWithTower(record, name, level().getGameTime(), server);
             stack.shrink(1);
             MisakaSisterRosterSync.syncFromRecord(this, record);
-            MisakaSisterRoster.get(level().getServer()).setDirty();
+            MisakaSisterRoster.get(server).setDirty();
             MisakaInteractionFeedback.awaken(this, serverPlayer);
-            InteractionGate.scheduleAfterInteract(level().getServer(), record, name);
+            InteractionGate.scheduleAfterInteract(server, record, name);
             return InteractionResult.CONSUME;
         }
 
@@ -718,9 +718,9 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
             MisakaFoodTraits.applyTo(this, stack);
             foodData.onHandFed(this, serverPlayer, stack);
             stack.shrink(1);
-            MisakaSisterRoster.get(level().getServer()).setDirty();
+            MisakaSisterRoster.get(server).setDirty();
             MisakaInteractionFeedback.fed(this, serverPlayer, fed, MisakaFoodTraits.isFavorite(fed));
-            InteractionGate.scheduleAfterInteract(level().getServer(), record, name);
+            InteractionGate.scheduleAfterInteract(server, record, name);
             return InteractionResult.CONSUME;
         }
 
@@ -739,9 +739,9 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
             MisakaFoodTraits.applyTo(this, stack);
             foodData.onHandFed(this, serverPlayer, stack);
             stack.shrink(1);
-            MisakaSisterRoster.get(level().getServer()).setDirty();
+            MisakaSisterRoster.get(server).setDirty();
             MisakaInteractionFeedback.fed(this, serverPlayer, fed, MisakaFoodTraits.isFavorite(fed));
-            InteractionGate.scheduleAfterInteract(level().getServer(), record, name);
+            InteractionGate.scheduleAfterInteract(server, record, name);
             return InteractionResult.CONSUME;
         }
 
@@ -752,7 +752,7 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
                 return handledWithoutItem();
             }
             MisakaPanelSupport.sendPanel(serverPlayer, this);
-            InteractionGate.scheduleAfterInteract(level().getServer(), record, name);
+            InteractionGate.scheduleAfterInteract(server, record, name);
             return handledWithoutItem();
         }
 
@@ -764,8 +764,8 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
             boolean firstToday = !record.dailyPet;
             if (firstToday) {
                 record.dailyPet = true;
-                PerceptionService.gain(level().getServer(), record, 1);
-                MisakaSisterRoster.get(level().getServer()).setDirty();
+                PerceptionService.gain(server, record, 1);
+                MisakaSisterRoster.get(server).setDirty();
             }
             MisakaSisterRosterSync.syncFromRecord(this, record);
             if (firstToday) {
@@ -773,7 +773,7 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
             } else {
                 MisakaInteractionFeedback.petAlready(this, serverPlayer);
             }
-            InteractionGate.scheduleAfterInteract(level().getServer(), record, name);
+            InteractionGate.scheduleAfterInteract(server, record, name);
             return handledWithoutItem();
         }
 
@@ -931,10 +931,12 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
 
     public Optional<MisakaSisterRecord> rosterRecord() {
         UUID identity = getMisakaUuid();
-        if (identity == null || level().getServer() == null) {
+        if (identity == null) return Optional.empty();
+        var server = level().getServer();
+        if (server == null) {
             return Optional.empty();
         }
-        return MisakaSisterRoster.get(level().getServer()).get(identity);
+        return MisakaSisterRoster.get(server).get(identity);
     }
 
     public @Nullable MisakaFollowGoal followGoal() {

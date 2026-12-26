@@ -7,6 +7,7 @@ import org.academy.api.common.ability.program.*;
 import org.academy.api.common.structure.StructureRef;
 import org.academy.internal.common.ability.program.compile.ProgramBookCodec;
 import org.academy.internal.common.ability.program.registry.*;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -96,12 +97,14 @@ class ProgramStructureGroupNodesTest {
         var config = new ProgramStructureMovementNodes.Configuration(1);
         assertEquals(ProgramNodeStep.Directive.RETRY,
                 ProgramStructureGroupExecutors.move(context, config, new ProgramInputView(values)).directive());
+        assertNotNull(runtime.request);
         assertEquals(3, runtime.request.durationTicks());
         // Missing inputs during a retry cannot re-read duration, displacement or selection.
         ProgramStructureGroupExecutors.move(context, config, new ProgramInputView(Map.of()));
         var done = ProgramStructureGroupExecutors.move(context, config, new ProgramInputView(Map.of()));
         assertEquals(List.of(TARGET), done.outputs().get("structures").value());
         assertEquals(1, runtime.starts);
+        assertNotNull(runtime.request);
         assertEquals(3, runtime.request.durationTicks());
         assertTrue(state.isEmpty());
         values.put("seconds", List.of(new ProgramValue<>(ProgramValueTypes.FLOAT, 10.01)));
@@ -170,9 +173,9 @@ class ProgramStructureGroupNodesTest {
         @Override public Optional<ProgramBlockPosition> raycastBlock(ProgramWorldPosition origin,ProgramDirection direction,double distance) { return Optional.empty(); }
         int starts, polls, closes, singleCloses;
         boolean changeReceipt, emptyCompletes;
-        UUID receipt;
-        List<ProgramStructureReference> targets;
-        ProgramStructureMoveRequest request;
+        @Nullable UUID receipt;
+        @Nullable List<ProgramStructureReference> targets;
+        @Nullable ProgramStructureMoveRequest request;
         private Operation start(List<ProgramStructureReference> targets) {
             starts++; this.targets = targets; receipt = UUID.randomUUID();
             return targets.isEmpty() && emptyCompletes ? Operation.completed("empty") : Operation.pending(receipt, "pending");

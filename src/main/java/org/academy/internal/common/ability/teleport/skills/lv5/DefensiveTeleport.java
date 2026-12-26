@@ -180,7 +180,7 @@ public final class DefensiveTeleport extends Skill {
                 var selected = minecraft.level == null ? List.<Entity>of()
                         : minecraft.level.getEntities(player, box,
                                 entity -> isPreviewThreat(
-                                        player, MultipartEntityTargeting.resolve(entity)))
+                                        player, MultipartEntityTargeting.root(entity)))
                         .stream()
                         .map(MultipartEntityTargeting::resolve)
                         .filter(Objects::nonNull)
@@ -288,7 +288,7 @@ public final class DefensiveTeleport extends Skill {
                     center.x + half, center.y + half, center.z + half);
             var selected = player.level().getEntities(player, selection,
                             entity -> isSelectedThreat(
-                                    player, MultipartEntityTargeting.resolve(entity)))
+                                    player, MultipartEntityTargeting.root(entity)))
                     .stream()
                     .map(MultipartEntityTargeting::resolve)
                     .filter(Objects::nonNull)

@@ -123,8 +123,8 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     private int workQueryTicks;
     private Set<UUID> queriedSelection = Set.of();
     private Rect workPanel;
-    private TextInputWidget workFilter;
-    private final TextInputWidget[] workCoordinates = new TextInputWidget[6];
+    private @Nullable TextInputWidget workFilter;
+    private List<TextInputWidget> workCoordinates = List.of();
     private boolean editingVertices;
     private boolean fillingCoordinates;
     private WorkSettings.MiningReach workReach = WorkSettings.MiningReach.ADAPTIVE;
@@ -158,14 +158,16 @@ public final class WideAreaInterferenceScreen extends UiScreen {
         workFilter.setHint("minecraft:iron_ore, #minecraft:logs");
         workFilter.setClearWhenEnter(false);
         getRoot().addChild("work_filter", workFilter);
-        for (int index = 0; index < workCoordinates.length; index++) {
+        var coordinates = new ArrayList<TextInputWidget>(6);
+        for (int index = 0; index < 6; index++) {
             var field = new TextInputWidget(12);
             field.setBackground(null);
             field.setClearWhenEnter(false);
             field.setOnTextChanged(ignored -> { if (!fillingCoordinates) applyVertexFields(); });
-            workCoordinates[index] = field;
+            coordinates.add(field);
             getRoot().addChild("work_coordinate_" + index, field);
         }
+        workCoordinates = List.copyOf(coordinates);
         WorkOrderClientState.clear();
         WideAreaInterferenceClientState.open();
         layout = null;
@@ -289,9 +291,8 @@ public final class WideAreaInterferenceScreen extends UiScreen {
                     .width(workPanel.width - inset * 2).height(scaled(22))
                     .marginLeft(workPanel.x + inset).marginTop(workPanel.y + scaled(80)));
         }
-        for (int index = 0; index < workCoordinates.length; index++) {
-            var field = workCoordinates[index];
-            if (field == null) continue;
+        for (int index = 0; index < workCoordinates.size(); index++) {
+            var field = workCoordinates.get(index);
             var editable = layout.panelVisible && workPage == 1 && editingVertices;
             field.setVisibility(editable ? Widget.Visibility.VISIBLE : Widget.Visibility.GONE);
             field.setEnabled(editable);
@@ -824,7 +825,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
         } else if (workPage == 1) {
             if (editingVertices) {
                 buttons.add(workButton(y, workText("back_to_range"), () -> { editingVertices = false; blurWorkInputs(); fillVertexFields(); workError = ""; }));
-                for (int i = 0; i < workCoordinates.length; i++) {
+                for (int i = 0; i < workCoordinates.size(); i++) {
                     final int index = i;
                     var bounds = coordinateBounds(i);
                     buttons.add(new WorkButton(new Rect(bounds.right() + 1, bounds.y, scaled(16), scaled(9)), "+", () -> stepVertex(index, 1)));
@@ -887,7 +888,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
                     SECONDARY, captionFontSize, workPanel.width - inset * 2);
         }
         if (workPage == 1 && editingVertices) {
-            for (int index = 0; index < workCoordinates.length; index++) {
+            for (int index = 0; index < workCoordinates.size(); index++) {
                 var bounds = coordinateBounds(index);
                 graphics.fill(bounds.x, bounds.y, bounds.right(), bounds.bottom(), ROW);
                 text(graphics, (index < 3 ? "A / " : "B / ") + "XYZ".charAt(index % 3), bounds.x,
@@ -926,26 +927,26 @@ public final class WideAreaInterferenceScreen extends UiScreen {
 
     private void blurWorkInputs() {
         if (workFilter != null) workFilter.setFocused(false);
-        for (var field : workCoordinates) if (field != null) field.setFocused(false);
+        for (var field : workCoordinates) field.setFocused(false);
     }
 
     private void fillVertexFields() {
-        if (workCoordinates[0] == null) return;
+        if (workCoordinates.isEmpty()) return;
         fillingCoordinates = true;
         try {
-            for (int index = 0; index < 6; index++) {
+            for (int index = 0; index < workCoordinates.size(); index++) {
                 var pos = index < 3 ? workFirst : workLast;
                 var value = pos == null ? "" : Integer.toString(index % 3 == 0 ? pos.getX() : index % 3 == 1 ? pos.getY() : pos.getZ());
-                workCoordinates[index].setText(value);
+                workCoordinates.get(index).setText(value);
             }
         } finally { fillingCoordinates = false; }
     }
 
     private boolean applyVertexFields() {
-        if (minecraft.level == null || workCoordinates[0] == null) return false;
+        if (minecraft.level == null || workCoordinates.isEmpty()) return false;
         try {
             var region = WorkSelection.parseVertices(minecraft.level.dimension().identifier(),
-                    Arrays.stream(workCoordinates).map(TextInputWidget::getText).toArray(String[]::new),
+                    workCoordinates.stream().map(TextInputWidget::getText).toArray(String[]::new),
                     minecraft.level.getMinY(), minecraft.level.getMaxY());
             if (!minecraft.level.getWorldBorder().isWithinBounds(region.minimum())
                     || !minecraft.level.getWorldBorder().isWithinBounds(region.maximum())) {
@@ -964,17 +965,19 @@ public final class WideAreaInterferenceScreen extends UiScreen {
 
     private void stepVertex(int index, int step) {
         try {
-            var value = Integer.parseInt(workCoordinates[index].getText().trim());
-            workCoordinates[index].setText(Integer.toString(Math.addExact(value, step)));
+            var value = Integer.parseInt(workCoordinates.get(index).getText().trim());
+            workCoordinates.get(index).setText(Integer.toString(Math.addExact(value, step)));
             applyVertexFields();
         } catch (IllegalArgumentException | ArithmeticException exception) { workError = "invalid_vertices"; }
     }
 
     private void loadWorkSettings() {
+        var filter = workFilter;
+        if (filter == null) return;
         WorkOrderClientState.settings().ifPresent(settings -> {
             workMode = settings.mode(); workRepeat = settings.repeat(); workHarvest = settings.harvest();
             workReplant = settings.replant(); workDenyList = settings.denyList(); workReach = settings.miningReach();
-            workFilter.setText(String.join(", ", settings.filters()));
+            filter.setText(String.join(", ", settings.filters()));
             workInput = settings.input().orElse(null); workOutput = settings.output().orElse(null);
             workFirst = WorkOrderClientState.position("first").orElse(null);
             workLast = WorkOrderClientState.position("last").orElse(null);
@@ -985,6 +988,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     private void startWork() {
         if (editingVertices && !applyVertexFields()) return;
         if (workFirst == null || workLast == null || selectedTargets.isEmpty()) { workError = "need_range"; return; }
+        if (workFilter == null) { workError = "invalid_filter"; return; }
         try {
             var filters = Arrays.stream(workFilter.getText().split("[,;\\s]+"))
                     .map(String::trim).filter(value -> !value.isEmpty()).distinct().toList();
@@ -1048,7 +1052,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
                     return super.mouseClicked(event, doubleClick);
                 }
                 if (workPage == 1 && editingVertices) {
-                    for (int index = 0; index < workCoordinates.length; index++) if (coordinateBounds(index).contains(x, y)) {
+                    for (int index = 0; index < workCoordinates.size(); index++) if (coordinateBounds(index).contains(x, y)) {
                         blurWorkInputs();
                         releaseCameraKeys();
                         return super.mouseClicked(event, doubleClick);
@@ -1342,7 +1346,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
 
     private boolean hasFocusedWorkInput() {
         if (workFilter != null && workFilter.isFocused()) return true;
-        for (var field : workCoordinates) if (field != null && field.isFocused()) return true;
+        for (var field : workCoordinates) if (field.isFocused()) return true;
         return false;
     }
 

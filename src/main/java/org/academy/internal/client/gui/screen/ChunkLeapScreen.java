@@ -79,7 +79,7 @@ public final class ChunkLeapScreen extends UiScreen {
     /** Remembered view centre per dimension, so switching pages and back loses nothing. */
     private final Map<String, double[]> centerByDimension = new HashMap<>();
     private @Nullable ChunkMapTexture mapTexture;
-    private ChunkMapRenderer renderer;
+    private @Nullable ChunkMapRenderer renderer;
     private List<ResourceKey<Level>> dimensions = new ArrayList<>();
     private int dimensionIndex;
     private ResourceKey<Level> dimension = ChunkMapViewClient.playerDimension();
@@ -110,8 +110,8 @@ public final class ChunkLeapScreen extends UiScreen {
     private Workspace workspace;
 
     /** Independent block-coordinate entries; pressing Enter in either moves the map centre. */
-    private EditBox coordinateXBox;
-    private EditBox coordinateZBox;
+    private @Nullable EditBox coordinateXBox;
+    private @Nullable EditBox coordinateZBox;
     private boolean coordinateBoxesVisible;
     /** Remembered per dimension so the loading banner can show that page's own progress. */
     /** Last chunk we asked the server about, so hover does not spam inspect requests. */
@@ -172,6 +172,7 @@ public final class ChunkLeapScreen extends UiScreen {
         if (mapTexture != null) {
             mapTexture.close();
             mapTexture = null;
+            renderer = null;
         }
     }
 
@@ -198,7 +199,7 @@ public final class ChunkLeapScreen extends UiScreen {
                 flash("chunk_leap.status.swapped", GOOD);
                 viewClient.invalidate();
                 // Swapped tiles were dropped from the cache; rebuild the visible window.
-                renderer.resyncAll(dimension);
+                if (renderer != null) renderer.resyncAll(dimension);
             } else {
                 flash(result.reasonKey(), DANGER);
             }
@@ -301,7 +302,7 @@ public final class ChunkLeapScreen extends UiScreen {
     }
 
     private void syncAnchor() {
-        if (mapTexture == null) return;
+        if (mapTexture == null || renderer == null) return;
         var minX = (int) (panChunkX - ChunkMapTexture.WINDOW_CHUNKS / 2.0);
         var minZ = (int) (panChunkZ - ChunkMapTexture.WINDOW_CHUNKS / 2.0);
         mapTexture.reanchor(minX, minZ);
@@ -452,7 +453,7 @@ public final class ChunkLeapScreen extends UiScreen {
         if (dimension != null) {
             viewClient.tick(dimension, visibleRegion(), ChunkLeapClientConfig.active().isAutoLoadMap());
         }
-        if (mapTexture != null) {
+        if (mapTexture != null && renderer != null) {
             renderer.applyTilePatches(dimension);
             mapTexture.upload();
         }
@@ -465,7 +466,7 @@ public final class ChunkLeapScreen extends UiScreen {
             renderer.renderMap(graphics, g);
             graphics.fill(g.left(), g.top(), g.right(), g.bottom(), 0x26000000);
             renderer.renderGrid(graphics, g);
-            if (page == Page.BLOCKS) renderBlockSelection(graphics, g, mouseX, mouseY);
+            if (page == Page.BLOCKS) renderBlockSelection(renderer, graphics, g, mouseX, mouseY);
             if (ChunkLeapClientConfig.showEntities() || page == Page.ENTITIES) {
                 var hovered = hoveredEntityId(mouseX, mouseY);
                 renderer.renderMarkers(graphics, g, dimension, page == Page.ENTITIES ? selectedEntityId() : -1, hovered,
@@ -494,8 +495,8 @@ public final class ChunkLeapScreen extends UiScreen {
 
     private int statusFrames;
 
-    private void renderBlockSelection(GuiGraphicsExtractor graphics, ChunkMapRenderer.Geometry g,
-                                      int mouseX, int mouseY) {
+    private void renderBlockSelection(ChunkMapRenderer renderer, GuiGraphicsExtractor graphics,
+                                      ChunkMapRenderer.Geometry g, int mouseX, int mouseY) {
         var candidate = blockGesture == null ? null : blockGesture.candidate;
         var draft = candidate == null ? selection.source() : candidate.replacement();
         var source = dimension.equals(draft.dimension()) ? draft.chunks() : Set.<ChunkPos>of();
@@ -764,6 +765,7 @@ public final class ChunkLeapScreen extends UiScreen {
         var cursor = rowB.bottom() + 5;
         if (cursor < rail.bottom()) graphics.fill(x, cursor, rail.right(), cursor + 1, BORDER_DIM);
         cursor += 6;
+        if (coordinateXBox == null || coordinateZBox == null) return;
         coordinateBoxesVisible = cursor + 29 <= rail.bottom();
         coordinateXBox.visible = coordinateBoxesVisible;
         coordinateZBox.visible = coordinateBoxesVisible;
@@ -1081,7 +1083,7 @@ public final class ChunkLeapScreen extends UiScreen {
         private final ChunkMapSelection.@Nullable SourceGesture sourceEdit;
         private final int limit;
         private ChunkMapSelection.@Nullable Candidate candidate;
-        private ChunkPos endpoint;
+        private @Nullable ChunkPos endpoint;
         private boolean dragged;
 
         private BlockGesture(ChunkMapSelection.Source original, ResourceKey<Level> dimension, ChunkPos anchor,
@@ -1100,14 +1102,14 @@ public final class ChunkLeapScreen extends UiScreen {
             var dy = mouseY - startY;
             var wasDragged = dragged;
             dragged |= dx * dx + dy * dy >= DRAG_THRESHOLD_SQUARED || !anchor.equals(current);
-            if (sourceEdit != null && (candidate == null || wasDragged != dragged || !current.equals(endpoint))) {
+            if (sourceEdit != null && (candidate == null || wasDragged != dragged || !Objects.equals(current, endpoint))) {
                 candidate = sourceEdit.candidate(original, dimension, anchor, current, dragged, limit);
                 endpoint = current;
             }
         }
     }
 
-    private boolean focusCoordinateBox(MouseButtonEvent event, boolean doubleClick, EditBox box) {
+    private boolean focusCoordinateBox(MouseButtonEvent event, boolean doubleClick, @Nullable EditBox box) {
         if (!coordinateBoxesVisible || box == null || !box.isMouseOver(event.x(), event.y())) return false;
         setCoordinateFocus(box);
         box.mouseClicked(event, doubleClick);
@@ -1261,7 +1263,7 @@ public final class ChunkLeapScreen extends UiScreen {
     public boolean keyPressed(KeyEvent event) {
         // While typing, input belongs to the focused axis. Enter submits both values, Tab switches axes,
         // and Escape leaves coordinate entry without closing the screen.
-        if (coordinateInputFocused()) {
+        if (coordinateXBox != null && coordinateZBox != null && coordinateInputFocused()) {
             if (event.key() == InputConstants.KEY_ESCAPE) {
                 clearCoordinateFocus();
                 return true;

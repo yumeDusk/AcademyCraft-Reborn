@@ -534,8 +534,10 @@ public final class MarkedGridRestoration implements StructureGridRestoration {
             output.store("source_state", BlockState.CODEC, cell.sourceData().state());
             output.store("state", BlockState.CODEC, cell.placed());
             var payload = output.buildResult();
-            if (cell.sourceData().blockEntityData() != null) payload.put("source_block_entity", cell.sourceData().blockEntityData());
-            if (cell.placedData().blockEntityData() != null) payload.put("block_entity", cell.placedData().blockEntityData());
+            var sourceData = cell.sourceData().blockEntityData();
+            if (sourceData != null) payload.put("source_block_entity", sourceData);
+            var placedData = cell.placedData().blockEntityData();
+            if (placedData != null) payload.put("block_entity", placedData);
             payload.putInt("local_x", cell.local().getX()); payload.putInt("local_y", cell.local().getY()); payload.putInt("local_z", cell.local().getZ());
             access.actor().ownerId().ifPresent(owner -> payload.putString("owner", owner.toString()));
             if (metadata != null) payload.putString("creation_operation", metadata.creationOperationId().toString());

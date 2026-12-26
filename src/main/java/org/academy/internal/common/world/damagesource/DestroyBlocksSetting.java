@@ -68,7 +68,7 @@ public final class DestroyBlocksSetting {
     public static boolean isServerBlockDestructionAllowed(net.minecraft.world.level.Level level) {
         try {
             var server = level.getServer();
-            if (server == null || server.getAcademyCraftServer() == null) return true;
+            if (server == null || !server.hasAcademyCraftServer()) return true;
             return server.getAcademyCraftServer().getGenericConfig().general.blockDestruction;
         } catch (Throwable ignored) {
             return true;
@@ -115,7 +115,7 @@ public final class DestroyBlocksSetting {
         }
         try {
             var server = player.level().getServer();
-            if (server == null || server.getAcademyCraftServer() == null) return true;
+            if (server == null || !server.hasAcademyCraftServer()) return true;
             return SkillTuning.allowBlockDestruction(
                     server.getAcademyCraftServer().getAbilityConfig(), skill);
         } catch (Throwable ignored) {

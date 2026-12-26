@@ -151,7 +151,7 @@ public final class PvpSetting {
     public static boolean isServerPvpAllowed(net.minecraft.world.level.Level level) {
         try {
             var server = level.getServer();
-            if (server == null || server.getAcademyCraftServer() == null) return true;
+            if (server == null || !server.hasAcademyCraftServer()) return true;
             return server.getAcademyCraftServer().getGenericConfig().general.pvp;
         } catch (Throwable ignored) {
             return true;

@@ -329,7 +329,7 @@ class ProgramStructureOrientationNodesTest {
     }
 
     private static final class ScriptedRuntime implements ProgramStructureOrientationRuntime {
-        private UUID operationId;
+        private @Nullable UUID operationId;
         private int submissions;
         private int polls;
         private int commandPolls;
@@ -356,6 +356,7 @@ class ProgramStructureOrientationNodesTest {
 
         @Override public Operation orientationStatus(ProgramStructureControl control, UUID receipt) {
             assertEquals(CONTROL, control);
+            assertNotNull(operationId);
             assertEquals(operationId, receipt);
             polls++;
             if (throwsFailure) throw new IllegalStateException("backend unavailable");

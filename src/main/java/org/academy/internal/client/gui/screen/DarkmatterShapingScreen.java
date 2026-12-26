@@ -115,7 +115,7 @@ public final class DarkmatterShapingScreen extends UiScreen {
     private DarkmatterShape selectedShape = DarkmatterShape.TOOL;
     private int alphaPercent = 50;
     private LinearLayoutWidget modifierContent;
-    private ScrollPanelWidget modifierScroll;
+    private @Nullable ScrollPanelWidget modifierScroll;
     private double lastModifierMouseX = Double.NaN;
     private double lastModifierMouseY = Double.NaN;
     private TextWidget alphaLabel;
@@ -125,13 +125,13 @@ public final class DarkmatterShapingScreen extends UiScreen {
     private TextWidget costLabel;
     private TextWidget parametersLabel;
     private TextWidget selectionLabel;
-    private TextWidget statusLabel;
+    private @Nullable TextWidget statusLabel;
     private TextWidget blockTemplateLabel;
     private TextWidget blockEffectLabel;
     private TextInputWidget hardnessInput;
     private TextInputWidget resistanceInput;
-    private DarkmatterBatchSelector batchSelector;
-    private ButtonWidget createButton;
+    private @Nullable DarkmatterBatchSelector batchSelector;
+    private @Nullable ButtonWidget createButton;
     private float blockHardness = DarkmatterBlockProfile.DEFAULT.hardness();
     private float blockResistance = DarkmatterBlockProfile.DEFAULT.explosionResistance();
     private boolean blockGravity = DarkmatterBlockProfile.DEFAULT.gravity();
@@ -762,6 +762,7 @@ public final class DarkmatterShapingScreen extends UiScreen {
     }
 
     private void refreshSummary() {
+        if (batchSelector == null || statusLabel == null) return;
         var validation = clientValidation(modifiers);
         var blockMode = selectedShape == DarkmatterShape.BLOCK;
         var liquidMode = blockMode && blockLiquid != null;
@@ -911,7 +912,7 @@ public final class DarkmatterShapingScreen extends UiScreen {
     }
 
     private void submit() {
-        if (requestPending) return;
+        if (requestPending || batchSelector == null || statusLabel == null) return;
         var validation = clientValidation(modifiers);
         if (!validation.valid() || !validBlockNumbers() || !batchSelector.valid()) return;
         requestPending = true;
@@ -963,7 +964,7 @@ public final class DarkmatterShapingScreen extends UiScreen {
             return;
         }
         refreshSummary();
-        statusLabel.setText(Component.translatable(result.translationKey()).getString());
+        if (statusLabel != null) statusLabel.setText(Component.translatable(result.translationKey()).getString());
     }
 
     private static TextWidget label(String key, float size) {

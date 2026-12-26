@@ -16,6 +16,7 @@ import org.academy.api.common.structure.StructureWriteResult;
 import org.academy.api.common.structure.StructureWorldAccess;
 import org.academy.AcademyCraft;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -148,10 +149,11 @@ public final class SubLevelStructureHandle implements StructureHandle {
                 return StructureWriteResult.REJECTED;
             }
             try {
-                if (replacement.blockEntityData() != null) {
+                var blockEntityData = replacement.blockEntityData();
+                if (blockEntityData != null) {
                     var world = storage.worldPosition(subLevel.plot(), localPosition);
                     var loaded = BlockEntity.loadStatic(world, replacement.state(),
-                            replacement.blockEntityData(), storage.level().registryAccess());
+                            blockEntityData, storage.level().registryAccess());
                     if (loaded == null) {
                         restoreExpected(localPosition, expected);
                         return StructureWriteResult.REJECTED;
@@ -188,7 +190,7 @@ public final class SubLevelStructureHandle implements StructureHandle {
             }
         }
 
-        private CompoundTag saveBlockEntity(BlockPos local) {
+        private @Nullable CompoundTag saveBlockEntity(BlockPos local) {
             var entity = storage.blockEntity(subLevel.plot(), local);
             return entity == null ? null : entity.saveWithFullMetadata(storage.level().registryAccess());
         }
@@ -196,14 +198,15 @@ public final class SubLevelStructureHandle implements StructureHandle {
         private void restoreExpected(BlockPos localPosition, StructureBlockData expected) {
             storage.setBlock(subLevel.plot(), localPosition, expected.state(), SubLevelCaptureService.TRANSACTION_FLAGS);
             var world = storage.worldPosition(subLevel.plot(), localPosition);
-            if (expected.blockEntityData() == null) {
+            var blockEntityData = expected.blockEntityData();
+            if (blockEntityData == null) {
                 if (storage.blockEntity(subLevel.plot(), localPosition) != null) {
                     storage.level().getChunkAt(world).removeBlockEntity(world);
                 }
                 return;
             }
             try {
-                var loaded = BlockEntity.loadStatic(world, expected.state(), expected.blockEntityData(),
+                var loaded = BlockEntity.loadStatic(world, expected.state(), blockEntityData,
                         storage.level().registryAccess());
                 if (loaded != null) {
                     storage.level().setBlockEntity(loaded);

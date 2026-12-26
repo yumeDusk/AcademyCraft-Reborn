@@ -25,7 +25,8 @@ public final class SubLevelPipelineDraft implements StructurePipeline {
     private final PipelineMeshPlanner meshes = new PipelineMeshPlanner();
 
     @Override
-    public @NonNull CaptureSlice advanceCapture(ServerLevel host, UUID transactionId, WorkLimit limit) {
+    public @NonNull CaptureSlice advanceCapture(@NonNull ServerLevel host, @NonNull UUID transactionId,
+                                                @NonNull WorkLimit limit) {
         return StructureCaptureCoordinator.advance(host, transactionId, limit);
     }
 
@@ -35,7 +36,7 @@ public final class SubLevelPipelineDraft implements StructurePipeline {
     }
 
     @Override
-    public @NonNull TerrainReceipt publishTerrain(ServerLevel host, TerrainPublication publication) {
+    public @NonNull TerrainReceipt publishTerrain(@NonNull ServerLevel host, @NonNull TerrainPublication publication) {
         return terrain.publish(host, publication);
     }
 

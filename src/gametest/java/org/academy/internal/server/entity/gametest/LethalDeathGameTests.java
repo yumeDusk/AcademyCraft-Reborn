@@ -46,6 +46,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -227,7 +228,7 @@ public final class LethalDeathGameTests {
             helper.assertTrue(victim.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)) == 1,
                     "Player death statistics were lost or duplicated");
             helper.assertTrue(level.getScoreboard().getOrCreatePlayerScore(victim,
-                            level.getScoreboard().getObjective("lethal_deaths")).get() == 1,
+                            Objects.requireNonNull(level.getScoreboard().getObjective("lethal_deaths"))).get() == 1,
                     "Death-count scoreboard was lost or incremented twice");
             helper.assertTrue(owner.getStats().getValue(Stats.CUSTOM.get(Stats.PLAYER_KILLS)) == killsBefore + 1,
                     "Killer statistics were lost or duplicated");

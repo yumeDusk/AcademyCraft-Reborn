@@ -25,6 +25,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -58,7 +59,10 @@ class WingFlightAnimationsTest {
         for (var phase : WingFlightAnimationTimeline.Phase.values()) {
             var name = WingFlightAnimations.clipName(phase);
             if (phase == WingFlightAnimationTimeline.Phase.IDLE) assertNull(name);
-            else assertNotNull(clips.getAnimation(name), phase.name());
+            else {
+                assertNotNull(name, phase.name());
+                assertNotNull(clips.getAnimation(name), phase.name());
+            }
         }
         var slow = clips.getAnimation("startFlyingSlow");
         assertNotNull(slow);
@@ -153,7 +157,7 @@ class WingFlightAnimationsTest {
     }
 
     private static Map<String, BoneSnapshot> sample(String name, double seconds) {
-        return WingFlightAnimations.sample(rig, clips.getAnimation(name), seconds, new GeoRenderState.Impl());
+        return WingFlightAnimations.sample(rig, Objects.requireNonNull(clips.getAnimation(name)), seconds, new GeoRenderState.Impl());
     }
 
     private static JsonObject resource(String path) throws IOException {

@@ -8,6 +8,7 @@ import org.academy.api.common.ability.aeromanip.JetStructureControl;
 import org.academy.api.common.ability.program.*;
 import org.academy.api.common.structure.StructureRef;
 import org.academy.internal.common.ability.program.ProgramActionTransaction;
+import org.academy.internal.common.ability.program.ProgramVm;
 import org.academy.internal.common.ability.program.ProgramVmDiagnostic;
 import org.academy.internal.common.ability.program.ProgramVmResult;
 import org.academy.internal.common.ability.program.migrate.ProgramGraphMigrations;
@@ -492,7 +493,7 @@ class AeromanipProgramStructureNodesTest {
                 .compile(graph, Set.of(AeromanipProgramCapabilities.STRUCTURE));
         assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
 
-        var session = new org.academy.internal.common.ability.program.ProgramVm.Session(compiled.program());
+        var session = new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
         var frame = new org.academy.internal.common.ability.program.ProgramExecutionFrame(
                 new ProgramActionTransaction(), runtime);
         var executors = DeclaredProgramDefinitionFixture.require(AeromanipProgramNodeCatalog.AEROMANIP).executors();
@@ -524,7 +525,7 @@ class AeromanipProgramStructureNodesTest {
     private static ProgramVmResult executeToCompletion(
             org.academy.internal.common.ability.program.compile.CompiledProgram program, long start,
             AeromanipProgramRuntime runtime, ProgramActionTransaction transaction) {
-        var session = new org.academy.internal.common.ability.program.ProgramVm.Session(program);
+        var session = new ProgramVm.Session(program);
         var frame = new org.academy.internal.common.ability.program.ProgramExecutionFrame(transaction, runtime);
         var definition = DeclaredProgramDefinitionFixture.require(AeromanipProgramNodeCatalog.AEROMANIP);
         for (long tick = start; tick <= start + 2400; tick++) {

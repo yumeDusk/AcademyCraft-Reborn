@@ -485,7 +485,7 @@ public final class SpacialExcisionVfxClient {
             var mapping = affineCutMapping(
                     camera, projection, visible, visible.worldDisplacement(),
                     main.width, main.height);
-            if (depthTarget == null || maskTarget == null || plane == null || mapping == null
+            if (plane == null || mapping == null
                     || RENDERER.renderSelectedGeometry(
                             readySlot, camera, visible, maskTarget, depthTarget) < 0.0f) {
                 continue;
@@ -601,7 +601,7 @@ public final class SpacialExcisionVfxClient {
         return viewPlane.isFinite() && viewPlane.w <= 1.0e-4f ? viewPlane : null;
     }
 
-    private static @Nullable RenderTarget ensureSourceValidationDepthTarget(
+    private static RenderTarget ensureSourceValidationDepthTarget(
             int slot, int width, int height
     ) {
         var target = sourceValidationDepthTargets[slot];
@@ -614,7 +614,7 @@ public final class SpacialExcisionVfxClient {
         return target;
     }
 
-    private static @Nullable RenderTarget ensureSourceValidationMaskTarget(
+    private static RenderTarget ensureSourceValidationMaskTarget(
             int slot, int width, int height
     ) {
         var target = sourceValidationMaskTargets[slot];

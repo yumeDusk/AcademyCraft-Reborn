@@ -315,7 +315,7 @@ public final class NativeStructureGameTests {
                     var target = host.getServer().getLevel(NativeStructureDimensions.slotKey(slot));
                     check(target != null, "Every reserved storage dimension must be registered");
                     var before = entity.position();
-                    check(entity.teleport(new TeleportTransition(target, new Vec3(0.5, 80, 0.5),
+                    check(entity.teleport(new TeleportTransition(Objects.requireNonNull(target), new Vec3(0.5, 80, 0.5),
                                     Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING)) == null,
                             "Vanilla TeleportTransition must reject all reserved storage dimensions");
                     check(entity.level() == host && !entity.isRemoved()
@@ -456,8 +456,8 @@ public final class NativeStructureGameTests {
             check(failedLoad != null && failedSave != null && failedLoad != activeA && failedLoad != activeB
                             && failedSave != activeA && failedSave != activeB,
                     "I/O report checks reserve slots 2 and 3 without poisoning either persistent fixture");
-            var previousLoadFailure = NativeStructureStorageErrors.failed(failedLoad);
-            var previousSaveFailure = NativeStructureStorageErrors.failed(failedSave);
+            var previousLoadFailure = NativeStructureStorageErrors.failed(Objects.requireNonNull(failedLoad));
+            var previousSaveFailure = NativeStructureStorageErrors.failed(Objects.requireNonNull(failedSave));
             var position = new ChunkPos(0, 0);
             AcademyCraft.LOGGER.info("NATIVE_STRUCTURE_SYNTHETIC_IO_REPORTS_BEGIN slots=2,3");
             var control = net.minecraft.resources.ResourceKey.create(Registries.DIMENSION,

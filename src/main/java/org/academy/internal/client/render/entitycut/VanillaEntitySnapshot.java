@@ -128,7 +128,7 @@ public final class VanillaEntitySnapshot implements EntityVisualSnapshotProvider
         @Override public @NonNull OrderedSubmitNodeCollector order(int order) { return this; }
 
         @Override
-        public <S> void submitModel(@NonNull Model<? super S> model, S state, @NonNull PoseStack pose, @NonNull RenderType type,
+        public <S> void submitModel(@NonNull Model<? super S> model, @NonNull S state, @NonNull PoseStack pose, @NonNull RenderType type,
                                     int light, int overlay, int color, TextureAtlasSprite sprite, int outline,
                                     ModelFeatureRenderer.CrumblingOverlay crumbling) {
             captureBatch(type, sprite, vertices -> {

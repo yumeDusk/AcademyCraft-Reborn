@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /** End-to-end validation for spatial random-tick pause and resume. */
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
@@ -186,7 +187,7 @@ public final class TemporalRandomTickGameTests {
                 "Dimension scale did not affect its target dimension"
         );
         helper.assertValueEqual(
-                temporal.effectiveScale(nether, TemporalChannel.ENTITY),
+                temporal.effectiveScale(Objects.requireNonNull(nether), TemporalChannel.ENTITY),
                 1.0D,
                 "Dimension scale leaked into another dimension"
         );

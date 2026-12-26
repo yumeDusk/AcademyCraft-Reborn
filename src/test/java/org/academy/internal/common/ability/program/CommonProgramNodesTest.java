@@ -29,6 +29,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
@@ -473,7 +474,7 @@ class CommonProgramNodesTest {
                 }
         );
         assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-        var session = new ProgramVm.Session(compiled.program());
+        var session = new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
 
         assertEquals(ProgramVmResult.Status.SUSPENDED,
                 session.run(10, 1_000, CommonProgramExecutors.INSTANCE, null).status());
@@ -1596,7 +1597,7 @@ class CommonProgramNodesTest {
                 }
         );
         assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-        var session = new ProgramVm.Session(compiled.program());
+        var session = new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
         var result = session.run(0, 1_000, CommonProgramExecutors.INSTANCE, attachment);
         return new Run(session, result);
     }

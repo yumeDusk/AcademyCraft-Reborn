@@ -25,9 +25,9 @@ public interface AeromanipProgramRuntime extends ProgramTargetResolver,
         org.academy.api.common.ability.program.ProgramStructureOrientationRuntime,
         org.academy.api.common.ability.program.ProgramStructureGroupRuntime,
         org.academy.api.common.ability.program.ProgramStructureControlRuntime {
-    Object caster();
+    @NonNull Object caster();
 
-    Optional<Object> lookTarget();
+    @NonNull Optional<Object> lookTarget();
 
     ProgramActionTransaction.ProgramAction airflowPush(
             Object entity,

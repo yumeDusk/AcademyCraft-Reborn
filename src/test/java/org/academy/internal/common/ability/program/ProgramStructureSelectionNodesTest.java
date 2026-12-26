@@ -97,7 +97,7 @@ class ProgramStructureSelectionNodesTest {
             assertEquals(program, restored);
             var compiled = definition.compile(restored.graph(), Set.of());
             assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-            var session = new ProgramVm.Session(compiled.program());
+            var session = new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
             var result = session.run(0, 1000, definition.executors(), (ForwardingProgramTargetResolver) Resolver::new);
             assertEquals(ProgramVmResult.Status.COMPLETED, result.status(), result::toString);
             assertEquals(List.of(NEAR, FAR), session.variables().get("targets").value());
@@ -114,7 +114,7 @@ class ProgramStructureSelectionNodesTest {
     }
 
     private static ProgramNodeStep execute(Identifier id, ProgramInputView inputs, @Nullable Object resolver) {
-        var type = CommonProgramNodeCatalog.INSTANCE.find(id);
+        var type = Objects.requireNonNull(CommonProgramNodeCatalog.INSTANCE.find(id));
         var configuration = type.configurationCodec().parse(JsonOps.INSTANCE, new JsonObject()).getOrThrow();
         @SuppressWarnings("unchecked") var executor = (ProgramNodeExecutor<Object>) CommonProgramExecutors.INSTANCE.find(id);
         assertNotNull(executor, id.toString());

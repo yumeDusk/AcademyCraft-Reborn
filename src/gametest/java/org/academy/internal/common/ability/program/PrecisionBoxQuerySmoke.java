@@ -82,7 +82,8 @@ public final class PrecisionBoxQuerySmoke {
         var box = (ProgramNodeExecutor<ProgramFactorSpatialNodes.BoxConfiguration>)
                 Objects.requireNonNull(executors.find(CommonProgramNodeIds.FACTOR_BOX_TARGETS));
         var exact = (ProgramNodeExecutor<ExactFilterConfiguration>)
-                Objects.requireNonNull(executors.find(ProgramFactorCatalog.variant(CommonProgramNodeIds.FILTER_BLOCK_EXACT)));
+                Objects.requireNonNull(executors.find(
+                        Objects.requireNonNull(ProgramFactorCatalog.variant(CommonProgramNodeIds.FILTER_BLOCK_EXACT))));
         var exists = (ProgramNodeExecutor<Boolean>)
                 Objects.requireNonNull(executors.find(AcademyCraft.academy("program/core/query/factor_block_exists")));
         var corners = new ProgramInputView(Map.of("from", List.of(new ProgramValue<>(VECTOR, new ProgramVector(high.getX(), high.getY(), high.getZ()))),

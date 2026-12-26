@@ -560,7 +560,7 @@ public final class MentaloutGameTests {
                         helper.assertTrue(result.status() == GroupControlNavigation.Status.READY,
                                 "Reachable work position failed: " + result.status() + " worker=" + i
                                         + " pos=" + workers.get(i).position() + " grounded=" + workers.get(i).onGround());
-                        helper.assertTrue(GroupControlNavigation.takePreparedPath(workers.get(i), result.position()) == result.path(),
+                        helper.assertTrue(GroupControlNavigation.takePreparedPath(workers.get(i), Objects.requireNonNull(result.position())) == result.path(),
                                 "Standing-position path must be reused by its worker");
                         helper.assertTrue(GroupControlNavigation.takePreparedPath(workers.get(i), result.position()) == null,
                                 "Mutable path must be transferred exactly once");

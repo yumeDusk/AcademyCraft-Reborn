@@ -23,6 +23,7 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.world.entity.EntityTypes;
 import org.academy.internal.common.world.entity.misaka.*;
 import org.academy.internal.server.ability.EntityAbilityRuntime;
+import org.jspecify.annotations.NonNull;
 import java.util.*;
 
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
@@ -187,7 +188,7 @@ public final class MisakaAbilityGameTests {
             var scenarios = spawnRetaliation(helper.getLevel(), origin);
             helper.runAfterDelay(70, () -> { finishRetaliation(scenarios); helper.succeed(); });
         }
-        public MapCodec<? extends GameTestInstance> codec() { return CODEC; }
-        protected MutableComponent typeDescription() { return Component.literal("Living actor abilities and sister retaliation"); }
+        public @NonNull MapCodec<? extends GameTestInstance> codec() { return CODEC; }
+        protected @NonNull MutableComponent typeDescription() { return Component.literal("Living actor abilities and sister retaliation"); }
     }
 }

@@ -567,14 +567,14 @@ public final class ChunkSwapGameTests {
                 var desired = new Vec3(-1.5, 100, -70.5);
                 var safe = org.academy.internal.common.ability.teleport.targeting.TeleportSafety.findSafe(cow, target, desired);
                 helper.assertTrue(safe != null, "The preloaded End must offer a clear test position");
-                arrived = TeleportSync.teleportInstantlyAndResolve(cow, target, safe);
+                arrived = TeleportSync.teleportInstantlyAndResolve(cow, target, Objects.requireNonNull(safe));
                 helper.assertTrue(arrived != null && arrived != cow && arrived.level() == target
                                 && uuid.equals(arrived.getUUID()) && arrived.position().distanceToSqr(safe) < 1.0e-8,
                         "An ordinary entity must arrive in the new level with its original UUID");
                 helper.assertTrue(!TeleportEntityLookup.owns(source, uuid)
                                 && TeleportEntityLookup.near(target, uuid, safe) == arrived,
                         "Cross-dimension travel must leave exactly one live instance");
-                var again = TeleportSync.teleportInstantlyAndResolve(arrived, target, safe.add(0, 2, 0));
+                var again = TeleportSync.teleportInstantlyAndResolve(Objects.requireNonNull(arrived), target, safe.add(0, 2, 0));
                 helper.assertTrue(again == arrived, "Same-dimension travel must retain the admitted instance");
             } finally {
                 if (arrived != null && !arrived.isRemoved()) arrived.discard();

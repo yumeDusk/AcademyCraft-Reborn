@@ -358,7 +358,7 @@ public final class EntityMotionGuard {
         }
     }
 
-    public static void runWithMotionSource(Entity source, Runnable action) {
+    public static void runWithMotionSource(@Nullable Entity source, Runnable action) {
         if (source == null || action == null) {
             if (action != null) action.run();
             return;

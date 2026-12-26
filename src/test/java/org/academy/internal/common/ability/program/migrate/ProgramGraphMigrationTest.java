@@ -29,6 +29,7 @@ import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -175,7 +176,7 @@ class ProgramGraphMigrationTest {
 
         var decoded = ProgramBookCodec.decodeProgram(encoded);
         assertTrue(decoded.valid());
-        var migrated = ProgramGraphMigrations.migrate(decoded.program(), definition.nodeLookup());
+        var migrated = ProgramGraphMigrations.migrate(Objects.requireNonNull(decoded.program()), definition.nodeLookup());
         assertTrue(migrated.changed());
         assertEquals(ProgramBook.CURRENT_SCHEMA_VERSION, 1,
                 "the envelope version must stay compatible");

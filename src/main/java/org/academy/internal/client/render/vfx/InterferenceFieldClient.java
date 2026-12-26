@@ -138,7 +138,7 @@ public final class InterferenceFieldClient {
         final Matrix4f cameraInverse = new Matrix4f();
         boolean constantsDirty = true, styleDirty = true;
         DirectionalFieldStyle style;
-        GraphEffect styleGraph;
+        @Nullable GraphEffect styleGraph;
         long styleTick = Long.MIN_VALUE;
         float surface, air, edge;
         int scatter;

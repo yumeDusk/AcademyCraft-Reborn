@@ -32,9 +32,9 @@ import java.util.function.Consumer;
 public final class ProgramTaskTemplates {
     private static final Identifier LOOK_FACTOR = AcademyCraft.academy("program/core/query/factor_look_target");
     private static final Identifier VECTOR_OPERATION = AcademyCraft.academy("program/core/spatial/factor_vector_operation");
-    private static final Identifier CASTER = ProgramFactorCatalog.variant(CommonProgramNodeIds.CASTER);
-    private static final Identifier ENTITY_POSITION = ProgramFactorCatalog.variant(CommonProgramNodeIds.ENTITY_POSITION);
-    private static final Identifier LOOK_DIRECTION = ProgramFactorCatalog.variant(CommonProgramNodeIds.ENTITY_LOOK_DIRECTION);
+    private static final Identifier CASTER = Objects.requireNonNull(ProgramFactorCatalog.variant(CommonProgramNodeIds.CASTER));
+    private static final Identifier ENTITY_POSITION = Objects.requireNonNull(ProgramFactorCatalog.variant(CommonProgramNodeIds.ENTITY_POSITION));
+    private static final Identifier LOOK_DIRECTION = Objects.requireNonNull(ProgramFactorCatalog.variant(CommonProgramNodeIds.ENTITY_LOOK_DIRECTION));
     private static final Identifier TEMPLATE_FACTOR = AcademyCraft.academy("program/core/compat/template_factor");
     private static final Identifier SINGLE_FACTOR = AcademyCraft.academy("program/core/collection/factor_single");
     private static final Identifier SAMPLE_FACTOR = AcademyCraft.academy("program/core/state/factor_sample");

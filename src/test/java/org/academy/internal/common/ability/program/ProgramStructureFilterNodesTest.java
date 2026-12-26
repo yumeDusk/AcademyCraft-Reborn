@@ -70,7 +70,7 @@ class ProgramStructureFilterNodesTest {
 
     @Test void connectedConfigurationInputsUseTheSameWireNamesAndValidation() {
         @SuppressWarnings("unchecked") var type = (ProgramNodeType<ProgramStructureFilters.Source>)
-                CommonProgramNodeCatalog.INSTANCE.find(CommonProgramNodeIds.FILTER_STRUCTURE_SOURCE);
+                Objects.requireNonNull(CommonProgramNodeCatalog.INSTANCE.find(CommonProgramNodeIds.FILTER_STRUCTURE_SOURCE));
         var stored = new ProgramStructureFilters.Source("owned_by_caster", SKILL.toString());
         assertTrue(type.resolvedSchema(stored).input("source_mode").isPresent());
         var inputs = new ProgramInputView(Map.of("source_mode", List.of(new ProgramValue<>(ProgramValueTypes.TEXT, "unmarked"))));
@@ -120,7 +120,7 @@ class ProgramStructureFilterNodesTest {
                 });
                 var compiled = definition.compile(restored.graph(), Set.of(capability));
                 assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-                var result = new ProgramVm.Session(compiled.program()).run(0, 1000, definition.executors(),
+                var result = new ProgramVm.Session(Objects.requireNonNull(compiled.program())).run(0, 1000, definition.executors(),
                         new ProgramExecutionFrame(new ProgramActionTransaction(), runtime));
                 assertEquals(mode.equals("fragment") ? ProgramVmResult.Status.COMPLETED : ProgramVmResult.Status.FAILED,
                         result.status(), result::toString);
@@ -146,7 +146,7 @@ class ProgramStructureFilterNodesTest {
     }
     private static JsonObject sourceConfig(String mode) { var config = new JsonObject(); config.addProperty("source_mode", mode); return config; }
     private static ProgramNodeStep execute(Identifier id, JsonObject config, ProgramInputView inputs, Object resolver) {
-        var type = CommonProgramNodeCatalog.INSTANCE.find(id);
+        var type = Objects.requireNonNull(CommonProgramNodeCatalog.INSTANCE.find(id));
         var parsed = type.configurationCodec().parse(JsonOps.INSTANCE, config).getOrThrow();
         @SuppressWarnings("unchecked") var executor = (ProgramNodeExecutor<Object>) CommonProgramExecutors.INSTANCE.find(id);
         assertNotNull(executor, id.toString());

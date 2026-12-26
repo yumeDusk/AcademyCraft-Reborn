@@ -271,7 +271,7 @@ public final class VacuumDomain extends Skill {
                     }
                 } else damageAt.put(target.getId(), due);
             }
-            @Override public void removed(LivingEntity target) { damageAt.remove(target.getId()); }
+            @Override public void removed(@NonNull LivingEntity target) { damageAt.remove(target.getId()); }
             @Override public void closed() { lease.close(); visual.close(); damageAt.clear(); }
         }
     }

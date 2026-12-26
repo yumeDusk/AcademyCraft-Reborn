@@ -22,6 +22,7 @@ class AbilityActorStateTest {
     void timedOccupationExpiresAndMaintenanceCannotBeRecoveredAsFreeCp() {
         var account = new AbilityCpAccount(100);
         var maintenance = account.reserve(10, -1);
+        assertNotNull(maintenance);
         assertNotNull(account.reserve(80, 2));
         assertNull(account.reserve(11, 2));
         assertEquals(10, account.current());

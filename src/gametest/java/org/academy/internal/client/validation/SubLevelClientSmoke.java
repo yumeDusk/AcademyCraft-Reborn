@@ -1395,7 +1395,7 @@ public final class SubLevelClientSmoke {
                     new ProgramStructurePose(new ProgramDirection(0.0, 1.0, 0.0), Math.toRadians(20.0)));
             var launch = runtime.launchStructure(control.control(), new ProgramDirection(0.0, 1.0, 0.0), 1.0f, 1.0);
             // This single-tick chain checks queue-and-cancel, not completed physical rotation.
-            if (runtime.orientationStatus(control.control(), rotate.operationId()).result().status()
+            if (runtime.orientationStatus(control.control(), Objects.requireNonNull(rotate.operationId())).result().status()
                     == ProgramStructureOperationResult.Status.PENDING) {
                 throw new IllegalStateException("launch retained its superseded rotation command");
             }
@@ -1468,7 +1468,7 @@ public final class SubLevelClientSmoke {
                     : kineticRuntime.launchStructure(kineticControl.control(),
                     new ProgramDirection(0.0, 1.0, 0.0), AcceleratorProgramStrength.STANDARD);
             if (kineticRotate != null && kineticRuntime.orientationStatus(kineticControl.control(),
-                    kineticRotate.operationId()).result().status() == ProgramStructureOperationResult.Status.PENDING) {
+                    Objects.requireNonNull(kineticRotate.operationId())).result().status() == ProgramStructureOperationResult.Status.PENDING) {
                 throw new IllegalStateException("kinetic launch retained its rotation command");
             }
             var kineticRelease = kineticControl == null || kineticControl.control() == null ? null
@@ -1526,7 +1526,7 @@ public final class SubLevelClientSmoke {
                     : magnetRuntime.launchStructure(magnetControl.control(),
                     new ProgramDirection(0.0, 1.0, 0.0), 1.0f);
             if (magnetRotate != null && magnetRuntime.orientationStatus(magnetControl.control(),
-                    magnetRotate.operationId()).result().status() == ProgramStructureOperationResult.Status.PENDING) {
+                    Objects.requireNonNull(magnetRotate.operationId())).result().status() == ProgramStructureOperationResult.Status.PENDING) {
                 throw new IllegalStateException("magnetic launch retained its rotation command");
             }
             var magnetRelease = magnetControl == null || magnetControl.control() == null ? null

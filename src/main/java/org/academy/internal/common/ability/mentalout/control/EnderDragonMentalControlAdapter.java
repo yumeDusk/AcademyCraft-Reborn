@@ -420,7 +420,7 @@ public final class EnderDragonMentalControlAdapter implements MentalControlAdapt
             return hostile;
         }
 
-        private boolean isProtected(@Nullable LivingEntity entity, LivingEntity anchorEntity) {
+        private boolean isProtected(@Nullable LivingEntity entity, @Nullable LivingEntity anchorEntity) {
             return entity != null && (entity == anchorEntity || entity == controller
                     || TeamRelations.areAllied(controller, entity)
                     || FriendlyFireSetting.shouldPrevent(controller, entity));

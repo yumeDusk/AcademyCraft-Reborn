@@ -260,7 +260,7 @@ public final class StructureProgramOrientationSmoke {
         key = new ServerProgramScheduler.SessionKey(player.getUUID(), category, UUID.randomUUID(), 0);
         transaction = ProgramActionTransaction.sequential();
         var frame = new ProgramExecutionFrame(transaction, runtime, null, player.level()::getGameTime);
-        check(ServerProgramScheduler.start(server, key, compiled.program(),
+        check(ServerProgramScheduler.start(server, key, Objects.requireNonNull(compiled.program()),
                 id -> observe(id, definition.executors().find(id)), frame, 1_000, 800,
                 (_, result) -> {
                     termination = result;

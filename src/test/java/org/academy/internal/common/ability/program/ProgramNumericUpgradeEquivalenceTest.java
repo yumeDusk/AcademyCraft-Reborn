@@ -127,7 +127,7 @@ class ProgramNumericUpgradeEquivalenceTest {
         List<Integer> previous = null;
         for (var program : List.of(old, replacement)) {
             var log = new ArrayList<Integer>();
-            ProgramExecutorLookup counted = id -> recording(executors().find(id), id, log);
+            ProgramExecutorLookup counted = id -> recording(Objects.requireNonNull(executors().find(id)), id, log);
             var run = run(program, null, counted, 0);
             assertEquals(ProgramVmResult.Status.SUSPENDED, run.result.status());
             assertEquals(ProgramVmResult.Status.COMPLETED, run.session.run(2, 1024, counted, run.frame).status());

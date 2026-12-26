@@ -568,7 +568,7 @@ public final class AcceleratorProgramNodeCatalog implements ProgramNodeLookup {
             ProgramNodeScope scope
     ) implements ProgramNodeType<C> {
         @Override public int schemaVersion() { return 1; }
-        @Override public @NonNull ProgramNodeSchema schema(C configuration) { return schemas.apply(configuration); }
+        @Override public @NonNull ProgramNodeSchema schema(@NonNull C configuration) { return schemas.apply(configuration); }
     }
 
     private record FixedNodeType<C>(
@@ -584,7 +584,7 @@ public final class AcceleratorProgramNodeCatalog implements ProgramNodeLookup {
         }
 
         @Override
-        public @NonNull ProgramNodeSchema schema(C configuration) {
+        public @NonNull ProgramNodeSchema schema(@NonNull C configuration) {
             return schema;
         }
 

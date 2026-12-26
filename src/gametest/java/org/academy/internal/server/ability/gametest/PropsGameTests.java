@@ -52,6 +52,7 @@ import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import static org.academy.internal.common.entitycontrol.GameTestAttributes.requireAttribute;
@@ -134,7 +135,7 @@ public final class PropsGameTests {
                 && subjects.stream().allMatch(part -> block.getMainBlockEntity(level, part) == main),
                 "A transferred developer part lost its main");
         level.setBlockAndUpdate(dest.south().east().below(), Blocks.STONE.defaultBlockState());
-        AbilityDeveloperSleep.startSleeping(player, main);
+        AbilityDeveloperSleep.startSleeping(player, Objects.requireNonNull(main));
         helper.assertTrue(AbilityDeveloperSleep.isSleepingAtDeveloper(player), "Cannot enter transferred developer");
         player.stopSleepInBed(true, true);
         helper.assertTrue(!player.isSleeping() && level.noCollision(player, player.getBoundingBox()),

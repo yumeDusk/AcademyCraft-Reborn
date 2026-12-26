@@ -10,6 +10,7 @@ import org.academy.api.common.structure.StructureRef;
 import org.academy.internal.common.ability.electromaster.magnet.MagneticStructureService;
 import org.academy.internal.common.ability.program.ProgramActionTransaction;
 import org.academy.internal.common.ability.program.ProgramPowerScale;
+import org.academy.internal.common.ability.program.ProgramVm;
 import org.academy.internal.common.ability.program.ProgramVmDiagnostic;
 import org.academy.internal.common.ability.program.ProgramVmResult;
 import org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture;
@@ -521,7 +522,7 @@ class ElectromasterProgramStructureNodesTest {
                 .compile(graph, Set.of(ElectromasterProgramCapabilities.STRUCTURE));
         assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
 
-        var session = new org.academy.internal.common.ability.program.ProgramVm.Session(compiled.program());
+        var session = new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
         var frame = new org.academy.internal.common.ability.program.ProgramExecutionFrame(
                 new ProgramActionTransaction(), runtime);
         var executors = DeclaredProgramDefinitionFixture.require(ElectromasterProgramNodeCatalog.ELECTROMASTER).executors();
@@ -547,7 +548,7 @@ class ElectromasterProgramStructureNodesTest {
     private static ProgramVmResult executeToCompletion(
             org.academy.internal.common.ability.program.compile.CompiledProgram program, long start,
             ElectromasterProgramRuntime runtime, ProgramActionTransaction transaction) {
-        var session = new org.academy.internal.common.ability.program.ProgramVm.Session(program);
+        var session = new ProgramVm.Session(program);
         var frame = new org.academy.internal.common.ability.program.ProgramExecutionFrame(transaction, runtime);
         var definition = DeclaredProgramDefinitionFixture.require(ElectromasterProgramNodeCatalog.ELECTROMASTER);
         for (long tick = start; tick <= start + 2400; tick++) {

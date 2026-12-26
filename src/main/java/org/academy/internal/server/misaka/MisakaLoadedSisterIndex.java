@@ -174,7 +174,7 @@ public final class MisakaLoadedSisterIndex {
             return keys == null ? List.of() : List.copyOf(keys);
         }
 
-        @Override public synchronized MisakaSisterEntity put(K key, @NonNull MisakaSisterEntity sister) {
+        @Override public synchronized MisakaSisterEntity put(@NonNull K key, @NonNull MisakaSisterEntity sister) {
             var previous = super.put(key, sister);
             if (previous != sister) {
                 forget(key, previous);

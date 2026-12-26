@@ -83,7 +83,7 @@ public final class SubLevelInteractionController implements StructureInteraction
     }
 
     @Override
-    public @NonNull MiningReceipt mine(@NonNull ServerPlayer actor, MiningRequest request) {
+    public @NonNull MiningReceipt mine(@NonNull ServerPlayer actor, @NonNull MiningRequest request) {
         requireActor(actor);
         if (request == null || request.requestId() <= 0) {
             return rejected(0, "invalid_request");
@@ -219,7 +219,7 @@ public final class SubLevelInteractionController implements StructureInteraction
     }
 
     @Override
-    public @NonNull ActionReceipt place(@NonNull ServerPlayer actor, ActionRequest request) {
+    public @NonNull ActionReceipt place(@NonNull ServerPlayer actor, @NonNull ActionRequest request) {
         requireActor(actor);
         if (request == null) return actionRejected(0, "invalid_request");
         if (!SubLevelMiningRules.canUseMenu(actor)) return actionRejected(request.requestId(), "actor_busy");
@@ -315,7 +315,7 @@ public final class SubLevelInteractionController implements StructureInteraction
     }
 
     @Override
-    public @NonNull ActionReceipt use(@NonNull ServerPlayer actor, ActionRequest request) {
+    public @NonNull ActionReceipt use(@NonNull ServerPlayer actor, @NonNull ActionRequest request) {
         requireActor(actor);
         if (request == null) return actionRejected(0, "invalid_request");
         if (!SubLevelMiningRules.canUseMenu(actor)) return actionRejected(request.requestId(), "actor_busy");
@@ -339,7 +339,7 @@ public final class SubLevelInteractionController implements StructureInteraction
     }
 
     @Override
-    public void cancelActor(ServerPlayer actor, @NonNull CancelReason reason, @NonNull Feedback feedback) {
+    public void cancelActor(@NonNull ServerPlayer actor, @NonNull CancelReason reason, @NonNull Feedback feedback) {
         if (actor == null) return;
         var server = actor.level().getServer();
         var state = servers.get(server);
@@ -353,7 +353,7 @@ public final class SubLevelInteractionController implements StructureInteraction
     }
 
     @Override
-    public void cancelStructure(MinecraftServer server, StructureRef reference, @NonNull UUID runtimeId,
+    public void cancelStructure(@NonNull MinecraftServer server, @NonNull StructureRef reference, @NonNull UUID runtimeId,
                                 @NonNull CancelReason reason, @NonNull Feedback feedback) {
         if (server == null || reference == null) return;
         var state = servers.get(server);
@@ -367,7 +367,7 @@ public final class SubLevelInteractionController implements StructureInteraction
     }
 
     @Override
-    public void close(MinecraftServer server, @NonNull Feedback feedback) {
+    public void close(@NonNull MinecraftServer server, @NonNull Feedback feedback) {
         if (server == null) return;
         var state = servers.remove(server);
         if (state == null) return;

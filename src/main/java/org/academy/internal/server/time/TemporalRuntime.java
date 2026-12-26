@@ -297,7 +297,7 @@ public final class TemporalRuntime implements TemporalService {
     }
 
     @Override
-    public double effectiveScale(ServerLevel level, @NonNull TemporalChannel channel) {
+    public double effectiveScale(@NonNull ServerLevel level, @NonNull TemporalChannel channel) {
         if (stopped || level == null || level.getServer() != server) return 1.0D;
         if (channel == TemporalChannel.SERVER_CLOCK) {
             return resolveSaveScale(channel);
@@ -306,7 +306,7 @@ public final class TemporalRuntime implements TemporalService {
     }
 
     @Override
-    public double effectiveScale(Entity entity, @NonNull TemporalChannel channel) {
+    public double effectiveScale(@NonNull Entity entity, @NonNull TemporalChannel channel) {
         if (stopped || entity == null
                 || !(entity.level() instanceof ServerLevel level)
                 || level.getServer() != server) {
@@ -320,8 +320,8 @@ public final class TemporalRuntime implements TemporalService {
 
     @Override
     public double effectiveScale(
-            ServerLevel level,
-            BlockPos position,
+            @NonNull ServerLevel level,
+            @NonNull BlockPos position,
             @NonNull TemporalChannel channel
     ) {
         if (stopped || level == null || position == null
@@ -561,7 +561,7 @@ public final class TemporalRuntime implements TemporalService {
 
     @Override
     public @NonNull TemporalImmunityLease acquireImmunity(
-            @NonNull Entity entity, Set<TemporalPauseSource> sources, @NonNull TemporalImmunityPolicy policy
+            @NonNull Entity entity, @NonNull Set<TemporalPauseSource> sources, @NonNull TemporalImmunityPolicy policy
     ) {
         requireServerThread();
         requireActive();
@@ -581,7 +581,7 @@ public final class TemporalRuntime implements TemporalService {
     }
 
     @Override
-    public boolean isRateImmune(Entity entity, @NonNull TemporalPauseSource source) {
+    public boolean isRateImmune(@NonNull Entity entity, @NonNull TemporalPauseSource source) {
         return !stopped && entity != null && entity.level().getServer() == server
                 && (TemporalPlayerImmunity.isAutomatic(entity)
                     || hasTerminalImmunity(entity, source)
@@ -599,7 +599,7 @@ public final class TemporalRuntime implements TemporalService {
     }
 
     @Override
-    public boolean isImmune(Entity entity, @NonNull TemporalPauseSource source) {
+    public boolean isImmune(@NonNull Entity entity, @NonNull TemporalPauseSource source) {
         if (stopped || entity.level().getServer() != server) return false;
         var entityId = entity.getUUID();
         return TemporalPlayerImmunity.isAutomatic(entity)

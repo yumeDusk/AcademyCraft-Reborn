@@ -65,6 +65,7 @@ class ProgramRunStatusTrackerTest {
         var tracker = new ProgramRunStatusTracker(); var owner = UUID.randomUUID(); var token = UUID.randomUUID();
         tracker.subscribe(owner, token, TARGET, 0, 100000);
         var handle = tracker.begin(owner, TARGET, 0, 100000);
+        assertNotNull(handle);
         tracker.update(handle, waiting(10, 110, 100000), 0);
         var status = tracker.poll(owner, 0);
         assertNotNull(status);
@@ -96,6 +97,7 @@ class ProgramRunStatusTrackerTest {
         var tracker = new ProgramRunStatusTracker(); var owner = UUID.randomUUID();
         tracker.subscribe(owner, UUID.randomUUID(), TARGET, 0, 0);
         var handle = tracker.begin(owner, TARGET, 0, 0);
+        assertNotNull(handle);
         var transaction = new ProgramActionTransaction(); var calls = new java.util.concurrent.atomic.AtomicInteger();
         transaction.stage(7, () -> { calls.incrementAndGet(); throw new IllegalStateException("commit rejected"); });
         tracker.update(handle, new ProgramRunStatusTracker.Progress(ProgramRunStatus.Phase.RUNNING, ProgramRunStatus.WaitKind.NONE,

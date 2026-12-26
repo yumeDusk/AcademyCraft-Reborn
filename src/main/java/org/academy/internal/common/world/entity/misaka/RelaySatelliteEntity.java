@@ -75,7 +75,7 @@ public final class RelaySatelliteEntity extends RenderOnlyEntity implements GeoE
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         builder.define(CRASHING, false);
         builder.define(LAUNCHING, false);
         builder.define(LAUNCH_AGE, 0);
@@ -349,7 +349,7 @@ public final class RelaySatelliteEntity extends RenderOnlyEntity implements GeoE
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
         input.getString("satellite_id").ifPresent(id -> {
             try {
                 satelliteId = UUID.fromString(id);

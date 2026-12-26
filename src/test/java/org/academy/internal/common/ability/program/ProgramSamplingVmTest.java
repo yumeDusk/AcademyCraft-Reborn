@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -307,7 +308,7 @@ class ProgramSamplingVmTest {
                         return testType == null ? CommonProgramNodeCatalog.INSTANCE.find(id) : testType;
                     });
             assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-            return compiled.program();
+            return Objects.requireNonNull(compiled.program());
         }
 
         private @Nullable ProgramNodeExecutor<?> executor(Identifier id) {

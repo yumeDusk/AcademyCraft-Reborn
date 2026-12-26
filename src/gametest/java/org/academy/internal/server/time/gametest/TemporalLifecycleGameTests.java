@@ -29,6 +29,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -169,7 +170,7 @@ public final class TemporalLifecycleGameTests {
             helper.assertTrue(reward.isRemoved() && level.getEntity(unrelated.getUUID()) == unrelated,
                     "Death rollback did not distinguish the original and unrelated XP awards");
             timeline.resume();
-            helper.assertTrue(TemporalApi.get(revived).effectiveScale(revived, TemporalChannel.ENTITY) == 1,
+            helper.assertTrue(TemporalApi.get(Objects.requireNonNull(revived)).effectiveScale(revived, TemporalChannel.ENTITY) == 1,
                     "Restored entity retained the timeline freeze");
             revived.setPos(start.add(0, 0, 1));
         }

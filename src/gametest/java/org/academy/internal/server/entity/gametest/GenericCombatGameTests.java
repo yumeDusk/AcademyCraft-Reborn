@@ -40,6 +40,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /** Real transformed-data and collision-path checks shared by GameTest and the graphical client. */
@@ -80,8 +81,8 @@ public final class GenericCombatGameTests {
             hydra.setPos(Vec3.atBottomCenterOf(origin).add(-20, 8, 0));
             level.addFreshEntity(hydra);
             try {
-                verifyPair(level, origin, (Projectile) mortarType.create(level, EntitySpawnReason.COMMAND),
-                        (Projectile) mortarType.create(level, EntitySpawnReason.COMMAND), hydra);
+                verifyPair(level, origin, (Projectile) Objects.requireNonNull(mortarType.create(level, EntitySpawnReason.COMMAND)),
+                        (Projectile) Objects.requireNonNull(mortarType.create(level, EntitySpawnReason.COMMAND)), hydra);
                 AcademyCraft.LOGGER.info("GENERIC_COMBAT_HYDRA_PASSED owner={} mortar={}",
                         hydra.getClass().getName(), mortarType);
             } finally { hydra.discard(); }

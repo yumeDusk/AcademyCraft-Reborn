@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,7 +26,7 @@ class ActiveEffectTest {
         var metadata = new SimpleNodeRegistry();
         var blocks = new org.academy.api.client.render.vfxgraph.nodes.VfxBlockRegistry();
         org.academy.api.client.render.vfxgraph.nodes.VfxBlocks.registerAll(metadata, blocks);
-        try (var stream = getClass().getResourceAsStream("/assets/academy/vfxgraph/magnetic_weapon.json")) {
+        try (var stream = Objects.requireNonNull(getClass().getResourceAsStream("/assets/academy/vfxgraph/magnetic_weapon.json"))) {
             var system = new org.academy.api.client.render.vfxgraph.serialize.JsonVfxGraphCodec(metadata).decode(
                     com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(stream,
                             java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject());
@@ -57,7 +58,7 @@ class ActiveEffectTest {
         var metadata = new SimpleNodeRegistry();
         var blocks = new org.academy.api.client.render.vfxgraph.nodes.VfxBlockRegistry();
         org.academy.api.client.render.vfxgraph.nodes.VfxBlocks.registerAll(metadata, blocks);
-        try (var stream = getClass().getResourceAsStream("/assets/academy/vfxgraph/darkmatter_repair.json")) {
+        try (var stream = Objects.requireNonNull(getClass().getResourceAsStream("/assets/academy/vfxgraph/darkmatter_repair.json"))) {
             var system = new org.academy.api.client.render.vfxgraph.serialize.JsonVfxGraphCodec(metadata).decode(
                     com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(stream,
                             java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject());

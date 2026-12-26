@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -104,6 +105,7 @@ class TargetSelectionModelTest {
     void occludedRegionUsesOnlyTheMatchingCoreEdgesAndNeverShowsEntities() {
         var box = new AABB(-3, 7, 20, 4, 10, 25);
         var region = TargetSelectionModel.layout(box, true, 0);
+        assertNotNull(region);
         var hidden = new ArrayList<Surface>();
         TargetSelectionModel.SurfaceConsumer collect = (a, b, c, d, opacity) ->
                 hidden.add(new Surface(List.of(a, b, c, d), opacity));
@@ -111,7 +113,7 @@ class TargetSelectionModelTest {
         assertEquals(32, hidden.size());
         assertEquals(surfaces(region, 0).stream().filter(surface -> surface.opacity() == 1.0f).toList(), hidden);
         hidden.clear();
-        TargetSelectionModel.emitOccludedCorners(TargetSelectionModel.layout(box, false, 0), 0, collect);
+        TargetSelectionModel.emitOccludedCorners(Objects.requireNonNull(TargetSelectionModel.layout(box, false, 0)), 0, collect);
         assertTrue(hidden.isEmpty());
     }
 

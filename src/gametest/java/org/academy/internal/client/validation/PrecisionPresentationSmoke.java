@@ -200,8 +200,8 @@ public final class PrecisionPresentationSmoke {
         if (scene.name().equals("legacy") || scene.name().equals("unreleased")) {
             var status = selectedEntry.presentationStatus();
             check(status.name().equals(scene.name().equals("legacy") ? "RETIRED" : "UNRELEASED"), "incorrect presentation state");
-            check(text.contains(Component.translatable(status.titleTranslationKey()).getString())
-                    && text.contains(Component.translatable(status.descriptionTranslationKey()).getString()), "missing presentation notice");
+            check(text.contains(Component.translatable(Objects.requireNonNull(status.titleTranslationKey())).getString())
+                    && text.contains(Component.translatable(Objects.requireNonNull(status.descriptionTranslationKey())).getString()), "missing presentation notice");
         }
         if (scene.name().equals("extraction") || scene.name().equals("charge")) {
             var field = scene.name().equals("extraction") ? "tier" : "charge_tier";

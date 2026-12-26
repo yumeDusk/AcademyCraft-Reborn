@@ -10,6 +10,7 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityTypes;
@@ -174,7 +175,7 @@ public final class DamageCompletionGameTests {
             event.setCanceled(true);
             cow.setHealth(40);
             org.academy.api.server.entity.EntityDeathService.completeLethalDamage(
-                    (net.minecraft.server.level.ServerLevel) cow.level(), cow, event.getSource());
+                    (ServerLevel) cow.level(), cow, event.getSource());
             throw new IllegalStateException("Expected death notification failure");
         };
 
@@ -251,7 +252,7 @@ public final class DamageCompletionGameTests {
             this.refuseHurt = refuseHurt;
         }
 
-        @Override public boolean hurtServer(net.minecraft.server.level.ServerLevel level, @NonNull DamageSource source, float amount) {
+        @Override public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float amount) {
             return !refuseHurt && super.hurtServer(level, source, amount);
         }
 
@@ -262,14 +263,14 @@ public final class DamageCompletionGameTests {
                 nestedDamage = false;
                 invulnerableTime = 0;
                 var source = completion.getSource();
-                DamageComposition.hurt(this, (net.minecraft.server.level.ServerLevel) level(),
+                DamageComposition.hurt(this, (ServerLevel) level(),
                         new DamageSource(source.typeHolder(), source.getDirectEntity(), source.getEntity()), 7, 0);
             }
             if (throwDamageCallback) throw new AssertionError("Expected completion callback failure");
         }
 
         @Override public void die(@NonNull DamageSource source) { deathCalls++; super.die(source); }
-        @Override protected void dropAllDeathLoot(net.minecraft.server.level.ServerLevel level, @NonNull DamageSource source) {
+        @Override protected void dropAllDeathLoot(@NonNull ServerLevel level, @NonNull DamageSource source) {
             lootCalls++;
             super.dropAllDeathLoot(level, source);
         }

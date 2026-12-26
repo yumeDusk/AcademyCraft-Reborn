@@ -90,7 +90,7 @@ public class HighSpeedElectronBeam extends RenderOnlyEntity {
     public boolean fired = false;
     private int deferredTicks;
     private @Nullable UUID ownerId;
-    private UUID ignoredTargetId;
+    private @Nullable UUID ignoredTargetId;
     private @Nullable Skill sourceSkill;
     private float baseDamage;
     private float targetMaxHealthDamageRatio;

@@ -94,7 +94,7 @@ final class EmpowermentScenarios {
         }
         var compiled = AbilityProgramDefinitions.mentalout().compile(new ProgramGraph(nodes, edges), Set.of());
         check(helper, compiled.valid(), "Empowerment graph rejected: " + compiled.diagnostics());
-        return PrecisionOperationRuntime.execute(owner, 0, compiled.program(), false);
+        return PrecisionOperationRuntime.execute(owner, 0, Objects.requireNonNull(compiled.program()), false);
     }
 
     private static void graph(GameTestHelper helper, ServerPlayer owner, LivingEntity target) {

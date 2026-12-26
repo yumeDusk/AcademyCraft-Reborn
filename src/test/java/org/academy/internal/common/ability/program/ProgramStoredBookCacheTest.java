@@ -7,6 +7,7 @@ import org.academy.api.common.ability.program.*;
 import org.academy.internal.common.ability.accelerator.program.AcceleratorProgramNodeCatalog;
 import org.academy.internal.common.ability.program.compile.ProgramBookCodec;
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -15,6 +16,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -155,7 +157,7 @@ class ProgramStoredBookCacheTest {
         var cache = new ProgramStoredBookCache(); var loads = new AtomicInteger();
         var sources = java.util.stream.IntStream.range(0, 16).mapToObj(i -> encoded(book(i, "7"))).toList();
         try (var pool = Executors.newFixedThreadPool(4)) {
-            var jobs = new ArrayList<java.util.concurrent.Callable<Void>>();
+            var jobs = new ArrayList<Callable<@Nullable Void>>();
             for (int thread = 0; thread < 4; thread++) jobs.add(() -> {
                 for (int repeat = 0; repeat < 8; repeat++) for (var source : sources) assertTrue(decode(cache, source, loads).valid());
                 return null;

@@ -13,6 +13,7 @@ class ProgramConnectionDefaultsTest {
     void scalarConstantsMatchDraggedInputsWithoutChangingPaletteDefaults() {
         var catalog = AbilityProgramDefinitions.mentalout().editorCatalog();
         var entry = catalog.entry(CommonProgramNodeIds.SCALAR_CONSTANT);
+        assertNotNull(entry);
         for (var type : new ProgramValueType[]{
                 ProgramValueTypes.FLOAT, ProgramValueTypes.INTEGER,
                 ProgramValueTypes.BIG_INTEGER, ProgramValueTypes.BOOLEAN}) {
@@ -31,6 +32,7 @@ class ProgramConnectionDefaultsTest {
     void downstreamComparisonMatchesFloatingPointOutput() {
         var catalog = AbilityProgramDefinitions.mentalout().editorCatalog();
         var entry = catalog.entry(CommonProgramNodeIds.NUMERIC_COMPARE);
+        assertNotNull(entry);
         var configuration = ProgramConfigurationOptions.defaultsForConnection(
                 catalog, entry, ProgramValueTypes.FLOAT, false);
         assertNotNull(configuration);

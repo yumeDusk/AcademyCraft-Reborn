@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -298,7 +299,7 @@ class ProgramNumericUpgradesTest {
     }
 
     private static ProgramNodeType<?> typed(Identifier id) {
-        return CommonProgramNodeCatalog.INSTANCE.find(id);
+        return Objects.requireNonNull(CommonProgramNodeCatalog.INSTANCE.find(id));
     }
 
     private static <C> ProgramNodeSchema resolved(ProgramNodeType<C> type, com.google.gson.JsonElement json) {
@@ -312,6 +313,7 @@ class ProgramNumericUpgradesTest {
     private static AbilityProgramDefinition customDefinition(Identifier override, AtomicInteger executions) {
         var extension = new UnrelatedExtension();
         var entryType = DEFINITION.nodeLookup().find(PrecisionProgramNodeIds.ON_CAST);
+        assertNotNull(entryType);
         var editor = ProgramEditorNodeCatalog.builder(DEFINITION.category()).includeCommonNodes()
                 .add(PrecisionProgramNodeIds.ON_CAST, entryType, new JsonObject(), ProgramEditorNodeCatalog.Group.FLOW,
                         "test.entry", "test.port.", null)

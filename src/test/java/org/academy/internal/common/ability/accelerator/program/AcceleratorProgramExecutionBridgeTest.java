@@ -467,7 +467,7 @@ class AcceleratorProgramExecutionBridgeTest {
         }
 
         @Override
-        public boolean isStructureValid(ProgramStructureReference structure) {
+        public boolean isStructureValid(@NonNull ProgramStructureReference structure) {
             return structure.equals(activeStructure);
         }
 

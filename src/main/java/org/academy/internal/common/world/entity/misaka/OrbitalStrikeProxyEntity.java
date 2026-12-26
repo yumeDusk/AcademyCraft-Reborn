@@ -38,7 +38,7 @@ public final class OrbitalStrikeProxyEntity extends RenderOnlyEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         builder.define(FIRING, false);
         builder.define(HYPER, false);
         builder.define(IMPACT, BlockPos.ZERO);

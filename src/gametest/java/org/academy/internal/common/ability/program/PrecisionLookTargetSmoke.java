@@ -139,7 +139,8 @@ public final class PrecisionLookTargetSmoke {
                 List.of(new ProgramValue<>(FACTOR, new ProgramFactor.Entity(player.getUUID())))));
         @SuppressWarnings("unchecked")
         var normalQuery = (ProgramNodeExecutor<CommonProgramNodeCatalog.BlockNormalConfiguration>)
-                Objects.requireNonNull(executor.find(ProgramFactorCatalog.variant(CommonProgramNodeIds.BLOCK_NORMAL)));
+                Objects.requireNonNull(executor.find(
+                        Objects.requireNonNull(ProgramFactorCatalog.variant(CommonProgramNodeIds.BLOCK_NORMAL))));
         var configuration = new CommonProgramNodeCatalog.BlockNormalConfiguration(CommonProgramNodeCatalog.BlockNormalMode.VIEW);
         var normal = normalQuery.execute(context, configuration, inputs).outputs().get("normal");
         check(normal != null && normal.type().equals(VECTOR) && normal.value().equals(new ProgramVector(-1, 0, 0)),
@@ -149,7 +150,8 @@ public final class PrecisionLookTargetSmoke {
         player.setYHeadRot(-45);
         @SuppressWarnings("unchecked")
         var lookDirection = (ProgramNodeExecutor<Object>)
-                Objects.requireNonNull(executor.find(ProgramFactorCatalog.variant(CommonProgramNodeIds.ENTITY_LOOK_DIRECTION)));
+                Objects.requireNonNull(executor.find(
+                        Objects.requireNonNull(ProgramFactorCatalog.variant(CommonProgramNodeIds.ENTITY_LOOK_DIRECTION))));
         var direction = lookDirection.execute(context, null, inputs).outputs().get("direction");
         check(direction != null && direction.type().equals(VECTOR)
                         && direction.value() instanceof ProgramVector value

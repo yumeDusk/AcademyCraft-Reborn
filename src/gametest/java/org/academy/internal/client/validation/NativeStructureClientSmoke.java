@@ -46,6 +46,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 /** Two-process persistence probe; runs only in an explicitly selected disposable integrated world. */
@@ -206,7 +207,7 @@ public final class NativeStructureClientSmoke {
         evidence.putLong("process_start", PROCESS_START);
         evidence.put("reference", writeReference(handle.reference()));
         evidence.put("pose", writePose(handle.pose()));
-        evidence.put("chest", handle.world().read(CHEST).blockEntityData());
+        evidence.put("chest", Objects.requireNonNull(handle.world().read(CHEST).blockEntityData()));
         evidence.put("furnace", furnaceData);
         var localEntity = new CompoundTag();
         localEntity.putString("id", localEntityId.toString());

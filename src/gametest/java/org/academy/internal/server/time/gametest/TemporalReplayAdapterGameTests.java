@@ -52,7 +52,7 @@ public final class TemporalReplayAdapterGameTests {
             return value[0] < 0 ? null : value;
         }
 
-        @Override public boolean restore(@NonNull Entity entity, byte[] sample) {
+        @Override public boolean restore(@NonNull Entity entity, byte @NonNull [] sample) {
             value[0] = sample[0];
             writes.add(sample[0]);
             sample[0] = 100;

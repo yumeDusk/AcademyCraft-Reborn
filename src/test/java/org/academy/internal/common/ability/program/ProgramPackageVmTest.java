@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -49,6 +50,7 @@ class ProgramPackageVmTest {
     void eventEntityRemainsLatchedWhenTheFlowResumesAfterLaunch() {
         var launch = CommonProgramNodeIds.TRIGGER_OWNED_PROJECTILE;
         var wait = ProgramFactorCatalog.variant(CommonProgramNodeIds.WAIT);
+        assertNotNull(wait);
         var graph = program(List.of(node(1, launch), node(2, wait),
                         node(3, CommonProgramNodeIds.FLOAT_CONSTANT, "value", 2.0),
                         node(4, WRITE, "name", "shot")),
@@ -69,6 +71,7 @@ class ProgramPackageVmTest {
     @Test
     void unifiedWaitFloorsDoubleTicksBeforeExecutingTheOriginalWaitBehavior() {
         var wait = org.academy.internal.common.ability.program.ProgramFactorCatalog.variant(CommonProgramNodeIds.WAIT);
+        assertNotNull(wait);
         var initial = program(List.of(node(1, PrecisionProgramNodeIds.ON_CAST),
                         node(2, CommonProgramNodeIds.FLOAT_CONSTANT, "value", 2.9), node(3, wait),
                         node(4, core("flow/end_run"))),
@@ -350,7 +353,7 @@ class ProgramPackageVmTest {
     private static ProgramVm.Session session(AbilityProgram program) {
         var compiled = AbilityProgramDefinitions.require(CATEGORY).compile(program, Set.of());
         assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-        return new ProgramVm.Session(compiled.program());
+        return new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
     }
 
     private static ProgramExecutionFrame frame(AbilityProgram program, Map<String, ProgramPackage> packages) {

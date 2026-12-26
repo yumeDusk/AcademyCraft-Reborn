@@ -155,7 +155,7 @@ class ProgramStructureOrientationNodesTest {
             assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
             var runtime = new ScriptedRuntime();
             var frame = new ProgramExecutionFrame(new ProgramActionTransaction(), runtime);
-            var session = new ProgramVm.Session(compiled.program());
+            var session = new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
             ProgramExecutorLookup lookup = nodeId -> {
                 if (nodeId.equals(id(category, "extract"))) return (_, _, _) -> ProgramNodeStep.next("flow", Map.of(
                         "structure", new ProgramValue<>(ProgramValueTypes.STRUCTURE_REFERENCE,
@@ -320,12 +320,12 @@ class ProgramStructureOrientationNodesTest {
 
     @SuppressWarnings("unchecked")
     private static ProgramNodeType<Object> type(AbilityProgramDefinition definition, Identifier nodeId) {
-        return (ProgramNodeType<Object>) definition.nodeLookup().find(nodeId);
+        return (ProgramNodeType<Object>) Objects.requireNonNull(definition.nodeLookup().find(nodeId));
     }
 
     @SuppressWarnings("unchecked")
     private static ProgramNodeExecutor<Object> executor(AbilityProgramDefinition definition, Identifier nodeId) {
-        return (ProgramNodeExecutor<Object>) definition.executors().find(nodeId);
+        return (ProgramNodeExecutor<Object>) Objects.requireNonNull(definition.executors().find(nodeId));
     }
 
     private static final class ScriptedRuntime implements ProgramStructureOrientationRuntime {

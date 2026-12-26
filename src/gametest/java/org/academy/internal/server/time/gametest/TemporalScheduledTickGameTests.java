@@ -35,6 +35,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 
 /** End-to-end validation for scheduled-tick pause and resume rebasing. */
@@ -172,8 +173,8 @@ public final class TemporalScheduledTickGameTests {
                         pausedFluidTick != null,
                         "Fluid tick executed during temporal pause"
                 );
-                assertOrdering(helper, pausedBlockTick);
-                assertOrdering(helper, pausedFluidTick);
+                assertOrdering(helper, Objects.requireNonNull(pausedBlockTick));
+                assertOrdering(helper, Objects.requireNonNull(pausedFluidTick));
 
                 lease.close();
                 var resumedAt = level.getGameTime();

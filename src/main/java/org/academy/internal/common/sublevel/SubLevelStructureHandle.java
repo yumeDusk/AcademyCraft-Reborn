@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.academy.api.common.structure.StructureBlockData;
+import org.academy.api.common.structure.StructureBlockSummary;
 import org.academy.api.common.structure.StructureHandle;
 import org.academy.api.common.structure.StructureLifecycle;
 import org.academy.api.common.structure.StructurePose;
@@ -17,6 +18,7 @@ import org.academy.AcademyCraft;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /** StructureHandle adapter for one plot-backed SubLevel activation. */
@@ -115,17 +117,17 @@ public final class SubLevelStructureHandle implements StructureHandle {
         }
 
         @Override
-        public java.util.Optional<org.academy.api.common.structure.StructureBlockSummary> summarize(int maximumCells) {
+        public @NonNull Optional<StructureBlockSummary> summarize(int maximumCells) {
             requireReady();
             var bounds = subLevel.localBounds();
             return org.academy.internal.common.structure.space.StructureBlockSummaries.scan(
                     BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ),
                     BlockPos.containing(Math.ceil(bounds.maxX) - 1, Math.ceil(bounds.maxY) - 1, Math.ceil(bounds.maxZ) - 1),
                     maximumCells, local -> {
-                        if (!storage.resident(subLevel.plot(), local)) return java.util.Optional.empty();
+                        if (!storage.resident(subLevel.plot(), local)) return Optional.empty();
                         var world = storage.worldPosition(subLevel.plot(), local);
                         var chunk = storage.level().getChunkSource().getChunkNow(world.getX() >> 4, world.getZ() >> 4);
-                        return chunk == null ? java.util.Optional.empty() : java.util.Optional.of(chunk.getBlockState(world));
+                        return chunk == null ? Optional.empty() : Optional.of(chunk.getBlockState(world));
                     });
         }
 

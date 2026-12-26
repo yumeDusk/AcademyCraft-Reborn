@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
@@ -155,7 +156,7 @@ class ProgramFactorTargetNodesTest {
     @SuppressWarnings("unchecked")
     void constructVectorUsesWiredComponentsAndFallsBackToInlineValues() {
         var type = (org.academy.api.common.ability.program.ProgramNodeType<CommonProgramNodeCatalog.VectorConfiguration>)
-                CommonProgramNodeCatalog.INSTANCE.find(CommonProgramNodeIds.VECTOR_CONSTRUCT);
+                Objects.requireNonNull(CommonProgramNodeCatalog.INSTANCE.find(CommonProgramNodeIds.VECTOR_CONSTRUCT));
         var config = new JsonObject();
         config.addProperty("x", -2.5);
         config.addProperty("z", 4.25);

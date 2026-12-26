@@ -35,6 +35,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -142,6 +143,7 @@ class ProgramPaletteCatalogTest {
             assertTrue(nodes.stream().noneMatch(entry -> entry.id().equals(retired)));
         }
         var entry = catalog.entry(current);
+        assertNotNull(entry);
         assertEquals(List.of("redstone", "energy", "entity"),
                 ProgramConfigurationOptions.options(entry, "mode", entry.defaultConfiguration().getAsJsonObject().get("mode"))
                         .stream().map(option -> option.value().getAsString()).toList());
@@ -306,7 +308,7 @@ class ProgramPaletteCatalogTest {
         var configuration = original.defaultConfiguration().getAsJsonObject();
         configuration.addProperty("operator", "scale");
         var preset = new Entry(original.id(), original.type(), configuration,
-                catalog.schema(original.id(), configuration), original.group(), original.displayName(),
+                Objects.requireNonNull(catalog.schema(original.id(), configuration)), original.group(), original.displayName(),
                 original.translationKey(), original.portTranslationPrefix(), original.visible(), original.metadata());
         var extension = new Entry(Identifier.parse("thirdparty:program/query/custom"), original.type(),
                 original.defaultConfiguration(), original.defaultSchema(), original.group(), "Plugin choice",
@@ -421,7 +423,7 @@ class ProgramPaletteCatalogTest {
             }
             assertEquals(1, members(cards(entries, capabilities, ProgramPaletteCatalog.Layer.ADVANCED, "union")).size());
             assertEquals(PresentationStatus.AVAILABLE,
-                    assertEntry(catalog, ProgramFactorCatalog.variant(CommonProgramNodeIds.CASTER)).presentationStatus());
+                    assertEntry(catalog, Objects.requireNonNull(ProgramFactorCatalog.variant(CommonProgramNodeIds.CASTER))).presentationStatus());
         }
     }
 

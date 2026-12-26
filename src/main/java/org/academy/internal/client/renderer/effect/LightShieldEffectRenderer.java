@@ -68,7 +68,7 @@ public final class LightShieldEffectRenderer implements EffectRenderer {
 
     @Override
     public void render(@NonNull PoseStack poseStack, @NonNull SubmitNodeCollector collector, int packedLight,
-                       AvatarRenderState state, float yRot, float xRot) {
+                       @NonNull AvatarRenderState state, float yRot, float xRot) {
         if (!state.getRenderDataOrDefault(CONTEXT_KEY, false)) return;
         poseStack.pushPose();
         poseStack.translate(0, -0.25, -1.4);
@@ -80,7 +80,7 @@ public final class LightShieldEffectRenderer implements EffectRenderer {
 
     @Override
     public void renderFirstPerson(@NonNull PoseStack poseStack, @NonNull SubmitNodeCollector collector,
-                                  LocalPlayer player, int packedLight, float partialTick) {
+                                  @NonNull LocalPlayer player, int packedLight, float partialTick) {
         if (!player.getData(AttachmentTypes.LIGHT_SHIELD_ACTIVE.get())) return;
         poseStack.pushPose();
         poseStack.translate(0, 0, -1.5);

@@ -235,7 +235,7 @@ public final class LaminarBuffer extends Skill {
             }
 
             @Override
-            protected void onReleased(AeromanipChargeTier tier, long chargeTicks) {
+            protected void onReleased(@NonNull AeromanipChargeTier tier, long chargeTicks) {
                 var skill = Skills.LAMINAR_BUFFER.get();
                 switch (tier) {
                     case INSTANT -> toggleBuffer(player, skill);

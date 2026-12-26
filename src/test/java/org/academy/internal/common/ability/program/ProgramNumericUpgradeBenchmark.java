@@ -83,7 +83,7 @@ class ProgramNumericUpgradeBenchmark {
 
     private static String characterize(CompiledProgram program, String kind, int size, ProgramExecutorLookup executors) {
         var calls = new int[]{0};
-        ProgramExecutorLookup counted = id -> counting(executors.find(id), calls);
+        ProgramExecutorLookup counted = id -> counting(Objects.requireNonNull(executors.find(id)), calls);
         var run = execute(program, counted, size);
         assertEquals(ProgramVmResult.Status.COMPLETED, run.result.status());
         assertEquals(size - 1, calls[0], "Each non-entry node should execute once at this exact fuel boundary");

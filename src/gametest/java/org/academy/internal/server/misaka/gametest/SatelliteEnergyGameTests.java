@@ -117,7 +117,7 @@ public final class SatelliteEnergyGameTests {
             var server = sourceLevel.getServer();
             var nether = server.getLevel(Level.NETHER);
             helper.assertTrue(nether != null, "The remote receiver uses the real Nether dimension");
-            var receiver = FakePlayerFactory.get(nether, new GameProfile(UUID.randomUUID(), "energy-remote"));
+            var receiver = FakePlayerFactory.get(Objects.requireNonNull(nether), new GameProfile(UUID.randomUUID(), "energy-remote"));
             receiver.snapTo(1_000_000, 100, -1_000_000, 0, 0);
             var tablet = new ItemStack(Items.ABILITY_CONTROL_TABLET.get());
             var second = new ItemStack(Items.ABILITY_CONTROL_TABLET.get());

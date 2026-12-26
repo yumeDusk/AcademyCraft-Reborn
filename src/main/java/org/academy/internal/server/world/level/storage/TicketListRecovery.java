@@ -45,7 +45,7 @@ public final class TicketListRecovery {
     private static @Nullable ObjectArrayList<Ticket> readTickets(ObjectArrayList<?> list) {
         if (list.getClass() != ObjectArrayList.class) return null;
         // The logical size cannot be trusted, even by clear(), size(int) or a copy constructor.
-        Object[] slots = list.elements();
+        @Nullable Object[] slots = list.elements();
         var result = new ObjectArrayList<Ticket>(slots.length);
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == null) continue;

@@ -37,6 +37,7 @@ import org.academy.internal.common.structure.BlockStructureTransferState;
 import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.academy.internal.common.world.entity.EntityTypes;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -321,7 +322,7 @@ public final class BlockStructureEntity extends Entity
         });
     }
 
-    private Entity recentMotionController(ServerLevel level) {
+    private @Nullable Entity recentMotionController(ServerLevel level) {
         if (motionControllerId == null
                 || level.getGameTime() > motionControllerExpiresAt) {
             motionControllerId = null;
@@ -452,7 +453,7 @@ public final class BlockStructureEntity extends Entity
     }
 
     @Override
-    public void collectCollisionShapes(AABB bounds, Consumer<VoxelShape> output) {
+    public void collectCollisionShapes(@NonNull AABB bounds, @NonNull Consumer<VoxelShape> output) {
         if (bounds == null || output == null || collisionGeometry.isEmpty() || isTransferPending()) return;
         collisionGeometry.collectCollisionShapes(
                 bounds,
@@ -464,7 +465,7 @@ public final class BlockStructureEntity extends Entity
     }
 
     @Override
-    public boolean supports(AABB entityBounds, double tolerance) {
+    public boolean supports(@NonNull AABB entityBounds, double tolerance) {
         return !isTransferPending() && entityBounds != null && collisionGeometry.supports(
                 entityBounds,
                 tolerance,
@@ -506,7 +507,7 @@ public final class BlockStructureEntity extends Entity
     }
 
     @Override
-    public void setPosition(Vec3 position) {
+    public void setPosition(@NonNull Vec3 position) {
         if (pendingTransfer != null) return;
         if (position == null
                 || !Double.isFinite(position.x)
@@ -539,7 +540,7 @@ public final class BlockStructureEntity extends Entity
     }
 
     @Override
-    public void addImpulse(Vec3 impulse) {
+    public void addImpulse(@NonNull Vec3 impulse) {
         if (impulse == null) return;
         setVelocity(getDeltaMovement().add(impulse.scale(1.0 / mass())));
     }

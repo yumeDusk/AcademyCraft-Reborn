@@ -200,7 +200,7 @@ public final class VortexPull extends Skill {
             }
 
             @Override
-            protected void onReleased(AeromanipChargeTier tier, long chargeTicks) {
+            protected void onReleased(@NonNull AeromanipChargeTier tier, long chargeTicks) {
                 var skill = Skills.VORTEX_PULL.get();
                 var cp = switch (tier) {
                     case INSTANT -> 24.0f;

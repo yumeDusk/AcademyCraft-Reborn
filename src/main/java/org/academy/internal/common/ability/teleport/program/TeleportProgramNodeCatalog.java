@@ -303,7 +303,7 @@ public final class TeleportProgramNodeCatalog implements ProgramNodeLookup {
         }
 
         @Override
-        public @NonNull ProgramNodeSchema schema(C configuration) {
+        public @NonNull ProgramNodeSchema schema(@NonNull C configuration) {
             return schema;
         }
     }
@@ -321,12 +321,12 @@ public final class TeleportProgramNodeCatalog implements ProgramNodeLookup {
         }
 
         @Override
-        public @NonNull ProgramNodeSchema schema(C configuration) {
+        public @NonNull ProgramNodeSchema schema(@NonNull C configuration) {
             return schemaFactory.apply(configuration);
         }
 
         @Override
-        public @NonNull List<ProgramConfigurationPort> configurationPorts(C configuration) {
+        public @NonNull List<ProgramConfigurationPort> configurationPorts(@NonNull C configuration) {
             var ports = ProgramNodeType.super.configurationPorts(configuration);
             if (configuration instanceof BlockItemTeleportConfiguration placement
                     && (placement.mode() != BlockItemTeleportMode.PLACE || !placement.damage())) {

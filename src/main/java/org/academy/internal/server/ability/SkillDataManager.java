@@ -60,7 +60,7 @@ public class SkillDataManager implements AbilitySubsystem {
 
     static int removeCategorySkills(
             Map<String, SkillData> skillDataMap,
-            Function<String, SkillScope> scopeResolver
+            Function<String, @Nullable SkillScope> scopeResolver
     ) {
         var previousSize = skillDataMap.size();
         skillDataMap.keySet().removeIf(skillId -> scopeResolver.apply(skillId) != SkillScope.COMMON);
@@ -270,8 +270,8 @@ public class SkillDataManager implements AbilitySubsystem {
                         || !frame.getMethodName().equals("removeSkill"))
                 .skip(1)
                 .map(StackWalker.StackFrame::getDeclaringClass)
-                .findFirst()
-                .orElse(null));
+                .findFirst())
+                .orElse(null);
         var callerDomain = caller == null ? null : caller.getProtectionDomain();
         var academyDomain = AcademyCraft.class.getProtectionDomain();
         var ownerDomain = skill.getClass().getProtectionDomain();
@@ -307,8 +307,8 @@ public class SkillDataManager implements AbilitySubsystem {
                         || !frame.getMethodName().equals("clearCategorySkills"))
                 .skip(1)
                 .map(StackWalker.StackFrame::getDeclaringClass)
-                .findFirst()
-                .orElse(null));
+                .findFirst())
+                .orElse(null);
         var callerDomain = caller == null ? null : caller.getProtectionDomain();
         var academyDomain = AcademyCraft.class.getProtectionDomain();
         var allowed = callerDomain != null && callerDomain == academyDomain;
@@ -352,8 +352,8 @@ public class SkillDataManager implements AbilitySubsystem {
                         || !frame.getMethodName().equals("toggleSkill"))
                 .skip(1)
                 .map(StackWalker.StackFrame::getDeclaringClass)
-                .findFirst()
-                .orElse(null));
+                .findFirst())
+                .orElse(null);
         var callerDomain = caller == null ? null : caller.getProtectionDomain();
         var academyDomain = AcademyCraft.class.getProtectionDomain();
         var ownerDomain = skill.getClass().getProtectionDomain();

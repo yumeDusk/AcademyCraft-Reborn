@@ -29,7 +29,7 @@ class AbilityProgramDefinitionTest {
                 definition.nodeLookup().find(PrecisionProgramNodeIds.ON_CAST)
         );
         assertSame(
-                CommonProgramNodeCatalog.INSTANCE.find(CommonProgramNodeIds.BOOLEAN_CONSTANT),
+                Objects.requireNonNull(CommonProgramNodeCatalog.INSTANCE.find(CommonProgramNodeIds.BOOLEAN_CONSTANT)),
                 definition.nodeLookup().find(CommonProgramNodeIds.BOOLEAN_CONSTANT)
         );
         assertNotNull(definition.executors().find(CommonProgramNodeIds.BOOLEAN_CONSTANT));

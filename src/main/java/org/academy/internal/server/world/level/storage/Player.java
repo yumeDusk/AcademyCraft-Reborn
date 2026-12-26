@@ -75,7 +75,7 @@ public final class Player {
     @SerializedName("skills")
     private @Nullable Set<String> legacySkills;
     @SerializedName("abilityCategory")
-    private String abilityCategory;
+    private @Nullable String abilityCategory;
     @SerializedName("propsData")
     private PropsData propsData = new PropsData();
 
@@ -156,7 +156,7 @@ public final class Player {
         return isDirty;
     }
 
-    public String getAbilityCategory() {
+    public @Nullable String getAbilityCategory() {
         return abilityCategory;
     }
 
@@ -327,12 +327,12 @@ public final class Player {
                                 || !frame.getMethodName().equals(entryMethod))
                         .skip(1)
                         .map(StackWalker.StackFrame::getDeclaringClass)
-                        .findFirst()
-                        .orElse(null));
+                        .findFirst())
+                .orElse(null);
         return sameStateCodeSource(caller, AcademyCraft.class);
     }
 
-    private static boolean sameStateCodeSource(Class<?> left, Class<?> right) {
+    private static boolean sameStateCodeSource(@Nullable Class<?> left, Class<?> right) {
         if (left == null || right == null) return false;
         var leftDomain = stateProtectionDomain(left);
         var rightDomain = stateProtectionDomain(right);

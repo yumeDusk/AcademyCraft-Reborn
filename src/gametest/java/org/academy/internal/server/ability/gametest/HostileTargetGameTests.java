@@ -686,9 +686,9 @@ public final class HostileTargetGameTests {
                 enableTeleport(owner);
                 var origin = new ProgramBlockPosition(end.dimension().identifier(), 40, 160, 40);
                 var destination = new ProgramBlockPosition(end.dimension().identifier(), 39, 160, 43);
-                var fragment = org.academy.internal.common.world.entity.EntityTypes.EROSION_FRAGMENT.get()
-                        .create(end, EntitySpawnReason.COMMAND);
-                var orb = EntityTypes.EXPERIENCE_ORB.create(end, EntitySpawnReason.COMMAND);
+                var fragment = Objects.requireNonNull(org.academy.internal.common.world.entity.EntityTypes.EROSION_FRAGMENT.get()
+                        .create(end, EntitySpawnReason.COMMAND));
+                var orb = Objects.requireNonNull(EntityTypes.EXPERIENCE_ORB.create(end, EntitySpawnReason.COMMAND));
                 var drop = new ItemEntity(end, 40.5, 160, 40.5, new ItemStack(Items.NEEDLE.get(), 3));
                 for (var entity : List.of(fragment, orb, drop)) {
                     entity.setPos(40.5, 160, 40.5);

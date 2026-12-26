@@ -81,13 +81,17 @@ public final class ImagPhaseDowsingRodSpecialRenderer
         var invocation = queue == null ? null : queue.pollFirst();
         if (queue == null || queue.isEmpty()) RENDER_QUEUE.remove();
         return invocation == null
-                ? new ImagPhaseDowsingRodRenderState(false, ItemDisplayContext.GUI)
+                ? defaultRenderState()
                 : new ImagPhaseDowsingRodRenderState(invocation.showMap(), invocation.displayContext());
+    }
+
+    private static ImagPhaseDowsingRodRenderState defaultRenderState() {
+        return new ImagPhaseDowsingRodRenderState(false, ItemDisplayContext.GUI);
     }
 
     @Override
     public void submit(
-            ImagPhaseDowsingRodRenderState renderState,
+            @Nullable ImagPhaseDowsingRodRenderState argument,
             PoseStack poseStack,
             SubmitNodeCollector collector,
             int packedLight,
@@ -95,6 +99,7 @@ public final class ImagPhaseDowsingRodSpecialRenderer
             boolean hasFoil,
             int outlineColor
     ) {
+        var renderState = argument == null ? defaultRenderState() : argument;
         poseStack.pushPose();
         applyModelTransform(renderState.displayContext(), poseStack);
         collector.submitModel(

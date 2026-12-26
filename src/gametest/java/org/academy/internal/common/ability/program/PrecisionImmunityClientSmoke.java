@@ -82,7 +82,7 @@ public final class PrecisionImmunityClientSmoke {
                 org.lwjgl.glfw.GLFW.glfwFocusWindow(client.getWindow().handle());
                 var server = client.getSingleplayerServer();
                 var id = client.player.getUUID();
-                pending = CompletableFuture.runAsync(() -> verifyServer(server.getPlayerList().getPlayer(id)), server);
+                pending = CompletableFuture.runAsync(() -> verifyServer(Objects.requireNonNull(server.getPlayerList().getPlayer(id))), server);
                 return;
             }
             if (!pending.isDone()) return;
@@ -307,7 +307,7 @@ public final class PrecisionImmunityClientSmoke {
             var invocation = new ProgramInvocationContext(UUID.randomUUID(), 0, null, null, 0,
                     allImmune ? protectedTarget : normal, null, protectedTarget);
             var transaction = ProgramActionTransaction.sequential();
-            var result = new ProgramVm.Session(compiled.program()).run(player.level().getGameTime(), 1000,
+            var result = new ProgramVm.Session(Objects.requireNonNull(compiled.program())).run(player.level().getGameTime(), 1000,
                     definition.executors(), new ProgramExecutionFrame(transaction,
                             new ServerTeleportProgramRuntime(player), invocation, player.level()::getGameTime));
             check(result.status() == ProgramVmResult.Status.COMPLETED, "filtered loop completes " + category + " " + result);

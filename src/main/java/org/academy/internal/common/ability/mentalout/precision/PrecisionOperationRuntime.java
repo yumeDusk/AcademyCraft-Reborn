@@ -191,7 +191,7 @@ public final class PrecisionOperationRuntime {
         );
     }
 
-    private static void observeNativeFailure(ServerPlayer player, ProgramInvocationContext invocation,
+    private static void observeNativeFailure(ServerPlayer player, @Nullable ProgramInvocationContext invocation,
                                              ProgramActionTransaction transaction, ProgramVmResult failure, boolean priorRollbackIncomplete) {
         boolean rollbackIncomplete = priorRollbackIncomplete || transaction.state() == ProgramActionTransaction.State.RELEASED;
         if (!rollbackIncomplete) {
@@ -214,7 +214,7 @@ public final class PrecisionOperationRuntime {
             ArrayList<ActiveAction> activeActions,
             NativePlanner planner,
             ProgramVmResult vmResult,
-            ProgramInvocationContext invocation
+            @Nullable ProgramInvocationContext invocation
     ) {
         var nativeResult = PrecisionProgramExecutionBridge.nativeResult(vmResult);
         // Shared actions settle without refreshing the slot's existing control leases.

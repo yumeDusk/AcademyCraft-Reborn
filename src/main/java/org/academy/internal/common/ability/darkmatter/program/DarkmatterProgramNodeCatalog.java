@@ -184,7 +184,7 @@ public final class DarkmatterProgramNodeCatalog implements ProgramNodeLookup {
         }
 
         @Override
-        public @NonNull ProgramNodeSchema schema(C configuration) {
+        public @NonNull ProgramNodeSchema schema(@NonNull C configuration) {
             return schema;
         }
     }

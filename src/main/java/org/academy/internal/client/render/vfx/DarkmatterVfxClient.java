@@ -176,7 +176,7 @@ public final class DarkmatterVfxClient {
         double startedAge = Double.NaN;
         Vec3 origin;
         boolean firstPerson, posedAvailable;
-        Matrix4f[] bones;
+        Matrix4f @Nullable [] bones;
         Matrix4f modelRoot;
         float progress;
         float visualAge;

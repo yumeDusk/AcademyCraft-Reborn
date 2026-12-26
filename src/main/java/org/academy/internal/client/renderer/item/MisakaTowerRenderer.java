@@ -9,7 +9,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.academy.AcademyCraft;
 import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 
 public final class MisakaTowerRenderer<T extends Item & GeoAnimatable> extends GeoItemRenderer<@NonNull T> {
     public MisakaTowerRenderer() {
@@ -19,7 +18,7 @@ public final class MisakaTowerRenderer<T extends Item & GeoAnimatable> extends G
     }
 
     @Override
-    public @Nullable RenderType getRenderType(@NonNull GeoRenderState renderState, @NonNull Identifier texture) {
+    public @NonNull RenderType getRenderType(@NonNull GeoRenderState renderState, @NonNull Identifier texture) {
         return MisakaTowerRenderTypes.body(texture);
     }
 }

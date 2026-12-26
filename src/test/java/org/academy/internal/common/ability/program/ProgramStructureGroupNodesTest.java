@@ -63,7 +63,7 @@ class ProgramStructureGroupNodesTest {
             var compiled = definition.compile(graph,Set.of(skill));
             assertTrue(compiled.valid(),compiled.diagnostics()::toString);
             var runtime = new Runtime();
-            var session = new ProgramVm.Session(compiled.program());
+            var session = new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
             var frame = new ProgramExecutionFrame(new ProgramActionTransaction(),runtime);
             assertEquals(ProgramVmResult.Status.SUSPENDED,session.run(0,1000,definition.executors(),frame).status());
             session.run(1,1000,definition.executors(),frame);
@@ -144,7 +144,7 @@ class ProgramStructureGroupNodesTest {
             var compiled = definition.compile(graph, Set.of(skill));
             assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
             var runtime = new Runtime(); runtime.emptyCompletes = true;
-            var session = new ProgramVm.Session(compiled.program());
+            var session = new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
             var result = session.run(0, 1000, definition.executors(), new ProgramExecutionFrame(new ProgramActionTransaction(), runtime));
             assertEquals(ProgramVmResult.Status.COMPLETED, result.status(), result::toString);
             assertEquals(List.of(), runtime.targets); assertEquals(0, runtime.polls);

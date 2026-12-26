@@ -214,7 +214,7 @@ public final class CrossingTheAbyss extends Skill {
             if (target != null) trySeparate(player, target, 1.0f);
         }
 
-        public static boolean isActive(ServerPlayer player) {
+        public static boolean isActive(@Nullable ServerPlayer player) {
             return player != null && player.isAlive() && !player.hasDisconnected()
                     && Skills.CROSSING_THE_ABYSS.get().isEnabled(player)
                     && player.getData(AttachmentTypes.CROSSING_THE_ABYSS_ACTIVE.get());

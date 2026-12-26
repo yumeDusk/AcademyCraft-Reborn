@@ -45,15 +45,15 @@ public final class ShieldSuppressionGameTests {
     private static final List<BrokenAdapter> BROKEN = List.of(new BrokenAdapter("supports"),
             new BrokenAdapter("current"), new BrokenAdapter("ceiling"), new BrokenAdapter("write"));
     private static final ShieldPoolAdapter ADAPTER = new ShieldPoolAdapter() {
-        public Identifier id() { return CUSTOM_POOL; }
-        public Entity canonicalSubject(Entity subject) { return ALIASES.getOrDefault(subject, subject); }
-        public boolean supports(Entity subject) { return CUSTOM.containsKey(canonicalSubject(subject)); }
-        public float current(Entity subject) { return CUSTOM.get(canonicalSubject(subject))[0]; }
-        public void writeCurrent(Entity subject, float amount) {
+        public @NonNull Identifier id() { return CUSTOM_POOL; }
+        public @NonNull Entity canonicalSubject(@NonNull Entity subject) { return ALIASES.getOrDefault(subject, subject); }
+        public boolean supports(@NonNull Entity subject) { return CUSTOM.containsKey(canonicalSubject(subject)); }
+        public float current(@NonNull Entity subject) { return CUSTOM.get(canonicalSubject(subject))[0]; }
+        public void writeCurrent(@NonNull Entity subject, float amount) {
             var data = CUSTOM.get(canonicalSubject(subject));
             if (data.length < 3 || data[2] == 0) data[0] = Math.min(amount, data[1]);
         }
-        public void setCeiling(Entity subject, float ceiling) { CUSTOM.get(canonicalSubject(subject))[1] = ceiling; }
+        public void setCeiling(@NonNull Entity subject, float ceiling) { CUSTOM.get(canonicalSubject(subject))[1] = ceiling; }
     };
 
     @SubscribeEvent public static void registerType(RegisterEvent event) {
@@ -271,15 +271,15 @@ public final class ShieldSuppressionGameTests {
         private Entity subject;
         private int failures;
         private BrokenAdapter(String operation) { this.operation = operation; }
-        public Identifier id() { return AcademyCraft.academy("test_broken_shield_" + operation); }
-        public boolean supports(Entity subject) {
+        public @NonNull Identifier id() { return AcademyCraft.academy("test_broken_shield_" + operation); }
+        public boolean supports(@NonNull Entity subject) {
             if (subject != this.subject) return false;
             fail("supports");
             return true;
         }
-        public float current(Entity subject) { fail("current"); return 8; }
-        public void writeCurrent(Entity subject, float amount) { fail("write"); }
-        public void setCeiling(Entity subject, float ceiling) { fail("ceiling"); }
+        public float current(@NonNull Entity subject) { fail("current"); return 8; }
+        public void writeCurrent(@NonNull Entity subject, float amount) { fail("write"); }
+        public void setCeiling(@NonNull Entity subject, float ceiling) { fail("ceiling"); }
         private void fail(String operation) {
             if (this.operation.equals(operation)) { failures++; throw new IllegalStateException("Expected provider fixture: " + operation); }
         }

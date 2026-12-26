@@ -168,7 +168,7 @@ class ProgramStructureGroupControlTest {
         boolean changedReceipt, throwStatus, throwStart;
         Consumer<String> callback = step -> {};
         private String event(String action, ProgramStructureGroupControl.Member member) { return action + ":" + member.target().reference().id().getLeastSignificantBits(); }
-        @Override public String rejection(ProgramStructureGroupControl.Member member, boolean acquired) {
+        @Override public String rejection(ProgramStructureGroupControl.@NonNull Member member, boolean acquired) {
             callback.accept("check");
             return member.target().equals(reject) ? "unavailable" : null;
         }
@@ -191,7 +191,7 @@ class ProgramStructureGroupControlTest {
             if (throwStart) throw new IllegalStateException("submission failed after starting work");
             return Operation.pending(id, "started");
         }
-        @Override public @NonNull Operation status(ProgramStructureGroupControl.Member member, @NonNull UUID receipt) {
+        @Override public @NonNull Operation status(ProgramStructureGroupControl.@NonNull Member member, @NonNull UUID receipt) {
             assertEquals(running.get(member.target()), receipt);
             callback.accept("status");
             if (throwStatus) throw new IllegalStateException("poll failed");

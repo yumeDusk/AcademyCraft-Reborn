@@ -46,7 +46,7 @@ class ProgramTextNodesTest {
         var compiled = definition.compile(graph, Set.of());
         assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
         for (var message : List.of("前进|^ ^ ^5|确认", "前进|格式错误|确认")) {
-            var session = new ProgramVm.Session(compiled.program());
+            var session = new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
             var invocation = new ProgramInvocationContext(UUID.randomUUID(), 0,
                     ProgramTriggers.Type.CHAT, null, 0, null, null, null, message);
             var frame = new ProgramExecutionFrame(ProgramActionTransaction.sequential(), resolver(), invocation, null);

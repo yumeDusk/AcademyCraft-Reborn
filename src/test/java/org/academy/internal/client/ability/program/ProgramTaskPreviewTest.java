@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.math.BigInteger;
@@ -143,7 +144,7 @@ class ProgramTaskPreviewTest {
         var program = new AbilityProgram(1, UUID.randomUUID(), "dynamic constant", definition.category(), graph, ProgramEditorLayout.EMPTY);
         var compiled = definition.compile(program, Set.of());
         assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-        var session = new ProgramVm.Session(compiled.program());
+        var session = new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
         assertEquals(ProgramVmResult.Status.COMPLETED, session.run(42, 100, definition.executors(), null).status());
         assertEquals(BigInteger.valueOf(42), session.variables().get("observed").value(),
                 "The real executor reads the connected override, not the stored value 3");

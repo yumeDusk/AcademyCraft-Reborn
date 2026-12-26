@@ -14,6 +14,7 @@ import org.academy.api.common.ability.program.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -242,7 +243,7 @@ class ProgramTriggersTest {
         var result = AbilityProgramDefinitions.mentalout()
                 .compile(program(type, configuration), Set.of());
         if (!result.valid()) throw new AssertionError(result.diagnostics());
-        return result.program();
+        return Objects.requireNonNull(result.program());
     }
 
     private static AbilityProgram program(

@@ -256,7 +256,7 @@ public final class ShaderRegressionClientSmoke {
         } else if (scene == Scene.WINGS_CLEAR) {
             VfxGraphManager.INSTANCE.stop(control);
             // An unregistered observer sees the real player without the third-person camera sliding past the wall.
-            var observer = new Husk(EntityTypes.HUSK, client.level);
+            var observer = new Husk(EntityTypes.HUSK, Objects.requireNonNull(client.level));
             observer.snapTo(8, 100, 1.5, 0, 0);
             // LivingEntity.getViewYRot interpolates the random head yaw, not the yaw set by snapTo.
             observer.setYHeadRot(0);

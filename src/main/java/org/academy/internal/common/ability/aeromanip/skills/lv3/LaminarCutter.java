@@ -641,7 +641,7 @@ public final class LaminarCutter extends Skill {
                 double halfWidth
         ) implements ViewTargetScanner.Shape {
             @Override
-            public @NonNull AABB searchBounds(@NonNull Vec3 origin, Vec3 normalizedDirection, double range) {
+            public @NonNull AABB searchBounds(@NonNull Vec3 origin, @NonNull Vec3 normalizedDirection, double range) {
                 var padX = Math.abs(bladeRight.x) * halfWidth + Math.abs(bladeNormal.x) * ENTITY_BLADE_HALF_THICKNESS + 1.0;
                 var padY = Math.abs(bladeRight.y) * halfWidth + Math.abs(bladeNormal.y) * ENTITY_BLADE_HALF_THICKNESS + 1.0;
                 var padZ = Math.abs(bladeRight.z) * halfWidth + Math.abs(bladeNormal.z) * ENTITY_BLADE_HALF_THICKNESS + 1.0;
@@ -654,7 +654,7 @@ public final class LaminarCutter extends Skill {
                     @NonNull Vec3 origin,
                     @NonNull Vec3 normalizedDirection,
                     double range,
-                    AABB targetBounds
+                    @NonNull AABB targetBounds
             ) {
                 var relative = targetBounds.getCenter().subtract(origin);
                 var halfX = targetBounds.getXsize() * 0.5;

@@ -181,7 +181,7 @@ public final class ProgramFactorActionDispatchGameTest {
         var time = player.level().getGameTime();
         ProgramVmResult vm;
         if (definition.category().getPath().equals("mentalout")) {
-            var execution = PrecisionProgramExecutionBridge.prepareNative(result.program(),
+            var execution = PrecisionProgramExecutionBridge.prepareNative(Objects.requireNonNull(result.program()),
                     PrecisionProgramRuntimeView.server(player), new ServerProgramTargetResolver(player, 48, 32), transaction,
                     (context, kind, config, inputs) -> {
                         callbacks.add(kind.name());
@@ -190,7 +190,7 @@ public final class ProgramFactorActionDispatchGameTest {
             vm = execution.run(time);
         } else {
             var environment = environment(player, definition.category().getPath(), structure, callbacks);
-            var session = new ProgramVm.Session(result.program());
+            var session = new ProgramVm.Session(Objects.requireNonNull(result.program()));
             var frame = new ProgramExecutionFrame(transaction, environment, invocation, null);
             vm = session.run(time, 256, definition.executors(), frame);
             for (int i = 0; !flight && vm.status() == ProgramVmResult.Status.SUSPENDED && i < 8; i++) {

@@ -209,7 +209,7 @@ public final class RejectingWind extends Skill {
             }
 
             @Override
-            protected void onReleased(AeromanipChargeTier tier, long chargeTicks) {
+            protected void onReleased(@NonNull AeromanipChargeTier tier, long chargeTicks) {
                 var skill = Skills.REJECTING_WIND.get();
                 var cp = switch (tier) {
                     case INSTANT -> 25.0f;

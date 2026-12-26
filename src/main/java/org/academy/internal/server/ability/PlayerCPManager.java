@@ -582,7 +582,7 @@ public class PlayerCPManager implements AbilitySubsystem {
     }
 
     public boolean tryOccupationAndConsumeMP(ServerPlayer player, float cpAmount, float mpAmount, Skill skill,
-                                             int iterationTicks, boolean isPermanent, String stackGroup, int stackLimit) {
+                                             int iterationTicks, boolean isPermanent, @Nullable String stackGroup, int stackLimit) {
         return tryOccupationAndConsumeMP(player, player.getUUID(), cpAmount, mpAmount, skill,
                 iterationTicks, isPermanent, stackGroup, stackLimit);
     }
@@ -1125,6 +1125,7 @@ public class PlayerCPManager implements AbilitySubsystem {
         if (playerData == null) return 1f;
 
         var categoryId = playerData.getAbilityCategory();
+        if (categoryId == null) return 1f;
 
         var categoryRef = Registries.ABILITY_CATEGORIES.get(Identifier.parse(categoryId));
         if (categoryRef.isEmpty()) return 1f;
@@ -1146,9 +1147,11 @@ public class PlayerCPManager implements AbilitySubsystem {
 
             var mul = 1.0f;
             var categoryId = playerData.getAbilityCategory();
-            var categoryRef = Registries.ABILITY_CATEGORIES.get(Identifier.parse(categoryId));
-            if (categoryRef.isPresent()) {
-                mul = categoryRef.get().value().getProgIncrRate();
+            if (categoryId != null) {
+                var categoryRef = Registries.ABILITY_CATEGORIES.get(Identifier.parse(categoryId));
+                if (categoryRef.isPresent()) {
+                    mul = categoryRef.get().value().getProgIncrRate();
+                }
             }
             cpData.setAbilityExp(Math.min(getAbilityExpMax(uuid), cpData.getAbilityExp() + amount * mul));
         });
@@ -1236,8 +1239,8 @@ public class PlayerCPManager implements AbilitySubsystem {
                         || !frame.getMethodName().equals("setStatus"))
                 .skip(1)
                 .map(StackWalker.StackFrame::getDeclaringClass)
-                .findFirst()
-                .orElse(null));
+                .findFirst())
+                .orElse(null);
         var callerDomain = caller == null ? null : caller.getProtectionDomain();
         var academyDomain = AcademyCraft.class.getProtectionDomain();
         var allowed = callerDomain != null && callerDomain == academyDomain;
@@ -1262,8 +1265,8 @@ public class PlayerCPManager implements AbilitySubsystem {
                         || !frame.getMethodName().equals("setStateTimer"))
                 .skip(1)
                 .map(StackWalker.StackFrame::getDeclaringClass)
-                .findFirst()
-                .orElse(null));
+                .findFirst())
+                .orElse(null);
         var callerDomain = caller == null ? null : caller.getProtectionDomain();
         var academyDomain = AcademyCraft.class.getProtectionDomain();
         var allowed = callerDomain != null && callerDomain == academyDomain;

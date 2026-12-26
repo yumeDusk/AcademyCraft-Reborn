@@ -37,7 +37,7 @@ final class BatchedBlockGeometry {
     private static final Map<NativeStructureView, Batch> CACHE = new WeakHashMap<>();
     private static final CardinalLighting UNSHADED = new CardinalLighting(1, 1, 1, 1, 1, 1);
     private static final BlockTintSource WHITE = state -> -1;
-    private static Object cachedModels;
+    private static @Nullable Object cachedModels;
     private static boolean cachedAmbientOcclusion;
     private static boolean cachedCutoutLeaves;
 

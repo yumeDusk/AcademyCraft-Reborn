@@ -116,7 +116,7 @@ public final class MisakaDiningTableGameTests {
             tx.commit();
         }
         helper.setBlock(relative.below(), net.minecraft.world.level.block.Blocks.HOPPER);
-        var hopper = (HopperBlockEntity) level.getBlockEntity(pos.below());
+        var hopper = Objects.requireNonNull((HopperBlockEntity) level.getBlockEntity(pos.below()));
         helper.assertTrue(HopperBlockEntity.suckInItems(level, hopper) && hopper.getItem(0).getCount() == 1
                 && table.getItem(0).getCount() == 7, "Hopper below pulls exactly one serving");
         hopper.clearContent();

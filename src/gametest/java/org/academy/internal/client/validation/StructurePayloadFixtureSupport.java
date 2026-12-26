@@ -11,6 +11,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.academy.api.common.structure.*;
 import org.academy.internal.common.structure.StructureBackendRouter;
 
+import java.util.Objects;
+
 /** Disposable fixture contents only; normal gameplay never calls the destructive cleanup. */
 final class StructurePayloadFixtureSupport {
     static final boolean ENABLED = Boolean.getBoolean("academy.structurePayloadRoutes");
@@ -24,7 +26,7 @@ final class StructurePayloadFixtureSupport {
     static void verify(ServerPlayer player, StructureRef reference, BlockPos local) {
         var data = StructureSpaces.resolve(player.level().getServer(), reference).orElseThrow().world().read(local);
         if (!data.state().is(Blocks.CHEST) || !data.state().getValue(BlockStateProperties.WATERLOGGED)) throw new IllegalStateException("route lost waterlogged chest");
-        var entity = BlockEntity.loadStatic(local, data.state(), data.blockEntityData(), player.level().registryAccess());
+        var entity = BlockEntity.loadStatic(local, data.state(), Objects.requireNonNull(data.blockEntityData()), player.level().registryAccess());
         if (!(entity instanceof Container container)) {
             throw new IllegalStateException("Route lost chest container");
         }

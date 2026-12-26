@@ -98,7 +98,7 @@ public final class AreaTeleportState {
         STATES.remove(player);
     }
 
-    private static Region destinationRegion(State state) {
+    private static @Nullable Region destinationRegion(State state) {
         if (state.selected == null || state.destination == null || state.destinationDimension == null) return null;
         var source = state.selected;
         var swapAxes = state.transform == Transform.ROTATE_90 || state.transform == Transform.ROTATE_270;

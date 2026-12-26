@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -135,7 +136,7 @@ class DarkmatterProgramExecutionBridgeTest {
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
 
-        var result = new ProgramVm.Session(compiled.program()).run(100L, 64,
+        var result = new ProgramVm.Session(Objects.requireNonNull(compiled.program())).run(100L, 64,
                 id -> id.equals(collection) ? (_, _, _) -> ProgramNodeStep.data(
                         Map.of("value", new ProgramValue<>(ProgramValueTypes.FACTOR_COLLECTION, targets)))
                         : definition.executors().find(id), new ProgramExecutionFrame(transaction, runtime));

@@ -171,7 +171,7 @@ public final class ChunkTicketLeaseManager {
         return load(owner, acquireSpatial(level, owner, region));
     }
 
-    private static CompletableFuture<Void> load(String owner, Lease lease) {
+    private static CompletableFuture<Void> load(String owner, @Nullable Lease lease) {
         if (lease == null) return CompletableFuture.failedFuture(
                 new IllegalArgumentException("Invalid chunk preload lease"));
         var level = lease.level;

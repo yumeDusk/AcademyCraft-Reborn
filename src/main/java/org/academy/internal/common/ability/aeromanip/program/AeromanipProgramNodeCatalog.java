@@ -739,7 +739,7 @@ public final class AeromanipProgramNodeCatalog implements ProgramNodeLookup {
         }
 
         @Override
-        public @NonNull ProgramNodeSchema schema(C configuration) {
+        public @NonNull ProgramNodeSchema schema(@NonNull C configuration) {
             return schema;
         }
     }
@@ -757,7 +757,7 @@ public final class AeromanipProgramNodeCatalog implements ProgramNodeLookup {
         }
 
         @Override
-        public @NonNull ProgramNodeSchema schema(C configuration) {
+        public @NonNull ProgramNodeSchema schema(@NonNull C configuration) {
             return schemaFactory.apply(configuration);
         }
     }

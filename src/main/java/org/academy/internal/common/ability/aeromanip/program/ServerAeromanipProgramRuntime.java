@@ -12,6 +12,7 @@ import org.academy.api.common.ability.program.ProgramBlockPosition;
 import org.academy.api.common.ability.program.ProgramFactor;
 import org.academy.api.common.ability.program.ProgramDirection;
 import org.academy.api.common.ability.program.ProgramStructureAnchor;
+import org.academy.api.common.ability.program.ProgramStructureMoveRequest;
 import org.academy.api.common.ability.program.ProgramVector;
 import org.academy.api.common.ability.program.ProgramStructureControl;
 import org.academy.api.common.ability.program.ProgramStructureOperationResult;
@@ -636,27 +637,27 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
     }
 
     @Override
-    public @NonNull Operation orientationStatus(ProgramStructureControl control, UUID operationId) {
+    public @NonNull Operation orientationStatus(@NonNull ProgramStructureControl control, @NonNull UUID operationId) {
         requireCasterReady(Skills.HIGH_SPEED_JET.get());
         return orientationControls.status(control, operationId);
     }
 
-    @Override public java.util.Optional<ProgramVector> defaultStructureDisplacement() {
+    @Override public @NonNull Optional<ProgramVector> defaultStructureDisplacement() {
         var look = player.getLookAngle().scale(3);
         return java.util.Optional.of(new ProgramVector(look.x, look.y, look.z));
     }
 
-    @Override public @NonNull Operation moveStructures(java.util.List<ProgramStructureReference> structures, org.academy.api.common.ability.program.ProgramStructureMoveRequest request) {
+    @Override public @NonNull Operation moveStructures(@NonNull List<ProgramStructureReference> structures, @NonNull ProgramStructureMoveRequest request) {
         return groupControls.moveStructures(structures, request);
     }
 
-    @Override public @NonNull Operation rotateStructures(java.util.List<ProgramStructureReference> structures, @NonNull ProgramStructurePose pose) {
+    @Override public @NonNull Operation rotateStructures(@NonNull List<ProgramStructureReference> structures, @NonNull ProgramStructurePose pose) {
         return groupControls.rotateStructures(structures, pose);
     }
-    @Override public @NonNull Operation resetStructures(java.util.List<ProgramStructureReference> structures, @NonNull ResetRequest request) {
+    @Override public @NonNull Operation resetStructures(@NonNull List<ProgramStructureReference> structures, @NonNull ResetRequest request) {
         return groupControls.resetStructures(structures, request);
     }
-    @Override public @NonNull Operation spinStructures(java.util.List<ProgramStructureReference> structures, @NonNull SpinRequest request) {
+    @Override public @NonNull Operation spinStructures(@NonNull List<ProgramStructureReference> structures, @NonNull SpinRequest request) {
         return groupControls.spinStructures(structures, request);
     }
     @Override public @NonNull Operation structureGroupStatus(@NonNull UUID receipt) { return groupControls.structureGroupStatus(receipt); }

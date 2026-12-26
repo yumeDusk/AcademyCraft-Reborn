@@ -1066,7 +1066,7 @@ public final class ChunkLeapScreen extends UiScreen {
         panButton = -1;
     }
 
-    private void beginBlockGesture(double x, double y, ChunkMapSelection.SourceGesture mode) {
+    private void beginBlockGesture(double x, double y, ChunkMapSelection.@Nullable SourceGesture mode) {
         blockGesture = new BlockGesture(selection.source(), dimension, chunkAt(x, y), x, y, mode,
                 ChunkLeapClientConfig.maxRegionChunks());
         blockGesture.update(x, y, blockGesture.anchor);
@@ -1078,14 +1078,14 @@ public final class ChunkLeapScreen extends UiScreen {
         private final ChunkPos anchor;
         private final double startX;
         private final double startY;
-        private final ChunkMapSelection.SourceGesture sourceEdit;
+        private final ChunkMapSelection.@Nullable SourceGesture sourceEdit;
         private final int limit;
         private ChunkMapSelection.@Nullable Candidate candidate;
         private ChunkPos endpoint;
         private boolean dragged;
 
         private BlockGesture(ChunkMapSelection.Source original, ResourceKey<Level> dimension, ChunkPos anchor,
-                             double startX, double startY, ChunkMapSelection.SourceGesture sourceEdit, int limit) {
+                             double startX, double startY, ChunkMapSelection.@Nullable SourceGesture sourceEdit, int limit) {
             this.original = original;
             this.dimension = dimension;
             this.anchor = anchor;

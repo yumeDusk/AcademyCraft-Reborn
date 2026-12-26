@@ -68,7 +68,7 @@ public final class MentaloutControlContext extends ServerContext {
         super(player);
     }
 
-    public static MentaloutControlContext get(ServerPlayer player) {
+    public static @Nullable MentaloutControlContext get(ServerPlayer player) {
         return BY_CONTROLLER.get(player.getUUID());
     }
 
@@ -172,9 +172,10 @@ public final class MentaloutControlContext extends ServerContext {
         REVISIONS.clear();
     }
 
-    public static ToggleResult toggleTarget(ServerPlayer player, LivingEntity target) {
+    public static ToggleResult toggleTarget(ServerPlayer player, @Nullable LivingEntity target) {
         var existing = get(player);
-        if (existing != null && target != null && existing.entries.containsKey(target.getUUID())) {
+        if (target == null) return ToggleResult.INVALID;
+        if (existing != null && existing.entries.containsKey(target.getUUID())) {
             MentalControlMemory.forget(player, target);
             existing.remove(target.getUUID());
             return ToggleResult.REMOVED;

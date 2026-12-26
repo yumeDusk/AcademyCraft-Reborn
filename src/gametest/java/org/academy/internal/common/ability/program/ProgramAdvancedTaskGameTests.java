@@ -2022,7 +2022,7 @@ public final class ProgramAdvancedTaskGameTests {
             var compiled = definition.compile(seed, ProgramTaskTemplates.requiredCapabilities(definition, seedKind));
             check(compiled.valid(), "real prior mental action did not compile");
             var seedInvocation = invocation(seed);
-            var started = PrecisionOperationRuntime.execute(player, 0, compiled.program(), false, 1, seedInvocation);
+            var started = PrecisionOperationRuntime.execute(player, 0, Objects.requireNonNull(compiled.program()), false, 1, seedInvocation);
             lastExecution = started; lastInvocation = seedInvocation;
             check(started.state() == PrecisionOperationRuntime.ExecutionState.STARTED,
                     "prior real mental control did not start: " + started);
@@ -2111,7 +2111,7 @@ public final class ProgramAdvancedTaskGameTests {
                     lastExecution = executionDetails(result.vmResult(), result.transactionResult()); yield result.successful();
                 }
                 case "mentalout" -> {
-                    var result = PrecisionOperationRuntime.execute(player, 0, compiled.program(), false, 1, invocation);
+                    var result = PrecisionOperationRuntime.execute(player, 0, Objects.requireNonNull(compiled.program()), false, 1, invocation);
                     lastExecution = result;
                     yield result.state() == PrecisionOperationRuntime.ExecutionState.COMPLETED;
                 }

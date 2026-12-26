@@ -837,7 +837,7 @@ public final class AbilityProgramEditorClient {
         }
 
         @Override
-        public void updateLocalProgram(int slot, AbilityProgram program) {
+        public void updateLocalProgram(int slot, @NonNull AbilityProgram program) {
             if (program.category().equals(category.getKey())) {
                 state.edit(Math.clamp(slot, 0, SLOT_COUNT - 1), program);
             }
@@ -853,7 +853,7 @@ public final class AbilityProgramEditorClient {
         public boolean supportsPackages() { return true; }
 
         @Override
-        public java.util.Map<String, org.academy.api.common.ability.program.ProgramPackage> packages() {
+        public @NonNull Map<String, ProgramPackage> packages() {
             return state.packages();
         }
 
@@ -886,7 +886,7 @@ public final class AbilityProgramEditorClient {
 
         @Override
         public void saveProgram(int slot, @Nullable AbilityProgram program, long expectedRevision,
-                java.util.Map<String, org.academy.api.common.ability.program.ProgramPackage> packages) {
+                @NonNull Map<String, ProgramPackage> packages) {
             if (!state.extensionCompatible) {
                 AbilityProgramEditorClient.notify(
                         "message.academy.program.editor.extension_mismatch", ChatFormatting.RED);

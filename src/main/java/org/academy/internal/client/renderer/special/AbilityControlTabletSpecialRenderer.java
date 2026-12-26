@@ -90,14 +90,16 @@ public final class AbilityControlTabletSpecialRenderer implements SpecialModelRe
         var animationTimes = CURRENT_ANIMATION_TIMES.get();
         var animationTime = animationTimes != null ? animationTimes.pollFirst() : null;
         if (animationTimes == null || animationTimes.isEmpty()) CURRENT_ANIMATION_TIMES.remove();
-        return new AbilityControlTabletRenderState(
-                animationTime != null ? animationTime : OPEN_ANIMATION_MILLIS
-        );
+        return animationTime == null ? defaultRenderState() : new AbilityControlTabletRenderState(animationTime);
+    }
+
+    private static AbilityControlTabletRenderState defaultRenderState() {
+        return new AbilityControlTabletRenderState(OPEN_ANIMATION_MILLIS);
     }
 
     @Override
     public void submit(
-            AbilityControlTabletRenderState renderState,
+            @Nullable AbilityControlTabletRenderState argument,
             PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector,
             int packedLight,
@@ -105,6 +107,7 @@ public final class AbilityControlTabletSpecialRenderer implements SpecialModelRe
             boolean hasFoil,
             int outlineColor
     ) {
+        var renderState = argument == null ? defaultRenderState() : argument;
         poseStack.pushPose();
         poseStack.translate(0.5F, 1.5F, 0.5F);
         poseStack.rotateAround(Axis.XP.rotationDegrees(180.0F), 0.0F, 0.0F, 0.0F);

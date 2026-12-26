@@ -7,6 +7,7 @@ import net.minecraft.client.input.KeyEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -221,7 +222,7 @@ public final class MisakaEquipmentClientSmoke {
                 case 8 -> {
                     if (waited < 25 || MisakaEquipmentClient.state().targetUuid() == null) return;
                     firstTarget = MisakaEquipmentClient.state().targetUuid();
-                    var target = (net.minecraft.world.entity.LivingEntity) client.level.getEntity(MisakaEquipmentClient.state().targetId());
+                    var target = Objects.requireNonNull((LivingEntity) client.level.getEntity(MisakaEquipmentClient.state().targetId()));
                     double alignment = EquipmentTargeting.headPosition(target).subtract(client.player.getEyePosition()).normalize()
                             .dot(client.player.getLookAngle());
                     require(alignment > 0.999, "Client aim snaps to target head");
@@ -262,7 +263,7 @@ public final class MisakaEquipmentClientSmoke {
                         var bandage = player.getItemBySlot(EquipmentSlot.LEGS);
                         player.setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
                         curios.getStacksHandler("body").orElseThrow().getStacks().setStackInSlot(0, bandage);
-                        player.teleportTo(player.level().getServer().getLevel(Level.NETHER), 0.5, 100, 0.5, Set.of(), 0, 0, true);
+                        player.teleportTo(Objects.requireNonNull(player.level().getServer().getLevel(Level.NETHER)), 0.5, 100, 0.5, Set.of(), 0, 0, true);
                         player.setNoGravity(true);
                     });
                     next();

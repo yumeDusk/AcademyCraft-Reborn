@@ -166,7 +166,7 @@ public final class ChunkMapClientState {
     }
 
     /** Latest preload progress for {@code opId}, or null when none has arrived yet. */
-    public static PreloadProgress preloadProgress(UUID opId) {
+    public static @Nullable PreloadProgress preloadProgress(UUID opId) {
         if (opId == null) return null;
         synchronized (PRELOAD_PROGRESS) {
             return PRELOAD_PROGRESS.get(opId);
@@ -190,7 +190,7 @@ public final class ChunkMapClientState {
     }
 
     /** Last inspection for a chunk, or null when it has not been requested yet. */
-    public static ChunkLeapPackets.InspectResultPacket inspection(String dimensionId, int chunkX, int chunkZ) {
+    public static ChunkLeapPackets.@Nullable InspectResultPacket inspection(String dimensionId, int chunkX, int chunkZ) {
         synchronized (INSPECTIONS) {
             return INSPECTIONS.get(inspectKey(dimensionId, chunkX, chunkZ));
         }

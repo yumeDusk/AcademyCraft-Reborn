@@ -5,6 +5,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -24,7 +25,9 @@ import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.aeromanip.FlowSenseRuntime;
 import org.academy.internal.common.ability.aeromanip.skills.lv2.BreathingBubble;
+import org.jspecify.annotations.NonNull;
 import org.misaka.MisakaNetworkClient;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -99,7 +102,7 @@ public final class AeromanipAreaClientSmoke {
                 var data = system.getPlayerData(p.getUUID());
                 data.setAcademyMaxCp(1000); data.getCpData().setMaxCP(1000); data.getCpData().setAvailableCP(1000);
                 data.getCpData().setCurrMP(128);
-                for (var entity : p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                for (var entity : p.level().getEntitiesOfClass(LivingEntity.class,
                         p.getBoundingBox().inflate(80), entity -> entity.entityTags().contains("academy_area_smoke"))) entity.discard();
                 for (int x = -15; x <= 15; x++) for (int y = 203; y <= 210; y++)
                     p.level().setBlock(new BlockPos(x, y, 166), Blocks.STONE.defaultBlockState(), 2);
@@ -280,8 +283,8 @@ public final class AeromanipAreaClientSmoke {
             for (int i = 0; i < users; i++) {
                 var covered = new HashSet<Integer>(); seen.add(covered);
                 sessions.add(AreaQueryService.open(player.level(), player, AreaQueryService.Point.BOUNDS_CENTER, new AreaQueryService.Effect() {
-                    public boolean matches(net.minecraft.world.entity.LivingEntity target) { return ids.contains(target.getId()); }
-                    public void apply(net.minecraft.world.entity.LivingEntity target, long tick) { covered.add(target.getId()); }
+                    public boolean matches(@NonNull LivingEntity target) { return ids.contains(target.getId()); }
+                    public void apply(@NonNull LivingEntity target, long tick) { covered.add(target.getId()); }
                 }));
             }
         }

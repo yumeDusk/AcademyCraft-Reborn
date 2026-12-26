@@ -34,8 +34,8 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
     private static final int MAX_CELLS_PER_BOX = 64;
 
     @Override
-    public @NonNull Sweep scan(@NonNull ServerLevel host, @NonNull StructureRef reference, StructurePose previousPose,
-                      StructurePose currentPose, List<AABB> localCollisionBoxes, @NonNull Limits limits) {
+    public @NonNull Sweep scan(@NonNull ServerLevel host, @NonNull StructureRef reference, @NonNull StructurePose previousPose,
+                      @NonNull StructurePose currentPose, @NonNull List<AABB> localCollisionBoxes, @NonNull Limits limits) {
         requireHost(host);
         requireReference(host.dimension().identifier(), reference);
         var checked = requireLimits(limits);
@@ -99,7 +99,7 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
     }
 
     @Override
-    public @NonNull BreakPlan authorize(@NonNull ServerLevel host, Entity actor, Sweep sweep, boolean dropItems, @NonNull Limits limits) {
+    public @NonNull BreakPlan authorize(@NonNull ServerLevel host, @NonNull Entity actor, @NonNull Sweep sweep, boolean dropItems, @NonNull Limits limits) {
         requireHost(host);
         var checked = requireLimits(limits);
         var permitted = new ArrayList<Candidate>();
@@ -120,7 +120,7 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
     }
 
     @Override
-    public @NonNull BreakResult apply(@NonNull ServerLevel host, Entity actor, BreakPlan plan, @NonNull Limits limits) {
+    public @NonNull BreakResult apply(@NonNull ServerLevel host, @NonNull Entity actor, @NonNull BreakPlan plan, @NonNull Limits limits) {
         requireHost(host);
         var checked = requireLimits(limits);
         if (plan == null || actor == null || plan.sweep() == null

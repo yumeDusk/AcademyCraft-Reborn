@@ -32,6 +32,7 @@ import org.academy.internal.server.misaka.MisakaLoadedSisterIndex;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 /** Uses the real transfer method and normal NeoForge cancellation; no lifecycle bypass. */
@@ -138,7 +139,7 @@ public final class MisakaTransferGameTests {
             attempt(helper, sister, destination, false);
             attempt(helper, sister, destination, true);
             helper.runAfterDelay(3, () -> {
-                verify(helper, sister, destination);
+                verify(helper, sister, Objects.requireNonNull(destination));
                 helper.succeed();
             });
         }

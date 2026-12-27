@@ -184,7 +184,8 @@
     "client.MixinTemporalQuadParticleGroup",
     "client.MixinTemporalSingleQuadParticle",
     "client.MixinTemporalTrackingEmitter",
-    "client.MixinWeatherEffectRenderer"
+    "client.MixinWeatherEffectRenderer",
+    "client.MixinWindowInputFocus"
   ],
   "injectors": {
     "defaultRequire": 1

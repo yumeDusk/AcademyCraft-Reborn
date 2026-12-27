@@ -891,17 +891,22 @@ public final class Render {
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
                 .build();
 
-        public static final RenderPipeline LEVEL_POS_TEX_COLOR = builder(MATRICES_FOG_LIGHT_DIR_SNIPPET)
-                .withLocation(academy("pipeline/level_pos_tex_color"))
-                .withVertexShader(R.shaders.position_tex_color)
-                .withFragmentShader(R.shaders.position_tex_color)
-                .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-                .withCull(false)
-                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-                .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
-                .withDepthStencilState(DepthStencilState.DEFAULT)
-                .build();
+        public static final RenderPipeline LEVEL_POS_TEX_COLOR = levelTexturedQuads("level_pos_tex_color", false);
+        public static final RenderPipeline TRANSLUCENT_TERRAIN_MASK = levelTexturedQuads("translucent_terrain_mask", true);
+
+        private static RenderPipeline levelTexturedQuads(String name, boolean cull) {
+            return builder(MATRICES_FOG_LIGHT_DIR_SNIPPET)
+                    .withLocation(academy("pipeline/" + name))
+                    .withVertexShader(R.shaders.position_tex_color)
+                    .withFragmentShader(R.shaders.position_tex_color)
+                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+                    .withCull(cull)
+                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                    .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+                    .withDepthStencilState(DepthStencilState.DEFAULT)
+                    .build();
+        }
 
         public static final RenderPipeline CLOUDROOM = builder()
                 .withLocation(academy("pipeline/cloudroom"))

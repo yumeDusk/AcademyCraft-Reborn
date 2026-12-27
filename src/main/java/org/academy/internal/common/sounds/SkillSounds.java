@@ -122,7 +122,8 @@ public final class SkillSounds {
     public static final SkillSound STORM_WING_BOOST = register("storm_wing_boost");
     public static final SkillSound STORM_WING_FOLD = register("storm_wing_fold");
 
-    public static final SkillSound PLASMA_GENERATION_GATHER = new SkillSound(SoundEvents.PLASMA_GENERATION);
+    public static final SkillSound PLASMA_GENERATION_GATHER = register("plasma_generation_gather");
+    public static final SkillSound PLASMA_GENERATION_GATHER_FAST = register("plasma_generation_gather_fast");
     public static final SkillSound PLASMA_GENERATION_BUILD = register("plasma_generation_build");
     public static final SkillSound PLASMA_GENERATION_TIER1 = register("plasma_generation_tier1");
     public static final SkillSound PLASMA_GENERATION_TIER2 = register("plasma_generation_tier2");
@@ -420,7 +421,7 @@ public final class SkillSounds {
     public static final SkillSound DARKMATTER_PHASE_TUNING_TURN = register("darkmatter_phase_tuning_turn");
     public static final SkillSound DARKMATTER_PHASE_TUNING_SET = new SkillSound(SoundEvents.DARKMATTER_PHASE_TUNE);
 
-    public static final SkillSound DARKMATTER_DISASSEMBLE_RAY = new SkillSound(SoundEvents.DARKMATTER_DISASSEMBLE);
+    public static final SkillSound DARKMATTER_DISASSEMBLE_RAY = register("darkmatter_disassemble_ray");
     public static final SkillSound DARKMATTER_DISASSEMBLE_SPHERE = register("darkmatter_disassemble_sphere");
     public static final SkillSound DARKMATTER_DISASSEMBLE_RECOVER = register("darkmatter_disassemble_recover");
 

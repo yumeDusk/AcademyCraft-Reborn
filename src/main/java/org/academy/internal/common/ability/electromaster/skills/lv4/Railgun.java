@@ -522,11 +522,7 @@ public final class Railgun extends Skill {
 
                 var profile = ammo.kind();
                 discharged = true;
-                    var shot = switch (profile) {
-                        case COIN, IRON_INGOT -> SkillSounds.RAILGUN_SHOT;
-                        case IRON_BLOCK, ANVIL -> SkillSounds.RAILGUN_HEAVY;
-                    };
-                    shot.play(player.level(), startPos);
+                SkillSounds.RAILGUN_SHOT.play(player.level(), startPos);
                 var damageRadius = profile.damageRadius();
                 var destructionRadius = profile.destructionRadius();
                 var coordinated = org.academy.api.server.ability.CoordinatedEmpowermentQuery.isCoordinated(player);

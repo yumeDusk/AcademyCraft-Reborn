@@ -272,7 +272,10 @@
     "railgun_heavy": {
         "subtitle": "skill.academy.railgun",
         "sounds": [
-            "academy:ability/electromaster/skill/railgun/heavy"
+            {
+                "name": "academy:railgun",
+                "type": "event"
+            }
         ]
     },
     "railgun_impact": {
@@ -326,7 +329,10 @@
     "thunder_lance_bolt": {
         "subtitle": "skill.academy.thunder_lance",
         "sounds": [
-            "academy:ability/electromaster/skill/thunder_lance/bolt"
+            {
+                "name": "academy:arc_weak",
+                "type": "event"
+            }
         ]
     },
     "thunder_lance_branch": {
@@ -374,7 +380,10 @@
     "magnet_manipulation_lock": {
         "subtitle": "skill.academy.magnet_manipulation",
         "sounds": [
-            "academy:ability/electromaster/skill/magnet_manipulation/lock"
+            {
+                "name": "academy:magnet_move_loop",
+                "type": "event"
+            }
         ]
     },
     "magnet_manipulation_release": {
@@ -392,13 +401,23 @@
     "magnetic_weapon_throw": {
         "subtitle": "skill.academy.magnetic_weapon",
         "sounds": [
-            "academy:ability/electromaster/skill/magnetic_weapon/throw"
+            {
+                "name": "academy:arc_weak",
+                "type": "event",
+                "pitch": 1.3,
+                "volume": 0.5
+            }
         ]
     },
     "magnetic_weapon_hit": {
         "subtitle": "skill.academy.magnetic_weapon",
         "sounds": [
-            "academy:ability/electromaster/skill/magnetic_weapon/hit"
+            {
+                "name": "academy:arc_weak",
+                "type": "event",
+                "pitch": 0.95,
+                "volume": 0.75
+            }
         ]
     },
     "magnetic_weapon_return": {
@@ -566,13 +585,19 @@
     "thunderclap_bolt": {
         "subtitle": "skill.academy.thunderclap",
         "sounds": [
-            "academy:ability/electromaster/skill/thunderclap/bolt"
+            {
+                "name": "minecraft:entity.lightning_bolt.thunder",
+                "type": "event"
+            }
         ]
     },
     "thunderclap_ring": {
         "subtitle": "skill.academy.thunderclap",
         "sounds": [
-            "academy:ability/electromaster/skill/thunderclap/ring"
+            {
+                "name": "minecraft:entity.lightning_bolt.impact",
+                "type": "event"
+            }
         ]
     },
     "lightning_storm_front": {
@@ -584,19 +609,28 @@
     "lightning_storm_strike1": {
         "subtitle": "skill.academy.lightning_storm",
         "sounds": [
-            "academy:ability/electromaster/skill/lightning_storm/strike1"
+            {
+                "name": "minecraft:entity.lightning_bolt.thunder",
+                "type": "event"
+            }
         ]
     },
     "lightning_storm_strike2": {
         "subtitle": "skill.academy.lightning_storm",
         "sounds": [
-            "academy:ability/electromaster/skill/lightning_storm/strike2"
+            {
+                "name": "minecraft:entity.lightning_bolt.thunder",
+                "type": "event"
+            }
         ]
     },
     "lightning_storm_strike3": {
         "subtitle": "skill.academy.lightning_storm",
         "sounds": [
-            "academy:ability/electromaster/skill/lightning_storm/strike3"
+            {
+                "name": "minecraft:entity.lightning_bolt.thunder",
+                "type": "event"
+            }
         ]
     },
     "lightning_storm_tail": {
@@ -620,7 +654,10 @@
     "vector_accel_max": {
         "subtitle": "skill.academy.vector_accel",
         "sounds": [
-            "academy:ability/accelerator/skill/vector_accel/max"
+            {
+                "name": "academy:vector_accel",
+                "type": "event"
+            }
         ]
     },
     "kinetic_energy_applied_on": {
@@ -632,13 +669,19 @@
     "kinetic_energy_applied_wave2": {
         "subtitle": "skill.academy.kinetic_energy_applied",
         "sounds": [
-            "academy:ability/accelerator/skill/kinetic_energy_applied/wave2"
+            {
+                "name": "academy:kinetic_shockwave",
+                "type": "event"
+            }
         ]
     },
     "kinetic_energy_applied_wave3": {
         "subtitle": "skill.academy.kinetic_energy_applied",
         "sounds": [
-            "academy:ability/accelerator/skill/kinetic_energy_applied/wave3"
+            {
+                "name": "academy:kinetic_shockwave",
+                "type": "event"
+            }
         ]
     },
     "kinetic_energy_applied_off": {
@@ -650,7 +693,10 @@
     "dir_strike_air": {
         "subtitle": "skill.academy.dir_strike",
         "sounds": [
-            "academy:ability/accelerator/skill/dir_strike/air"
+            {
+                "name": "academy:dir_strike",
+                "type": "event"
+            }
         ]
     },
     "dir_strike_spread": {
@@ -680,7 +726,10 @@
     "kinetic_throw_throw": {
         "subtitle": "skill.academy.kinetic_throw",
         "sounds": [
-            "academy:ability/accelerator/skill/kinetic_throw/throw"
+            {
+                "name": "academy:kinetic_throw_lift",
+                "type": "event"
+            }
         ]
     },
     "kinetic_throw_travel": {
@@ -692,7 +741,10 @@
     "kinetic_throw_smash": {
         "subtitle": "skill.academy.kinetic_throw",
         "sounds": [
-            "academy:ability/accelerator/skill/kinetic_throw/smash"
+            {
+                "name": "minecraft:entity.generic.explode",
+                "type": "event"
+            }
         ]
     },
     "reflection_filter_mode": {
@@ -735,6 +787,18 @@
         "subtitle": "skill.academy.storm_wing",
         "sounds": [
             "academy:ability/accelerator/skill/storm_wing/fold"
+        ]
+    },
+    "plasma_generation_gather": {
+        "subtitle": "skill.academy.plasma_generation",
+        "sounds": [
+            "academy:ability/accelerator/skill/plasma_generation/gather"
+        ]
+    },
+    "plasma_generation_gather_fast": {
+        "subtitle": "skill.academy.plasma_generation",
+        "sounds": [
+            "academy:ability/accelerator/skill/plasma_generation/gather_fast"
         ]
     },
     "plasma_generation_build": {
@@ -794,7 +858,11 @@
     "black_wing_open": {
         "subtitle": "skill.academy.black_wing",
         "sounds": [
-            "academy:ability/accelerator/skill/black_wing/open"
+            {
+                "name": "academy:wing_slash",
+                "type": "event",
+                "pitch": 0.85
+            }
         ]
     },
     "black_wing_fly": {
@@ -812,7 +880,11 @@
     "white_wing_open": {
         "subtitle": "skill.academy.white_wing",
         "sounds": [
-            "academy:ability/accelerator/skill/white_wing/open"
+            {
+                "name": "academy:wing_slash",
+                "type": "event",
+                "pitch": 0.85
+            }
         ]
     },
     "white_wing_fly": {
@@ -824,19 +896,29 @@
     "white_wing_dash": {
         "subtitle": "skill.academy.white_wing",
         "sounds": [
-            "academy:ability/accelerator/skill/white_wing/dash"
+            {
+                "name": "academy:wing_slash",
+                "type": "event"
+            }
         ]
     },
     "white_wing_blades": {
         "subtitle": "skill.academy.white_wing",
         "sounds": [
-            "academy:ability/accelerator/skill/white_wing/blades"
+            {
+                "name": "academy:wing_slash",
+                "type": "event"
+            }
         ]
     },
     "white_wing_guard": {
         "subtitle": "skill.academy.white_wing",
         "sounds": [
-            "academy:ability/accelerator/skill/white_wing/guard"
+            {
+                "name": "academy:wing_slash",
+                "type": "event",
+                "pitch": 1.2
+            }
         ]
     },
     "white_wing_expire": {
@@ -848,19 +930,31 @@
     "platinum_wing_open": {
         "subtitle": "skill.academy.platinum_wing",
         "sounds": [
-            "academy:ability/accelerator/skill/platinum_wing/open"
+            {
+                "name": "academy:wing_slash",
+                "type": "event",
+                "pitch": 0.85
+            }
         ]
     },
     "platinum_wing_swing": {
         "subtitle": "skill.academy.platinum_wing",
         "sounds": [
-            "academy:ability/accelerator/skill/platinum_wing/swing"
+            {
+                "name": "academy:wing_slash",
+                "type": "event"
+            }
         ]
     },
     "platinum_wing_execute": {
         "subtitle": "skill.academy.platinum_wing",
         "sounds": [
-            "academy:ability/accelerator/skill/platinum_wing/execute"
+            {
+                "name": "academy:wing_slash",
+                "type": "event",
+                "pitch": 0.65,
+                "volume": 1.15
+            }
         ]
     },
     "platinum_wing_end": {
@@ -872,7 +966,11 @@
     "crossing_the_abyss_lock": {
         "subtitle": "skill.academy.crossing_the_abyss",
         "sounds": [
-            "academy:ability/accelerator/skill/crossing_the_abyss/lock"
+            {
+                "name": "academy:crossing_the_abyss",
+                "type": "event",
+                "pitch": 0.95
+            }
         ]
     },
     "crossing_the_abyss_finish": {
@@ -914,7 +1012,10 @@
     "scatter_bomb_shoot": {
         "subtitle": "skill.academy.scatter_bomb",
         "sounds": [
-            "academy:ability/meltdowner/skill/scatter_bomb/shoot"
+            {
+                "name": "academy:single_high_speed_electron_beam",
+                "type": "event"
+            }
         ]
     },
     "scatter_bomb_hit": {
@@ -1004,7 +1105,10 @@
     "jet_strike_boost": {
         "subtitle": "skill.academy.jet_strike",
         "sounds": [
-            "academy:ability/meltdowner/skill/jet_strike/boost"
+            {
+                "name": "academy:single_high_speed_electron_beam",
+                "type": "event"
+            }
         ]
     },
     "jet_strike_land": {
@@ -1064,7 +1168,10 @@
     "auto_cruise_beam_cannon_fire": {
         "subtitle": "skill.academy.auto_cruise_beam_cannon",
         "sounds": [
-            "academy:ability/meltdowner/skill/auto_cruise_beam_cannon/fire"
+            {
+                "name": "academy:single_high_speed_electron_beam",
+                "type": "event"
+            }
         ]
     },
     "auto_cruise_beam_cannon_stop": {
@@ -1124,13 +1231,19 @@
     "threatening_teleport_nail": {
         "subtitle": "skill.academy.threatening_teleport",
         "sounds": [
-            "academy:ability/teleport/skill/threatening_teleport/nail"
+            {
+                "name": "academy:threatening_teleport",
+                "type": "event"
+            }
         ]
     },
     "threatening_teleport_miss": {
         "subtitle": "skill.academy.threatening_teleport",
         "sounds": [
-            "academy:ability/teleport/skill/threatening_teleport/miss"
+            {
+                "name": "academy:threatening_teleport",
+                "type": "event"
+            }
         ]
     },
     "disarm_cast": {
@@ -1304,7 +1417,10 @@
     "chunk_leap_unit": {
         "subtitle": "skill.academy.chunk_leap",
         "sounds": [
-            "academy:ability/teleport/skill/chunk_leap/unit"
+            {
+                "name": "academy:self_teleport",
+                "type": "event"
+            }
         ]
     },
     "spacial_excision_on": {
@@ -1688,19 +1804,33 @@
     "turbulent_cavitation_pop": {
         "subtitle": "skill.academy.turbulent_cavitation",
         "sounds": [
-            "academy:ability/aeromanip/skill/turbulent_cavitation/pop"
+            {
+                "name": "minecraft:block.bubble_column.bubble_pop",
+                "type": "event",
+                "pitch": 1.15,
+                "volume": 0.85
+            }
         ]
     },
     "turbulent_cavitation_wear": {
         "subtitle": "skill.academy.turbulent_cavitation",
         "sounds": [
-            "academy:ability/aeromanip/skill/turbulent_cavitation/wear"
+            {
+                "name": "minecraft:block.bubble_column.bubble_pop",
+                "type": "event",
+                "pitch": 1.15,
+                "volume": 0.85
+            }
         ]
     },
     "turbulent_cavitation_bash": {
         "subtitle": "skill.academy.turbulent_cavitation",
         "sounds": [
-            "academy:ability/aeromanip/skill/turbulent_cavitation/bash"
+            {
+                "name": "minecraft:block.bubble_column.bubble_pop",
+                "type": "event",
+                "pitch": 0.65
+            }
         ]
     },
     "atmosphere_shield_on": {
@@ -1712,7 +1842,10 @@
     "atmosphere_shield_soft": {
         "subtitle": "skill.academy.atmosphere_shield",
         "sounds": [
-            "academy:ability/aeromanip/skill/atmosphere_shield/soft"
+            {
+                "name": "minecraft:item.shield.block",
+                "type": "event"
+            }
         ]
     },
     "atmosphere_shield_stop": {
@@ -1814,7 +1947,11 @@
     "target_misidentification_key": {
         "subtitle": "skill.academy.target_misidentification",
         "sounds": [
-            "academy:ability/mentalout/skill/target_misidentification/key"
+            {
+                "name": "academy:mental_remote_click",
+                "type": "event",
+                "pitch": 1.05
+            }
         ]
     },
     "target_misidentification_clear": {
@@ -1832,7 +1969,11 @@
     "mental_stupor_key": {
         "subtitle": "skill.academy.mental_stupor",
         "sounds": [
-            "academy:ability/mentalout/skill/mental_stupor/key"
+            {
+                "name": "academy:mental_remote_click",
+                "type": "event",
+                "pitch": 0.95
+            }
         ]
     },
     "mental_stupor_clear": {
@@ -1850,7 +1991,11 @@
     "impression_manipulation_key": {
         "subtitle": "skill.academy.impression_manipulation",
         "sounds": [
-            "academy:ability/mentalout/skill/impression_manipulation/key"
+            {
+                "name": "academy:mental_remote_click",
+                "type": "event",
+                "pitch": 1.12
+            }
         ]
     },
     "impression_manipulation_clear": {
@@ -1886,7 +2031,10 @@
     "pain_suppression_key": {
         "subtitle": "skill.academy.pain_suppression",
         "sounds": [
-            "academy:ability/mentalout/skill/pain_suppression/key"
+            {
+                "name": "academy:mental_remote_click",
+                "type": "event"
+            }
         ]
     },
     "pain_suppression_clear": {
@@ -1940,7 +2088,11 @@
     "command_positioning_key": {
         "subtitle": "skill.academy.command_positioning",
         "sounds": [
-            "academy:ability/mentalout/skill/command_positioning/key"
+            {
+                "name": "academy:mental_remote_click",
+                "type": "event",
+                "pitch": 1.08
+            }
         ]
     },
     "command_positioning_move": {
@@ -1964,13 +2116,22 @@
     "mind_destruction_pulse": {
         "subtitle": "skill.academy.mind_destruction",
         "sounds": [
-            "academy:ability/mentalout/skill/mind_destruction/pulse"
+            {
+                "name": "academy:mental_mind_destruction",
+                "type": "event",
+                "pitch": 1.05,
+                "volume": 0.7
+            }
         ]
     },
     "mind_destruction_collapse": {
         "subtitle": "skill.academy.mind_destruction",
         "sounds": [
-            "academy:ability/mentalout/skill/mind_destruction/collapse"
+            {
+                "name": "academy:mental_mind_destruction",
+                "type": "event",
+                "pitch": 0.75
+            }
         ]
     },
     "mind_destruction_end": {
@@ -1994,7 +2155,11 @@
     "wide_area_interference_send": {
         "subtitle": "skill.academy.wide_area_interference",
         "sounds": [
-            "academy:ability/mentalout/skill/wide_area_interference/send"
+            {
+                "name": "academy:mental_remote_click",
+                "type": "event",
+                "pitch": 1.15
+            }
         ]
     },
     "wide_area_interference_close": {
@@ -2006,13 +2171,20 @@
     "darkmatter_generation_create": {
         "subtitle": "skill.academy.darkmatter_generation",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_generation/create"
+            {
+                "name": "academy:darkmatter_generate",
+                "type": "event"
+            }
         ]
     },
     "darkmatter_generation_erase": {
         "subtitle": "skill.academy.darkmatter_generation",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_generation/erase"
+            {
+                "name": "academy:darkmatter_generate",
+                "type": "event",
+                "pitch": 0.78
+            }
         ]
     },
     "darkmatter_generation_close": {
@@ -2030,37 +2202,64 @@
     "darkmatter_shaping_set": {
         "subtitle": "skill.academy.darkmatter_shaping",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_shaping/set"
+            {
+                "name": "academy:darkmatter_generate",
+                "type": "event",
+                "pitch": 1.15
+            }
         ]
     },
     "darkmatter_shaping_material": {
         "subtitle": "skill.academy.darkmatter_shaping",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_shaping/material"
+            {
+                "name": "academy:darkmatter_generate",
+                "type": "event",
+                "pitch": 1.15
+            }
         ]
     },
     "darkmatter_phase_tuning_alpha": {
         "subtitle": "skill.academy.darkmatter_phase_tuning",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_phase_tuning/alpha"
+            {
+                "name": "academy:darkmatter_phase_tune",
+                "type": "event"
+            }
         ]
     },
     "darkmatter_phase_tuning_beta": {
         "subtitle": "skill.academy.darkmatter_phase_tuning",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_phase_tuning/beta"
+            {
+                "name": "academy:darkmatter_phase_tune",
+                "type": "event"
+            }
         ]
     },
     "darkmatter_phase_tuning_turn": {
         "subtitle": "skill.academy.darkmatter_phase_tuning",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_phase_tuning/turn"
+            {
+                "name": "academy:darkmatter_phase_tune",
+                "type": "event"
+            }
+        ]
+    },
+    "darkmatter_disassemble_ray": {
+        "subtitle": "skill.academy.darkmatter_disassemble",
+        "sounds": [
+            "academy:ability/darkmatter/skill/darkmatter_disassemble/ray"
         ]
     },
     "darkmatter_disassemble_sphere": {
         "subtitle": "skill.academy.darkmatter_disassemble",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_disassemble/sphere"
+            {
+                "name": "academy:darkmatter_disassemble",
+                "type": "event",
+                "pitch": 0.9
+            }
         ]
     },
     "darkmatter_disassemble_recover": {
@@ -2072,7 +2271,11 @@
     "darkmatter_cut_beta": {
         "subtitle": "skill.academy.darkmatter_cut",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_cut/beta"
+            {
+                "name": "academy:darkmatter_cut",
+                "type": "event",
+                "pitch": 1.18
+            }
         ]
     },
     "darkmatter_cut_burst": {
@@ -2084,25 +2287,45 @@
     "darkmatter_interference_open": {
         "subtitle": "skill.academy.darkmatter_interference",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_interference/open"
+            {
+                "name": "academy:darkmatter_wings",
+                "type": "event",
+                "pitch": 1.25,
+                "volume": 0.7
+            }
         ]
     },
     "darkmatter_interference_wind": {
         "subtitle": "skill.academy.darkmatter_interference",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_interference/wind"
+            {
+                "name": "academy:darkmatter_wings",
+                "type": "event",
+                "pitch": 1.25,
+                "volume": 0.7
+            }
         ]
     },
     "darkmatter_interference_edge": {
         "subtitle": "skill.academy.darkmatter_interference",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_interference/edge"
+            {
+                "name": "academy:darkmatter_wings",
+                "type": "event",
+                "pitch": 1.15,
+                "volume": 0.85
+            }
         ]
     },
     "darkmatter_interference_veil": {
         "subtitle": "skill.academy.darkmatter_interference",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_interference/veil"
+            {
+                "name": "academy:darkmatter_wings",
+                "type": "event",
+                "pitch": 1.25,
+                "volume": 0.7
+            }
         ]
     },
     "darkmatter_interference_pulse": {
@@ -2132,19 +2355,34 @@
     "darkmatter_repair_fix": {
         "subtitle": "skill.academy.darkmatter_repair",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_repair/fix"
+            {
+                "name": "academy:darkmatter_phase_tune",
+                "type": "event",
+                "pitch": 1.2,
+                "volume": 0.7
+            }
         ]
     },
     "darkmatter_repair_heal": {
         "subtitle": "skill.academy.darkmatter_repair",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_repair/heal"
+            {
+                "name": "academy:darkmatter_phase_tune",
+                "type": "event",
+                "pitch": 1.2,
+                "volume": 0.7
+            }
         ]
     },
     "darkmatter_repair_clean": {
         "subtitle": "skill.academy.darkmatter_repair",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_repair/clean"
+            {
+                "name": "academy:darkmatter_phase_tune",
+                "type": "event",
+                "pitch": 1.2,
+                "volume": 0.7
+            }
         ]
     },
     "darkmatter_repair_end": {
@@ -2162,7 +2400,11 @@
     "darkmatter_creation_build": {
         "subtitle": "skill.academy.darkmatter_creation",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_creation/build"
+            {
+                "name": "academy:darkmatter_generate",
+                "type": "event",
+                "pitch": 0.9
+            }
         ]
     },
     "darkmatter_creation_spawn": {
@@ -2180,7 +2422,10 @@
     "darkmatter_six_wings_fold": {
         "subtitle": "skill.academy.darkmatter_six_wings",
         "sounds": [
-            "academy:ability/darkmatter/skill/darkmatter_six_wings/fold"
+            {
+                "name": "academy:darkmatter_wings",
+                "type": "event"
+            }
         ]
     },
     "output_control_open": {

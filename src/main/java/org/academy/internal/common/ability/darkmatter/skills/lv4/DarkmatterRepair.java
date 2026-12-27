@@ -230,11 +230,9 @@ public final class DarkmatterRepair extends Skill {
                 }
                 var pulse = PRODUCTIVE_PULSES.getOrDefault(player.getUUID(), 0) + 1;
                 var changed = false;
-                boolean healed = false;
-                boolean cleansed = false;
                 int visualParts = 0;
                 if (missingHealth > 0.0f) {
-                    healed = HealthRecovery.restore(player, healingAmount(
+                    boolean healed = HealthRecovery.restore(player, healingAmount(
                             snapshot.alphaRatio(), milestone, outputMultiplier, player.getMaxHealth())) > 0.0f;
                     changed |= healed;
                     if (healed) visualParts |= org.academy.api.common.vfx.RepairVisualParts.BODY;
@@ -260,7 +258,7 @@ public final class DarkmatterRepair extends Skill {
                     changed |= player.getAbsorptionAmount() > before;
                 }
                 if (hasBetaWork && harmful != null) {
-                    cleansed = removesHarmfulEffect(pulse, milestone)
+                    boolean cleansed = removesHarmfulEffect(pulse, milestone)
                             ? player.removeEffect(harmful.getEffect())
                             : shortenEffect(player, harmful, effectReductionTicks(phase.beta(), milestone));
                     changed |= cleansed;
@@ -281,9 +279,7 @@ public final class DarkmatterRepair extends Skill {
                 PRODUCTIVE_PULSES.put(player.getUUID(), pulse);
                 productive[0] = true;
                 DarkmatterGraphEffects.repair(player, visualParts);
-                if (healed) SkillSounds.DARKMATTER_REPAIR_HEAL.pulse(player, player.position(), 20);
-                    if (repaired) SkillSounds.DARKMATTER_REPAIR_FIX.pulse(player, player.position(), 20);
-                    if (cleansed) SkillSounds.DARKMATTER_REPAIR_CLEAN.pulse(player, player.position(), 20);
+                SkillSounds.DARKMATTER_REPAIR_FIX.pulse(player, player.position(), 20);
                 player.getInventory().setChanged();
             }, true);
             return executed && productive[0];

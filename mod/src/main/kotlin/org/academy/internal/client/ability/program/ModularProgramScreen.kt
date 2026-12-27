@@ -1,5 +1,6 @@
 package org.academy.internal.client.ability.program
 
+import org.academy.api.client.ability.AbilityDescriptionResolver
 import org.academy.api.client.ability.program.ModularProgramEditorSession
 import org.academy.api.client.ability.program.ProgramWindow
 import org.academy.api.client.ability.program.ProgramEditors
@@ -1014,8 +1015,7 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
 
     private fun nodeDescription(entry: ProgramEditorNodeCatalog.Entry): Component {
         val description = Component.literal(
-            Language.getInstance().getOrDefault(entry.descriptionTranslationKey()
-            )
+            AbilityDescriptionResolver.resolveProgramNodeDescription(definition.category(), entry.descriptionTranslationKey())
         )
         val status = entry.presentationStatus()
         val titleKey = status.titleTranslationKey() ?: return description
@@ -1809,7 +1809,7 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
                 val detail = if (index < tasks.size) tasks[index].descriptionTranslationKey()
                     else "screen.academy.program.starter.hint"
                 return listOf(TooltipLine(starterRowLabel(index).string, TEXT),
-                    TooltipLine(Language.getInstance().getOrDefault(detail), DIM),
+                    TooltipLine(AbilityDescriptionResolver.resolveProgramNodeDescription(definition.category(), detail), DIM),
                     TooltipLine(Component.translatable("screen.academy.program.task_template.hint").string, DIM))
             }
         }
@@ -4110,7 +4110,7 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
     private fun cardTooltip(card: ProgramPaletteCatalog.Card): List<TooltipLine> = if (!card.family())
         tooltipLines(card.members().first()) else listOf(
             TooltipLine(cardLabel(card), TEXT),
-            TooltipLine(Component.translatable(card.descriptionTranslationKey()).string, DIM),
+            TooltipLine(AbilityDescriptionResolver.resolveProgramNodeDescription(definition.category(), card.descriptionTranslationKey()), DIM),
             TooltipLine(Component.translatable("screen.academy.program.palette.family_hint", card.members().size).string, DIM)
         )
 

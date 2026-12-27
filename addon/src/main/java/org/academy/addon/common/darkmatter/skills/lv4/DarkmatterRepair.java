@@ -57,6 +57,7 @@ public final class DarkmatterRepair extends Skill {
         super(Builder
                 .of(AddonAbilityCategories.DARKMATTER.get())
                 .level(AbilityLevel.LEVEL4)
+                .programCast(Server::tryPulse)
                 .energyCost(60_000)
                 .passive()
                 .initiallyDisabled()

@@ -24,7 +24,6 @@ import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.server.ability.AbilityCastPresentation;
 import org.academy.api.server.ability.WorldBlockTargets;
-import org.academy.api.server.ability.program.ProgramSkillCasting;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.client.ability.aeromanip.AeromanipChargeHud;
 import org.academy.internal.common.ability.AbilityCategories;
@@ -63,6 +62,7 @@ public final class VortexPull extends Skill {
     public VortexPull() {
         super(Builder.of(AbilityCategories.AEROMANIP.get())
                 .level(AbilityLevel.LEVEL4)
+                .programCast(player -> Server.pullAt(player, Server.targetCenter(player), 1.0f))
                 .energyCost(60_000)
                 .iterationTicks(15)
                 .maxStacks(5)
@@ -125,8 +125,6 @@ public final class VortexPull extends Skill {
     @Override
     public void initServer(MinecraftServerContext context) {
         MisakaNetworkServer.NETWORK_MANAGER.register(Server.class);
-        ProgramSkillCasting.register(this,
-                player -> Server.pullAt(player, Server.targetCenter(player), 1.0f));
     }
 
     public static final class Client {

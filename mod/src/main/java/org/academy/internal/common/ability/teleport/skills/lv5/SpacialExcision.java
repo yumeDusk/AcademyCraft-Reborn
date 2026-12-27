@@ -109,6 +109,7 @@ public final class SpacialExcision extends Skill {
         super(Builder
                 .of(AbilityCategories.TELEPORT.get())
                 .level(AbilityLevel.LEVEL5)
+                .programCast(Server::tryActivate)
                 .energyCost(100_000)
                 .cpCost(ACTIVATION_CP)
                 .iterationTicks(20)
@@ -2712,11 +2713,13 @@ public final class SpacialExcision extends Skill {
 
         @SubscribePacket
         public static void handle(ActivatePacket packet) {
-            var player = packet.getPacketListener().getPlayer();
-            if (ACTIVE.containsKey(player)) return;
+            tryActivate(packet.getPacketListener().getPlayer());
+        }
 
+        public static boolean tryActivate(ServerPlayer player) {
+            if (ACTIVE.containsKey(player)) return false;
             var skill = Skills.SPACIAL_EXCISION.get();
-            skill.executeActive(player, (ctx, actualCost) -> {
+            return skill.executeActive(player, (ctx, actualCost) -> {
                 var server = player.level().getServer();
                 var startTick = server.getTickCount();
                 var context = new Context(player, UUID.randomUUID(), startTick,

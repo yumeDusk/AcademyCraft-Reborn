@@ -56,6 +56,7 @@ import org.academy.internal.common.sounds.SoundEvents;
 import org.academy.internal.common.world.damagesource.CtaFriendlyFireWhitelist;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.PvpSetting;
+import org.academy.internal.common.world.entity.misaka.protection.MisakaVitalState;
 import org.academy.internal.server.ability.AbilitySystemServer;
 import org.academy.internal.server.entity.EntityVitalTransferRuntime;
 import org.jspecify.annotations.Nullable;
@@ -128,7 +129,7 @@ public final class CrossingTheAbyss extends Skill {
             public @Nullable AbilityExecutionHandle start(AbilityActorContext actor, AbilityCastRequest request,
                                                 Predicate<LivingEntity> permittedTarget) {
                 var target = request.target();
-                if (target == null || !permittedTarget.test(target)) return null;
+                if (target == null || MisakaVitalState.protects(target) || !permittedTarget.test(target)) return null;
                 var handle = EntityExecutionService.authorize(actor.subject(), target,
                         SkillDamageSource.of(actor.subject(), skill(), DamageTypes.CTA),
                         skill().getKey(), SEPARATION_DELAY_TICKS,
@@ -264,6 +265,7 @@ public final class CrossingTheAbyss extends Skill {
             if (player == null || !player.isAlive() || player.hasDisconnected()
                     || (precision ? Skills.CROSSING_THE_ABYSS.get().getRuntimeData(player).isEmpty() : !isActive(player))
                     || player.isSpectator() || target == null || target == player
+                    || MisakaVitalState.protects(target)
                     || target.isRemoved() || !target.isAlive()
                     || target.isSpectator() || CtaFriendlyFireWhitelist.shouldProtect(player, target)
                     || PvpSetting.shouldPrevent(player, target)) return false;

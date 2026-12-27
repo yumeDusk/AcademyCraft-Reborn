@@ -168,7 +168,7 @@ public abstract class MixinCamera {
         );
         if (adjustment == null) return;
         ((Camera) (Object) this).setPosition(adjustment.position());
-        ((Camera) (Object) this).setRotation(camera.yRot(), camera.xRot() + adjustment.pitchOffset());
+        ((Camera) (Object) this).setRotation(adjustment.yaw(), camera.xRot() + adjustment.pitchOffset());
     }
 
     @Inject(method = "update", at = @At(value = "INVOKE",

@@ -46,6 +46,7 @@ public class PlayerCPManager implements AbilitySubsystem, AbilityCapacity {
     private static final float TICKS_PER_ITERATION_POINT = 20.0f;
     private static final int FOOD_SP_RECOVERY_TICKS_PER_NUTRITION = 20 * 10;
     private static final float CP_EPSILON = 1.0e-4f;
+    private static final float CP_COST_MULTIPLIER = 1.0f;
 
     private final PlayerDataManager playerDataManager;
     private final SyncManager syncManager;
@@ -1240,7 +1241,7 @@ public class PlayerCPManager implements AbilitySubsystem, AbilityCapacity {
     }
 
     public float getCalculationIntensity(UUID uuid) {
-        return 1.0f / (1.0f + getCalculationEfficiency(uuid) * 2.0f);
+        return CP_COST_MULTIPLIER;
     }
 
     public float getAbilityPowerMultiplier(UUID uuid) {

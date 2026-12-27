@@ -29,7 +29,6 @@ import org.academy.api.client.render.Render;
 import org.academy.api.client.render.post.DirectionalFieldRenderer;
 import org.academy.api.client.render.post.GlowEffect;
 import org.academy.api.client.render.post.PostEffect;
-import org.academy.api.client.render.post.WorldSurfaceMasks;
 import org.academy.api.client.render.vfxgraph.render.GraphCamera;
 import org.academy.api.client.render.vfxgraph.runtime.VfxGraphManager;
 import org.academy.api.client.render.vfxgraph.shape.FirstPersonHandSurface;
@@ -199,7 +198,6 @@ public abstract class MixinGameRenderer {
             VfxGraphManager.INSTANCE.renderDistortionFrame(target);
         }
         SpacialExcision.Client.Vfx.renderPost();
-        WorldSurfaceMasks.captureMasks();
         var interferenceAreas = ClientAddonHooks.collectInterferenceAreas();
         DirectionalFieldRenderer.render(cameraState.pos,
                 cameraState.viewRotationMatrix, cameraState.projectionMatrix,

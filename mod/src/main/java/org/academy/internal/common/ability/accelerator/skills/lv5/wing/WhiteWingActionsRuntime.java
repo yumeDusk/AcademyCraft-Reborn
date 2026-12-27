@@ -13,6 +13,7 @@ import org.academy.api.server.ability.*;
 import org.academy.api.server.ability.program.PrecisionTarget;
 import org.academy.api.server.ability.vector.VectorOperationAuthority;
 import org.academy.internal.common.ability.Skills;
+import org.academy.internal.common.ability.accelerator.flight.WingFlightMotion;
 import org.academy.internal.common.ability.accelerator.flight.WingFlightPose;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.CategoryDamageRuntime;
@@ -358,7 +359,8 @@ public final class WhiteWingActionsRuntime {
         }
         if (isGuarding(subject)) {
             var motion = subject.getDeltaMovement();
-            if (motion.lengthSqr() > .35 * .35) subject.setDeltaMovement(motion.normalize().scale(.35));
+            var limited = WingFlightMotion.limitGuardSpeed(motion);
+            if (limited != motion) subject.setDeltaMovement(limited);
         }
         if (session.running != null) {
             boolean firstTick = session.debit != null;

@@ -56,6 +56,7 @@ import org.academy.api.client.render.post.GlowEffect;
 import org.academy.api.client.render.post.PostEffect;
 import org.academy.api.client.render.vfxgraph.runtime.VfxGraphManager;
 import org.academy.api.client.renderer.CylinderRenderer;
+import org.academy.api.client.resources.sounds.SkillSoundClient;
 import org.academy.api.client.sync.ClientSyncManager;
 import org.academy.api.client.vanilla.ResizeDisplayEvent;
 import org.academy.api.common.ability.AbilityDescriptionFormatter;
@@ -182,6 +183,7 @@ public final class AcademyCraftClient {
         MisakaPickupClient.init();
 
         AbilitySystemClient.init();
+        SkillSoundClient.init();
         SkillCastAnimationClient.init();
         HudManager.INSTANCE.initMain();
         AbilityProgramEditorClient.init();

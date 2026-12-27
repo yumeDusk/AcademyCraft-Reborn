@@ -4,7 +4,6 @@ import org.academy.internal.common.attachment.AttachmentTypes;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -16,9 +15,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.academy.api.common.ability.effect.TimedSkillEffectRuntime;
 import org.academy.api.common.damage.SkillDamageSource;
@@ -45,7 +42,6 @@ import org.academy.internal.common.world.damagesource.CategoryDamageRuntime;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
 import org.academy.internal.common.world.damagesource.TrueDamageCompatibility;
-import org.academy.internal.common.world.level.block.AbilityDeveloperSleep;
 import org.academy.internal.server.ability.VectorDefenseProtection;
 import org.academy.internal.server.damage.DefenseFeedbackSuppression;
 import org.academy.internal.server.entity.EntityDeathRuntime;
@@ -63,27 +59,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity implements VectorHealthLedger.Access {
     @Unique private int academy$previousHurtTime;
-
-    @Inject(method = "startSleeping", at = @At("HEAD"), cancellable = true)
-    private void academy$enterDeveloper(BlockPos position, CallbackInfo ci) {
-        if (!((Object) this instanceof Player player)
-                || AbilityDeveloperSleep.getDeveloperAt(player.level(), position) == null) return;
-        if (player.isPassenger()) player.stopRiding();
-        player.setPos(Vec3.upFromBottomCenterOf(position, 0.6875));
-        player.setPose(Pose.SLEEPING);
-        player.setSleepingPos(position);
-        player.setDeltaMovement(Vec3.ZERO);
-        player.hasImpulse = true;
-        ci.cancel();
-    }
-
-    @Inject(method = "setPosToBed(Lnet/minecraft/core/BlockPos;)V", at = @At("HEAD"), cancellable = true)
-    private void academy$restoreDeveloperPosition(BlockPos position, CallbackInfo ci) {
-        if ((Object) this instanceof Player player && AbilityDeveloperSleep.getDeveloperAt(player.level(), position) != null) {
-            player.setPos(Vec3.upFromBottomCenterOf(position, 0.6875));
-            ci.cancel();
-        }
-    }
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void academy$sampleHurtTime(CallbackInfo ci) {

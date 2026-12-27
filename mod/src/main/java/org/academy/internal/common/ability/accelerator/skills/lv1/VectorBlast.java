@@ -67,6 +67,7 @@ public final class VectorBlast extends Skill {
                 .of(AbilityCategories.ACCELERATOR.get())
                 .damage()
                 .level(AbilityLevel.LEVEL1)
+                .programCast(Server::tryAutomatedAttack)
                 .energyCost(5_000)
                 .cpCost(10)
                 .iterationTicks(5)

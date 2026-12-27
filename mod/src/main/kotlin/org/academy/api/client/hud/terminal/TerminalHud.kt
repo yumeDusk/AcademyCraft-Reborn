@@ -86,8 +86,6 @@ class TerminalHud private constructor() {
 
     @Volatile
     private var yPos = 0.0
-    private var startXPos = 0.0
-    private var startYPos = 0.0
 
     @Volatile
     private var posChanged = false
@@ -186,18 +184,15 @@ class TerminalHud private constructor() {
         if (isActive) {
             mc.gameMode?.stopDestroyBlock()
             ClientUtil.playDownSound()
-            val m = mc.mouseHandler
             val width = w.guiScaledWidth
             val height = w.guiScaledHeight
             xPos = width / 2.0
             yPos = height / 2.0
-            GLFW.glfwSetInputMode(Minecraft.getInstance().window.window, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_HIDDEN)
             mc.mouseHandler.releaseMouse()
-            startXPos = m.xpos
-            startYPos = m.ypos
+            GLFW.glfwSetInputMode(w.window, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_HIDDEN)
             context.get().requestLayout()
         } else {
-            GLFW.glfwSetInputMode(Minecraft.getInstance().window.window, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL)
+            GLFW.glfwSetInputMode(w.window, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL)
             mc.mouseHandler.grabMouse()
         }
     }

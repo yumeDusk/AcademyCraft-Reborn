@@ -144,7 +144,6 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "Movement", test -> {
-
             if (isPassenger() && getVehicle() instanceof Player) {
                 return PlayState.STOP;
             }
@@ -154,11 +153,15 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
             if (!onGround()) {
                 return test.setAndContinue(JUMP);
             }
-            if (test.isMoving()) {
+            if (hasWalkMotion()) {
                 return test.setAndContinue(WALK);
             }
             return test.setAndContinue(IDLE);
         }));
+    }
+
+    public boolean hasWalkMotion() {
+        return walkAnimation.speed() >= 0.015F;
     }
 
     @Override

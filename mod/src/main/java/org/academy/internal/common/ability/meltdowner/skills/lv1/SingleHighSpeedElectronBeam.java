@@ -151,6 +151,7 @@ public final class SingleHighSpeedElectronBeam extends Skill {
                 .of(AbilityCategories.MELTDOWNER.get())
                 .damage()
                 .level(AbilityLevel.LEVEL1)
+                .programCast(Server::tryAutomatedAttack)
                 .energyCost(5_000)
                 .cpCost(15)
                 .iterationTicks(10)

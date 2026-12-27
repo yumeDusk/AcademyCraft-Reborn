@@ -45,6 +45,7 @@ import org.academy.internal.common.ability.accelerator.skills.lv5.wing.PlatinumW
 import org.academy.internal.common.ability.accelerator.skills.lv5.wing.WhiteWing;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -214,6 +215,12 @@ public final class StormWing extends Skill {
             if (wasActive != active) {
                 player.setData(type, active);
                 player.syncData(type);
+                if (active) SkillSounds.STORM_WING_OPEN.play(player);
+                    else {
+                        SkillSounds.STORM_WING_FLY.stop(player);
+                        SkillSounds.STORM_WING_BOOST.stop(player);
+                        SkillSounds.STORM_WING_FOLD.play(player);
+                    }
             }
             if (!active) {
                 // This path runs for every player tick. Never clear fall distance here.
@@ -242,6 +249,8 @@ public final class StormWing extends Skill {
             WingFlightRuntime.tick(player, skill);
             var now = player.level().getGameTime();
             var boosting = player.getData(AttachmentTypes.WING_FLIGHT_POSE.get()) == WingFlightPose.Pose.FAST;
+            (boosting ? SkillSounds.STORM_WING_FLY : SkillSounds.STORM_WING_BOOST).stop(player);
+                (boosting ? SkillSounds.STORM_WING_BOOST : SkillSounds.STORM_WING_FLY).loop(player);
             tickTurbulence(player, now, boosting, skill.hasProficiencyMilestone(player, 3), skill.scaledRange(player, 1.5f));
         }
 

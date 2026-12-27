@@ -26,6 +26,7 @@ import org.academy.api.client.ability.AbilitySystemClient;
 import org.academy.api.client.config.KeyBindingConfig;
 import org.academy.api.client.input.InputSystem;
 import org.academy.api.client.resources.R;
+import org.academy.api.client.resources.sounds.SkillSoundClient;
 import org.academy.api.common.ability.AbilityLevel;
 import org.academy.api.common.ability.DevCondition;
 import org.academy.api.common.ability.Skill;
@@ -40,6 +41,7 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.program.ProgramPowerScale;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.skilldata.OutputControlData;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.misaka.MisakaNetworkClient;
@@ -346,6 +348,7 @@ public final class OutputControl extends Skill {
                     Skills.OUTPUT_CONTROL.get(), OutputControlData.class
             ).filter(OutputControlData::isEnabled).orElse(null);
             if (data == null || !AbilitySystemClient.isSkillLearned(Skills.OUTPUT_CONTROL.get())) return;
+            SkillSoundClient.playLocal(SkillSounds.OUTPUT_CONTROL_OPEN);
             minecraft.gui.setScreen(new OutputControlScreen(
                     data.getAbilityOutput(), data.getMovementSpeed(), data.getJumpHeight(),
                     context.type(), context.input()
@@ -390,9 +393,21 @@ public final class OutputControl extends Skill {
                     skill,
                     OutputControlData.class,
                     data -> {
+                        var previousOutput = data.getAbilityOutput();
+                            var previousSpeed = data.getMovementSpeed();
+                            var previousJump = data.getJumpHeight();
+                            var previous = previousOutput + previousSpeed + previousJump;
                         data.setAbilityOutput(packet.abilityOutput);
                         data.setMovementSpeed(packet.movementSpeed);
                         data.setJumpHeight(packet.jumpHeight);
+                        var current = data.getAbilityOutput() + data.getMovementSpeed() + data.getJumpHeight();
+                            if (previous != current) {
+                                var reset = previousOutput != DEFAULT_VALUE && data.getAbilityOutput() == DEFAULT_VALUE
+                                        || previousSpeed != DEFAULT_VALUE && data.getMovementSpeed() == DEFAULT_VALUE
+                                        || previousJump != DEFAULT_VALUE && data.getJumpHeight() == DEFAULT_VALUE;
+                                var sound = reset ? SkillSounds.OUTPUT_CONTROL_RESET : current > previous ? SkillSounds.OUTPUT_CONTROL_UP : SkillSounds.OUTPUT_CONTROL_DOWN;
+                                sound.pulse(player, player.position(), 3);
+                            }
                     }
             );
             syncAttributeScales(player);

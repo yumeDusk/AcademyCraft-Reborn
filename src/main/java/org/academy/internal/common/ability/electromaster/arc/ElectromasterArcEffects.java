@@ -5,8 +5,6 @@ import org.academy.internal.common.ability.electromaster.skystrike.SkyStrikeVisu
 
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -227,29 +225,8 @@ public final class ElectromasterArcEffects {
     }
 
     public static void spawnSkyStrike(ServerLevel level, Vec3 impact, SkyStrikeProfile profile) {
-        var random = level.getRandom();
         var resolvedProfile = profile == null ? SkyStrikeProfile.LIGHTNING_STORM : profile;
         SkyStrikeVisualPacket.broadcast(level, impact, resolvedProfile);
-        level.playSound(
-                null,
-                impact.x,
-                impact.y,
-                impact.z,
-                SoundEvents.LIGHTNING_BOLT_THUNDER,
-                SoundSource.WEATHER,
-                resolvedProfile.thunderVolume(),
-                0.8f + random.nextFloat() * 0.2f
-        );
-        level.playSound(
-                null,
-                impact.x,
-                impact.y,
-                impact.z,
-                SoundEvents.LIGHTNING_BOLT_IMPACT,
-                SoundSource.WEATHER,
-                resolvedProfile.impactVolume(),
-                0.9f + random.nextFloat() * 0.2f
-        );
     }
 
     public static void spawnArc(ServerLevel level, List<ArcPath> paths, int lifetime, Vec3 origin) {

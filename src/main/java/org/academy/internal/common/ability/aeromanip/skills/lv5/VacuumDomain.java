@@ -44,6 +44,7 @@ import org.academy.internal.common.ability.aeromanip.VacuumVisuals;
 import org.academy.internal.common.ability.aeromanip.skills.lv2.BreathingBubble;
 import org.academy.internal.common.ability.aeromanip.skills.lv4.VortexPull;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.server.ability.AeromanipResourceManager;
 import org.jspecify.annotations.NonNull;
@@ -205,6 +206,10 @@ public final class VacuumDomain extends Skill {
 
         public static void stop(ServerPlayer player) {
             var domain = ACTIVE.remove(player);
+            if (domain != null) {
+                SkillSounds.VACUUM_DOMAIN_VACUUM.stop(player);
+                SkillSounds.VACUUM_DOMAIN_RETURN.play(player);
+            }
             if (domain != null) domain.query.close();
         }
         private static void disable(ServerPlayer player, VacuumDomain skill) {
@@ -312,6 +317,8 @@ public final class VacuumDomain extends Skill {
                 Server.disable(player, skill);
                 return;
             }
+            SkillSounds.VACUUM_DOMAIN_VACUUM.loop(player);
+            if (opened) SkillSounds.VACUUM_DOMAIN_OPEN.play(player);
             if (opened) AbilityCastPresentation.triggerPose(player, SkillCastPoseId.AERO_DOME_HOLD, 10);
             Server.applyDomain(player, skill.getEffectiveProficiencyMilestone(player));
         }

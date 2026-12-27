@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.teleport.skills.lv3;
 
+import org.academy.api.client.resources.sounds.SkillSoundClient;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.server.ability.AbilityCastPresentation;
 
@@ -33,6 +34,7 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.teleport.targeting.TeleportTargeting;
 import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -83,6 +85,7 @@ public class Shackle extends Skill {
             if (player == null || minecraft.gui.screen() != null
                     || !AbilitySystemClient.canUseSkill(Skills.SHACKLE.get())) return;
             var target = TeleportTargeting.findFirstLivingEntity(player, MAX_RANGE);
+            SkillSoundClient.playLocal(target == null ? SkillSounds.SHACKLE_CANCEL : SkillSounds.SHACKLE_AIM);
             if (target != null) {
                 MisakaNetworkClient.send(new UsePacket(target.getId()));
             }
@@ -172,6 +175,7 @@ public class Shackle extends Skill {
                     EntityMotionGuard.imprison(target, sourceId, duration);
                 }
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_DART_FLICK, 9);
+                SkillSounds.SHACKLE_BIND.play(target);
                 target.hurtServer(
                         player.level(),
                         SkillDamageSource.of(player, Skills.SHACKLE.get()),

@@ -3,6 +3,7 @@ package org.academy.internal.common.ability.electromaster.skills.lv1;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.server.ability.AbilityCastPresentation;
 
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.FriendlyFireSetting;
 import org.academy.api.server.ability.electromaster.ElectromasterActions;
 import org.academy.api.common.damage.DamageComposition;
@@ -130,6 +131,7 @@ public class ElectricalContact extends Skill {
             var skill = Skills.ELECTRICAL_CONTACT.get();
             var wasEnabled = skill.isEnabled(player);
             skill.toggle(player);
+            if (wasEnabled != skill.isEnabled(player)) (wasEnabled ? SkillSounds.ELECTRICAL_CONTACT_OFF : SkillSounds.ELECTRICAL_CONTACT_ON).play(player);
             if (!wasEnabled && skill.isEnabled(player)) {
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.ELECTRO_ARC_SNAP, 8);
             }
@@ -177,6 +179,7 @@ public class ElectricalContact extends Skill {
                     system.getPlayerAbilityPowerMultiplier(player.getUUID()),
                     system.getPlayerDamageMultiplier(player.getUUID())
             );
+            if (!targets.isEmpty()) SkillSounds.ELECTRICAL_CONTACT_TOUCH.play(player);
             for (var target : targets) {
                 ElectromasterActions.contactHit(
                         player, target, skill, damage, candidate -> !TeamRelations.areAllied(player, candidate)
@@ -203,6 +206,7 @@ public class ElectricalContact extends Skill {
                                 system.getPlayerAbilityPowerMultiplier(player.getUUID()),
                                 system.getPlayerDamageMultiplier(player.getUUID())
                         );
+                        SkillSounds.ELECTRICAL_CONTACT_COUNTER.pulse(player, livingAttacker.position(), 3);
                         livingAttacker.hurtServer(serverLevel,
                                 SkillDamageSource.of(player, skill,
                                         DamageTypes.ELECTRO_DAMAGE),

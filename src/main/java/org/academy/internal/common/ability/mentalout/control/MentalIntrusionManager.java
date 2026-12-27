@@ -35,6 +35,7 @@ import org.academy.internal.common.ability.mentalout.control.MentalPerceptionRun
 import org.academy.internal.common.ability.mentalout.targeting.MentaloutTargeting;
 import org.academy.internal.common.ability.mentalout.skills.lv1.MentalIntervention;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.sounds.SoundEvents;
 import org.academy.internal.common.world.damagesource.FriendlyFireSetting;
 import org.academy.internal.common.world.damagesource.PvpSetting;
@@ -128,6 +129,7 @@ public final class MentalIntrusionManager {
                 true
         );
         SESSIONS.put(player.getUUID(), session);
+        SkillSounds.MENTAL_INTRUSION_KEY.play(player);
         AbilityCastPresentation.setLoopPose(player, SkillCastPoseId.MENTAL_TEMPLE_FOCUS, MentalIntrusionManager.class, true);
         if (target instanceof ServerPlayer) {
             PLAYER_COOLDOWNS.put(cooldownKey, now + MentaloutConfig.playerIntrusionCooldown(player));
@@ -271,6 +273,7 @@ public final class MentalIntrusionManager {
                 session.afterimageUntil = player.level().getGameTime() + 60L;
             }
             DISTORTIONS.put(player.getUUID(), session);
+            SkillSounds.SENSORY_DISTORTION_KEY.play(player);
             player.level().playSound(null, player.blockPosition(),
                     SoundEvents.SENSORY_DISTORTION.get(),
                     SoundSource.PLAYERS, 0.65f, 1.0f);
@@ -324,6 +327,7 @@ public final class MentalIntrusionManager {
                 stop(player.getUUID(), true);
             } else {
                 if (session.confirmed) {
+                    if (session.ownsOccupation) SkillSounds.MENTAL_INTRUSION_OBSERVE.loop(player);
                     MentalResistanceManager.markAffected(player, target, false);
                 }
                 Skills.MENTAL_INTRUSION.get().reportActivity(player, session.confirmed);
@@ -467,6 +471,8 @@ public final class MentalIntrusionManager {
         AbilityCastPresentation.clearPose(session.player, SkillCastPoseId.MENTAL_TEMPLE_FOCUS, MentalIntrusionManager.class);
         var system = AbilitySystemServer.getSystem(session.player);
         if (session.ownsOccupation) {
+            SkillSounds.MENTAL_INTRUSION_OBSERVE.stop(session.player);
+            SkillSounds.MENTAL_INTRUSION_CLEAR.play(session.player);
             system.releaseMaintenanceOccupation(controllerId, Skills.MENTAL_INTRUSION.get().getKeyString());
         }
         if (notifyClient) {
@@ -480,6 +486,7 @@ public final class MentalIntrusionManager {
         if (session == null) return;
         AbilityCastPresentation.setLoopPose(session.player, SkillCastPoseId.MENTAL_TEMPLE_FOCUS,
                 SensoryDistortion.class, false);
+        SkillSounds.SENSORY_DISTORTION_CLEAR.play(session.player);
         session.closeAfterimageMovement();
         session.handle.close();
         AbilitySystemServer.getSystem(session.player).releaseMaintenanceOccupation(

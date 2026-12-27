@@ -1,11 +1,13 @@
 package org.academy.internal.common.ability.aeromanip.skills.lv4;
 
+import org.academy.api.client.resources.sounds.SkillSoundClient;
 import org.academy.api.common.structure.StructureHit;
 import org.academy.api.common.structure.StructureQueries;
 import org.academy.api.server.ability.AbilityCastPresentation;
 import org.academy.api.server.ability.WorldBlockTargets;
 import org.academy.internal.client.sublevel.SubLevelClientState;
 import org.academy.internal.client.structure.NativeStructureRaycast;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.entity.structure.NativeStructureProjectionEntity;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -229,6 +231,7 @@ public final class HighSpeedJet extends Skill {
             if (player == null) return;
             placementContext = new PlacementContext(player);
             AbilitySystemClient.registerContext(placementContext);
+            SkillSoundClient.playLocal(SkillSounds.HIGH_SPEED_JET_AIM);
         }
 
         private static void finishPlacement() {
@@ -338,6 +341,7 @@ public final class HighSpeedJet extends Skill {
                     .findFirst()
                     .orElse(null);
             if (existing != null) {
+                SkillSounds.HIGH_SPEED_JET_REMOVE.play(existing);
                 existing.discard();
                 return;
             }
@@ -398,6 +402,7 @@ public final class HighSpeedJet extends Skill {
                         ),
                         1.0f
                 );
+                if (launched.isPresent()) SkillSounds.HIGH_SPEED_JET_LAUNCH.play(player);
                 if (launched.isEmpty()) {
                     player.sendOverlayMessage(Component.translatable(
                             "message.academy.high_speed_jet.structure_launch_rejected"));
@@ -429,6 +434,7 @@ public final class HighSpeedJet extends Skill {
                     _ -> activationAirCost(count),
                     (_, _) -> {
                         resolvedNozzles.forEach(nozzle -> nozzle.activate(duration));
+                        SkillSounds.HIGH_SPEED_JET_IGNITE.play(player);
                         showJetPose(player);
                     });
         }
@@ -610,6 +616,7 @@ public final class HighSpeedJet extends Skill {
                         if (level.addFreshEntity(nozzle)) placed[0] = nozzle;
                     });
             if (!executed || placed[0] == null) return null;
+            if (!temporary) SkillSounds.HIGH_SPEED_JET_ATTACH.play(placed[0]);
             showJetPose(player);
             return placed[0];
         }

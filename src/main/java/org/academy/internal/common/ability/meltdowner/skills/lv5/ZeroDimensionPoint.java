@@ -31,6 +31,7 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.client.ability.meltdowner.ZeroDimensionTransferClient;
 import org.academy.internal.common.ability.meltdowner.targeting.MeltdownerTargeting;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
 import org.jspecify.annotations.Nullable;
@@ -145,6 +146,7 @@ public final class ZeroDimensionPoint extends Skill {
                     EntityCutEffects.apply(target, plane, () -> SkillDamageUtil.apply(
                             player, target, skill, DamageTypes.ZERO_DIMENSION_POINT, damage, health * .5f));
                     end = origin.add(forward.scale(origin.distanceTo(target.getBoundingBox().getCenter())));
+                    SkillSounds.ZERO_DIMENSION_POINT_SEVER.play(target);
                 }
                 org.academy.internal.server.vfx.SkillVfxRuntime.emit(level,
                         new org.academy.api.common.vfx.SkillVfxState.DimensionCut(end, origin, across, 18));
@@ -152,6 +154,7 @@ public final class ZeroDimensionPoint extends Skill {
                 var roll = neutralAcross == null ? 0f : (float) Math.atan2(
                         forward.dot(neutralAcross.cross(across)), neutralAcross.dot(across));
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.MELT_ZERO_POINT_CUT, 12, roll, false);
+                SkillSounds.ZERO_DIMENSION_POINT_SLICE.play(player);
             });
         }
 

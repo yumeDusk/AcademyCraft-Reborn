@@ -9,7 +9,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -71,7 +70,7 @@ import org.academy.internal.client.ability.aeromanip.AeromanipChargeHud;
 import org.academy.internal.common.ability.aeromanip.skills.lv2.PneumaticGrasp;
 import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.network.PacketTypes;
-import org.academy.internal.common.sounds.SoundEvents;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.DestroyBlocksSetting;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
@@ -335,6 +334,7 @@ public final class LaminarCutter extends Skill {
 
             private ChargeContext(ServerPlayer player, boolean downgrade) {
                 super(player, Skills.LAMINAR_CUTTER.get());
+                SkillSounds.LAMINAR_CUTTER_CHARGE.start(player);
                 this.downgrade = downgrade;
                 onChargeUpdate(chargeTier());
             }
@@ -394,13 +394,12 @@ public final class LaminarCutter extends Skill {
 
             @Override
             protected void onTierReached(@NonNull AeromanipChargeTier tier) {
-                player.level().playSound(null, player.blockPosition(),
-                        SoundEvents.AIRFLOW_IMPACT.get(), SoundSource.PLAYERS,
-                        0.45f, tier == AeromanipChargeTier.FULL ? 1.55f : 1.3f);
+                (tier == AeromanipChargeTier.FULL ? SkillSounds.LAMINAR_CUTTER_FULL : SkillSounds.LAMINAR_CUTTER_HALF).play(player);
             }
 
             @Override
             protected void onChargeEnded(boolean released) {
+                SkillSounds.LAMINAR_CUTTER_CHARGE.stop(player);
                 CHARGES.remove(player, this);
             }
         }
@@ -508,9 +507,12 @@ public final class LaminarCutter extends Skill {
                     ? new DamageTypes.FullLaminarCut(player, Skills.LAMINAR_CUTTER.get())
                     : SkillDamageSource.of(player, Skills.LAMINAR_CUTTER.get(), DamageTypes.LAMINAR_CUT);
             AbilityCastPresentation.triggerPose(player, SkillCastPoseId.AERO_BREEZE_FLICK, 9);
-            level.playSound(null, BlockPos.containing(origin),
-                    SoundEvents.AIRFLOW_IMPACT.get(),
-                    SoundSource.PLAYERS, 0.65f, 1.15f);
+            var sound = switch (tier) {
+                case INSTANT -> SkillSounds.LAMINAR_CUTTER_NARROW;
+                case HALF -> SkillSounds.LAMINAR_CUTTER_WIDE;
+                case FULL -> SkillSounds.LAMINAR_CUTTER_SHEAR;
+            };
+            sound.play(level, origin);
             // The damage pipeline applies the skill's configured damage multiplier centrally.
             var flatDamage = baseDamage(tier)
                     * context.system().getPlayerDamageMultiplier(player.getUUID())
@@ -692,6 +694,7 @@ public final class LaminarCutter extends Skill {
                             (state, view, pos) -> canCutBlock(miningLevel, state, view, pos),
                             StructureDamage.DropPolicy.EXISTING_SKILL_RULES, false,
                             (world, pos, state, blockEntity, breaker) -> {
+                                SkillSounds.LAMINAR_CUTTER_FRACTURE.pulse(player, Vec3.atCenterOf(pos), 3);
                                 Block.dropResources(state, world, pos, blockEntity, breaker, AbilityBlockDrops.miningTool(state));
                                 return true;
                             });

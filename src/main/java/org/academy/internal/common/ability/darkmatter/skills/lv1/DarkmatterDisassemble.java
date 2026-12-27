@@ -10,8 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.sounds.SoundSource;
-import org.academy.internal.common.sounds.SoundEvents;
+import org.academy.internal.common.sounds.SkillSounds;
 import net.minecraft.util.RandomSource;
 import org.academy.internal.common.ability.darkmatter.skills.lv2.DarkmatterCut;
 import org.academy.api.server.ability.AbilityCastPresentation;
@@ -294,14 +293,8 @@ public final class DarkmatterDisassemble extends Skill {
                 if (destroyed[0]) {
                     if (level == player.level()) moveNearbyDropsToPlayer(
                             level, player, Vec3.atCenterOf(position), 1.5);
-                    level.playSound(
-                            null,
-                            position,
-                            SoundEvents.DARKMATTER_DISASSEMBLE.get(),
-                            SoundSource.PLAYERS,
-                            1.0f,
-                            0.9f
-                    );
+                    SkillSounds.DARKMATTER_DISASSEMBLE_RAY.play(player);
+                    SkillSounds.DARKMATTER_DISASSEMBLE_SPHERE.play(level, Vec3.atCenterOf(position));
                 }
             });
             if (executed && destroyed[0]) playDisassemblePose(player);
@@ -406,14 +399,8 @@ public final class DarkmatterDisassemble extends Skill {
                     if (player.level() == level) DarkmatterGraphEffects.disassemble(player, target, target.getBoundingBox().getCenter());
                     else DarkmatterGraphEffects.disassemble(target);
                 }
-                level.playSound(
-                        null,
-                        target.blockPosition(),
-                        SoundEvents.DARKMATTER_DISASSEMBLE.get(),
-                        SoundSource.PLAYERS,
-                        1.0f,
-                        0.95f
-                );
+                SkillSounds.DARKMATTER_DISASSEMBLE_RAY.play(player);
+                if (hurt) SkillSounds.DARKMATTER_DISASSEMBLE_SPHERE.play(target);
                 playDisassemblePose(player);
             }) && attacked[0];
         }
@@ -587,6 +574,7 @@ public final class DarkmatterDisassemble extends Skill {
                     if (wasAlive && !target.isAlive()) {
                         system.getDarkmatterResourceManager().creditEarnedMatter(
                                 player, target.getMaxHealth() / 10.0f);
+                                SkillSounds.DARKMATTER_DISASSEMBLE_RECOVER.pulse(player, player.position(), 6);
                     }
                     if (target.getHealth() < healthBefore || wasAlive && !target.isAlive()) {
                         DarkmatterGraphEffects.disassemble(player, target, impact);
@@ -623,8 +611,8 @@ public final class DarkmatterDisassemble extends Skill {
                         impact,
                         phase.gamma() > 0.0f ? 2.0 + phase.gamma() : 1.5
                 );
-                level.playSound(null, BlockPos.containing(impact), SoundEvents.DARKMATTER_DISASSEMBLE.get(),
-                        SoundSource.PLAYERS, 1.0f, 0.9f);
+                SkillSounds.DARKMATTER_DISASSEMBLE_RAY.play(player);
+                SkillSounds.DARKMATTER_DISASSEMBLE_SPHERE.play(level, impact);
             });
             if (executed && applied[0]) playDisassemblePose(player);
             return executed && applied[0];

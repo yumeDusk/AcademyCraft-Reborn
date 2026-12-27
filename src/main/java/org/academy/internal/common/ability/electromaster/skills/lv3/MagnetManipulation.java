@@ -6,7 +6,6 @@ import org.academy.api.server.ability.AbilityCastPresentation;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -53,7 +52,6 @@ import org.academy.api.client.config.KeyBindingConfig;
 import org.academy.api.client.input.InputSystem;
 import org.academy.api.client.input.MouseScrollEvent;
 import org.academy.api.client.resources.R;
-import org.academy.api.client.resources.sounds.LoopingPlayerSoundInstance;
 import org.academy.api.common.ability.AbilityLevel;
 import org.academy.api.common.ability.DevCondition;
 import org.academy.api.common.ability.Skill;
@@ -65,6 +63,7 @@ import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.StructureHit;
 import org.academy.api.common.structure.StructureQueries;
 import org.academy.api.server.ability.WorldBlockTargets;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.entity.structure.NativeStructureProjectionEntity;
 import org.academy.api.server.ability.AbilitySystemServer;
 import org.academy.api.server.ability.ServerContext;
@@ -77,7 +76,6 @@ import org.academy.internal.common.ability.electromaster.skills.lv1.ArcGenerate;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.world.damagesource.PvpSetting;
-import org.academy.internal.common.sounds.SoundEvents;
 import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
@@ -242,7 +240,6 @@ public class MagnetManipulation extends Skill {
         private static final String OLD_KEY_NAME_MOVE_START = SkillNames.MAGNET_MANIPULATION + "_move_start";
         private static final String OLD_KEY_NAME_MOVE_STOP = SkillNames.MAGNET_MANIPULATION + "_move_stop";
         public static Config CONFIG = new Config();
-        private static @Nullable SoundInstance loopSound;
         private static @Nullable PullMode activeMode;
         private static int activeTicks;
 
@@ -255,11 +252,6 @@ public class MagnetManipulation extends Skill {
             }
             activeMode = mode;
             activeTicks = 0;
-            stopLoopSound();
-            loopSound = new LoopingPlayerSoundInstance(
-                    player, SoundEvents.MAGNET_MOVE_LOOP.get(), 1.0f, 1.0f,
-                    () -> activeMode != null && Minecraft.getInstance().player == player);
-            Minecraft.getInstance().getSoundManager().play(loopSound);
             MisakaNetworkClient.send(mode == PullMode.TARGET_TO_PLAYER
                     ? MoveStartPacket.TARGET_TO_PLAYER
                     : MoveStartPacket.PLAYER_TO_TARGET);
@@ -268,15 +260,9 @@ public class MagnetManipulation extends Skill {
         public static void onMoveStop(PullMode mode) {
             if (activeMode != mode) return;
             activeMode = null;
-            stopLoopSound();
             if (Minecraft.getInstance().player != null) MisakaNetworkClient.send(MoveStopPacket.INSTANCE);
         }
 
-        private static void stopLoopSound() {
-            if (loopSound == null) return;
-            Minecraft.getInstance().getSoundManager().stop(loopSound);
-            loopSound = null;
-        }
 
         public static class Config extends KeyBindingConfig {
             public static final class Action implements TypeHandler<Config> {
@@ -449,8 +435,10 @@ public class MagnetManipulation extends Skill {
             if (movingTicks == 0) {
                 skill.reportTrigger(player);
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.ELECTRO_MAGNET_CHANNEL, 12);
+                SkillSounds.MAGNET_MANIPULATION_PULL.play(player);
             }
             skill.reportActivity(player, true);
+            SkillSounds.MAGNET_MANIPULATION_LOCK.loop(player);
             movingTicks++;
         }
 
@@ -588,6 +576,10 @@ public class MagnetManipulation extends Skill {
         @Override
         protected void onUnregistered() {
             ended = true;
+            if (movingTicks > 0) {
+                SkillSounds.MAGNET_MANIPULATION_LOCK.stop(player);
+                SkillSounds.MAGNET_MANIPULATION_RELEASE.play(player);
+            }
             releaseControlledTarget();
             Server.ACTIVE_MOVEMENT.remove(player, this);
             Server.setVisualState(player, false);

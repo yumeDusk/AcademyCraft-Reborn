@@ -37,6 +37,7 @@ import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.aeromanip.vfx.AeromanipVfx;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.jspecify.annotations.NonNull;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
@@ -226,6 +227,7 @@ public final class BreathingBubble extends Skill {
                 return;
             }
             AbilityCastPresentation.triggerPose(player, SkillCastPoseId.AERO_DOME_HOLD, 10);
+            SkillSounds.BREATHING_BUBBLE_OPEN.play(player);
             player.sendSystemMessage(Component.translatable("message.academy.breathing_bubble.on"));
         }
 
@@ -251,6 +253,8 @@ public final class BreathingBubble extends Skill {
         public static void stop(ServerPlayer player) {
             var level = ACTIVE.remove(player);
             if (level != null) {
+                SkillSounds.BREATHING_BUBBLE_AIR.stop(player);
+                SkillSounds.BREATHING_BUBBLE_CLOSE.play(player);
                 WaterSuppression.release(level, player.getUUID());
                 var index = PROTECTION.get(level);
                 if (index != null) { index.remove(player.getId()); if (index.size() == 0) PROTECTION.remove(level); }
@@ -273,6 +277,7 @@ public final class BreathingBubble extends Skill {
                     target.setAirSupply(target.getMaxAirSupply());
                 }
             }
+            SkillSounds.BREATHING_BUBBLE_AIR.loop(player);
             if (player.tickCount % REFRESH_INTERVAL_TICKS == 0) skill.reportActivity(player, true);
         }
 

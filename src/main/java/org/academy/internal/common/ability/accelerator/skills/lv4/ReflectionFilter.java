@@ -36,6 +36,7 @@ import org.academy.internal.common.ability.accelerator.reflection.ExternalStatus
 import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.skilldata.SkillData;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.misaka.MisakaNetworkClient;
@@ -376,7 +377,10 @@ public final class ReflectionFilter extends Skill {
             playerData.markDirty();
             sync(player, data);
             VectorReflection.Server.purgeProtectedEffects(player);
-            if (!hasSameConfiguration(previous, data)) skill.reportTrigger(player);
+            if (!hasSameConfiguration(previous, data)) {
+                    (previous.mode.equals(data.mode) ? SkillSounds.REFLECTION_FILTER_APPLY : SkillSounds.REFLECTION_FILTER_MODE).play(player);
+                    skill.reportTrigger(player);
+                }
         }
 
         @SubscribePacket

@@ -41,6 +41,7 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.teleport.targeting.TeleportTargeting;
 import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.CtaFriendlyFireWhitelist;
 import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
@@ -236,6 +237,7 @@ public class Disarm extends Skill {
                                        boolean delayedPickup) {
         var item = new ItemEntity(level, target.getX(), target.getY() + 1, target.getZ(), stack.copy());
         level.addFreshEntity(item);
+        SkillSounds.DISARM_DROP.play(item);
         // Mobs evaluate nearby-item pickup on the same tick. Piglin brutes otherwise reclaim
         // their own golden axe before the disarm impulse has moved it away.
         if (delayedPickup || !(target instanceof Player)) item.setPickUpDelay(100);
@@ -265,6 +267,7 @@ public class Disarm extends Skill {
                 disarmTarget(target, ctx.milestone() >= 3);
                 if (canTakeSecond) disarmTarget(target, ctx.milestone() >= 3);
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_DART_FLICK, 9);
+                SkillSounds.DISARM_CAST.play(player);
                 target.hurtServer(
                         player.level(),
                         SkillDamageSource.of(player, Skills.DISARM.get()),

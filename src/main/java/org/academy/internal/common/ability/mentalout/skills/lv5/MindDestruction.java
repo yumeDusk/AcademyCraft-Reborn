@@ -9,7 +9,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.sounds.SoundSource;
-import org.academy.api.server.ability.AbilitySoundFeedback;
 import org.academy.api.server.ability.MentaloutVisualEffects;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.server.ability.AbilityCastPresentation;
@@ -42,6 +41,7 @@ import org.academy.internal.common.ability.mentalout.control.MentalControlRuntim
 import org.academy.internal.common.ability.mentalout.targeting.MentaloutTargeting;
 import org.academy.internal.common.ability.mentalout.skills.lv2.SensoryDistortion;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.sounds.SoundEvents;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.FriendlyFireSetting;
@@ -139,9 +139,12 @@ public final class MindDestruction extends Skill {
             if (controller == null || target == null || !target.isAlive() || target.isRemoved()
                     || controller.level() != target.level() || now > effect.expiresAt
                     || MentalResistanceManager.isAutomaticallyResistant(target)) {
+                if (target != null) SkillSounds.MIND_DESTRUCTION_PRESSURE.stop(target);
+                    if (controller != null && !controller.hasDisconnected()) SkillSounds.MIND_DESTRUCTION_END.pulse(controller, controller.position(), 4);
                 close(effect);
                 continue;
             }
+            SkillSounds.MIND_DESTRUCTION_PRESSURE.loop(target);
             MentalResistanceManager.markTaggedAffected(controller, target);
             if (target instanceof ServerPlayer subject
                     && effect.stupor != null && !effect.stupor.isClosed()) {
@@ -170,21 +173,24 @@ public final class MindDestruction extends Skill {
             );
             var result = MentaloutEffects.resolveMentalHit(controller, target, true, pulse);
             if (result.preventedDeath()) {
-                AbilitySoundFeedback.play(target, SoundEvents.MENTAL_MIND_DESTRUCTION.get(),
-                        SoundSource.PLAYERS, 1.0f, 0.75f);
+                SkillSounds.MIND_DESTRUCTION_COLLAPSE.play(target);
+                SkillSounds.MIND_DESTRUCTION_PRESSURE.stop(target);
                 close(effect);
                 continue;
             }
             var damaged = result.value();
             if (damaged) {
-                AbilitySoundFeedback.playThrottled(controller, target.position(), "academy:mind_destruction_pulse", 20,
-                        SoundEvents.MENTAL_MIND_DESTRUCTION.get(), SoundSource.PLAYERS, 0.55f, 1.05f);
+                SkillSounds.MIND_DESTRUCTION_PULSE.pulse(controller, target.position(), 10);
             }
             if (damaged && target.getHealth() < healthBeforePulse && target.isAlive() && effect.reaction == null) {
                 effect.reaction = ReactionSlowdown.acquire(target);
             }
             emitPulseIfDue(effect, controller, target, now);
-            if (effect.pulsesRemaining <= 0) close(effect);
+            if (effect.pulsesRemaining <= 0) {
+                    SkillSounds.MIND_DESTRUCTION_PRESSURE.stop(target);
+                    SkillSounds.MIND_DESTRUCTION_END.play(target);
+                    close(effect);
+                }
         }
     }
 

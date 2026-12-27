@@ -152,6 +152,10 @@ public final class PacketTypes {
     public static final DeferredRegister<PacketType<?, ?>> PACKET_TYPES =
             DeferredRegister.create(MisakaNetworkRegistries.Keys.PACKET_TYPES, AcademyCraft.MOD_ID);
 
+    public static final DeferredHolder<PacketType<?, ?>, PacketType<ClientPacketListener, SkillSoundPacket>>
+            SKILL_SOUND = PACKET_TYPES.register("skill_sound",
+            () -> new PacketType<>(SkillSoundPacket.class, SkillSoundPacket.CODEC));
+
     public static final DeferredHolder<PacketType<?, ?>, PacketType<ServerGamePacketListenerImpl, org.academy.internal.common.ability.meltdowner.skills.lv5.ZeroDimensionPoint.UsePacket>> ZERO_DIMENSION_POINT_USE = PACKET_TYPES.register("zero_dimension_point_use",
             () -> new PacketType<>(org.academy.internal.common.ability.meltdowner.skills.lv5.ZeroDimensionPoint.UsePacket.class,
                     org.academy.internal.common.ability.meltdowner.skills.lv5.ZeroDimensionPoint.UsePacket.CODEC));

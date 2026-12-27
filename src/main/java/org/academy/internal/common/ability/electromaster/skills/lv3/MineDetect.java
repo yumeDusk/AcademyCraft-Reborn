@@ -33,6 +33,7 @@ import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -193,6 +194,7 @@ public final class MineDetect extends Skill {
             var skill = Skills.MINE_DETECT.get();
             var wasEnabled = skill.isEnabled(player);
             skill.toggle(player);
+            if (wasEnabled != skill.isEnabled(player)) (wasEnabled ? SkillSounds.MINE_DETECT_OFF : SkillSounds.MINE_DETECT_SCAN).play(player);
             if (!wasEnabled && skill.isEnabled(player)) {
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.ELECTRO_MAGNET_CHANNEL, 10);
             }

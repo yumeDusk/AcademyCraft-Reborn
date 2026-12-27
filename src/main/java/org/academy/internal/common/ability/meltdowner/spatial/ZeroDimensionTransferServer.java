@@ -29,6 +29,7 @@ import org.academy.api.server.ability.spatial.SpatialTransferOperations;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.meltdowner.targeting.MeltdownerTargeting;
 import org.academy.internal.common.ability.program.ProgramProjection;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.annotation.SubscribePacket;
 
@@ -209,6 +210,7 @@ public final class ZeroDimensionTransferServer {
                     if (previousStatus[0] != handle.status()) {
                         ZeroDimensionTransferVisuals.emit(player, handle);
                         if (handle.status() == SpatialTransferOperations.Status.TRANSFERRED) {
+                            SkillSounds.ZERO_DIMENSION_POINT_MOVE.play(player);
                             AbilityCastPresentation.triggerPose(player, SkillCastPoseId.MELT_ZERO_POINT_CUT, 12, 0f, false);
                             system.addPlayerSkillProficiency(player.getUUID(), skill, org.academy.api.common.ability.ProficiencyEvent.TRIGGER);
                         }

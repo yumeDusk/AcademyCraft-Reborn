@@ -3,11 +3,9 @@ package org.academy.internal.common.ability.accelerator.skills.lv5.wing;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.academy.api.server.ability.program.PrecisionTarget;
-import net.minecraft.sounds.SoundSource;
-import org.academy.api.server.ability.AbilitySoundFeedback;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.server.ability.AbilityCastPresentation;
-import org.academy.internal.common.sounds.SoundEvents;
+import org.academy.internal.common.sounds.SkillSounds;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.academy.api.common.ability.WhiteWingAction;
@@ -107,7 +105,7 @@ public final class WhiteWingActionsRuntime {
         }
         session.flight = WingFlightService.start(actor, skill.getKey(), 1, 1);
         publish(subject, session, 0);
-        if (session.flight != null) WingFlightSupport.playDeploySound(subject);
+        if (session.flight != null) SkillSounds.WHITE_WING_OPEN.play(subject);
     }
 
     private static Session session(LivingEntity subject) {
@@ -235,7 +233,7 @@ public final class WhiteWingActionsRuntime {
         guard.previous = session.guard;
         session.guard = guard;
         publish(subject, session, 0);
-        AbilitySoundFeedback.play(subject, SoundEvents.WING_SLASH.get(), SoundSource.PLAYERS, 0.85f, 1.2f);
+        SkillSounds.WHITE_WING_GUARD.play(subject);
         if (subject instanceof ServerPlayer player) Skills.WHITE_WING.get().reportTrigger(player);
         return new AbilityExecutionHandle() {
             public boolean tick() { return SESSIONS.get(subject) == session && session.guard == guard; }
@@ -312,7 +310,7 @@ public final class WhiteWingActionsRuntime {
         COOLDOWNS.computeIfAbsent(subject.getUUID(), ignored -> new EnumMap<>(WhiteWingAction.class)).put(action, deadline);
         var owned = session.running;
         publish(subject, session, 0);
-        AbilitySoundFeedback.play(subject, SoundEvents.WING_SLASH.get(), SoundSource.PLAYERS, 0.85f, 1.0f);
+        (action == WhiteWingAction.DASH ? SkillSounds.WHITE_WING_DASH : SkillSounds.WHITE_WING_BLADES).play(subject);
         if (subject instanceof ServerPlayer player) Skills.WHITE_WING.get().reportTrigger(player);
         return new AbilityExecutionHandle() {
             public boolean tick() { return SESSIONS.get(subject) == session && session.running == owned; }
@@ -351,6 +349,7 @@ public final class WhiteWingActionsRuntime {
         if (session == null || session.flight == null) return;
         var flight = session.flight;
         if (!isDashing(subject)) flight.tick();
+        SkillSounds.WHITE_WING_FLY.loop(subject);
         if (subject instanceof ServerPlayer player) {
             var input = flight.input();
             org.academy.internal.common.ability.accelerator.flight.WingFlightPose.sync(player,
@@ -418,6 +417,7 @@ public final class WhiteWingActionsRuntime {
         var guard = session.guard;
         if (guard == null) return;
         session.guard = null;
+        SkillSounds.WHITE_WING_EXPIRE.play(subject);
         stopGuard(guard);
         finishState(subject, session);
     }

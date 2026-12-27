@@ -12,6 +12,7 @@ import org.academy.internal.common.ability.teleport.targeting.TeleportStructures
 import org.academy.api.common.ability.program.ProgramStructureReference;
 import org.academy.api.common.structure.StructureTeleports;
 import org.academy.api.common.structure.StructurePose;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.structure.StructureBackendRouter;
 import org.academy.internal.common.structure.teleport.StructureTeleportMath;
 import org.academy.internal.common.structure.upgrade.control.TranslationSweep;
@@ -296,6 +297,7 @@ public final class ChunkSwapService {
             ChunkMapViewService.invalidateChunks(swap.levelA, swap.source.bounds());
             ChunkMapViewService.invalidateChunks(swap.levelB, swap.target.bounds());
             if (!player.isRemoved() && !player.hasDisconnected()) {
+                if (!swap.structureFailure) SkillSounds.CHUNK_LEAP_SWAP.play(player);
                 MisakaNetworkServer.send(player, new ChunkLeapPackets.SwapResultPacket(
                         swap.opId, !swap.structureFailure, swap.structureFailure ? swap.structureFailureReason : "",
                         List.of(swap.source.bounds(), swap.target.bounds())));
@@ -534,6 +536,7 @@ public final class ChunkSwapService {
                     var charged = skill.executeEntityTeleport(player, () -> {
                         var arrived = ChunkLeapTravel.move(subject, target, safe, false);
                         if (arrived != null) {
+                            SkillSounds.CHUNK_LEAP_UNIT.play(arrived);
                             arrived.resetFallDistance();
                             AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_SNAP_BLINK, 9);
                         }
@@ -632,6 +635,7 @@ public final class ChunkSwapService {
         var moved = new boolean[1];
         Skills.CHUNK_LEAP.get().executeEntityTeleport(player, () -> moved[0] =
                 StructureTeleports.teleport(player.level(), player, request) == StructureTeleports.Result.TELEPORTED);
+        if (moved[0]) SkillSounds.CHUNK_LEAP_UNIT.play(player);
         if (moved[0]) AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_SNAP_BLINK, 9);
         return moved[0];
     }
@@ -687,6 +691,7 @@ public final class ChunkSwapService {
         var charged = skill.executeEntityTeleport(player, () -> {
             var ok = ChunkLeapTravel.move(player, level, safe, true) != null;
             if (ok) {
+                SkillSounds.CHUNK_LEAP_UNIT.play(player);
                 player.resetFallDistance();
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_SNAP_BLINK, 9);
             }

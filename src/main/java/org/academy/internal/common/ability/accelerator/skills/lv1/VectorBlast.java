@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.sounds.SoundSource;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.sounds.SoundEvents;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.server.ability.AbilityCastPresentation;
@@ -226,6 +227,7 @@ public final class VectorBlast extends Skill {
                     SkillDamageUtil.applyVerifiedTrueHealth(target, source, damage);
                 }
                 if (!movable.test(target)) continue;
+                SkillSounds.VECTOR_BLAST_HIT.pulse(player, target.position(), 3);
                 var impulse = blastImpulse(direction, target.getBoundingBox().getCenter().distanceTo(origin), range);
                 EntityMotionGuard.runWithMotionSource(player, () -> target.setDeltaMovement(
                         target.getDeltaMovement().scale(0.25).add(impulse)));

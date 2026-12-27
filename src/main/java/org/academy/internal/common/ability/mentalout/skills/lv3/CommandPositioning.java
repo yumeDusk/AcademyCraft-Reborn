@@ -7,12 +7,10 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
-import org.academy.api.server.ability.AbilitySoundFeedback;
 import org.academy.api.server.ability.MentaloutVisualEffects;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.server.ability.AbilityCastPresentation;
-import org.academy.internal.common.sounds.SoundEvents;
+import org.academy.internal.common.sounds.SkillSounds;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -355,7 +353,8 @@ public final class CommandPositioning extends Skill {
                 return;
             }
             if (applied[0] > 0) {
-                AbilitySoundFeedback.play(player, SoundEvents.MENTAL_REMOTE_CLICK.get(), SoundSource.PLAYERS, 1.0f, 1.08f);
+                SkillSounds.COMMAND_POSITIONING_KEY.play(player);
+                (destination instanceof ControlDestination.Entity ? SkillSounds.COMMAND_POSITIONING_FOLLOW : SkillSounds.COMMAND_POSITIONING_MOVE).play(player);
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.MENTAL_REMOTE_CLICK, 10);
                 MentaloutVisualEffects.remotePulse(player);
                 if (destination instanceof ControlDestination.Position point) {

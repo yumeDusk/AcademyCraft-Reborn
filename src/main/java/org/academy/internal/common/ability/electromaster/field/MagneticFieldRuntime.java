@@ -25,6 +25,7 @@ import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.api.server.ability.electromaster.SupportReference;
 import org.academy.internal.common.network.MagneticSupportPacket;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
@@ -49,6 +50,7 @@ public final class MagneticFieldRuntime {
         FLIGHTS.put(player, flight);
         state(player, true, false);
         AbilitySystemServer.registerContext(flight);
+        SkillSounds.MAGNET_MANIPULATION_START.play(player);
         return true;
     }
 
@@ -157,6 +159,7 @@ public final class MagneticFieldRuntime {
             applyMotion(step.velocity());
             phase = Phase.SUPPORTED;
             state(player, true, true);
+            SkillSounds.MAGNET_MANIPULATION_FLOAT.loop(player);
             if (activeTicks % 2 == 0) MagneticSupportPacket.broadcast(player, support());
             if (activeTicks++ == 0) {
                 skill.reportTrigger(player);
@@ -189,6 +192,8 @@ public final class MagneticFieldRuntime {
             FLIGHTS.remove(player, this);
             GravityControl.set(player, MagneticFieldEffects.SOURCE, false);
             state(player, false, false);
+            SkillSounds.MAGNET_MANIPULATION_FLOAT.stop(player);
+            SkillSounds.MAGNET_MANIPULATION_RELEASE.play(player);
         }
     }
 }

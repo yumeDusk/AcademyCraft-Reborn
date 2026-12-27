@@ -11,6 +11,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import org.academy.api.client.ability.AbilitySystemClient;
 import org.academy.api.client.gui.screen.UiScreen;
+import org.academy.api.client.resources.sounds.SkillSoundClient;
 import org.academy.internal.client.gui.AcademyGuiFont;
 import org.academy.internal.client.ability.teleport.ChunkLeapClientConfig;
 import org.academy.internal.client.ability.teleport.ChunkLeapGodView;
@@ -26,6 +27,7 @@ import org.academy.internal.common.ability.teleport.chunk.ChunkLeapPackets;
 import org.academy.internal.common.ability.teleport.chunk.ChunkLeapRegion;
 import org.academy.internal.common.ability.teleport.chunk.ChunkLeapSelection;
 import org.academy.internal.common.ability.teleport.map.ChunkMapClientState;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.gui.map.ChunkMapRenderer;
 import org.academy.internal.gui.map.ChunkMapSelection;
 import org.jspecify.annotations.Nullable;
@@ -1189,6 +1191,7 @@ public final class ChunkLeapScreen extends UiScreen {
                 var g = geometry();
                 if (!gesture.dragged && inside(event.x(), event.y(), g.left(), g.top(), g.width(), g.height())
                         && selection.setTarget(targetAnchorAt(event.x(), event.y()))) {
+                        SkillSoundClient.playLocal(SkillSounds.CHUNK_LEAP_SELECT);
                     flash("chunk_leap.status.target_set", MUTED);
                 }
             }
@@ -1475,6 +1478,7 @@ public final class ChunkLeapScreen extends UiScreen {
             return;
         }
         if (selection.setEntityTarget(new ChunkMapSelection.EntityTarget(dimension, blockXAt(mouseX), blockZAt(mouseY)))) {
+            SkillSoundClient.playLocal(SkillSounds.CHUNK_LEAP_SELECT);
             cancelConfirmation();
             flash("chunk_leap.status.target_set", MUTED);
         }

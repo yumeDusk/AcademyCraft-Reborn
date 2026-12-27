@@ -39,6 +39,7 @@ import org.academy.api.common.entitycontrol.*;
 import org.academy.api.server.ability.AbilityCastPresentation;
 import org.academy.api.server.ability.AbilitySoundFeedback;
 import org.academy.api.server.ability.AbilitySystemServer;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.sounds.SoundEvents;
 import org.academy.internal.client.ability.mentalout.PlayerControlClientState;
 import org.academy.internal.common.ability.proficiency.ProficiencyPolicy;
@@ -944,6 +945,7 @@ public final class PlayerControlSessionManager {
         if (session.kind == Kind.DIRECT) {
             BY_CONTROLLER.remove(session.controller.getUUID(), session);
             if (wasActive) setTakeoverPose(session.controller, false);
+            if (wasActive) (reason == EndReason.STRUGGLE ? SkillSounds.MENTAL_TAKEOVER_ESCAPE : SkillSounds.MENTAL_TAKEOVER_CLEAR).play(session.controller);
         }
         BY_SUBJECT.remove(session.subject.getUUID(), session);
         if (session.handle != null) session.handle.close();
@@ -967,6 +969,7 @@ public final class PlayerControlSessionManager {
         session.state = State.CLOSED;
         MOB_BY_CONTROLLER.remove(session.controller.getUUID(), session);
         if (wasActive) setTakeoverPose(session.controller, false);
+        if (wasActive) (reason == EndReason.STRUGGLE ? SkillSounds.MENTAL_TAKEOVER_ESCAPE : SkillSounds.MENTAL_TAKEOVER_CLEAR).play(session.controller);
         MOB_BY_SUBJECT.remove(session.subject.getUUID(), session);
         session.handle.close();
         AbilitySystemServer.getSystem(session.controller).releaseMaintenanceOccupation(
@@ -980,6 +983,7 @@ public final class PlayerControlSessionManager {
     }
 
     private static void setTakeoverPose(ServerPlayer controller, boolean active) {
+        if (active) SkillSounds.MENTAL_TAKEOVER_HIJACK.play(controller);
         AbilityCastPresentation.setLoopPose(controller, SkillCastPoseId.MENTAL_TEMPLE_FOCUS,
                 MentalTakeover.class, active);
     }
@@ -1302,6 +1306,7 @@ public final class PlayerControlSessionManager {
                     packet.getPacketListener(), MentaloutRequestGuard.SkillUse.MENTAL_TAKEOVER,
                     packet.sequence)) return;
             var player = packet.getPacketListener().getPlayer();
+            SkillSounds.MENTAL_TAKEOVER_KEY.play(player);
             switch (PlayerControlSessionManager.toggle(player)) {
                 case STARTED -> feedback(player, "message.academy.mentalout.takeover.started");
                 case STOPPED -> feedback(player, "message.academy.mentalout.takeover.stopped");

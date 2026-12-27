@@ -41,7 +41,7 @@ import org.academy.internal.common.core.particles.ParticleTypes;
 import org.academy.internal.common.compatibility.MagneticHookCuriosCompat;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.network.syncher.EntityDataSerializers;
-import org.academy.internal.common.sounds.SoundEvents;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.structure.space.NativeStructureTickets;
 import org.academy.internal.common.sublevel.SubLevelEnhancementBootstrap;
 import org.academy.internal.common.sync.DataTypes;
@@ -98,7 +98,7 @@ public final class AcademyCraftRegister {
         RecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
         BlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
         EntityDataSerializers.ENTITY_DATA_SERIALIZERS.register(modEventBus);
-        SoundEvents.SOUND_EVENTS.register(modEventBus);
+        SkillSounds.register(modEventBus);
         MenuTypes.MENU_TYPES.register(modEventBus);
         ParticleTypes.PARTICLE_TYPES.register(modEventBus);
         StatusEffects.MOB_EFFECTS.register(modEventBus);

@@ -47,6 +47,7 @@ import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.academy.internal.common.world.entity.skill.ArcEffect;
@@ -232,6 +233,7 @@ public class BallLightning extends Skill {
                 visualEntity.setPos(position);
                 coreOrb.setPos(position);
                 level.addFreshEntity(coreOrb);
+                SkillSounds.BALL_LIGHTNING_SPAWN.play(coreOrb);
                 level.addFreshEntity(visualEntity);
             }
 
@@ -407,12 +409,14 @@ public class BallLightning extends Skill {
                 visualEntity.setPos(position);
                 visualEntity.setDeltaMovement(velocity);
                 coreOrb.setPos(position);
+                SkillSounds.BALL_LIGHTNING_SEEK.loop(coreOrb);
                 coreOrb.setDeltaMovement(velocity);
             }
 
             private void checkImpact() {
                 if (targetEntity != null && position.distanceTo(targetEntity.position()) <= 4.0) {
                     var level = level();
+                    SkillSounds.BALL_LIGHTNING_BLAST.play(level, position);
                     var impactRadius = Skills.BALL_LIGHTNING.get().scaledRange(player, 5.0f);
                     var entities = MathUtil.getEntitiesInSphereByHP(level, position, impactRadius,
                             e -> isValidTarget(player, e));
@@ -430,6 +434,7 @@ public class BallLightning extends Skill {
                         }
                     }
                     if (proficiencyMilestone >= 3) {
+                        SkillSounds.BALL_LIGHTNING_SPLIT.play(level, position);
                         AbilitySystemServer.registerContext(new MiniContext(player, position,
                                 new Vec3(1, 0.15, 0).normalize()));
                         AbilitySystemServer.registerContext(new MiniContext(player, position,
@@ -474,9 +479,11 @@ public class BallLightning extends Skill {
                     if (velocity.lengthSqr() > 0.96 * 0.96) velocity = velocity.normalize().scale(0.96);
                     position = position.add(velocity);
                     orb.setPos(position);
+                    SkillSounds.BALL_LIGHTNING_SEEK.loop(orb);
                     if (!targets.isEmpty() && position.distanceToSqr(targets.getFirst().position()) <= 4.0) {
                         var system = AbilitySystemServer.getSystem(player);
                         var source = SkillDamageSource.of(player, Skills.BALL_LIGHTNING.get()).withElectricalChargePoints(1);
+                        SkillSounds.BALL_LIGHTNING_SMALL.play(orb);
                         var miniImpactRadius = Skills.BALL_LIGHTNING.get().scaledRange(player, 3.0f);
                         for (var target : MathUtil.getEntitiesInSphereByHP(
                                 level(), position, miniImpactRadius, entity -> isValidTarget(player, entity))) {
@@ -493,6 +500,7 @@ public class BallLightning extends Skill {
                 private void endMini() {
                     if (ended) return;
                     ended = true;
+                    SkillSounds.BALL_LIGHTNING_SEEK.stop(orb);
                     orb.discard();
                     unregister();
                 }
@@ -504,6 +512,7 @@ public class BallLightning extends Skill {
                 ACTIVE.remove(player, this);
                 unregister();
                 visualEntity.discard();
+                SkillSounds.BALL_LIGHTNING_SEEK.stop(coreOrb);
                 coreOrb.setLifeTime(10);
             }
 

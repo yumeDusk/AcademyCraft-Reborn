@@ -10,12 +10,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
-import org.academy.api.server.ability.AbilitySoundFeedback;
+import org.academy.api.client.resources.sounds.SkillSoundClient;
 import org.academy.api.server.ability.MentaloutVisualEffects;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.server.ability.AbilityCastPresentation;
-import org.academy.internal.common.sounds.SoundEvents;
+import org.academy.internal.common.sounds.SkillSounds;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -195,6 +194,7 @@ public final class WideAreaInterference extends Skill {
             if (minecraft.player == null || minecraft.gui.screen() != null
                     || !AbilitySystemClient.canUseSkill(Skills.WIDE_AREA_INTERFERENCE.get())) return;
             minecraft.gui.setScreen(new WideAreaInterferenceScreen());
+            SkillSoundClient.playLocal(SkillSounds.WIDE_AREA_INTERFERENCE_OPEN);
         }
 
         public static final class Config extends KeyBindingConfig {
@@ -584,7 +584,7 @@ public final class WideAreaInterference extends Skill {
         }
 
         private static void playCommandSound(ServerPlayer player) {
-            AbilitySoundFeedback.play(player, SoundEvents.MENTAL_REMOTE_CLICK.get(), SoundSource.PLAYERS, 1.0f, 1.15f);
+            SkillSounds.WIDE_AREA_INTERFERENCE_SEND.pulse(player, player.position(), 3);
             AbilityCastPresentation.triggerPose(player, SkillCastPoseId.MENTAL_REMOTE_CLICK, 10);
             MentaloutVisualEffects.remotePulse(player);
         }

@@ -8,6 +8,7 @@ import org.academy.AcademyCraftConfig;
 import org.academy.api.client.ability.AbilitySystemClient;
 import org.academy.api.client.input.InputSystem;
 import org.academy.api.client.resources.R;
+import org.academy.api.client.resources.sounds.SkillSoundClient;
 import org.academy.api.client.util.ClientUtil;
 import org.academy.api.common.ability.AbilityLevel;
 import org.academy.api.common.ability.DevCondition;
@@ -22,6 +23,7 @@ import org.academy.internal.common.ability.teleport.chunk.ChunkLeapPackets;
 import org.academy.internal.common.ability.teleport.map.ChunkMapClientState;
 
 import java.util.List;
+import org.academy.internal.common.sounds.SkillSounds;
 
 /**
  * 区块跃迁 (Chunk Leap) — a level-5 teleport skill that opens a zoomable, draggable chunk map.
@@ -117,6 +119,7 @@ public final class ChunkLeap extends Skill {
             if (!AbilitySystemClient.canUseSkill(Skills.CHUNK_LEAP.get())) return;
             ChunkMapClientState.clear();
             minecraft.gui.setScreen(new org.academy.internal.client.gui.screen.ChunkLeapScreen());
+            SkillSoundClient.playLocal(SkillSounds.CHUNK_LEAP_MAP);
         }
     }
 }

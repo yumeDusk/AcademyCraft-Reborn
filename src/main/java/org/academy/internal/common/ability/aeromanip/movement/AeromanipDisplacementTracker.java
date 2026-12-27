@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.aeromanip.movement;
 
+import org.academy.api.server.ability.SkillSound;
 import org.academy.internal.common.ability.aeromanip.AeromanipSuffocationRuntime;
 import org.academy.internal.common.ability.aeromanip.targeting.AeromanipTargeting;
 import org.academy.internal.common.ability.aeromanip.vfx.AeromanipVfx;
@@ -8,8 +9,6 @@ import org.academy.internal.common.ability.aeromanip.vfx.AeromanipVfx;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,6 +25,7 @@ import org.academy.api.common.effect.CutPlane;
 import org.academy.api.server.ability.AbilitySystemServer;
 import org.academy.api.server.effect.EntityCutEffects;
 import org.academy.internal.common.ability.Skills;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
 import org.jspecify.annotations.Nullable;
 
@@ -93,7 +93,7 @@ public final class AeromanipDisplacementTracker {
         if (lastHit == null || now - lastHit >= INITIAL_HIT_INTERVAL_TICKS || now < lastHit) {
             INITIAL_HITS.put(living, now);
             AeromanipSuffocationRuntime.apply(owner, living, AeromanipSuffocationRuntime.CAVITATION_INITIAL_DELTA);
-            applyHit(owner, living, INITIAL_DAMAGE, false, cutPlane);
+            applyHit(owner, living, INITIAL_DAMAGE, false, cutPlane, SkillSounds.TURBULENT_CAVITATION_POP);
         }
     }
 
@@ -217,6 +217,11 @@ public final class AeromanipDisplacementTracker {
 
     private static boolean applyHit(ServerPlayer owner, LivingEntity target, float baseDamage,
                                     boolean collision, @Nullable CutPlane cutPlane) {
+                                        return applyHit(owner, target, baseDamage, collision, cutPlane, collision ? SkillSounds.TURBULENT_CAVITATION_BASH : SkillSounds.TURBULENT_CAVITATION_WEAR);
+                                        }
+
+                                        private static boolean applyHit(ServerPlayer owner, LivingEntity target, float baseDamage,
+                                                                        boolean collision, @Nullable CutPlane cutPlane, SkillSound sound) {
         if (owner == null || target == null || owner.level() != target.level()
                 || !Float.isFinite(baseDamage) || baseDamage <= 0.0f
                 || !AeromanipTargeting.canAffectNegatively(owner, target)) return false;
@@ -234,8 +239,7 @@ public final class AeromanipDisplacementTracker {
         var center = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
         AeromanipVfx.burst(owner.level(), center, collision ? 1.2 : 0.65);
         if (collision) AeromanipVfx.ring(owner.level(), center, 1.4);
-        owner.level().playSound(null, target.blockPosition(), SoundEvents.BUBBLE_COLUMN_BUBBLE_POP,
-                SoundSource.PLAYERS, collision ? 0.9f : 0.65f, collision ? 0.65f : 1.15f);
+        sound.pulse(owner, center, 3);
         return true;
     }
 

@@ -10,6 +10,7 @@ import org.academy.api.common.damage.LawDetonationDamageSource;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.effect.TimedSkillEffectRuntime;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
 
 /**
@@ -43,7 +44,7 @@ public final class DarkmatterLawMark {
      */
     public static float detonate(ServerPlayer owner, LivingEntity target) {
         if (owner == null || target == null) return 0.0f;
-        return TimedSkillEffectRuntime.consume(
+        var damage = TimedSkillEffectRuntime.consume(
                         owner.getUUID(),
                         target.getUUID(),
                         Skills.DARKMATTER_CUT.get(),
@@ -51,6 +52,8 @@ public final class DarkmatterLawMark {
                         target.level().getGameTime())
                 .map(entry -> 1.0f + 0.8f * entry.value())
                 .orElse(0.0f);
+                if (damage > 0.0f) SkillSounds.DARKMATTER_CUT_BURST.pulse(owner, target.position(), 4);
+                return damage;
     }
 
     /** Resolves mark and exposure detonations at CTA health-write strength, retaining their skill. */

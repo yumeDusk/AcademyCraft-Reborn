@@ -11,7 +11,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,8 +42,8 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.electromaster.skills.lv4.IronSandArsenal;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.PvpSetting;
-import org.academy.internal.common.sounds.SoundEvents;
 import org.academy.internal.common.world.entity.EntityTypes;
 import org.academy.internal.common.world.entity.skill.MagneticWeaponBlade;
 import org.academy.internal.common.world.entity.skill.MagneticWeaponBladeMotion;
@@ -191,6 +190,7 @@ public class MagneticWeapon extends Skill {
             CONTEXT_MAP.put(player, context);
             AbilitySystemServer.registerContext(context);
             AbilityCastPresentation.triggerPose(player, SkillCastPoseId.ELECTRO_MAGNET_CHANNEL, 10);
+            SkillSounds.MAGNETIC_WEAPON_DRAW.play(player);
         }
 
         private static int findFirstHotbarWeaponSlot(ServerPlayer player) {
@@ -237,19 +237,6 @@ public class MagneticWeapon extends Skill {
                     || entity instanceof Mob mob && mob.getTarget() == player;
         }
 
-        private static void playArcSound(ServerLevel level, Vec3 position,
-                                         float volume, float pitch) {
-            level.playSound(
-                    null,
-                    position.x,
-                    position.y,
-                    position.z,
-                    SoundEvents.ARC_WEAK.get(),
-                    SoundSource.PLAYERS,
-                    volume,
-                    pitch
-            );
-        }
 
         @SubscribeEvent
         public void onTick(ServerTickEvent.Pre event) {
@@ -342,6 +329,7 @@ public class MagneticWeapon extends Skill {
             var attackTick = pending.timeline.advance();
             if (pending.timeline.isFinished()) {
                 blade.finishAttack();
+                SkillSounds.MAGNETIC_WEAPON_RETURN.play(blade);
                 pendingAttack = null;
                 return;
             }
@@ -352,7 +340,7 @@ public class MagneticWeapon extends Skill {
                 pending.timeline.cancel();
             }
             if (attackTick == MagneticWeaponBladeMotion.PREP_END_TICK + 1) {
-                playArcSound(level, blade.position(), 0.35f, 1.3f);
+                SkillSounds.MAGNETIC_WEAPON_THROW.play(blade);
             }
             if (attackTick == MagneticWeaponBladeMotion.IMPACT_TICK) {
                 resolveImpact(level, system, pending);
@@ -392,7 +380,7 @@ public class MagneticWeapon extends Skill {
                     weaponAfterAttack.onEntitySwing(player, InteractionHand.MAIN_HAND);
                 }
             }
-            playArcSound(level, target.getBoundingBox().getCenter(), 0.55f, 0.95f);
+            SkillSounds.MAGNETIC_WEAPON_HIT.play(target);
         }
 
         private void syncData() {

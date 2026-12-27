@@ -37,6 +37,7 @@ import org.academy.api.server.time.TemporalApi;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.mentalout.control.MentalControlMobAccess;
 import org.academy.internal.common.ability.teleport.effect.NeedleDamage;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.server.time.TemporalRuntime;
 import org.academy.mixin.common.CooldownInstanceAccess;
 import org.academy.mixin.common.ItemCooldownsAccess;
@@ -148,6 +149,7 @@ public final class CategoryDamageRuntime {
             // Resolve damage first: a rejected/fully immune hit must never grant the action lock.
             if (!discharge(target, cause, discharges)) return 0;
             if (!target.isAlive()) return discharges;
+            SkillSounds.ARC_GENERATE_OVERLOAD.play(target);
             state.paralyzedUntil = now + PARALYSIS_TICKS;
             state.interruptedUntil = Math.max(state.interruptedUntil, now + duration);
             interrupt(target);

@@ -53,6 +53,7 @@ import org.academy.api.client.render.Render;
 import org.academy.api.client.render.post.GlowEffect;
 import org.academy.api.client.render.post.PostEffect;
 import org.academy.api.client.render.vfx.VfxManager;
+import org.academy.api.client.resources.sounds.SkillSoundClient;
 import org.academy.api.server.ability.SkillTuning;
 import org.academy.api.client.render.vfxgraph.runtime.VfxGraphManager;
 import org.academy.api.client.renderer.CylinderRenderer;
@@ -150,6 +151,7 @@ public final class AcademyCraftClient {
         MusicPlayerBackend.Companion.init();
         Screens.register();
         AbilitySystemClient.init();
+        SkillSoundClient.init();
         HudManager.INSTANCE.initMain();
         AbilityProgramEditorClient.init();
         org.academy.internal.common.network.EntityExecutionStatePacket.initClient();

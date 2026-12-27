@@ -11,7 +11,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.phys.Vec3;
@@ -35,8 +34,8 @@ import org.academy.api.common.ability.DevCondition;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.server.ability.AbilitySystemServer;
-import org.academy.api.server.ability.AbilitySoundFeedback;
-import org.academy.internal.common.sounds.SoundEvents;
+import org.academy.internal.common.ability.effect.TimedSkillEffectRuntime;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.api.server.ability.DarkmatterGraphEffects;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.client.gui.screen.DarkmatterCreationScreen;
@@ -256,6 +255,7 @@ public final class DarkmatterCreation extends Skill {
                 return;
             }
             updateData(player, data -> data.setBlueprint(packet.slot, packet.blueprint, level));
+            SkillSounds.DARKMATTER_CREATION_BLUEPRINT.play(player);
             sendSnapshot(player);
         }
 
@@ -276,8 +276,7 @@ public final class DarkmatterCreation extends Skill {
             boolean dismissed = packet.all ? discardAll(player)
                     : packet.uuid != null && discardOne(player, packet.uuid);
             if (dismissed) {
-                AbilitySoundFeedback.play(player, SoundEvents.DARKMATTER_DISASSEMBLE.get(),
-                        SoundSource.PLAYERS, 0.7f, 1.1f);
+                SkillSounds.DARKMATTER_DISASSEMBLE_SPHERE.play(player);
             }
             sendSnapshot(player);
         }
@@ -364,10 +363,16 @@ public final class DarkmatterCreation extends Skill {
             creature.markVisualEstablished();
             DarkmatterGraphEffects.summon(creature);
             AbilityCastPresentation.triggerPose(player, SkillCastPoseId.DARKMATTER_MATTER_WEAVE, 10);
-            AbilitySoundFeedback.play(creature, SoundEvents.DARKMATTER_GENERATE.get(),
-                    SoundSource.PLAYERS, 1.0f, 0.9f);
+            playCreationSound(player, creature);
             return SummonResult.SUMMONED;
         }
+
+        private static void playCreationSound(ServerPlayer player, DarkmatterBeetle creature) {
+                SkillSounds.DARKMATTER_CREATION_BUILD.play(creature);
+                TimedSkillEffectRuntime.schedule(player, 17, () -> {
+                    if (creature.isAlive() && !creature.isRemoved()) SkillSounds.DARKMATTER_CREATION_SPAWN.play(creature);
+                });
+            }
 
         private static boolean placeCreatureSafely(ServerLevel level, ServerPlayer player,
                                                    DarkmatterBeetle creature) {
@@ -516,8 +521,7 @@ public final class DarkmatterCreation extends Skill {
             creature.markVisualEstablished();
             DarkmatterGraphEffects.summon(creature);
             AbilityCastPresentation.triggerPose(player, SkillCastPoseId.DARKMATTER_MATTER_WEAVE, 10);
-            AbilitySoundFeedback.play(creature, SoundEvents.DARKMATTER_GENERATE.get(),
-                    SoundSource.PLAYERS, 1.0f, 0.9f);
+            playCreationSound(player, creature);
             return new ProgramCreationResult(SummonResult.SUMMONED, creature.getUUID());
         }
 

@@ -53,6 +53,7 @@ import org.academy.internal.common.ability.aeromanip.vfx.AeromanipVfx;
 import org.academy.internal.common.ability.aeromanip.skills.lv4.VortexPull;
 import org.academy.internal.common.ability.level0.skills.OutputControl;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.server.ability.AeromanipResourceManager;
 import org.jspecify.annotations.NonNull;
@@ -264,6 +265,7 @@ public final class AdiabaticCompression extends Skill {
             ACTIVE.put(player, context);
             AbilitySystemServer.registerContext(context);
             skill.reportTrigger(player);
+            SkillSounds.ADIABATIC_COMPRESSION_START.play(player);
             return context;
         }
 
@@ -366,11 +368,16 @@ public final class AdiabaticCompression extends Skill {
                 }
                 affectArea(skill, center, milestone);
                 skill.reportActivity(player, true);
+                SkillSounds.ADIABATIC_COMPRESSION_HEAT.loop(player);
                 if (activeTicks >= durationTicks) end();
             }
 
             private void affectArea(AdiabaticCompression skill, Vec3 center, int milestone) {
                 var level = projection == null ? player.level() : projection.level();
+                if (activeTicks % DAMAGE_INTERVAL_TICKS == 0) {
+                        var pulse = activeTicks <= 20 ? SkillSounds.ADIABATIC_COMPRESSION_LOW : activeTicks <= 40 ? SkillSounds.ADIABATIC_COMPRESSION_MID : SkillSounds.ADIABATIC_COMPRESSION_HIGH;
+                        pulse.play(level, center);
+                    }
                 var radius = radiusForMilestone(milestone)
                         * AeromanipConfig.rangeMultiplier(
                         player, SkillNames.ADIABATIC_COMPRESSION);
@@ -448,6 +455,8 @@ public final class AdiabaticCompression extends Skill {
             protected void onUnregistered() {
                 AbilityCastPresentation.endChargePose(player, SkillCastPoseId.AERO_VORTEX_WEAVE,
                         AdiabaticCompression.class);
+                        SkillSounds.ADIABATIC_COMPRESSION_HEAT.stop(player);
+                        SkillSounds.ADIABATIC_COMPRESSION_END.play(player);
                 usageLease.close();
                 ACTIVE.remove(player, this);
             }

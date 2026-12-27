@@ -13,6 +13,7 @@ import org.academy.api.server.ability.AreaQueryService;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.aeromanip.network.FlowSensePacket;
 import java.util.*;
+import org.academy.internal.common.sounds.SkillSounds;
 
 /** Owns each observer's query and delta history, with no client-side independent entity discovery. */
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
@@ -66,6 +67,7 @@ public final class FlowSenseRuntime {
             var sample = FlowSensePacket.Sample.of(target);
             var previous = sent.get(target.getId());
             if (previous == null || !previous.sample.equals(sample) || tick - previous.tick >= 20) {
+                if (previous == null) SkillSounds.FLOW_SENSE_SENSE.pulse(owner, owner.position(), 20);
                 updates.add(sample); sent.put(target.getId(), new Sent(sample, tick)); removals.remove(target.getId());
             }
             if (tick - lastActivity >= interval) { Skills.FLOW_SENSE.get().reportActivity(owner, true); lastActivity = tick; }

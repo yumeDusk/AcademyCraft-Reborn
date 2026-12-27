@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.academy.api.client.resources.sounds.SkillSoundClient;
 import org.academy.api.common.entitycontrol.BlockWorkRegion;
 import org.academy.api.common.entitycontrol.WorkSelection;
 import org.academy.api.common.entitycontrol.MentalRosterRole;
@@ -40,6 +41,7 @@ import org.academy.internal.client.gui.chrome.SkillGuiTokens;
 import org.academy.internal.client.gui.chrome.SkillTypography;
 import org.academy.internal.common.ability.mentalout.control.MentaloutRequestGuard;
 import org.academy.internal.common.ability.mentalout.skills.lv5.WideAreaInterference;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.misaka.MisakaNetworkClient;
@@ -1372,6 +1374,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     }
 
     private void toggleViewMode() {
+        SkillSoundClient.playLocal(SkillSounds.WIDE_AREA_INTERFERENCE_GRID);
         cancelGesture();
         releaseCameraKeys();
         workOpen = false;
@@ -1924,6 +1927,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
 
     @Override
     public void removed() {
+        SkillSoundClient.playLocal(SkillSounds.WIDE_AREA_INTERFERENCE_CLOSE);
         WorkOrderClientState.clear();
         WideAreaInterferenceClientState.close();
         super.removed();

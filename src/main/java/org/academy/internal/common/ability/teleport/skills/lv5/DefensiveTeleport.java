@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.teleport.skills.lv5;
 
+import org.academy.api.client.resources.sounds.SkillSoundClient;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.server.ability.AbilityCastPresentation;
 
@@ -52,6 +53,7 @@ import org.academy.internal.common.ability.teleport.skills.lv4.QuickLocationTele
 import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.entitycontrol.MultipartEntityTargeting;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
@@ -133,6 +135,7 @@ public final class DefensiveTeleport extends Skill {
                     || !AbilitySystemClient.canUseSkill(Skills.DEFENSIVE_TELEPORT.get())) return;
             current = new SelectionContext();
             AbilitySystemClient.registerContext(current);
+            SkillSoundClient.playLocal(SkillSounds.DEFENSIVE_TELEPORT_FRAME);
         }
 
         private static void end() {
@@ -334,6 +337,7 @@ public final class DefensiveTeleport extends Skill {
                                 == StructureTeleports.Result.TELEPORTED;
                     }
                 }
+                if (moved) SkillSounds.DEFENSIVE_TELEPORT_SWEEP.play(player);
                 if (moved) AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_SPATIAL_SLICE, 10);
             });
         }

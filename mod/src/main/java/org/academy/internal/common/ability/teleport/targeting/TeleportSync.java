@@ -59,7 +59,8 @@ public final class TeleportSync {
     public static @Nullable Entity teleportInstantlyAndResolve(
             Entity entity, ServerLevel destinationLevel, Vec3 destination
     ) {
-        return teleportResolved(entity, destinationLevel, destination, 0.0f, 0.0f, true);
+        if (entity == null) return null;
+        return teleportResolved(entity, destinationLevel, destination, entity.getYRot(), entity.getXRot(), true);
     }
 
     private static @Nullable Entity teleportResolved(

@@ -97,7 +97,7 @@ public final class HostileTargetGameTests {
 
     private static void registerTests(GameTestData.Suite event) {
         for (var scenario : List.of(
-                "routes", "selectors", "precision", "end_precision", "terrain", "automatic", "expiry", "protection",
+                "routes", "selectors", "precision", "end_precision", "teleport_view", "terrain", "automatic", "expiry", "protection",
                 "erosion_fragments", "erosion_pulse", "erosion_cruise", "erosion_rejected", "erosion_removed",
                 "cta_friendly_fire", "cleanup", "cruise", "zero_dimension", "beam_reload", "beam_burst",
                 "cut_manual_open", "cut_manual_reflection", "cut_manual_deviation",
@@ -620,6 +620,36 @@ public final class HostileTargetGameTests {
         }
     }
 
+    private static void teleportView(GameTestHelper helper, ServerPlayer owner) {
+        enableTeleport(owner);
+        owner.setYRot(127.5f);
+        owner.setXRot(-23.5f);
+        var runtime = new ServerTeleportProgramRuntime(owner);
+        var start = owner.position();
+        var dimension = owner.serverLevel().dimension().location();
+        var point = new ProgramWorldPosition(dimension, start.x, start.y, start.z + 2);
+        var back = new ProgramWorldPosition(dimension, start.x, start.y, start.z);
+        var type = TeleportProgramNodeCatalog.TargetType.ENTITY;
+        try {
+            var self = runtime.teleportSelf(point, 1);
+            self.validate();
+            self.apply();
+            check(helper, owner.getYRot() == 127.5f && owner.getXRot() == -23.5f, "Self teleport reset the view");
+            var move = runtime.teleportEntity(owner, back, null, 1, type);
+            move.validate();
+            move.apply();
+            check(helper, owner.getYRot() == 127.5f && owner.getXRot() == -23.5f, "Untargeted rotation changed");
+            var turn = runtime.teleportEntity(owner, point, new ProgramDirection(1, 1, 0), 1, type);
+            turn.validate();
+            try (var undo = turn.apply()) {
+                check(helper, owner.getYRot() == -90 && owner.getXRot() == -45, "Explicit direction was ignored");
+            }
+            check(helper, owner.getYRot() == 127.5f && owner.getXRot() == -23.5f, "Rollback lost the original view");
+        } catch (Exception failure) {
+            throw new IllegalStateException("Teleport view check failed", failure);
+        }
+    }
+
     private static void precision(GameTestHelper helper, ServerPlayer owner) {
         enableTeleport(owner);
         var pos = owner.blockPosition().east(3);
@@ -660,8 +690,11 @@ public final class HostileTargetGameTests {
                 "Waiting for End entities")).thenExecute(() -> {
             var spawned = new java.util.ArrayList<Entity>();
             try {
+                owner.setYRot(-72.0f);
+                owner.setXRot(31.0f);
                 check(helper, TeleportSync.teleportInstantly(owner, end, new Vec3(36.5, 160, 40.5)),
                         "Cannot reach the End");
+                check(helper, owner.getYRot() == -72.0f && owner.getXRot() == 31.0f, "Dimension change reset the view");
                 owner.spawnInvulnerableTime = 0;
                 enableTeleport(owner);
                 var origin = new ProgramBlockPosition(end.dimension().location(), 40, 160, 40);
@@ -898,6 +931,7 @@ public final class HostileTargetGameTests {
                     case "routes" -> routes(helper, attacker, other);
                     case "selectors" -> selectors(helper, attacker, other);
                     case "precision" -> precision(helper, attacker);
+                    case "teleport_view" -> teleportView(helper, attacker);
                     case "zero_dimension" -> zeroDimension(helper, attacker, other);
                     case "terrain" -> terrain(helper, attacker);
                     case "automatic" -> automatic(helper, attacker, other);

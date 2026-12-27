@@ -45,11 +45,11 @@ object FontRepository {
 
     fun setFontSearchOrder(availableFonts: List<ResourceLocation>) {
         val previous = fontSearchOrder.toList()
+        val (academyFonts, fallbackFonts) = availableFonts.partition { it.namespace == AcademyCraft.MOD_ID }
         fontSearchOrder.clear()
         fontSearchOrder.add(DEFAULT_FONT_ID)
-        for (id in availableFonts) {
-            if (id != DEFAULT_FONT_ID) fontSearchOrder.add(id)
-        }
+        fontSearchOrder.addAll(academyFonts.filterNot { it == DEFAULT_FONT_ID })
+        fontSearchOrder.addAll(fallbackFonts)
         charToFontCache.clear()
         val missing = fontSearchOrder.filter { it != DEFAULT_FONT_ID && !loadedFonts.containsKey(it) }
         fontsReady = missing.isEmpty()

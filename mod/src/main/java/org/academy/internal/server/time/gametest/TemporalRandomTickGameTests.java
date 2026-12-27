@@ -14,11 +14,13 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,14 +28,19 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.academy.AcademyCraft;
+import org.academy.api.common.gametest.GameTestData;
 import org.academy.api.server.time.TemporalApi;
 import org.academy.api.server.time.TemporalChannel;
-import org.academy.api.common.gametest.GameTestData;
+import org.academy.api.server.time.TemporalField;
+import org.academy.api.server.time.TemporalScope;
+import org.academy.internal.server.time.TemporalRuntime;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.function.BiConsumer;
 
 /**
  * End-to-end validation for spatial random-tick pause and resume.
@@ -144,6 +151,7 @@ public final class TemporalRandomTickGameTests {
                     "Random ticks did not resume after the field closed"
             );
 
+            validateScaledCallbacks(helper, inside.getFirst(), outside.getFirst(), leaves);
             validateMultiEntityControls(helper, level, center);
             validateWorldScopeControls(helper, level, center);
             helper.succeed();
@@ -151,6 +159,57 @@ public final class TemporalRandomTickGameTests {
             executeCommand(level, center, "academy debug tick clear");
             for (var position : allPositions) {
                 level.setBlockAndUpdate(position, Blocks.AIR.defaultBlockState());
+            }
+        }
+    }
+
+    private static void validateScaledCallbacks(
+            GameTestHelper helper,
+            BlockPos blockPos,
+            BlockPos fluidPos,
+            BlockState leaves
+    ) {
+        var level = helper.getLevel();
+        var runtime = (TemporalRuntime) TemporalApi.get(level.getServer());
+        level.setBlockAndUpdate(blockPos, leaves);
+        level.setBlockAndUpdate(fluidPos, Blocks.LAVA.defaultBlockState());
+        var lava = level.getFluidState(fluidPos);
+        record Scenario(double scale, boolean removeOnTick, List<?> expected) {}
+        for (var scenario : List.of(
+                new Scenario(0, false, List.of()),
+                new Scenario(0.5, false, List.of(lava)),
+                new Scenario(1, false, List.of(leaves, lava)),
+                new Scenario(2, false, List.of(leaves, leaves, lava, lava)),
+                new Scenario(3, true, List.of(leaves, lava))
+        )) {
+            var field = TemporalField.scale(TemporalScope.save(), Set.of(TemporalChannel.RANDOM_TICK), scenario.scale());
+            try (var lease = runtime.acquireField(field)) {
+                var random = RandomSource.create(0L);
+                var sampled = blockPos.mutable();
+                var calls = new ArrayList<Object>();
+                var nested = new ArrayList<BlockPos>();
+                BiConsumer<Object, BlockPos> original = (state, position) -> {
+                    helper.assertValueEqual(position, state == leaves ? blockPos : fluidPos,
+                            "Random tick moved during repeated dispatch");
+                    calls.add(state);
+                    if (state == leaves) {
+                        runtime.dispatchRandomFluidTick(lava, level, fluidPos, random,
+                                (fluid, pos) -> nested.add(pos));
+                    }
+                    sampled.set(BlockPos.ZERO);
+                    if (scenario.removeOnTick()) level.setBlockAndUpdate(position, Blocks.AIR.defaultBlockState());
+                };
+                runtime.withChunkTicks(level, () -> {
+                    runtime.dispatchRandomBlockTick(leaves, level, sampled, random, original::accept);
+                    sampled.set(fluidPos);
+                    runtime.dispatchRandomFluidTick(lava, level, sampled, random, original::accept);
+                });
+                helper.assertValueEqual(calls, scenario.expected(), "Random tick callbacks at scale " + scenario.scale());
+                helper.assertValueEqual((long) nested.size(), calls.stream().filter(state -> state == leaves).count(),
+                        "A nested fluid tick was scaled twice");
+                calls.clear();
+                runtime.dispatchRandomFluidTick(lava, level, fluidPos, random, original::accept);
+                helper.assertValueEqual(calls, List.of(lava), "Scaling leaked outside tickChunk");
             }
         }
     }

@@ -18,6 +18,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -36,6 +37,8 @@ import org.jspecify.annotations.Nullable;
 import java.lang.ref.WeakReference;
 import java.util.*;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public final class TemporalRuntime implements TemporalService {
@@ -130,6 +133,7 @@ public final class TemporalRuntime implements TemporalService {
     private long stateRevision;
     private boolean clientStateDirty;
     private boolean stopped;
+    private @Nullable ServerLevel randomTickLevel;
 
     public TemporalRuntime(MinecraftServer server) {
         this.server = server;
@@ -1077,51 +1081,67 @@ public final class TemporalRuntime implements TemporalService {
         return binding.runtime.deferScheduledTick(binding, tick);
     }
 
+    public void withChunkTicks(ServerLevel level, Runnable tickChunk) {
+        requireHookCaller("withChunkTicks", ServerLevel.class);
+        requireServerThread();
+        var previous = randomTickLevel;
+        randomTickLevel = level;
+        try {
+            tickChunk.run();
+        } finally {
+            randomTickLevel = previous;
+        }
+    }
+
     public void dispatchRandomBlockTick(
             BlockState originalState,
             ServerLevel level,
             BlockPos position,
-            RandomSource random
+            RandomSource random,
+            BiConsumer<BlockState, BlockPos> tick
     ) {
-        requireHookCaller("dispatchRandomBlockTick", ServerLevel.class);
-        requireServerThread();
-        if (stopped || level.getServer() != server) {
-            originalState.randomTick(level, position, random);
-            return;
-        }
-
-        var invocations = TemporalStochasticTickMath.invocationCount(
-                effectiveScale(level, position, TemporalChannel.RANDOM_TICK),
-                random::nextDouble
-        );
-        for (var index = 0; index < invocations; index++) {
-            var currentState = level.getBlockState(position);
-            if (!currentState.isRandomlyTicking()) break;
-            currentState.randomTick(level, position, random);
-        }
+        requireHookCaller("dispatchRandomBlockTick", BlockBehaviour.BlockStateBase.class);
+        dispatchRandomTick(originalState, level, position, random, level::getBlockState, BlockState::isRandomlyTicking, tick);
     }
 
     public void dispatchRandomFluidTick(
             FluidState originalState,
             ServerLevel level,
             BlockPos position,
-            RandomSource random
+            RandomSource random,
+            BiConsumer<FluidState, BlockPos> tick
     ) {
-        requireHookCaller("dispatchRandomFluidTick", ServerLevel.class);
-        requireServerThread();
-        if (stopped || level.getServer() != server) {
-            originalState.randomTick(level, position, random);
+        requireHookCaller("dispatchRandomFluidTick", FluidState.class);
+        dispatchRandomTick(originalState, level, position, random, level::getFluidState, FluidState::isRandomlyTicking, tick);
+    }
+
+    private <S> void dispatchRandomTick(
+            S originalState,
+            ServerLevel level,
+            BlockPos position,
+            RandomSource random,
+            Function<BlockPos, S> stateAt,
+            Predicate<S> isRandomlyTicking,
+            BiConsumer<S, BlockPos> tick
+    ) {
+        if (!server.isSameThread() || randomTickLevel != level || stopped || level.getServer() != server) {
+            tick.accept(originalState, position);
             return;
         }
-
         var invocations = TemporalStochasticTickMath.invocationCount(
                 effectiveScale(level, position, TemporalChannel.RANDOM_TICK),
                 random::nextDouble
         );
-        for (var index = 0; index < invocations; index++) {
-            var currentState = level.getFluidState(position);
-            if (!currentState.isRandomlyTicking()) break;
-            currentState.randomTick(level, position, random);
+        var tickPosition = invocations > 1 ? position.immutable() : position;
+        randomTickLevel = null;
+        try {
+            for (var index = 0; index < invocations; index++) {
+                var currentState = stateAt.apply(tickPosition);
+                if (!isRandomlyTicking.test(currentState)) break;
+                tick.accept(currentState, tickPosition);
+            }
+        } finally {
+            randomTickLevel = level;
         }
     }
 

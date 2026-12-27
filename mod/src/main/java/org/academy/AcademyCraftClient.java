@@ -515,6 +515,7 @@ public final class AcademyCraftClient {
 
     @SubscribeEvent
     public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        InputSystem.cancelPendingTaps();
         inputPlayer = null;
         lastSentInput = PlayerInput.EMPTY;
         TemporalClientRuntime.reset();

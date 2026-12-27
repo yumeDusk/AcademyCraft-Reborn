@@ -71,6 +71,11 @@ public abstract class MixinMinecraft {
     @Final
     private Window window;
 
+    @Inject(method = "setWindowActive", at = @At("HEAD"))
+    private void academy$cancelUnfocusedTaps(boolean active, CallbackInfo ci) {
+        if (!active) InputSystem.cancelPendingTaps();
+    }
+
     @Inject(method = "onResourceLoadFinished", at = @At("RETURN"))
     private void academy$onResourceLoadFinished(CallbackInfo ci) {
         AcademyCraftClient.onResourceLoadFinished();

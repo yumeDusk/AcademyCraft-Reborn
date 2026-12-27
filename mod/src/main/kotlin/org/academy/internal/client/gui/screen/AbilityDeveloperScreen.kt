@@ -221,15 +221,6 @@ class AbilityDeveloperScreen(val developmentSource: DevelopmentSource) : UiScree
                 gravity(Gravity.CENTER)
                 size(32f, 32f)
             }
-            if (!isLevel0 && icon.path.endsWith("/icon.png")) {
-                val overlay = icon.withPath(icon.path.removeSuffix("icon.png") + "icon_overlay.png")
-                if (minecraft.resourceManager.getResource(overlay).isPresent) {
-                    image(overlay, "icon_overlay") {
-                        gravity(Gravity.CENTER)
-                        size(32f, 32f)
-                    }
-                }
-            }
         }
 
         val translationKey = category.descriptionId

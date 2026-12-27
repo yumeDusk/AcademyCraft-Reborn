@@ -22,7 +22,6 @@ import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.server.ability.AbilityCastPresentation;
 import org.academy.api.server.ability.ServerContext;
-import org.academy.api.server.ability.program.ProgramSkillCasting;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
@@ -56,6 +55,7 @@ public class LightningNova extends Skill {
                 .of(AbilityCategories.ELECTROMASTER.get())
                 .damage()
                 .level(AbilityLevel.LEVEL2)
+                .programCast(Server::tryActivate)
                 .energyCost(10_000)
                 .cpCost(15)
                 .iterationTicks(10)
@@ -79,7 +79,6 @@ public class LightningNova extends Skill {
     @Override
     public void initServer(MinecraftServerContext context) {
         MisakaNetworkServer.NETWORK_MANAGER.register(Server.class);
-        ProgramSkillCasting.register(this, Server::tryActivate);
     }
 
     public static final class Client {

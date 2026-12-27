@@ -551,9 +551,9 @@ public final class Accelerator extends AbilityCategory {
                 return kind == WingKind.STORM ? 4 : 2;
             }
 
-            static int countInstances(WingKind kind, int entityId, double currentTick, boolean includeSweeps) {
+            static int countInstances(WingKind kind, int entityId, double currentTick) {
                 var count = persistentTornadoCount(kind) * RINGS_PER_TORNADO;
-                if (entityId < 0 || !includeSweeps) return count;
+                if (entityId < 0) return count;
                 for (var entry : SWEEP_ANIMATIONS.get(kind).entries(entityId)) {
                     var progress = SweepAnimationTimeline.progress(entry, currentTick, SWEEP_DURATION_TICKS);
                     if (progress >= 0.0f && progress < 1.0f) count += RINGS_PER_TORNADO;
@@ -568,10 +568,6 @@ public final class Accelerator extends AbilityCategory {
                 return WingTransitionAnimation.isActive(elapsedTicks)
                         ? WingTransitionAnimation.sample(elapsedTicks)
                         : null;
-            }
-
-            static boolean isTransitionWing(WingKind kind, WingTransitionAnimation.@Nullable Projection transition) {
-                return transition != null && (kind == WingKind.BLACK || kind == WingKind.WHITE);
             }
 
             static void buildPersistentWings(ByteBuffer target, Matrix4f modelRoot, WingKind kind, float time) {
@@ -589,27 +585,6 @@ public final class Accelerator extends AbilityCategory {
                 } else {
                     buildAdvancedWings(target, tornado, time, widthScale, 1.0f, 1.0f, 30.0f, 30.0f);
                 }
-            }
-
-            static void buildTransitionWings(
-                    ByteBuffer target,
-                    Matrix4f modelRoot,
-                    WingKind kind,
-                    float time,
-                    WingTransitionAnimation.Pose pose
-            ) {
-                if (!pose.visible()) return;
-                var tornado = new Matrix4f(modelRoot).mul(WING_BASE_MATRIX);
-                buildAdvancedWings(
-                        target,
-                        tornado,
-                        time,
-                        ringWidthScale(kind),
-                        pose.radialScale(),
-                        pose.lengthScale(),
-                        pose.spreadDegrees(),
-                        pose.pitchDegrees()
-                );
             }
 
             private static void buildAdvancedWings(
@@ -923,30 +898,15 @@ public final class Accelerator extends AbilityCategory {
                     PoseStack poseStack, SubmitNodeCollector collector, LocalPlayer player,
                     int packedLight, float partialTick
             ) {
-                var submitted = false;
-                for (var kind : WingKind.values()) {
-                    if (kind == WingKind.STORM || kind == WingKind.BLACK) continue;
-                    if (!isActive(player, kind)) continue;
-                    submitted |= submitFirstPersonGeometry(
-                            poseStack, collector, player, partialTick, kind, firstPersonRenderType(kind)
-                    );
-                }
-                return submitted;
+                return submitFirstPersonGeometry(
+                        poseStack, collector, player, partialTick, WingKind.PLATINUM, PLATINUM_WING_FIRST_PERSON
+                );
             }
 
             public static boolean renderFirstPersonWhenHudHidden() {
                 var player = Minecraft.getInstance().player;
                 return player == null
                         || !player.getData(AttachmentTypes.ACTIVATED_PLATINUM_WING);
-            }
-
-            private static RenderType firstPersonRenderType(WingKind kind) {
-                return switch (kind) {
-                    case STORM -> STORM_WING;
-                    case BLACK -> BLACK_WING_FIRST_PERSON;
-                    case WHITE -> WHITE_WING_FIRST_PERSON;
-                    case PLATINUM -> PLATINUM_WING_FIRST_PERSON;
-                };
             }
 
             private static boolean submitFirstPersonGeometry(
@@ -1080,38 +1040,33 @@ public final class Accelerator extends AbilityCategory {
 
             private static final Map<WingKind, ActiveEffect> STABLE_EFFECTS = new EnumMap<>(WingKind.class);
             private static final Map<WingKind, TornadoGeometry> STABLE_GEOMETRY = new EnumMap<>(WingKind.class);
-            private static @Nullable ActiveEffect ascensionEffect;
-            private static @Nullable TornadoGeometry ascensionGeometry;
+            private static final Map<WingKind, Identifier> STABLE_ASSETS = Map.of(
+                    WingKind.STORM, AcademyCraft.academy("vfxgraph/wing_tornado_storm"),
+                    WingKind.PLATINUM, AcademyCraft.academy("vfxgraph/wing_tornado_platinum")
+            );
 
             private static void clear() {
                 STABLE_EFFECTS.values().forEach(ActiveEffect::stop);
                 STABLE_EFFECTS.clear();
-                if (ascensionEffect != null) ascensionEffect.stop();
-                ascensionEffect = null;
             }
 
             public static void sync(FrameContext ctx, Map<Integer, Matrix4f> roots) {
                 var level = Minecraft.getInstance().level;
                 if (level == null || !VfxGraphManager.INSTANCE.isInitialized()) return;
                 var cameraPos = ctx.cameraPosition();
-                var currentTick = ctx.gameTime();
-                for (var kind : WingKind.values()) {
-                    if (kind == WingKind.BLACK || kind == WingKind.WHITE) continue;
-                    var geometry = STABLE_GEOMETRY.computeIfAbsent(kind, k -> new TornadoGeometry(k, false));
+                for (var kind : STABLE_ASSETS.keySet()) {
+                    var geometry = STABLE_GEOMETRY.computeIfAbsent(kind, TornadoGeometry::new);
                     var visible = false;
                     for (var root : roots.entrySet()) {
                         if (!(level.getEntity(root.getKey()) instanceof LivingEntity player) || !player.isAlive()) continue;
-                        if (kind == WingKind.WHITE && WhiteWingVfxClient.hasState(player.getId())) continue;
-                        var active = WingVfx.isActive(player, kind);
-                        if (active || WingVfx.isTransitionWing(kind,
-                                WingVfx.transitionProjection(player.getId(), currentTick))) {
+                        if (WingVfx.isActive(player, kind)) {
                             visible = true;
                             break;
                         }
                     }
                     var effect = STABLE_EFFECTS.get(kind);
                     if (visible && (effect == null || effect.isStopped())) {
-                        var spawned = VfxGraphManager.INSTANCE.spawn(stableAsset(kind), new Vector3f());
+                        var spawned = VfxGraphManager.INSTANCE.spawn(STABLE_ASSETS.get(kind), new Vector3f());
                         spawned.setAlwaysVisible(true);
                         spawned.bindInstanceGeometry(geometry);
                         STABLE_EFFECTS.put(kind, spawned);
@@ -1121,48 +1076,16 @@ public final class Accelerator extends AbilityCategory {
                     }
                     geometry.setCamera(cameraPos);
                 }
-                if (ascensionGeometry == null) ascensionGeometry = new TornadoGeometry(WingKind.WHITE, true);
-                var ascensionVisible = false;
-                for (var root : roots.entrySet()) {
-                    if (!(level.getEntity(root.getKey()) instanceof LivingEntity player) || !player.isAlive()) continue;
-                    var transition = WingVfx.transitionProjection(player.getId(), currentTick);
-                    if (transition != null && transition.ascension().visible()) {
-                        ascensionVisible = true;
-                        break;
-                    }
-                }
-                if (ascensionVisible && (ascensionEffect == null || ascensionEffect.isStopped())) {
-                    var spawned = VfxGraphManager.INSTANCE.spawn(
-                            AcademyCraft.academy("vfxgraph/wing_tornado_ascension"), new Vector3f());
-                    spawned.setAlwaysVisible(true);
-                    spawned.bindInstanceGeometry(ascensionGeometry);
-                    ascensionEffect = spawned;
-                } else if (!ascensionVisible && ascensionEffect != null) {
-                    ascensionEffect.stop();
-                    ascensionEffect = null;
-                }
-                ascensionGeometry.setCamera(cameraPos);
-            }
-
-            private static Identifier stableAsset(WingKind kind) {
-                return switch (kind) {
-                    case STORM -> AcademyCraft.academy("vfxgraph/wing_tornado_storm");
-                    case WHITE -> AcademyCraft.academy("vfxgraph/wing_tornado_white");
-                    case PLATINUM -> AcademyCraft.academy("vfxgraph/wing_tornado_platinum");
-                    case BLACK -> AcademyCraft.academy("vfxgraph/wing_tornado_white");
-                };
             }
 
             private static final class TornadoGeometry implements EffectInstanceGeometrySource {
                 private final WingKind kind;
-                private final boolean ascension;
                 private Vec3 cameraPos = Vec3.ZERO;
                 private final ByteBuffer vertices;
                 private ByteBuffer instances;
 
-                TornadoGeometry(WingKind kind, boolean ascension) {
+                TornadoGeometry(WingKind kind) {
                     this.kind = kind;
-                    this.ascension = ascension;
                     this.vertices = buildRingVertices();
                     this.instances = BufferUtils.createByteBuffer(512 * MATRIX_STRIDE);
                 }
@@ -1182,16 +1105,8 @@ public final class Accelerator extends AbilityCategory {
                     var required = 0;
                     for (var root : roots.entrySet()) {
                         if (!(level.getEntity(root.getKey()) instanceof LivingEntity player) || !player.isAlive()) continue;
-                        var transition = WingVfx.transitionProjection(player.getId(), currentTick);
-                        if (ascension) {
-                            if (transition == null || !transition.ascension().visible()) continue;
-                            required += 2 * WingVfx.RINGS_PER_TORNADO;
-                        } else {
-                            if (kind == WingKind.WHITE && WhiteWingVfxClient.hasState(player.getId())) continue;
-                            var active = WingVfx.isActive(player, kind);
-                            if (!active && !WingVfx.isTransitionWing(kind, transition)) continue;
-                            required += WingVfx.countInstances(kind, player.getId(), currentTick, active);
-                        }
+                        if (!WingVfx.isActive(player, kind)) continue;
+                        required += WingVfx.countInstances(kind, player.getId(), currentTick);
                     }
                     if (required == 0) return null;
                     var requiredBytes = (long) required * MATRIX_STRIDE;
@@ -1201,29 +1116,12 @@ public final class Accelerator extends AbilityCategory {
                     instances.clear();
                     for (var root : roots.entrySet()) {
                         if (!(level.getEntity(root.getKey()) instanceof LivingEntity player) || !player.isAlive()) continue;
+                        if (!WingVfx.isActive(player, kind)) continue;
                         var effectTime = player.tickCount + partialTick;
-                        if (ascension) {
-                            var transition = WingVfx.transitionProjection(player.getId(), currentTick);
-                            if (transition == null || !transition.ascension().visible()) continue;
-                            WingVfx.buildTransitionWings(instances, root.getValue(), kind, effectTime,
-                                    transition.ascension());
-                            continue;
-                        }
-                        if (kind == WingKind.WHITE && WhiteWingVfxClient.hasState(player.getId())) continue;
-                        var active = WingVfx.isActive(player, kind);
-                        var transition = WingVfx.transitionProjection(player.getId(), currentTick);
-                        if (!active && !WingVfx.isTransitionWing(kind, transition)) continue;
                         var modelRoot = root.getValue();
-                        if (WingVfx.isTransitionWing(kind, transition)) {
-                            WingVfx.buildTransitionWings(instances, modelRoot, kind, effectTime,
-                                    transition.whiteWing());
-                        } else {
-                            WingVfx.buildPersistentWings(instances, modelRoot, kind, effectTime);
-                        }
-                        if (active) {
-                            WingVfx.buildSweepAnimations(instances, modelRoot, kind, player.getId(),
-                                    currentTick, effectTime);
-                        }
+                        WingVfx.buildPersistentWings(instances, modelRoot, kind, effectTime);
+                        WingVfx.buildSweepAnimations(instances, modelRoot, kind, player.getId(),
+                                currentTick, effectTime);
                     }
                     if (instances.position() == 0) return null;
                     instances.flip();

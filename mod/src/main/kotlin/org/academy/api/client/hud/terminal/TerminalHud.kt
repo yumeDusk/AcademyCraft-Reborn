@@ -87,8 +87,6 @@ class TerminalHud private constructor() {
 
     @Volatile
     private var yPos = 0.0
-    private var startXPos = 0.0
-    private var startYPos = 0.0
 
     @Volatile
     private var posChanged = false
@@ -187,15 +185,12 @@ class TerminalHud private constructor() {
         if (isActive) {
             mc.gameMode?.stopDestroyBlock()
             ClientUtil.playDownSound()
-            val m = mc.mouseHandler
             val width = w.guiScaledWidth
             val height = w.guiScaledHeight
             xPos = width / 2.0
             yPos = height / 2.0
-            SDLMouse.SDL_HideCursor()
             mc.mouseHandler.releaseMouse()
-            startXPos = m.xpos
-            startYPos = m.ypos
+            SDLMouse.SDL_HideCursor()
             context.get().requestLayout()
         } else {
             SDLMouse.SDL_ShowCursor()

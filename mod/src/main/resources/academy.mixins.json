@@ -88,6 +88,8 @@
     "common.MixinServerLevelNativeStructureDrops",
     "common.MixinServerLevelNativeStructureTick",
     "common.MixinServerLevelTemporalScaling",
+    "common.MixinTemporalRandomBlockTick",
+    "common.MixinTemporalRandomFluidTick",
     "common.MixinServerLevelTimeImmunity",
     "common.MixinServerLevelVectorDefenseFeedback",
     "common.MixinServerPlayer",

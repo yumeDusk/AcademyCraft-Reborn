@@ -124,6 +124,10 @@ class WingFlightAnimationsTest {
             GeckoPlayerModelAdapter.apply(model, sample("flyingFast", 0.0));
             HumanoidSurfacePose.captureRoot(17, new Matrix4f());
             HumanoidSurfacePose.capture(17, model);
+            var legArmor = humanoid();
+            legArmor.body.visible = false;
+            legArmor.head.visible = false;
+            HumanoidSurfacePose.capture(17, legArmor);
             var shoulder = Accelerator.Client.WingAvatarRegistry.bodyEntries().get(17)
                     .transformPosition(new Vector3f(0, .30f, .12f));
             var angle = Math.toRadians(72.5);

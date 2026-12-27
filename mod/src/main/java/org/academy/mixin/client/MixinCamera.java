@@ -36,7 +36,10 @@ public abstract class MixinCamera implements CameraStateCapture {
     @Shadow private boolean detached;
     @Shadow private float getMaxZoom(float distance) { throw new AssertionError(); }
 
-    @Inject(method = {"setPosition", "setRotation", "move"}, at = @At("HEAD"), cancellable = true)
+    @Inject(method = {
+            "setPosition(DDD)V", "setPosition(Lnet/minecraft/world/phys/Vec3;)V",
+            "setRotation(FF)V", "setRotation(FFF)V", "move(FFF)V"
+    }, at = @At("HEAD"), cancellable = true)
     private void academy$guardCameraMutation(CallbackInfo ci) {
         if (TemporalClientRuntime.useMixinInput()
                 && TemporalClientRuntime.shouldBlockCameraMutation((Camera) (Object) this)) ci.cancel();
@@ -60,7 +63,7 @@ public abstract class MixinCamera implements CameraStateCapture {
     @Inject(method = "setup", at = @At("RETURN"))
     private void academy$finishAlignment(BlockGetter level, Entity entity, boolean reverse, boolean mirror,
                                          float phase, CallbackInfo ci) {
-        if (TemporalClientRuntime.protectsCamera((Camera) (Object) this)) {
+        if (TemporalClientRuntime.useProtectedCameraSetup((Camera) (Object) this)) {
             academy$alignProtected(phase);
             return;
         }
@@ -112,7 +115,7 @@ public abstract class MixinCamera implements CameraStateCapture {
             target = "Lnet/minecraft/client/Camera;setPosition(DDD)V", shift = At.Shift.AFTER))
     private void academy$alignReplayCamera(BlockGetter level, Entity entity, boolean reverse, boolean mirror,
                                            float partialTick, CallbackInfo ci) {
-        if (TemporalClientRuntime.protectsCamera((Camera) (Object) this)) return;
+        if (TemporalClientRuntime.useProtectedCameraSetup((Camera) (Object) this)) return;
         academy$applyReplay(partialTick);
     }
 

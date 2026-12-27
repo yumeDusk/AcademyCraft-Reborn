@@ -1,13 +1,16 @@
 package org.academy.internal.client.time;
 
+import com.github.exopandora.shouldersurfing.api.client.Perspective;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Camera;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.fml.ModList;
 import org.academy.api.client.input.InputSystem;
 import org.academy.api.client.input.KeyEvent;
 import org.academy.api.client.input.MouseButtonInfo;
@@ -273,8 +276,32 @@ public final class TemporalClientRuntime {
                 && minecraft.gameRenderer.getMainCamera() == camera && protectsView(minecraft.player);
     }
 
+    public static boolean useProtectedCameraSetup(Camera camera) {
+        return protectsCamera(camera) && !shoulderViewActive();
+    }
+
+    private static boolean shoulderViewActive() {
+        var minecraft = Minecraft.getInstance();
+        if (minecraft.options.getCameraType() != CameraType.THIRD_PERSON_BACK
+                || minecraft.getCameraEntity() != minecraft.player || minecraft.player == null
+                || minecraft.player.isSleeping() || TemporalAnimationHistory.playing(minecraft.player)
+                || !ModList.get().isLoaded("shouldersurfing")) return false;
+        try {
+            return ShoulderView.active();
+        } catch (LinkageError | RuntimeException unavailable) {
+            ControlSovereignty.warn("shoulder camera", unavailable);
+            return false;
+        }
+    }
+
+    private static final class ShoulderView {
+        static boolean active() {
+            return Perspective.current() == Perspective.SHOULDER_SURFING;
+        }
+    }
+
     public static boolean shouldBlockCameraMutation(Camera camera) {
-        return protectsCamera(camera) && TemporalControlProvenance.isExternalCameraControl();
+        return protectsCamera(camera) && TemporalControlProvenance.isExternalCameraControl(shoulderViewActive());
     }
 
     public static boolean guardCameraDetached(Camera camera, boolean requested) {

@@ -183,6 +183,11 @@ public class TemporalInputTransformerTest {
         assertEquals(20F, pitch.getFloat(camera));
         render.invoke(camera, 31F);
         assertEquals(31F, pitch.getFloat(camera));
+        Hooks.selectedView = true;
+        render.invoke(camera, 42F);
+        rotate.invoke(camera, -30F);
+        assertEquals(31F, pitch.getFloat(camera));
+        Hooks.selectedView = false;
         Hooks.block = false;
         rotate.invoke(camera, 3F);
         assertEquals(3F, pitch.getFloat(camera));
@@ -296,7 +301,7 @@ public class TemporalInputTransformerTest {
                 call.desc = "(Ljava/lang/Object;)V";
         if (node.name.equals(CAMERA)) for (var method : node.methods) for (var instruction : method.instructions)
             if (instruction instanceof MethodInsnNode call && (call.name.equals("shouldBlockCameraMutation")
-                    || call.name.equals("protectsCamera")))
+                    || call.name.equals("protectsCamera") || call.name.equals("useProtectedCameraSetup")))
                 call.desc = "(Ljava/lang/Object;)Z";
         var writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
         node.accept(new ClassRemapper(writer, new Remapper(Opcodes.ASM9) {
@@ -317,6 +322,7 @@ public class TemporalInputTransformerTest {
     }
     public static final class Hooks {
         static boolean block;
+        static boolean selectedView;
         static int opened, closed, body;
         static final RuntimeException FAILURE = new IllegalArgumentException("original failure");
         public static Scope beginKeyboardInput(long handle, int key, int scancode, int action, int modifiers) { opened++; return new Scope(); }
@@ -326,6 +332,7 @@ public class TemporalInputTransformerTest {
         public static boolean guardCameraDetached(CameraBox camera, boolean value) { return block ? camera.detached : value; }
         public static boolean shouldBlockCameraMutation(Object camera) { return block; }
         public static boolean protectsCamera(Object camera) { return block; }
+        public static boolean useProtectedCameraSetup(Object camera) { return block && !selectedView; }
         public static void handleKeybinds(Object minecraft) { body++; }
         public static void body(int action) { body++; if (action < 0) throw FAILURE; }
     }

@@ -1,12 +1,14 @@
 package org.academy.internal.common.world.entity.misaka.protection;
 
 import it.unimi.dsi.fastutil.ints.AbstractInt2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.longs.*;
 import it.unimi.dsi.fastutil.objects.AbstractObjectSet;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import net.minecraft.world.level.entity.EntitySection;
+import net.minecraft.world.level.entity.EntityTickList;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
@@ -62,6 +64,13 @@ public final class MisakaGuardedCollections {
 
     public static <V> Int2ObjectMap<V> ints(Int2ObjectMap<V> source, Predicate<? super V> mayRemove) {
         return new GuardedInts<>(source, mayRemove, false);
+    }
+
+    public static void prepareTickListMutation(EntityTickList ticks) {
+        if (ticks.active != ticks.iterated) return;
+        ticks.passive = ticks.active;
+        ticks.active = ints(new Int2ObjectLinkedOpenHashMap<>(ticks.active),
+                membership(MisakaLifecycleGuard.IndexOperation.TICK));
     }
 
     public static <V> Int2ObjectMap<V> trackedEntities(Int2ObjectMap<V> source) {

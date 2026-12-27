@@ -250,7 +250,7 @@ public abstract class MixinServerLevelTemporalScaling {
                 );
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "tickChunk",
             at = @At(
                     value = "INVOKE",
@@ -261,18 +261,19 @@ public abstract class MixinServerLevelTemporalScaling {
             BlockState state,
             ServerLevel level,
             BlockPos position,
-            RandomSource random
+            RandomSource random,
+            Operation<Void> original
     ) {
         var context = (MinecraftServerContext) level.getServer();
         if (!context.hasAcademyCraftServer()) {
-            state.randomTick(level, position, random);
+            original.call(state, level, position, random);
             return;
         }
         ((TemporalRuntime) context.getAcademyCraftServer().getTemporalService())
-                .dispatchRandomBlockTick(state, level, position, random);
+                .dispatchRandomBlockTick(state, level, position, random, original);
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "tickChunk",
             at = @At(
                     value = "INVOKE",
@@ -283,15 +284,16 @@ public abstract class MixinServerLevelTemporalScaling {
             FluidState state,
             Level level,
             BlockPos position,
-            RandomSource random
+            RandomSource random,
+            Operation<Void> original
     ) {
         if (!(level instanceof ServerLevel serverLevel)
                 || !(serverLevel.getServer() instanceof MinecraftServerContext context) || !context.hasAcademyCraftServer()) {
-            state.randomTick(level, position, random);
+            original.call(state, level, position, random);
             return;
         }
         ((TemporalRuntime) context.getAcademyCraftServer().getTemporalService())
-                .dispatchRandomFluidTick(state, serverLevel, position, random);
+                .dispatchRandomFluidTick(state, serverLevel, position, random, original);
     }
 
     @Redirect(

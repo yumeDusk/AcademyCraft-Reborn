@@ -1,5 +1,6 @@
 package org.academy.internal.server.time;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
@@ -1076,12 +1077,13 @@ public final class TemporalRuntime implements TemporalService {
             BlockState originalState,
             ServerLevel level,
             BlockPos position,
-            RandomSource random
+            RandomSource random,
+            Operation<Void> original
     ) {
         requireHookCaller("dispatchRandomBlockTick", ServerLevel.class);
         requireServerThread();
         if (stopped || level.getServer() != server) {
-            originalState.randomTick(level, position, random);
+            original.call(originalState, level, position, random);
             return;
         }
 
@@ -1089,10 +1091,11 @@ public final class TemporalRuntime implements TemporalService {
                 effectiveScale(level, position, TemporalChannel.RANDOM_TICK),
                 random::nextDouble
         );
+        var tickPosition = invocations > 1 ? position.immutable() : position;
         for (var index = 0; index < invocations; index++) {
-            var currentState = level.getBlockState(position);
+            var currentState = level.getBlockState(tickPosition);
             if (!currentState.isRandomlyTicking()) break;
-            currentState.randomTick(level, position, random);
+            original.call(currentState, level, tickPosition, random);
         }
     }
 
@@ -1100,12 +1103,13 @@ public final class TemporalRuntime implements TemporalService {
             FluidState originalState,
             ServerLevel level,
             BlockPos position,
-            RandomSource random
+            RandomSource random,
+            Operation<Void> original
     ) {
         requireHookCaller("dispatchRandomFluidTick", ServerLevel.class);
         requireServerThread();
         if (stopped || level.getServer() != server) {
-            originalState.randomTick(level, position, random);
+            original.call(originalState, level, position, random);
             return;
         }
 
@@ -1113,10 +1117,11 @@ public final class TemporalRuntime implements TemporalService {
                 effectiveScale(level, position, TemporalChannel.RANDOM_TICK),
                 random::nextDouble
         );
+        var tickPosition = invocations > 1 ? position.immutable() : position;
         for (var index = 0; index < invocations; index++) {
-            var currentState = level.getFluidState(position);
+            var currentState = level.getFluidState(tickPosition);
             if (!currentState.isRandomlyTicking()) break;
-            currentState.randomTick(level, position, random);
+            original.call(currentState, level, tickPosition, random);
         }
     }
 

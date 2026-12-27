@@ -6,6 +6,7 @@ import net.minecraft.world.level.entity.EntityLookup;
 import net.minecraft.world.level.entity.EntitySectionStorage;
 import net.minecraft.world.level.entity.EntityTickList;
 import net.minecraft.world.phys.AABB;
+import org.academy.internal.common.world.entity.misaka.protection.MisakaGuardedCollections;
 import org.academy.internal.common.world.entity.misaka.protection.MisakaTrackedEntityState;
 import org.jspecify.annotations.Nullable;
 
@@ -187,11 +188,10 @@ public final class EntityExecutionWorldCleanup {
     }
 
     public static void cleanTickList(EntityTickList ticks, Entity target) {
-        var access = ticks;
-        access.ensureActiveIsNotIterated();
-        access.active.values().removeIf(value -> value == target);
-        if (access.iterated == null) {
-            access.passive.values().removeIf(value -> value == target);
+        MisakaGuardedCollections.prepareTickListMutation(ticks);
+        ticks.active.values().removeIf(value -> value == target);
+        if (ticks.iterated == null) {
+            ticks.passive.values().removeIf(value -> value == target);
         }
     }
 

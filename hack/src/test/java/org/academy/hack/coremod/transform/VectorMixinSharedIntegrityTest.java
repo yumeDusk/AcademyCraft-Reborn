@@ -2,6 +2,7 @@ package org.academy.hack.coremod.transform;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethodStage;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
@@ -194,7 +195,7 @@ class VectorMixinSharedIntegrityTest {
 
     public static class Sample {
         public static int count;
-        public static boolean gate(Object source) { return source != null; }
+        public static boolean gate(@Nullable Object source) { return source != null; }
         public static int compute(Object source, int value) { return value + 5; }
         public static int ungated(int value) { return value + 5; }
     }

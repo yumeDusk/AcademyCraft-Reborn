@@ -2,6 +2,7 @@ package org.academy.hack.coremod.transform;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethodStage;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
@@ -73,7 +74,7 @@ class VectorMixinWrapperTest {
         VectorMixinNeutralizer.neutralize(array);
         var type = define(woven);
         AtomicInteger calls = new AtomicInteger();
-        Operation<Void> voidOperation = args -> { assertEquals(0, args.length); calls.incrementAndGet(); return null; };
+        Operation<@Nullable Void> voidOperation = args -> { assertEquals(0, args.length); calls.incrementAndGet(); return null; };
         type.getMethod("empty", Operation.class).invoke(null, voidOperation);
         int[] value = {1, 2, 3};
         Operation<int[]> arrayOperation = args -> { assertSame(value, args[0]); return (int[]) args[0]; };

@@ -62,6 +62,7 @@ import org.academy.internal.server.entity.SurvivalDefense;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @EventBusSubscriber
@@ -107,12 +108,12 @@ public final class DamagePenetrationGameTests {
         target.removeAllEffects();
         target.stopUsingItem();
         target.damageCooldownTime = 0;
-        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
-        target.getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(1000);
-        target.getAttribute(Attributes.ARMOR).setBaseValue(30);
-        target.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(20);
+        Objects.requireNonNull(target.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(1000);
+        Objects.requireNonNull(target.getAttribute(Attributes.MAX_ABSORPTION)).setBaseValue(1000);
+        Objects.requireNonNull(target.getAttribute(Attributes.ARMOR)).setBaseValue(30);
+        Objects.requireNonNull(target.getAttribute(Attributes.ARMOR_TOUGHNESS)).setBaseValue(20);
         if (target instanceof ServerPlayer player) {
-            player.getAttribute(PlayerAttributes.TRUE_RESISTANCE).setBaseValue(0);
+            Objects.requireNonNull(player.getAttribute(PlayerAttributes.TRUE_RESISTANCE)).setBaseValue(0);
         }
         PlayerAttributeRuntime.runWithoutResistance(() -> target.setHealth(1000));
         target.setAbsorptionAmount(absorption);
@@ -168,7 +169,7 @@ public final class DamagePenetrationGameTests {
 
             if (target instanceof ServerPlayer defender) {
                 reset(target, true, 50);
-                defender.getAttribute(PlayerAttributes.TRUE_RESISTANCE).setBaseValue(2);
+                Objects.requireNonNull(defender.getAttribute(PlayerAttributes.TRUE_RESISTANCE)).setBaseValue(2);
                 target.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 0));
                 if (melt) target.setAbsorptionAmount(0);
                 helper.assertTrue(SkillDamageUtil.apply(attacker, target, hit.skill, hit.type, 20, 10),
@@ -200,7 +201,8 @@ public final class DamagePenetrationGameTests {
             closeTo(helper, AeromanipSuffocationRuntime.value(target), compression ? 360 : 0,
                     label + " consecutive suffocation buildup");
             closeTo(helper, target.getHealth(), 960, label + " retains armor bypass");
-            helper.assertTrue(target.getLastDamageSource().is(hit.type), label + " retains type");
+            var lastSource = target.getLastDamageSource();
+            helper.assertTrue(lastSource != null && lastSource.is(hit.type), label + " retains type");
             for (var slot : ARMOR) {
                 helper.assertTrue(target.getItemBySlot(slot).getDamageValue() == 0,
                         label + " percentage-only hit must not add heavy-cut equipment wear");
@@ -223,7 +225,7 @@ public final class DamagePenetrationGameTests {
             reset(target, false, 0);
             target.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 0));
             if (target instanceof ServerPlayer defender) {
-                defender.getAttribute(PlayerAttributes.TRUE_RESISTANCE).setBaseValue(2);
+                Objects.requireNonNull(defender.getAttribute(PlayerAttributes.TRUE_RESISTANCE)).setBaseValue(2);
             }
             target.hurtServer(helper.getLevel(), source, 20);
             var firstHit = compression ? 23.6f : 20;
@@ -250,8 +252,9 @@ public final class DamagePenetrationGameTests {
             helper.assertTrue(CategoryDamageRuntime.electricalInterruptionTicks(target)
                             == AbilityCategories.ELECTROMASTER.get().electricalInterruptionTicks(target),
                     "Damage and skill handlers must observe the same interruption");
-            helper.assertTrue(target.getLastDamageSource().is(DamageTypes.ELECTRO_DAMAGE)
-                            && target.getLastDamageSource().getEntity() == attacker,
+            var dischargeSource = target.getLastDamageSource();
+            helper.assertTrue(dischargeSource != null && dischargeSource.is(DamageTypes.ELECTRO_DAMAGE)
+                            && dischargeSource.getEntity() == attacker,
                     "Discharge retains electrical type and attacker");
 
             helper.assertTrue(target.getLastDamageSource() instanceof SkillDamageSource skillSource
@@ -313,7 +316,7 @@ public final class DamagePenetrationGameTests {
 
                 reset(target, false, 0);
                 config.damageMultiplier = previousMultiplier;
-                target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+                Objects.requireNonNull(target.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(100);
                 target.setHealth(100);
                 AbilityCategories.ELECTROMASTER.get().addCharge(target, 5, arc);
                 closeTo(helper, target.getHealth(), 97, "Configured minimum must win on small targets");
@@ -364,7 +367,7 @@ public final class DamagePenetrationGameTests {
                 closeTo(helper, target.getHealth(), 10, "Invulnerability must preserve health");
             }
             target.setPermanentlyInvulnerable(false);
-            try (var defense = SurvivalDefense.acquire(target,
+            try (var _ = SurvivalDefense.acquire(target,
                     SurvivalDefenseProfile.absolute(target.getHealth()))) {
                 for (var enabled : new boolean[]{true, false}) {
                     settings.paralysisDamageEnabled = enabled;
@@ -409,7 +412,7 @@ public final class DamagePenetrationGameTests {
 
     private static CountingCow countingCow(GameTestHelper helper) {
         var target = new CountingCow(helper.getLevel());
-        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20);
+        Objects.requireNonNull(target.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(20);
         target.setNoAi(true);
         target.setPos(helper.absoluteVec(new Vec3(4, 2, 5)));
         helper.getLevel().addFreshEntity(target);
@@ -438,7 +441,7 @@ public final class DamagePenetrationGameTests {
                     "Rejected corpse hits must never enter actuallyHurt, even if its exception is caught");
             helper.assertTrue(!AeromanipTargeting.canAffectNegatively(attacker, target),
                     "Airflow must stop selecting a dead target before it is removed");
-            helper.assertTrue(target.damageContainers.isEmpty(),
+            helper.assertTrue(target.damageContainers != null && target.damageContainers.isEmpty(),
                     "Rejected hits must leave the damage-container stack empty");
         } finally {
             target.discard();
@@ -491,7 +494,7 @@ public final class DamagePenetrationGameTests {
         var cow = helper.spawn(EntityTypes.COW, 3, 2, 5);
         cow.setNoAi(true);
         try {
-            for (var target : List.<LivingEntity>of(cow, defender)) {
+            for (LivingEntity target : List.of(cow, defender)) {
                 verifyPenetration(helper, attacker, target);
                 verifyAirRoute(helper, attacker, target);
             }

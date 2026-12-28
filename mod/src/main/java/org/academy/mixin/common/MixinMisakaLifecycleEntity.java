@@ -78,7 +78,7 @@ public abstract class MixinMisakaLifecycleEntity {
     }
 
     @Inject(method = "onRemoval", at = @At("RETURN"))
-    private void academy$finishMisakaRemoval(Entity.RemovalReason reason, CallbackInfo ci) {
+    private void academy$finishMisakaRemoval(Entity.RemovalReason reason, CallbackInfo ignoredCi) {
         MisakaLifecycleGuard.onRemoval((Entity) (Object) this, reason);
     }
 

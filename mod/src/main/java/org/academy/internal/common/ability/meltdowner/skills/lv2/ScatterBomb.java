@@ -158,7 +158,7 @@ public final class ScatterBomb extends Skill {
         }
 
         @SubscribeEvent
-        public static void tick(ClientTickEvent.Post event) {
+        public static void tick(ClientTickEvent.Post ignored) {
             if (!charging) return;
             var player = Minecraft.getInstance().player;
             if (player == null || !AbilitySystemClient.canUseSkill(Skills.SCATTER_BOMB.get())) {

@@ -38,8 +38,8 @@ class ProgramNetworkMetricsTest {
     }
 
     @Test void disabledAndReadOnlyObserverPathsDoNotRecordSyntheticReceives() {
-        var codec = ProgramNetworkMetrics.instrument(ProgramNetworkMetrics.Kind.RESULT,
-                StreamCodec.<ByteBuf, Integer>of((buffer, value) -> buffer.writeInt(value), buffer -> buffer.readInt()));
+        StreamCodec<ByteBuf, Integer> codec = ProgramNetworkMetrics.instrument(ProgramNetworkMetrics.Kind.RESULT,
+                StreamCodec.of(ByteBuf::writeInt, ByteBuf::readInt));
         ProgramNetworkMetrics.resetCapture(false);
         var buffer = Unpooled.buffer();
         try {

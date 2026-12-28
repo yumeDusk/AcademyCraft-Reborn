@@ -72,7 +72,7 @@ class AddonAbilityProgramDefinitionTest {
         List.copyOf(expected).stream().map(PROGRAM_CATALOGS::variant)
                 .filter(Objects::nonNull).forEach(expected::add);
         assertEquals(expected, definition.editorCatalog().entries().stream()
-                .map(entry -> entry.id()).collect(Collectors.toSet()));
+                .map(ProgramCatalogs.Entry::id).collect(Collectors.toSet()));
     }
 
     @Test

@@ -326,7 +326,7 @@ public final class MentaloutEmpowermentRuntime {
     }
 
     @SubscribeEvent
-    public static void onServerStopped(ServerStoppedEvent event) {
+    public static void onServerStopped(ServerStoppedEvent ignored) {
         BY_CONTROLLER.clear();
         COORDINATED_TARGET_TO_CONTROLLER.clear();
         currentServer = null;
@@ -390,10 +390,8 @@ public final class MentaloutEmpowermentRuntime {
                 if (COMBAT.preventsFriendlyFire(coordinator, candidate)) return true;
             }
             var session = BY_CONTROLLER.get(player.getUUID());
-            if (session != null && session.mode == Mode.COORDINATED && session.coordinatedTarget != null) {
-                if (candidate.getUUID().equals(session.coordinatedTarget)) return true;
-            }
-            return false;
+            return session != null && session.mode == Mode.COORDINATED && session.coordinatedTarget != null
+                    && session.coordinatedTarget.equals(candidate.getUUID());
         }
 
         @Override

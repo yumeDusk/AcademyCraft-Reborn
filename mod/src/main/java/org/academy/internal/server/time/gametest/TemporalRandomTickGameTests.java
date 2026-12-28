@@ -183,10 +183,10 @@ public final class TemporalRandomTickGameTests {
                 new Scenario(3, true, List.of(leaves, lava))
         )) {
             var field = TemporalField.scale(TemporalScope.save(), Set.of(TemporalChannel.RANDOM_TICK), scenario.scale());
-            try (var lease = runtime.acquireField(field)) {
+            try (var _ = runtime.acquireField(field)) {
                 var random = RandomSource.create(0L);
                 var sampled = blockPos.mutable();
-                var calls = new ArrayList<Object>();
+                var calls = new ArrayList<>();
                 var nested = new ArrayList<BlockPos>();
                 BiConsumer<Object, BlockPos> original = (state, position) -> {
                     helper.assertValueEqual(position, state == leaves ? blockPos : fluidPos,
@@ -220,7 +220,9 @@ public final class TemporalRandomTickGameTests {
             Vec3 commandPosition
     ) {
         var nether = level.getServer().getLevel(Level.NETHER);
-        helper.assertTrue(nether != null, "Nether is unavailable for scope validation");
+        if (nether == null) {
+            throw helper.assertionException(Component.literal("Nether is unavailable for scope validation"));
+        }
         helper.assertValueEqual(
                 executeCommand(
                         level,

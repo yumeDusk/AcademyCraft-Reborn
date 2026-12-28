@@ -35,6 +35,7 @@ import org.academy.api.client.render.graph.type.Value;
 import org.academy.api.client.render.vfxgraph.runtime.VfxGraphManager;
 import org.academy.api.client.resources.R;
 import org.academy.api.common.ability.*;
+import org.academy.api.common.ability.data.SkillData;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.common.data.AbilityData;
 import org.academy.api.common.gson.TypeHandler;
@@ -104,7 +105,7 @@ public class VectorReflection extends Skill {
         InputSystem.markTimeIndependentKeyBinding(Client.KEY_NAME_TOGGLE,
                 () -> AbilitySystemClient.canToggleSkill(Skills.VECTOR_REFLECTION.get())
                         || AbilitySystemClient.getSkillData(Skills.VECTOR_REFLECTION.get())
-                        .map(data -> data.isEnabled()).orElse(false));
+                        .map(SkillData::isEnabled).orElse(false));
     }
 
     @Override

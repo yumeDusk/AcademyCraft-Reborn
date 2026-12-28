@@ -46,8 +46,12 @@ class VfxOutputRegressionTest {
             if (spec.geometry() != RenderSpec.Geometry.ARC) continue;
             var main = VfxGraphRenderer.arcTubePipeline(spec, false);
             var bloom = VfxGraphRenderer.arcTubePipeline(spec, true);
-            assertEquals(BlendFunction.TRANSLUCENT, main.getColorTargetStates().getFirst().blendFunction().orElseThrow());
-            assertEquals(BlendFunction.ADDITIVE, bloom.getColorTargetStates().getFirst().blendFunction().orElseThrow());
+            var mainTarget = main.getColorTargetStates().getFirst();
+            assertNotNull(mainTarget);
+            assertEquals(BlendFunction.TRANSLUCENT, mainTarget.blendFunction().orElseThrow());
+            var bloomTarget = bloom.getColorTargetStates().getFirst();
+            assertNotNull(bloomTarget);
+            assertEquals(BlendFunction.ADDITIVE, bloomTarget.blendFunction().orElseThrow());
         }
         var strip = load("white_wing_slash").stream().filter(s -> s.geometry() == RenderSpec.Geometry.CURVE_STRIP
                 && s.blend() != RenderSpec.Blend.TRANSLUCENT).findFirst().orElseThrow();

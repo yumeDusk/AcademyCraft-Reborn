@@ -1357,7 +1357,7 @@ public final class CommonProgramExecutors implements ProgramExecutorLookup {
                 (ProgramVmContext _,
                  CommonProgramNodeCatalog.CollectionBuilderConfiguration configuration,
                  ProgramInputView inputs) -> {
-                    var values = new ArrayList<Object>(configuration.inputs());
+                    var values = new ArrayList<>(configuration.inputs());
                     for (var index = 1; index <= configuration.inputs(); index++) {
                         values.add(raw(inputs, "value_" + index, domain.elementType()));
                     }

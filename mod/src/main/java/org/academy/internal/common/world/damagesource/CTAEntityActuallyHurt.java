@@ -139,8 +139,7 @@ public final class CTAEntityActuallyHurt {
             );
 
             float intendedHealth = HealthDamageObservations.commitIntendedDamage(entity, source);
-            boolean settled = applied[0] || Float.isFinite(intendedHealth) && intendedHealth < before;
-            return settled;
+            return applied[0] || Float.isFinite(intendedHealth) && intendedHealth < before;
         }
     }
 

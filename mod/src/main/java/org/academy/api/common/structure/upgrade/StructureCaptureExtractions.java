@@ -37,7 +37,7 @@ public final class StructureCaptureExtractions {
     public static StructureExtraction.Limits limits(double estimatedMass) {
 
         double force = Double.isFinite(estimatedMass) && estimatedMass > 0
-                ? Math.min(StructureExtraction.Limits.MAX_FORCE, Math.max(10_000, estimatedMass * 40)) : 10_000;
+                ? Math.clamp(estimatedMass * 40, 10_000, StructureExtraction.Limits.MAX_FORCE) : 10_000;
         return new StructureExtraction.Limits(8, 40, force, 0, StructureExtraction.MAX_SHAPE_TESTS);
     }
 

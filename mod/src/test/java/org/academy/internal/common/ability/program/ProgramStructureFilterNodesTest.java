@@ -116,11 +116,14 @@ class ProgramStructureFilterNodesTest {
                         edge(5, "body", 6, "flow"), edge(5, "value", 6, "structure")));
                 var program = new AbilityProgram(1, UUID.randomUUID(), "filters", definition.category(), graph, ProgramEditorLayout.EMPTY);
                 var decoded = ProgramBookCodec.decodeProgram(ProgramBookCodec.encodeProgram(program));
-                assertTrue(decoded.valid()); assertEquals(program, decoded.program());
+                assertTrue(decoded.valid());
+                var restored = decoded.program();
+                assertNotNull(restored);
+                assertEquals(program, restored);
                 var capability = Identifier.parse("academy:" + switch (category) {
                     case "accelerator" -> "kinetic_throw"; case "electromaster" -> "magnet_manipulation"; default -> "high_speed_jet";
                 });
-                var compiled = assertCompiled(definition.compile(decoded.program().graph(), Set.of(capability)));
+                var compiled = assertCompiled(definition.compile(restored.graph(), Set.of(capability)));
                 var result = new ProgramVm.Session(compiled).run(0, 1000, definition.executors(),
                         new ProgramExecutionFrame(new ProgramActionTransaction(), runtime));
                 assertEquals(mode.equals("fragment") ? ProgramVmResult.Status.COMPLETED : ProgramVmResult.Status.FAILED,

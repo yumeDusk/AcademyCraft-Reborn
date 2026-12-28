@@ -31,6 +31,7 @@ import org.academy.internal.server.ability.AbilitySystemServer;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 import static org.academy.internal.server.ability.gametest.HostileTargetGameTests.check;
@@ -72,7 +73,7 @@ public final class VectorHealthProtectionGameTests {
         data.setAcademyMaxCp(1000);
         data.getCpData().setMaxCP(1000);
         data.getCpData().setAvailableCP(1000);
-        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
+        Objects.requireNonNull(player.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(40);
         player.setHealth(20);
 
         var skill = Skills.VECTOR_REFLECTION.get();
@@ -117,7 +118,7 @@ public final class VectorHealthProtectionGameTests {
         player.heal(4);
         near(helper, 40, player.getHealth(), "healing above maximum");
         near(helper, 40, player.getEntityData().get(healthId), "stored health after capped healing");
-        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(32);
+        Objects.requireNonNull(player.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(32);
         VectorReflection.Server.maintainProtection(player);
         var atLimit = player.getData(AttachmentTypes.VECTOR_OWNER_HEALTH);
         check(helper, atLimit.newerThan(reduced, true) && atLimit.maximum() == 32 && atLimit.health() == 32,

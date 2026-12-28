@@ -297,7 +297,7 @@ public final class DarkmatterRadiation extends Skill {
             }
         }
 
-        public static void endChannel(ServerPlayer player) {
+        public static void endChannel(@Nullable ServerPlayer player) {
             var state = player == null ? null : ACTIVE.get(player.getUUID());
             if (state != null) endChannel(player, state);
         }
@@ -660,10 +660,9 @@ public final class DarkmatterRadiation extends Skill {
         private static boolean payMaintenance(ServerPlayer player, DarkmatterRadiation skill) {
             var manager = Darkmatter.resourceService();
             var paid = new boolean[1];
-            var executed = skill.executeContinuous(player, _ -> 0.0f, (context, _) -> {
-                paid[0] = manager.consume(player, maintenanceCost(context.milestone()),
-                        skill, skill.getIterationTicks(player));
-            }, true);
+            var executed = skill.executeContinuous(player, _ -> 0.0f, (context, _) ->
+                    paid[0] = manager.consume(player, maintenanceCost(context.milestone()),
+                            skill, skill.getIterationTicks(player)), true);
             return executed && paid[0];
         }
 

@@ -158,7 +158,8 @@ public final class SpatialSelectionGameTests {
     private static void chargedLaminarCut(GameTestHelper helper, ServerPlayer actor) {
         var definition = AbilityProgramDefinitions.require(AbilityCategories.AEROMANIP.get().getKey());
         var id = AeromanipProgramNodeIds.LAMINAR_CUT;
-        var configuration = definition.editorCatalog().entry(id).defaultConfiguration().getAsJsonObject();
+        var entry = Objects.requireNonNull(definition.editorCatalog().entry(id), id::toString);
+        var configuration = entry.defaultConfiguration().getAsJsonObject();
         configuration.addProperty(ProgramGroupAction.MODE, true);
         configuration.addProperty("charge_tier", "full");
         configuration.addProperty("charge_acceleration", "standard");
@@ -198,7 +199,7 @@ public final class SpatialSelectionGameTests {
     private static ProgramFactor projectileNode(ProgramVmContext context, String path, ProgramInputView inputs) {
         var id = AcademyCraft.academy("program/core/" + path);
         var definition = AbilityProgramDefinitions.require(AbilityCategories.ACCELERATOR.get().getKey());
-        var query = (ProgramNodeExecutor<Boolean>) definition.executors().find(id);
+        var query = (ProgramNodeExecutor<Boolean>) Objects.requireNonNull(definition.executors().find(id), id::toString);
         context.enterNode(1, id);
         return (ProgramFactor) query.execute(context, false, inputs).outputs().get("value").value();
     }

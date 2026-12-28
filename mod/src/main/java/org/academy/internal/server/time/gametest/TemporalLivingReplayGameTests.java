@@ -31,6 +31,7 @@ import org.academy.api.common.gametest.GameTestData;
 import org.academy.api.server.time.*;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 @EventBusSubscriber
@@ -161,7 +162,7 @@ public final class TemporalLivingReplayGameTests {
             helper.assertTrue(effect != null && effect.getDuration() == 4 && effect.getAmplifier() == 1
                     && !target.hasEffect(MobEffects.GLOWING) && target.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed,
                     "Effect duration, amplifier or attribute was not restored");
-            var hidden = effect.hiddenEffect;
+            var hidden = Objects.requireNonNull(effect).hiddenEffect;
             helper.assertTrue(hidden != null && hidden.getDuration() == 80, "Lost the previous effect layer");
             helper.assertTrue(target.getMainHandItem() == main && target.getOffhandItem() == off,
                     "Equipment replay did not move the actual hand stacks");

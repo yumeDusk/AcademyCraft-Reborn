@@ -1642,44 +1642,6 @@ public final class VectorStructureService {
         return SubLevelStructureRefs.isSubLevel(reference);
     }
 
-    private static @Nullable StructureHit lookedAtStructure(ServerPlayer player, StructureRef reference, double range) {
-        var level = player.level();
-        var look = player.getLookAngle();
-        if (look.lengthSqr() <= 1.0e-8) return null;
-        var eye = player.getEyePosition();
-        var end = eye.add(look.normalize().scale(range));
-        var hit = StructureQueries.raycast(level, eye, end)
-                .filter(candidate -> candidate.block().structure().equals(reference)).orElse(null);
-        if (hit == null) return null;
-        var validation = StructureQueries.validate(level, eye, end, hit);
-        if (!validation.succeeded()) {
-            AcademyCraft.LOGGER.info("Kinetic Throw structure ray was rejected: {}", validation.status());
-            return null;
-        }
-        return validation.currentHit().orElseThrow();
-    }
-
-    private static boolean aimedAtHeld(ServerPlayer player, Session held, ServerLevel level) {
-        var look = player.getLookAngle();
-        if (look.lengthSqr() <= 1.0e-8) return false;
-        var range = Skills.KINETIC_THROW.get().scaledRange(player, KineticThrow.TARGET_RANGE);
-        var eye = player.getEyePosition();
-        var end = eye.add(look.scale(range));
-        return StructureQueries.raycast(level, eye, end)
-                .filter(hit -> hit.block().structure().equals(held.reference)).isPresent();
-    }
-
-    private static boolean viewerInsideStructure(ServerPlayer player, Session held) {
-        var level = player.level();
-        if (held.region == null) return false;
-        var projection = projection(level, held.reference, held.region.bounds().inflate(16.0));
-        if (projection == null) return false;
-        for (var box : projection.worldCollisionBoxes()) {
-            if (box.intersects(player.getBoundingBox())) return true;
-        }
-        return false;
-    }
-
     private static @Nullable NativeStructureProjectionEntity projection(ServerLevel level, StructureRef reference, AABB area) {
         for (var entity : level.getEntitiesOfClass(NativeStructureProjectionEntity.class, area)) {
             if (!entity.isRemoved() && entity.viewState().reference().equals(reference)) return entity;

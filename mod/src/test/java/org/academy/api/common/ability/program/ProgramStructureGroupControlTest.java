@@ -165,7 +165,7 @@ class ProgramStructureGroupControlTest {
         final Map<ProgramStructureReference, UUID> leases = new HashMap<>(), running = new HashMap<>();
         final Set<ProgramStructureReference> complete = new HashSet<>();
         final List<String> events = new ArrayList<>();
-        ProgramStructureReference reject, throwAcquire, failStart, throwRelease;
+        @Nullable ProgramStructureReference reject, throwAcquire, failStart, throwRelease;
         boolean changedReceipt, throwStatus, throwStart;
         Consumer<String> callback = step -> {};
         private String event(String action, ProgramStructureGroupControl.Member member) { return action + ":" + member.target().reference().id().getLeastSignificantBits(); }

@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.ints.IntSortedSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongAVLTreeSet;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -135,7 +136,7 @@ class MisakaGuardedCollectionsTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("guardedMaps")
-    <K> void presentNullValuesRemainVisibleInSnapshot(Map<K, String> map, List<K> keys) {
+    <K> void presentNullValuesRemainVisibleInSnapshot(Map<K, @Nullable String> map, List<K> keys) {
         var iterator = map.values().iterator();
         map.put(keys.get(0), null);
         map.put(keys.get(1), null);
@@ -147,11 +148,11 @@ class MisakaGuardedCollectionsTest {
 
     @Test
     void objectMapSnapshotSupportsNullKeysAndIgnoresNewKeys() {
-        var source = new LinkedHashMap<Integer, String>();
+        var source = new LinkedHashMap<@Nullable Integer, String>();
         source.put(null, "null key");
         source.put(1, "removed");
         source.put(2, "last");
-        var map = MisakaGuardedCollections.map(source, value -> true);
+        Map<@Nullable Integer, String> map = MisakaGuardedCollections.map(source, value -> true);
         var iterator = map.entrySet().iterator();
         source.remove(1);
         source.put(3, "new");

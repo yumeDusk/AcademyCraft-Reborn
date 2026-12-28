@@ -196,6 +196,7 @@ class ProgramFactorTargetNodesTest {
     void constructVectorUsesWiredComponentsAndFallsBackToInlineValues() {
         var type = (ProgramNodeType<CommonProgramNodeCatalog.VectorConfiguration>)
                 CommonProgramNodeCatalog.INSTANCE.find(CommonProgramNodeIds.VECTOR_CONSTRUCT);
+        assertNotNull(type);
         var config = new JsonObject();
         config.addProperty("x", -2.5);
         config.addProperty("z", 4.25);
@@ -208,7 +209,7 @@ class ProgramFactorTargetNodesTest {
         var inputs = new ProgramInputView(Map.of("y", List.of(number(6.5))));
         var executor = (ProgramNodeExecutor<CommonProgramNodeCatalog.VectorConfiguration>)
                 CommonProgramExecutors.INSTANCE.find(CommonProgramNodeIds.VECTOR_CONSTRUCT);
-                assertNotNull(executor);
+        assertNotNull(executor);
         var resolved = type.resolveConfiguration(decoded, inputs);
         var context = new ProgramVmContext(0, new HashMap<>(), new HashMap<>(), null);
         assertEquals(new ProgramVector(-2.5, 6.5, 4.25),

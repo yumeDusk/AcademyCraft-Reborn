@@ -74,8 +74,12 @@ class WirelessManagerTest {
         assertTrue(data.connectUserToNode(firstNode, user));
         assertTrue(data.connectUserToNode(secondNode, user));
 
-        assertTrue(data.getNodeConfig(firstNode).connectedUsers.isEmpty());
-        assertTrue(data.getNodeConfig(secondNode).connectedUsers.containsKey(user));
+        var firstConfig = data.getNodeConfig(firstNode);
+        assertNotNull(firstConfig);
+        assertTrue(firstConfig.connectedUsers.isEmpty());
+        var secondConfig = data.getNodeConfig(secondNode);
+        assertNotNull(secondConfig);
+        assertTrue(secondConfig.connectedUsers.containsKey(user));
         assertTrue(data.disconnectUserFromAllNodes(user));
         var disconnected = data.getNodeConfig(secondNode);
         assertNotNull(disconnected);

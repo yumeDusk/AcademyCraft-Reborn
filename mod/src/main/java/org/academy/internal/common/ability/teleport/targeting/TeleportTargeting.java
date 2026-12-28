@@ -16,7 +16,6 @@ import org.jspecify.annotations.Nullable;
  * Shared crosshair targeting for Teleport skills.
  */
 public final class TeleportTargeting {
-    private static final double HALF_SCAN_WIDTH = 0.5;
     private static final double MIN_DIRECTION_LENGTH_SQUARED = 1.0e-8;
     private static final double PLACEMENT_STEP = 0.25;
     private static final double DISTANCE_EPSILON = 1.0e-6;

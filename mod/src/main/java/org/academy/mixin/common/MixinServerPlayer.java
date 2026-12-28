@@ -34,7 +34,7 @@ public abstract class MixinServerPlayer extends Player implements ImagineBreaker
     }
 
     @Inject(method = "die", at = @At("TAIL"))
-    private void academy$confirmPlayerCutDeath(DamageSource source, CallbackInfo ci) {
+    private void academy$confirmPlayerCutDeath(DamageSource ignoredSource, CallbackInfo ignoredCi) {
         EntityCutEffectRuntime.playerDeathAccepted((ServerPlayer) (Object) this);
     }
 
@@ -49,7 +49,7 @@ public abstract class MixinServerPlayer extends Player implements ImagineBreaker
             cancellable = true
     )
     private void academy$guardPlayerTeleportTransition(
-            TeleportTransition transition,
+            TeleportTransition ignoredTransition,
             CallbackInfoReturnable<ServerPlayer> cir
     ) {
         if (EntityMotionGuard.shouldBlockTeleport((ServerPlayer) (Object) this)) {
@@ -58,17 +58,17 @@ public abstract class MixinServerPlayer extends Player implements ImagineBreaker
     }
 
     @Inject(method = "teleportTo(DDD)V", at = @At("HEAD"), cancellable = true)
-    private void academy$guardSimplePlayerTeleport(double x, double y, double z, CallbackInfo ci) {
+    private void academy$guardSimplePlayerTeleport(double ignoredX, double ignoredY, double ignoredZ, CallbackInfo ci) {
         if (EntityMotionGuard.shouldBlockTeleport((ServerPlayer) (Object) this)) ci.cancel();
     }
 
     @Inject(method = "teleportRelative", at = @At("HEAD"), cancellable = true)
-    private void academy$guardRelativePlayerTeleport(double x, double y, double z, CallbackInfo ci) {
+    private void academy$guardRelativePlayerTeleport(double ignoredX, double ignoredY, double ignoredZ, CallbackInfo ci) {
         if (EntityMotionGuard.shouldBlockTeleport((ServerPlayer) (Object) this)) ci.cancel();
     }
 
     @Inject(method = "snapTo(DDD)V", at = @At("HEAD"), cancellable = true)
-    private void academy$guardPlayerPositionSnap(double x, double y, double z, CallbackInfo ci) {
+    private void academy$guardPlayerPositionSnap(double ignoredX, double ignoredY, double ignoredZ, CallbackInfo ci) {
         if (EntityMotionGuard.shouldBlockPositionSnap((ServerPlayer) (Object) this)) ci.cancel();
     }
 
@@ -78,14 +78,14 @@ public abstract class MixinServerPlayer extends Player implements ImagineBreaker
             cancellable = true
     )
     private void academy$guardPlayerLevelTeleport(
-            ServerLevel level,
-            double x,
-            double y,
-            double z,
-            Set<Relative> relatives,
-            float yRot,
-            float xRot,
-            boolean resetCamera,
+            ServerLevel ignoredLevel,
+            double ignoredX,
+            double ignoredY,
+            double ignoredZ,
+            Set<Relative> ignoredRelatives,
+            float ignoredYRot,
+            float ignoredXRot,
+            boolean ignoredResetCamera,
             CallbackInfoReturnable<Boolean> cir
     ) {
         if (EntityMotionGuard.shouldBlockTeleport((ServerPlayer) (Object) this)) {
@@ -94,7 +94,7 @@ public abstract class MixinServerPlayer extends Player implements ImagineBreaker
     }
 
     @Inject(method = "indicateDamage(DD)V", at = @At("HEAD"), cancellable = true)
-    private void academy$suppressDefenseHurtShake(double xd, double zd, CallbackInfo ci) {
+    private void academy$suppressDefenseHurtShake(double ignoredXd, double ignoredZd, CallbackInfo ci) {
         if (DefenseFeedbackSuppression.isSuppressed((ServerPlayer) (Object) this)) ci.cancel();
     }
 
@@ -125,8 +125,8 @@ public abstract class MixinServerPlayer extends Player implements ImagineBreaker
         }
         var remainingDamage = pair.getRight();
         if (!(remainingDamage > 0.0f) || !Float.isFinite(remainingDamage)) return false;
-        return VectorReflection.Server.usesFullInstanceProtection((ServerPlayer) (Object) this)
-                ? false : super.hurtServer(level, source, remainingDamage);
+        return !VectorReflection.Server.usesFullInstanceProtection((ServerPlayer) (Object) this)
+                && super.hurtServer(level, source, remainingDamage);
     }
 
     @Redirect(

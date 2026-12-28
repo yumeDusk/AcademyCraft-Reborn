@@ -143,11 +143,11 @@ public final class PropsGameTests {
 
         var main = (AbilityDeveloperBlockEntity) level.getBlockEntity(dest);
         var subjects = MultiBlock.getRotatedSubjectBlocks(dest, facing, block.getSubBlocks());
-        helper.assertTrue(main != null && main.isMain() && dest.equals(main.mainPos)
+        helper.assertTrue(main != null && main.isMain() && Objects.equals(dest, main.mainPos)
                 && subjects.stream().allMatch(part -> block.getMainBlockEntity(level, part) == main),
                 "A transferred developer part lost its main");
         level.setBlockAndUpdate(dest.south().east().below(), Blocks.STONE.defaultBlockState());
-        AbilityDeveloperSleep.startSleeping(player, main);
+        AbilityDeveloperSleep.startSleeping(player, Objects.requireNonNull(main));
         helper.assertTrue(AbilityDeveloperSleep.isSleepingAtDeveloper(player), "Cannot enter transferred developer");
         player.stopSleepInBed(true, true);
         helper.assertTrue(!player.isSleeping() && level.noCollision(player, player.getBoundingBox()),

@@ -176,7 +176,7 @@ public final class BreathingBubble extends Skill {
         }
 
         @SubscribeEvent
-        public static void stopped(ServerStoppedEvent event) {
+        public static void stopped(ServerStoppedEvent ignored) {
             Server.ACTIVE.clear();
             Server.PROTECTION.clear();
         }

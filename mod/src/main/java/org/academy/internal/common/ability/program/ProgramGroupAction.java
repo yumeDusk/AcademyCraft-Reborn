@@ -78,7 +78,7 @@ public record ProgramGroupAction<C>(ProgramNodeType<C> original, List<String> ta
     public Codec<Configuration<C>> configurationCodec() {
         return Codec.PASSTHROUGH.flatXmap(
                 encoded -> encoded.getMapValues().flatMap(ignored ->
-                        encoded.get(MODE).result().map(value -> value.asBoolean())
+                        encoded.get(MODE).result().map(Dynamic::asBoolean)
                                 .orElseGet(() -> DataResult.success(nativeCollection))
                                 .flatMap(enabled -> original.configurationCodec().parse(encoded.remove(MODE))
                                         .map(action -> new Configuration<>(action, enabled)))),

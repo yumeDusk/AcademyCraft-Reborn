@@ -101,7 +101,7 @@ public final class AdiabaticCompression extends Skill {
     }
 
     static int nextStackCount(int current) {
-        return current >= Integer.MAX_VALUE ? Integer.MAX_VALUE : Math.max(0, current) + 1;
+        return current == Integer.MAX_VALUE ? Integer.MAX_VALUE : Math.max(0, current) + 1;
     }
 
     static float damageForStacks(int stacks, float damagePerStack, int milestone) {
@@ -317,7 +317,7 @@ public final class AdiabaticCompression extends Skill {
             }
 
             @SubscribeEvent
-            public void onTick(ServerTickEvent.Pre event) {
+            public void onTick(ServerTickEvent.Pre ignored) {
                 var skill = Skills.ADIABATIC_COMPRESSION.get();
                 if (ended || player.hasDisconnected() || !player.isAlive()
                         || !player.level().dimension().equals(dimension) || !skill.isEnabled(player)) {
@@ -486,7 +486,7 @@ public final class AdiabaticCompression extends Skill {
         }
 
         @SubscribeEvent
-        public static void onServerTick(ServerTickEvent.Post event) {
+        public static void onServerTick(ServerTickEvent.Post ignored) {
             serverTicks++;
             var iterator = SLOWED_TARGETS.values().iterator();
             while (iterator.hasNext()) {

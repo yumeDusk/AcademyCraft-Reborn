@@ -36,7 +36,7 @@ class ProgramSamplingVmTest {
 
     @Test
     void sampleSurvivesMultipleActionsAndWaitWithoutReevaluatingItsSource() {
-        var seen = new ArrayList<Object>();
+        var seen = new ArrayList<>();
         var queries = new AtomicInteger();
         var fixture = new Fixture(ProgramValueTypes.INTEGER, seen, queries);
         var graph = new ProgramGraph(List.of(node(1, ENTRY), sample(2, ProgramValueTypes.INTEGER),
@@ -59,11 +59,11 @@ class ProgramSamplingVmTest {
 
     @Test
     void revisitingTheSameFlowNodeExplicitlyRefreshesItsSample() {
-        var seen = new ArrayList<Object>();
+        var seen = new ArrayList<>();
         var queries = new AtomicInteger();
         var fixture = new Fixture(ProgramValueTypes.INTEGER, seen, queries);
         fixture.types.put(LOOP_CAPTURE, type(ProgramNodeRole.CONTROL,
-                new ProgramNodeSchema(List.of(flowInput(), input("value", ProgramValueTypes.INTEGER)),
+                new ProgramNodeSchema(List.of(flowInput(), input(ProgramValueTypes.INTEGER)),
                         List.of(flowOutput("again"), flowOutput("done")))));
         fixture.executors.put(LOOP_CAPTURE, (_, _, inputs) -> {
             seen.add(inputs.require("value", ProgramValueTypes.INTEGER).value());
@@ -83,7 +83,7 @@ class ProgramSamplingVmTest {
 
     @Test
     void aNewInvocationDoesNotInheritAnotherInvocationsSample() {
-        var seen = new ArrayList<Object>();
+        var seen = new ArrayList<>();
         var queries = new AtomicInteger();
         var fixture = new Fixture(ProgramValueTypes.INTEGER, seen, queries);
         var graph = new ProgramGraph(List.of(node(1, ENTRY), sample(2, ProgramValueTypes.INTEGER),
@@ -101,7 +101,7 @@ class ProgramSamplingVmTest {
 
     @Test
     void readingAnUnexecutedSampleFailsInsteadOfSamplingImplicitly() {
-        var seen = new ArrayList<Object>();
+        var seen = new ArrayList<>();
         var queries = new AtomicInteger();
         var fixture = new Fixture(ProgramValueTypes.INTEGER, seen, queries);
         var falseConfig = new JsonObject();
@@ -125,7 +125,7 @@ class ProgramSamplingVmTest {
 
     @Test
     void graphsWithoutExplicitSamplingKeepPerActionWorldQueries() {
-        var seen = new ArrayList<Object>();
+        var seen = new ArrayList<>();
         var queries = new AtomicInteger();
         var fixture = new Fixture(ProgramValueTypes.INTEGER, seen, queries);
         var graph = new ProgramGraph(List.of(node(1, ENTRY), node(2, CAPTURE), node(3, CAPTURE),
@@ -140,7 +140,7 @@ class ProgramSamplingVmTest {
 
     @Test
     void aSavedCollectionKeepsMembershipAcrossWaitButNotEntityProperties() {
-        var seen = new ArrayList<Object>();
+        var seen = new ArrayList<>();
         var queries = new AtomicInteger();
         var fixture = new Fixture(ProgramValueTypes.ENTITY_SET, seen, queries);
         var identity = new AtomicInteger(1);
@@ -164,10 +164,10 @@ class ProgramSamplingVmTest {
 
     @Test
     void samplingDoesNotOverrideAnUpstreamRandomNumbersExistingLatch() {
-        var seen = new ArrayList<Object>();
+        var seen = new ArrayList<>();
         var fixture = new Fixture(ProgramValueTypes.FLOAT, seen, new AtomicInteger());
         fixture.types.put(LOOP_CAPTURE, type(ProgramNodeRole.CONTROL,
-                new ProgramNodeSchema(List.of(flowInput(), input("value", ProgramValueTypes.FLOAT)),
+                new ProgramNodeSchema(List.of(flowInput(), input(ProgramValueTypes.FLOAT)),
                         List.of(flowOutput("again"), flowOutput("done")))));
         fixture.executors.put(LOOP_CAPTURE, (_, _, inputs) -> {
             seen.add(inputs.require("value", ProgramValueTypes.FLOAT).value());
@@ -190,7 +190,7 @@ class ProgramSamplingVmTest {
 
     @Test
     void downstreamValidityQueryStillObservesTheLiveStructureAfterWait() {
-        var seen = new ArrayList<Object>();
+        var seen = new ArrayList<>();
         var queries = new AtomicInteger();
         var fixture = new Fixture(ProgramValueTypes.BOOLEAN, seen, queries);
         var reference = new ProgramStructureReference(new StructureRef(UUID.randomUUID(),
@@ -266,8 +266,8 @@ class ProgramSamplingVmTest {
         return new ProgramPortDefinition(port, ProgramValueTypes.FLOW, false, 1);
     }
 
-    private static ProgramPortDefinition input(String port, ProgramValueType type) {
-        return ProgramPortDefinition.requiredInput(port, type);
+    private static ProgramPortDefinition input(ProgramValueType type) {
+        return ProgramPortDefinition.requiredInput("value", type);
     }
 
     private static ProgramNodeType<Boolean> type(ProgramNodeRole role, ProgramNodeSchema schema) {
@@ -292,7 +292,7 @@ class ProgramSamplingVmTest {
             types.put(SOURCE, type(ProgramNodeRole.QUERY, new ProgramNodeSchema(List.of(),
                     List.of(ProgramPortDefinition.output("value", type)))));
             types.put(CAPTURE, type(ProgramNodeRole.CONTROL, new ProgramNodeSchema(
-                    List.of(flowInput(), input("value", type)), List.of(flowOutput("flow")))));
+                    List.of(flowInput(), input(type)), List.of(flowOutput("flow")))));
             executors.put(SOURCE, (_, _, _) -> ProgramNodeStep.data(Map.of("value",
                     new ProgramValue<>(type, queries.incrementAndGet()))));
             executors.put(CAPTURE, (_, _, inputs) -> {

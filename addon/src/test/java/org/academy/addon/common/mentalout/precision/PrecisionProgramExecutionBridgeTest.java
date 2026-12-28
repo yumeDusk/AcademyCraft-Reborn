@@ -188,13 +188,13 @@ class PrecisionProgramExecutionBridgeTest {
         var graph = new ProgramGraph(
                 List.of(
                         genericNode(1, PrecisionProgramNodeIds.ON_CAST),
-                        precisionNode(2, PrecisionGraph.NodeKind.CASTER, 0.0),
+                        precisionNode(2, PrecisionGraph.NodeKind.CASTER),
                         genericNode(3, CommonProgramNodeIds.ENTITY_POSITION),
                         genericNode(4, CommonProgramNodeIds.WORLD_POSITION_COMPONENTS),
-                        floatNode(5, 0.0),
+                        floatNode(5),
                         genericNode(6, CommonProgramNodeIds.FLOAT_GREATER),
                         genericNode(7, CommonProgramNodeIds.BRANCH),
-                        precisionNode(8, PrecisionGraph.NodeKind.END_INTRUSION, 0.0)
+                        precisionNode(8, PrecisionGraph.NodeKind.END_INTRUSION)
                 ),
                 List.of(
                         genericEdge(1, "flow", 7, "flow"),
@@ -231,13 +231,13 @@ class PrecisionProgramExecutionBridgeTest {
         var graph = new ProgramGraph(
                 List.of(
                         genericNode(1, PrecisionProgramNodeIds.ON_CAST),
-                        precisionNode(2, PrecisionGraph.NodeKind.CASTER, 0.0),
+                        precisionNode(2, PrecisionGraph.NodeKind.CASTER),
                         genericNode(3, CommonProgramNodeIds.ENTITY_POSITION),
                         genericNode(4, CommonProgramNodeIds.WORLD_POSITION_COMPONENTS),
-                        floatNode(5, 0.0),
+                        floatNode(5),
                         genericNode(6, CommonProgramNodeIds.FLOAT_GREATER),
                         genericNode(7, CommonProgramNodeIds.BRANCH),
-                        precisionNode(8, PrecisionGraph.NodeKind.END_INTRUSION, 0.0)
+                        precisionNode(8, PrecisionGraph.NodeKind.END_INTRUSION)
                 ),
                 List.of(
                         genericEdge(1, "flow", 7, "flow"),
@@ -378,19 +378,15 @@ class PrecisionProgramExecutionBridgeTest {
         return new ProgramGraph.Node(id, type, 1, new JsonObject());
     }
 
-    private static ProgramGraph.Node precisionNode(
-            int id,
-            PrecisionGraph.NodeKind kind,
-            double parameter
-    ) {
+    private static ProgramGraph.Node precisionNode(int id, PrecisionGraph.NodeKind kind) {
         var configuration = new JsonObject();
-        configuration.addProperty("parameter", parameter);
+        configuration.addProperty("parameter", 0.0);
         return new ProgramGraph.Node(id, PrecisionProgramNodeIds.id(kind), 1, configuration);
     }
 
-    private static ProgramGraph.Node floatNode(int id, double value) {
+    private static ProgramGraph.Node floatNode(int id) {
         var configuration = new JsonObject();
-        configuration.addProperty("value", value);
+        configuration.addProperty("value", 0.0);
         return new ProgramGraph.Node(id, CommonProgramNodeIds.FLOAT_CONSTANT, 1, configuration);
     }
 

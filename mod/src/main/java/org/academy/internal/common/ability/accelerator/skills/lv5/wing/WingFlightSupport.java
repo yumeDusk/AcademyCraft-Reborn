@@ -10,6 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.ability.WingPose;
+import org.academy.api.common.ability.data.SkillData;
 import org.academy.api.common.ability.effect.TimedSkillEffectRuntime;
 import org.academy.api.common.damage.DamageComposition;
 import org.academy.api.common.damage.SkillDamageSource;
@@ -62,7 +63,7 @@ public final class WingFlightSupport {
                 active = false;
             }
         }
-        if (!active && skill.getRuntimeData(player).map(data -> data.isEnabled()).orElse(false)) {
+        if (!active && skill.getRuntimeData(player).map(SkillData::isEnabled).orElse(false)) {
             forceDeactivateSkill(player, skill);
         }
         sync(player, attachment, active);

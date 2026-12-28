@@ -46,18 +46,33 @@ class WingFlightAnimationsTest {
     @Test
     void loadsTheCompleteAuthoredRigAndEveryFlightPhase() {
         assertEquals(9, rig.boneLookup().get().size());
-        assertEquals("body", rig.getBone("rightArm").orElseThrow().parent().name());
-        assertEquals("torso", rig.getBone("body").orElseThrow().parent().name());
-        assertEquals("legs", rig.getBone("ringhtLeg").orElseThrow().parent().name());
+        var armParent = rig.getBone("rightArm").orElseThrow().parent();
+        assertNotNull(armParent);
+        assertEquals("body", armParent.name());
+        var bodyParent = rig.getBone("body").orElseThrow().parent();
+        assertNotNull(bodyParent);
+        assertEquals("torso", bodyParent.name());
+        var legParent = rig.getBone("ringhtLeg").orElseThrow().parent();
+        assertNotNull(legParent);
+        assertEquals("legs", legParent.name());
         assertEquals(5, clips.animations().size());
         for (var phase : WingFlightAnimationTimeline.Phase.values()) {
             var name = WingFlightAnimations.clipName(phase);
             if (phase == WingFlightAnimationTimeline.Phase.IDLE) assertNull(name);
-            else assertNotNull(clips.getAnimation(name), phase.name());
+            else {
+                assertNotNull(name, phase.name());
+                assertNotNull(clips.getAnimation(name), phase.name());
+            }
         }
-        assertEquals(0.5, clips.getAnimation("startFlyingSlow").length(), EPSILON);
-        assertEquals(1.0, clips.getAnimation("startFlyingFast").length(), EPSILON);
-        assertEquals(0.5, clips.getAnimation("quitFlingFast").length(), EPSILON);
+        var slow = clips.getAnimation("startFlyingSlow");
+        assertNotNull(slow);
+        assertEquals(0.5, slow.length(), EPSILON);
+        var fast = clips.getAnimation("startFlyingFast");
+        assertNotNull(fast);
+        assertEquals(1.0, fast.length(), EPSILON);
+        var quit = clips.getAnimation("quitFlingFast");
+        assertNotNull(quit);
+        assertEquals(0.5, quit.length(), EPSILON);
     }
 
     @Test
@@ -81,7 +96,9 @@ class WingFlightAnimationsTest {
         assertEquals(first.get("leftLeg").getRotX(), repeated.get("leftLeg").getRotX(), EPSILON);
         var stop = new WingFlightAnimationTimeline.Playback(
                 WingFlightAnimationTimeline.Phase.STOP_FLYING_SLOW, 0.25f);
-        var reversed = sample(WingFlightAnimations.clipName(stop.phase()), stop.clipTimeSeconds());
+        var stopClip = WingFlightAnimations.clipName(stop.phase());
+        assertNotNull(stopClip);
+        var reversed = sample(stopClip, stop.clipTimeSeconds());
         var middle = sample("startFlyingSlow", 0.25);
         assertEquals(middle.get("rightArm").getRotZ(), reversed.get("rightArm").getRotZ(), EPSILON);
     }

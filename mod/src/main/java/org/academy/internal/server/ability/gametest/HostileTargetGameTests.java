@@ -226,7 +226,7 @@ public final class HostileTargetGameTests {
         var leaves = pos.east();
         level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
         level.setBlockAndUpdate(leaves, Blocks.OAK_LEAVES.defaultBlockState());
-        var inventory = (Container) level.getBlockEntity(pos);
+        var inventory = (Container) Objects.requireNonNull(level.getBlockEntity(pos));
         inventory.setItem(0, new ItemStack(Items.NEEDLE.get(), 3));
         var pulse = new MeltdownerBeamActions.Pulse(Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get(),
                 1, 0, 1, 1, false, false, true, false, 0, null);
@@ -343,7 +343,7 @@ public final class HostileTargetGameTests {
                 var pos = base.south(3 * i);
                 var leaves = pos.east(2);
                 level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
-                var inventory = (Container) level.getBlockEntity(pos);
+                var inventory = (Container) Objects.requireNonNull(level.getBlockEntity(pos));
                 inventory.setItem(0, new ItemStack(Items.NEEDLE.get(), 3));
                 level.setBlockAndUpdate(leaves.below(), Blocks.OAK_LOG.defaultBlockState());
                 level.setBlockAndUpdate(leaves, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1));
@@ -439,7 +439,7 @@ public final class HostileTargetGameTests {
         target.setNoAi(true);
         target.setNoGravity(true);
         target.setPersistenceRequired();
-        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        Objects.requireNonNull(target.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(100);
         target.setHealth(100);
         if (armored) {
             target.setItemSlot(EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE));
@@ -521,7 +521,7 @@ public final class HostileTargetGameTests {
         var skill = Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get();
         enableMeltdowner(owner, skill);
         var rider = mountedTarget(helper);
-        var horse = (LivingEntity) rider.getVehicle();
+        var horse = (LivingEntity) Objects.requireNonNull(rider.getVehicle());
         var health = horse.getHealth();
         var center = rider.position().add(0, 0.05, 0);
         check(helper, horse.getBoundingBox().inflate(.125).contains(center), "Beam must overlap both hitboxes");
@@ -563,7 +563,7 @@ public final class HostileTargetGameTests {
 
     private static void erosionCruise(GameTestHelper helper, ServerPlayer owner, Runnable finish, String scenario) {
         var target = mountedTarget(helper);
-        var horse = (LivingEntity) target.getVehicle();
+        var horse = (LivingEntity) Objects.requireNonNull(target.getVehicle());
         var skill = Skills.AUTO_CRUISE_BEAM_CANNON.get();
         enableMeltdowner(owner, skill);
         var delay = Math.max(1, SingleHighSpeedElectronBeam.getConfiguredAttackDelayTicks(owner));
@@ -685,9 +685,9 @@ public final class HostileTargetGameTests {
                 enableTeleport(owner);
                 var origin = new ProgramBlockPosition(end.dimension().identifier(), 40, 160, 40);
                 var destination = new ProgramBlockPosition(end.dimension().identifier(), 39, 160, 43);
-                var fragment = org.academy.internal.common.world.entity.EntityTypes.EROSION_FRAGMENT.get()
-                        .create(end, EntitySpawnReason.COMMAND);
-                var orb = EntityTypes.EXPERIENCE_ORB.create(end, EntitySpawnReason.COMMAND);
+                var fragment = Objects.requireNonNull(org.academy.internal.common.world.entity.EntityTypes.EROSION_FRAGMENT.get()
+                        .create(end, EntitySpawnReason.COMMAND));
+                var orb = Objects.requireNonNull(EntityTypes.EXPERIENCE_ORB.create(end, EntitySpawnReason.COMMAND));
                 var drop = new ItemEntity(end, 40.5, 160, 40.5, new ItemStack(Items.NEEDLE.get(), 3));
                 for (var entity : List.of(fragment, orb, drop)) {
                     entity.setPos(40.5, 160, 40.5);
@@ -710,6 +710,7 @@ public final class HostileTargetGameTests {
                 for (int i = 0; i < 72; i++) {
                     var entity = i < 64 ? EntityTypes.EXPERIENCE_ORB.create(end, EntitySpawnReason.COMMAND)
                             : EntityTypes.ENDERMAN.create(end, EntitySpawnReason.COMMAND);
+                    if (entity == null) throw helper.assertionException(Component.literal("Query fixture entity creation failed"));
                     entity.setPos(40.5, 160, 40.5);
                     check(helper, end.addFreshEntity(entity), "Could not fill query");
                     spawned.add(entity);

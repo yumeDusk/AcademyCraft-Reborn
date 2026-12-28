@@ -76,7 +76,7 @@ public final class TeleportChunkForceManager {
     }
 
     @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
+    public static void onServerTick(ServerTickEvent.Post ignored) {
         var iterator = LEASES.entrySet().iterator();
         while (iterator.hasNext()) {
             var lease = iterator.next().getValue();
@@ -87,7 +87,7 @@ public final class TeleportChunkForceManager {
     }
 
     @SubscribeEvent
-    public static void onServerStopping(ServerStoppingEvent event) {
+    public static void onServerStopping(ServerStoppingEvent ignored) {
         var iterator = LEASES.keySet().iterator();
         while (iterator.hasNext()) {
             var lease = LEASES.get(iterator.next());

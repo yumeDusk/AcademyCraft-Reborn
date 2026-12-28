@@ -21,7 +21,7 @@ public abstract class MixinProjectileTemporalMovement {
     }
 
     @Inject(method = "tick", at = @At("RETURN"))
-    private void academy$captureTemporalProjectile(CallbackInfo ci) {
+    private void academy$captureTemporalProjectile(CallbackInfo ignoredCi) {
         TemporalEntityTracking.afterMove((Entity) (Object) this);
     }
 }

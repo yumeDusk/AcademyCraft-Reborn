@@ -32,7 +32,7 @@ public final class MisakaOrbitalCharge {
     private MisakaOrbitalCharge() {
     }
 
-    public static float chargeNeed(MinecraftServer server) {
+    public static float chargeNeed(@Nullable MinecraftServer server) {
         var academy = server == null ? null : server.getAcademyCraftServer();
         if (academy == null) {
             return 1000.0f;
@@ -40,7 +40,7 @@ public final class MisakaOrbitalCharge {
         return Math.max(1.0f, academy.getGenericConfig().misakaOrbitalStrikeChargeNeedMsk);
     }
 
-    public static float chargeRate(MinecraftServer server) {
+    public static float chargeRate(@Nullable MinecraftServer server) {
         var academy = server == null ? null : server.getAcademyCraftServer();
         if (academy == null) {
             return 200.0f;

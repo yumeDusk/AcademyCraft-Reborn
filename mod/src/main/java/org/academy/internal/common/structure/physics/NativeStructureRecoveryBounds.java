@@ -59,8 +59,8 @@ final class NativeStructureRecoveryBounds {
         if (required != null) {
             candidates.add(fit(previous, required, limits));
 
-            var padding = Math.min(1.0, Math.max(0.0, (StructurePhysics.MAX_REGION_AXIS
-                    - Math.max(required.getXsize(), Math.max(required.getYsize(), required.getZsize()))) / 2));
+            var padding = Math.clamp((StructurePhysics.MAX_REGION_AXIS
+                    - Math.max(required.getXsize(), Math.max(required.getYsize(), required.getZsize()))) / 2, 0.0, 1.0);
             candidates.add(fit(required.inflate(padding), required, limits));
             candidates.add(required);
         }

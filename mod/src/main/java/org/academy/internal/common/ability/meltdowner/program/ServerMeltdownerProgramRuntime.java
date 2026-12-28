@@ -391,13 +391,12 @@ public final class ServerMeltdownerProgramRuntime implements MeltdownerProgramRu
             }
             return new MiningPlan(plan.origin(), plan.direction(), plan.length(), plan.projection());
         }
-        var targetBlock = legacyTarget;
         var projection = origin == null ? null : actionReach.projection(origin);
         var level = projection == null ? targets.level() : projection.level();
-        if (!targetBlock.dimension().equals(level.dimension().identifier())) {
+        if (!legacyTarget.dimension().equals(level.dimension().identifier())) {
             throw new IllegalArgumentException("Mining target is in another dimension");
         }
-        var position = new BlockPos(targetBlock.x(), targetBlock.y(), targetBlock.z());
+        var position = new BlockPos(legacyTarget.x(), legacyTarget.y(), legacyTarget.z());
         if (position.getY() < level.getMinY()
                 || position.getY() >= level.getMaxY()
                 || !level.hasChunkAt(position)) {

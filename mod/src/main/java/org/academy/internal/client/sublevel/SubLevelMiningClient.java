@@ -25,7 +25,7 @@ public final class SubLevelMiningClient {
     }
 
     @SubscribeEvent
-    public static void beginTick(ClientTickEvent.Pre event) {
+    public static void beginTick(ClientTickEvent.Pre ignored) {
         ticks++;
         if (ticks % 20 == 0) purge();
     }

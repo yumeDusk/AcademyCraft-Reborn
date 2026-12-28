@@ -221,7 +221,7 @@ public final class MiningBeam extends Skill {
         }
 
         @SubscribeEvent
-        public void onTick(ServerTickEvent.Pre event) {
+        public void onTick(ServerTickEvent.Pre ignored) {
             var skill = Skills.MINING_BEAM.get();
             if (player.level() != initialLevel
                     || !skill.isEnabled(player)

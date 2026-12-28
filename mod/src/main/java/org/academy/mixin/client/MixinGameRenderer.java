@@ -115,14 +115,14 @@ public abstract class MixinGameRenderer {
     }
 
     @Inject(method = "render", at = @At("HEAD"))
-    private void render(CallbackInfo ci) {
+    private void render(CallbackInfo ignoredCi) {
         AnimationManager.INSTANCE.onFrameUpdate();
         UiFrame.INSTANCE.onFrame();
         NeoForge.EVENT_BUS.post(new RenderLoopEvent());
     }
 
     @Inject(method = "renderLevel", at = @At("HEAD"))
-    private void renderLevelBefore(CallbackInfo ci) {
+    private void renderLevelBefore(CallbackInfo ignoredCi) {
         assert minecraft.level != null;
         WorldLineOverlayPass.beginFrame(minecraft.level);
         HumanoidSurfacePose.beginFrame();
@@ -130,7 +130,7 @@ public abstract class MixinGameRenderer {
     }
 
     @Inject(method = "renderItemInHand", at = @At("HEAD"))
-    private void academy$beginFirstPersonHands(CallbackInfo ci) {
+    private void academy$beginFirstPersonHands(CallbackInfo ignoredCi) {
         FirstPersonHandSurface.beginFrame();
     }
 
@@ -139,7 +139,7 @@ public abstract class MixinGameRenderer {
             CameraRenderState cameraState,
             PlayerRenderState playerState,
             GpuTextureView depthTextureView,
-            CallbackInfo ci
+            CallbackInfo ignoredCi
     ) {
         var target = Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView();
         if (target != null) {
@@ -222,19 +222,19 @@ public abstract class MixinGameRenderer {
             method = "render",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V")
     )
-    private void endFrame(CallbackInfo ci) {
+    private void endFrame(CallbackInfo ignoredCi) {
         ChunkLeapTransition.render();
         if (minecraft.gameRenderer.gameRenderState().shouldRenderLevel) HudManager.INSTANCE.render();
         NeoForge.EVENT_BUS.post(new WorldCompositeEvent());
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/resource/CrossFrameResourcePool;endFrame()V"))
-    private void onRender(CallbackInfo ci) {
+    private void onRender(CallbackInfo ignoredCi) {
         Render.Buffers.getResourcePool().endFrame();
     }
 
     @Inject(method = "close", at = @At("HEAD"))
-    private void onClose(CallbackInfo ci) {
+    private void onClose(CallbackInfo ignoredCi) {
         ChunkLeapTransition.clear();
         Render.Buffers.getResourcePool().close();
     }

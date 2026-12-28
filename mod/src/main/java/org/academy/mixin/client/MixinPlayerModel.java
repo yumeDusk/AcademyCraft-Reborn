@@ -19,10 +19,10 @@ public abstract class MixinPlayerModel {
             at = @At("RETURN")
     )
     private void academy$applyCurvedWristToHand(
-            AvatarRenderState state,
+            AvatarRenderState ignoredState,
             HumanoidArm arm,
             PoseStack poseStack,
-            CallbackInfo ci
+            CallbackInfo ignoredCi
     ) {
         var model = (PlayerModel) (Object) this;
         var armPart = arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;

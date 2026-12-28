@@ -86,7 +86,7 @@ public final class TemporalReplayAdapterGameTests {
         registrations.add(service.registerReplayAdapter(AcademyCraft.academy("test/value"), EntityTypes.HUSK, normal));
         registrations.add(service.registerReplayAdapter(AcademyCraft.academy("test/gap"), EntityTypes.HUSK, gap));
         registrations.add(service.registerReplayAdapter(AcademyCraft.academy("test/conflict"), EntityTypes.HUSK, conflict));
-        try (var motion = service.record(single, 8)) {
+        try (var _ = service.record(single, 8)) {
             helper.assertTrue(normal.reads == 0, "Motion profile called a world adapter");
         }
         var session = service.record(single, 16, TemporalTimeline.Profile.WORLD);
@@ -145,9 +145,9 @@ public final class TemporalReplayAdapterGameTests {
             }
         };
         var good = new Channel();
-        try (var a = service.registerReplayAdapter(AcademyCraft.academy("test/error"), EntityTypes.HUSK, broken);
-             var b = service.registerReplayAdapter(AcademyCraft.academy("test/limit"), EntityTypes.HUSK, oversized);
-             var c = service.registerReplayAdapter(AcademyCraft.academy("test/good"), EntityTypes.HUSK, good);
+        try (var _ = service.registerReplayAdapter(AcademyCraft.academy("test/error"), EntityTypes.HUSK, broken);
+             var _ = service.registerReplayAdapter(AcademyCraft.academy("test/limit"), EntityTypes.HUSK, oversized);
+             var _ = service.registerReplayAdapter(AcademyCraft.academy("test/good"), EntityTypes.HUSK, good);
              var session = service.record(single, 4, TemporalTimeline.Profile.WORLD)) {
             helper.assertTrue(good.reads == 1 && session.skippedChanges() == 2
                     && session.mode() == TemporalTimeline.Mode.RECORDING, "Adapter failures escaped their channel");

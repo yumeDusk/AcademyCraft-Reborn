@@ -69,7 +69,7 @@ public final class DarkmatterShapingScreen extends UiScreen {
         int pad = panelW < 300 ? 6 : 10;
         int sepGap = panelW < 300 ? 7 : 14;
         int usableW = Math.max(96, panelW - pad * 2 - sepGap * 2);
-        int minLeft = Math.min(54, Math.max(36, usableW / 4));
+        int minLeft = Math.clamp(usableW / 4, 36, 54);
         int leftColW = Math.clamp(usableW * 23 / 100, minLeft, Math.min(96, usableW - 60));
         int remW = Math.max(40, usableW - leftColW);
         int midColW = Math.max(20, remW * 51 / 100);
@@ -343,7 +343,8 @@ public final class DarkmatterShapingScreen extends UiScreen {
         int midColW = layout.midColW();
         var prefix = "screen.academy.darkmatter_shaping.block." + key;
         var tooltip = Component.translatable(prefix + "_hint", decimal(minimum), decimal(maximum)).getString();
-        int fieldW = Math.min(46, Math.max(28, midColW * 42 / 100));
+        int preferredFieldWidth = midColW * 42 / 100;
+        int fieldW = Math.clamp(preferredFieldWidth, 28, 46);
         var title = label(prefix + "_label", SkillGuiTokens.FONT_CAPTION);
         title.setGravity(Gravity.CENTER_LEFT);
         title.setLayoutParams(new FrameLayoutWidget.LayoutParams()
@@ -444,10 +445,10 @@ public final class DarkmatterShapingScreen extends UiScreen {
         blockWidgets.add(behaviorButton);
         int summaryTop = behaviorY + 22;
         int summaryAvail = Math.max(20, layout.bodyBottom() - summaryTop);
-        int summaryH = Math.min(18, Math.max(10, (summaryAvail - 2) / 2));
+        int summaryH = Math.clamp((summaryAvail - 2) / 2, 10, 18);
         blockTemplateLabel = blockSummary(panel, "template", summaryTop, summaryH);
         blockEffectLabel = blockSummary(panel, "effect", summaryTop + summaryH + 2,
-                Math.max(10, Math.min(18, layout.bodyBottom() - (summaryTop + summaryH + 2))));
+                Math.clamp(layout.bodyBottom() - (summaryTop + summaryH + 2), 10, 18));
         int modRowW = layout.modRowW();
         modifierScroll = new ScrollPanelWidget();
         modifierScroll.setScrollSpeed(18.0f);
@@ -498,7 +499,7 @@ public final class DarkmatterShapingScreen extends UiScreen {
         int pad = layout.pad();
         int panelW = layout.panelW();
         int footerY = layout.footerTop() + 5;
-        int createW = Math.min(116, Math.max(68, layout.rightColW()));
+        int createW = Math.clamp(layout.rightColW(), 68, 116);
         int statusW = Math.max(24, panelW - createW - pad * 2 - 8);
         statusLabel = new TextWidget("");
         statusLabel.setTextSize(SkillGuiTokens.FONT_CAPTION);

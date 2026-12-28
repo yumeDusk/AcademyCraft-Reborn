@@ -95,7 +95,7 @@ public final class HostileTargetRuntime {
     }
 
     @SubscribeEvent
-    public static void onTick(ServerTickEvent.Post event) {
+    public static void onTick(ServerTickEvent.Post ignored) {
         MARKS.entrySet().removeIf(entry -> {
             var attacker = entry.getKey();
             entry.getValue().entrySet().removeIf(target ->
@@ -120,7 +120,7 @@ public final class HostileTargetRuntime {
     }
 
     @SubscribeEvent
-    public static void onStop(ServerStoppedEvent event) {
+    public static void onStop(ServerStoppedEvent ignored) {
         MARKS.clear();
     }
 }

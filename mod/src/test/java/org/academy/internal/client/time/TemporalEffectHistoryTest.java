@@ -40,6 +40,7 @@ class TemporalEffectHistoryTest {
         var masks = TemporalEffectHistory.Projection.<String>early(64, 48);
         masks.beginFrame();
         var first = masks.history.recording(id, 0, 0);
+        assertNotNull(first);
         masks.history.add(first, null, 8, () -> "area");
         TemporalEffectHistory.beginVisuals();
         assertSame(first, masks.history.recording(id, 0, 0));

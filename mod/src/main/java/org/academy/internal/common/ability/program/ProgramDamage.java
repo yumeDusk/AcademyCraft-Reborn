@@ -249,7 +249,7 @@ public final class ProgramDamage {
     }
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post event) {
+    public static void tick(ServerTickEvent.Post ignored) {
         if (SUPPRESSIONS.isEmpty()) return;
         var active = new HashMap<ServerPlayer, ProgramSpacePolicy.Mode>();
         SUPPRESSIONS.values().removeIf(state -> {
@@ -262,7 +262,7 @@ public final class ProgramDamage {
     }
 
     @SubscribeEvent
-    public static void stop(ServerStoppedEvent event) {
+    public static void stop(ServerStoppedEvent ignored) {
         SUPPRESSIONS.values().forEach(state -> state.lease.close());
         SUPPRESSIONS.clear();
     }

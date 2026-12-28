@@ -151,7 +151,7 @@ public final class AbilityProgramEditorClient {
     }
 
     @SubscribeEvent
-    public static void tickProgramKeys(ClientTickEvent.Post event) {
+    public static void tickProgramKeys(ClientTickEvent.Post ignored) {
         var client = Minecraft.getInstance();
         if (client.player == null || !canUsePrecisionOperation()) {
             keySamplingBook = null;
@@ -273,7 +273,7 @@ public final class AbilityProgramEditorClient {
             if (decoded.valid()) {
                 var book = decoded.book();
                 if (book.schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
-                        && book.slots().size() > 0
+                        && !book.slots().isEmpty()
                         && book.slots().size() <= SLOT_COUNT
                         && book.hasCompatiblePrograms(category)) {
                     var definition = AbilityProgramDefinitions.find(category);
@@ -733,7 +733,7 @@ public final class AbilityProgramEditorClient {
     }
 
     @SubscribeEvent
-    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut ignored) {
         if (activeSession != null) persistDrafts(activeSession.state);
         STATES.clear();
         starterDismissed = null;

@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = ClientLevel.class, priority = 1900)
 public abstract class MixinClientLevelTemporalScaling implements ClientBlockEntityTicks {
     @Inject(method = "removeEntity", at = @At("HEAD"))
-    private void academy$retainCutSource(int id, Entity.RemovalReason reason, CallbackInfo ci) {
+    private void academy$retainCutSource(int id, Entity.RemovalReason ignoredReason, CallbackInfo ignoredCi) {
         var target = ((ClientLevel) (Object) this).getEntity(id);
         if (target != null) EntityCutClient.retainBeforeRemoval(target);
     }
@@ -89,7 +89,7 @@ public abstract class MixinClientLevelTemporalScaling implements ClientBlockEnti
 
     @Inject(method = "addEntity", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/multiplayer/ClientLevel;removeEntity(ILnet/minecraft/world/entity/Entity$RemovalReason;)V"))
-    private void academy$clearDeathForReplacement(Entity replacement, CallbackInfo ci) {
+    private void academy$clearDeathForReplacement(Entity replacement, CallbackInfo ignoredCi) {
         TemporalEntityPresentation.replaceEntity(((ClientLevel) (Object) this).getEntity(replacement.getId()));
     }
 
@@ -103,7 +103,7 @@ public abstract class MixinClientLevelTemporalScaling implements ClientBlockEnti
 
     @WrapOperation(method = "tickWeatherEffects", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/multiplayer/ClientLevel;getGameTime()J"))
-    private long academy$sampleWeatherEffectTick(ClientLevel level, Operation<Long> original) {
+    private long academy$sampleWeatherEffectTick(ClientLevel ignoredLevel, Operation<Long> ignoredOriginal) {
         return academy$weatherEffectTick;
     }
 }

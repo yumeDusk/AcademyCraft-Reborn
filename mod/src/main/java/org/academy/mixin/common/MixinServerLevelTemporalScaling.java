@@ -48,7 +48,7 @@ public abstract class MixinServerLevelTemporalScaling {
 
     @Inject(method = "<init>", at = @At(value = "FIELD", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER,
             target = "Lnet/minecraft/server/level/ServerLevel;chunkSource:Lnet/minecraft/server/level/ServerChunkCache;"))
-    private void academy$loadDimensionTime(CallbackInfo ci) {
+    private void academy$loadDimensionTime(CallbackInfo ignoredCi) {
         if (serverLevelData instanceof TemporalDimensionClock.DerivedData derived) {
             derived.academy$attachDimensionClock(TemporalDimensionClock.load(
                     (ServerLevel) (Object) this, serverLevelData.getGameTime()));
@@ -87,7 +87,7 @@ public abstract class MixinServerLevelTemporalScaling {
     }
 
     @Inject(method = "tickTime", at = @At("TAIL"))
-    private void academy$advanceDerivedDimensionTime(CallbackInfo ci) {
+    private void academy$advanceDerivedDimensionTime(CallbackInfo ignoredCi) {
         if (!tickTime && serverLevelData instanceof TemporalDimensionClock.DerivedData) {
             serverLevelData.setGameTime(serverLevelData.getGameTime() + 1);
         }

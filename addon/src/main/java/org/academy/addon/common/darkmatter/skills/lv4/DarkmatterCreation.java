@@ -998,7 +998,7 @@ public final class DarkmatterCreation extends Skill {
                 });
         public final SummonResult result;
 
-        public SummonResultPacket(SummonResult result) {
+        public SummonResultPacket(@Nullable SummonResult result) {
             this.result = result == null ? SummonResult.SPAWN_FAILED : result;
         }
 

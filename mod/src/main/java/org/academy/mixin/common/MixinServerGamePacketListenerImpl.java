@@ -22,7 +22,7 @@ public abstract class MixinServerGamePacketListenerImpl {
     private boolean clientIsFloating;
 
     @Inject(method = "tick", at = @At("HEAD"))
-    private void academy$allowActiveMagneticHover(CallbackInfo ci) {
+    private void academy$allowActiveMagneticHover(CallbackInfo ignoredCi) {
         var player = ((ServerGamePacketListenerImpl) (Object) this).player;
         if (MagnetManipulation.Server.isControllingSelfMovement(player)
                 || WingFlightPose.hasActiveWing(player)) clientIsFloating = false;
@@ -63,38 +63,38 @@ public abstract class MixinServerGamePacketListenerImpl {
 
     @Inject(method = "handleInteract", at = @At(value = "INVOKE", target = ENSURE_MAIN_THREAD,
             shift = At.Shift.AFTER), cancellable = true)
-    private void academy$blockControlledInteract(ServerboundInteractPacket packet, CallbackInfo ci) {
+    private void academy$blockControlledInteract(ServerboundInteractPacket ignoredPacket, CallbackInfo ci) {
         if (academy$blocksUntrustedAction()) ci.cancel();
     }
 
     @Inject(method = "handlePlayerAction", at = @At(value = "INVOKE", target = ENSURE_MAIN_THREAD,
             shift = At.Shift.AFTER), cancellable = true)
-    private void academy$blockControlledPlayerAction(ServerboundPlayerActionPacket packet, CallbackInfo ci) {
+    private void academy$blockControlledPlayerAction(ServerboundPlayerActionPacket ignoredPacket, CallbackInfo ci) {
         if (academy$blocksUntrustedAction()) ci.cancel();
     }
 
     @Inject(method = "handleUseItemOn", at = @At(value = "INVOKE", target = ENSURE_MAIN_THREAD,
             shift = At.Shift.AFTER), cancellable = true)
-    private void academy$blockControlledUseItemOn(ServerboundUseItemOnPacket packet, CallbackInfo ci) {
+    private void academy$blockControlledUseItemOn(ServerboundUseItemOnPacket ignoredPacket, CallbackInfo ci) {
         if (academy$blocksUntrustedAction()) ci.cancel();
     }
 
     @Inject(method = "handleUseItem", at = @At(value = "INVOKE", target = ENSURE_MAIN_THREAD,
             shift = At.Shift.AFTER), cancellable = true)
-    private void academy$blockControlledUseItem(ServerboundUseItemPacket packet, CallbackInfo ci) {
+    private void academy$blockControlledUseItem(ServerboundUseItemPacket ignoredPacket, CallbackInfo ci) {
         if (academy$blocksUntrustedAction()) ci.cancel();
     }
 
     @Inject(method = "handleSetCarriedItem", at = @At(value = "INVOKE", target = ENSURE_MAIN_THREAD,
             shift = At.Shift.AFTER), cancellable = true)
-    private void academy$blockControlledHotbar(ServerboundSetCarriedItemPacket packet, CallbackInfo ci) {
+    private void academy$blockControlledHotbar(ServerboundSetCarriedItemPacket ignoredPacket, CallbackInfo ci) {
         if (academy$blocksUntrustedAction()) ci.cancel();
     }
 
     @Inject(method = "handlePlayerCommand", at = @At(value = "INVOKE", target = ENSURE_MAIN_THREAD,
             shift = At.Shift.AFTER), cancellable = true)
     private void academy$blockControlledPlayerCommand(
-            ServerboundPlayerCommandPacket packet,
+            ServerboundPlayerCommandPacket ignoredPacket,
             CallbackInfo ci
     ) {
         if (academy$blocksUntrustedAction()) ci.cancel();
@@ -103,7 +103,7 @@ public abstract class MixinServerGamePacketListenerImpl {
     @Inject(method = "handlePlayerAbilities", at = @At(value = "INVOKE", target = ENSURE_MAIN_THREAD,
             shift = At.Shift.AFTER), cancellable = true)
     private void academy$blockControlledPlayerAbilities(
-            ServerboundPlayerAbilitiesPacket packet,
+            ServerboundPlayerAbilitiesPacket ignoredPacket,
             CallbackInfo ci
     ) {
         if (academy$blocksUntrustedAction()) ci.cancel();

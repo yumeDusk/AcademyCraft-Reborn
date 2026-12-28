@@ -152,7 +152,9 @@ class ProgramUpgradeBackupTest {
         var moved = new AbilityProgram(first.schemaVersion(), first.id(), first.name(), first.category(), first.graph(),
                 new ProgramEditorLayout(Map.of(7, new ProgramEditorLayout.NodePosition(99, 12))));
         assertFalse(ProgramUpgradeBackup.sameProgram(first, moved));
-        assertTrue(ProgramUpgradeBackup.sameProgram(first, ProgramBookCodec.decodeProgram(ProgramBookCodec.encodeProgram(first)).program()));
+        var roundTrip = ProgramBookCodec.decodeProgram(ProgramBookCodec.encodeProgram(first)).program();
+        assertNotNull(roundTrip);
+        assertTrue(ProgramUpgradeBackup.sameProgram(first, roundTrip));
     }
 
     private static AbilityProgram program(JsonObject configuration) {

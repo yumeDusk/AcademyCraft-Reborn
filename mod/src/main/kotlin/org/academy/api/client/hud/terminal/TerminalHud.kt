@@ -461,7 +461,7 @@ class TerminalHud private constructor() {
     }
 
     @SubscribeEvent
-    fun onScreenChange(@Suppress("unused") event: ScreenEvent.Opening) {
+    fun onScreenChange(event: ScreenEvent.Opening) {
         InputSystem.cancelPendingTaps()
         if (isActive) toggleActive()
     }

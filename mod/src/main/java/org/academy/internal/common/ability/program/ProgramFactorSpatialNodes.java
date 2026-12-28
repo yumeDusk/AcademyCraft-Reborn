@@ -123,7 +123,7 @@ public final class ProgramFactorSpatialNodes {
                         var canProject = ProgramSpacePolicy.canProject(player);
                         var entityRadius = canProject ? requestedRadius(inputs, Double.MAX_VALUE) : queryRadius(inputs, queryLimit(player));
                         var blockRadius = queryRadius(inputs, queryLimit(player));
-                        var targets = new ArrayList<ProgramFactor>(nearbyEntities(context, center, entityRadius, true));
+                        var targets = new ArrayList<>(nearbyEntities(context, center, entityRadius, true));
                         targets.addAll(nearbyBlocks(context, center, blockRadius, ProgramFactor.Collection.MAX_MEMBERS,
                                 target -> ProgramCategoryHooks.generated(target.state().getBlock())));
                         return collection(targets.stream().limit(ProgramFactor.Collection.MAX_MEMBERS).toList());

@@ -47,6 +47,7 @@ import org.academy.internal.server.world.level.storage.WirelessNetworkData;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 @EventBusSubscriber
@@ -287,12 +288,12 @@ public final class MisakaSisterGameTests {
             sister.syncFoodLevel();
             sister.setNoAi(true);
             sister.setNoGravity(true);
-            sister.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+            Objects.requireNonNull(sister.getAttribute(Attributes.KNOCKBACK_RESISTANCE)).setBaseValue(1);
             var zombie = helper.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, 2, 1, 1);
             zombie.setPersistenceRequired();
 
             zombie.goalSelector.removeAllGoals(goal -> true);
-            zombie.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(4);
+            Objects.requireNonNull(zombie.getAttribute(Attributes.FOLLOW_RANGE)).setBaseValue(4);
             zombie.setNoGravity(true);
             zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
 
@@ -301,9 +302,11 @@ public final class MisakaSisterGameTests {
         });
         helper.succeedWhen(() -> {
             var zombie = spawned[0];
-            helper.assertTrue(zombie != null && !zombie.isRemoved(), "Zombie must survive fixture: "
-                    + (zombie == null ? "absent" : zombie.getRemovalReason() + " at " + zombie.position()
-                    + " sister=" + sister.position() + " difficulty=" + helper.getLevel().getDifficulty()));
+            if (zombie == null || zombie.isRemoved()) {
+                throw helper.assertionException(Component.literal("Zombie must survive fixture: "
+                        + (zombie == null ? "absent" : zombie.getRemovalReason() + " at " + zombie.position()
+                        + " sister=" + sister.position() + " difficulty=" + helper.getLevel().getDifficulty())));
+            }
             helper.assertTrue(sister.getHealth() == sister.getMaxHealth()
                             && !sister.isStarving() && !sister.isIncapacitated() && sister.canBeSeenAsEnemy(),
                     "Target fixture must remain healthy and attackable: hp=" + sister.getHealth()
@@ -454,8 +457,9 @@ public final class MisakaSisterGameTests {
         helper.runAtTickTime(1L, () -> {
             var chestPos = helper.absolutePos(new BlockPos(2, 1, 1));
             var be = helper.getLevel().getBlockEntity(chestPos);
-            helper.assertTrue(be instanceof Container, "Copper chest must be a container");
-            var container = (Container) be;
+            if (!(be instanceof Container container)) {
+                throw helper.assertionException(Component.literal("Copper chest must be a container"));
+            }
             container.setItem(0, new ItemStack(Items.COOKED_BEEF));
             var record = sister.rosterRecord().orElseThrow();
             record.awakened = true;

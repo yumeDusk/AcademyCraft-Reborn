@@ -22,8 +22,8 @@ public abstract class MixinAddonEntity {
     private boolean academy$allowImpressionControlledPlayerVehicle(
             boolean serializable,
             Entity vehicle,
-            boolean force,
-            boolean emitGameEvent
+            boolean ignoredForce,
+            boolean ignoredEmitGameEvent
     ) {
         return serializable || ImpressionRidingManager.permitsNonSerializableVehicle(
                 (Entity) (Object) this,

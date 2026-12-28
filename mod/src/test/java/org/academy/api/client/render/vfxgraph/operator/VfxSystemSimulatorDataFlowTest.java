@@ -250,16 +250,20 @@ class VfxSystemSimulatorDataFlowTest {
      */
     @Test
     void operatorMetadataDeclaresPorts() {
-        assertTrue(metadata.find("vfx.op.attr_position").ports().stream()
+        var position = metadata.find("vfx.op.attr_position");
+        assertNotNull(position);
+        assertTrue(position.ports().stream()
                 .anyMatch(p -> p.id().equals("out") && p.direction() == PortDirection.OUTPUT
                         && p.type() == ValueType.VEC3));
         var multiply = metadata.find("vfx.op.mul");
         assertNotNull(multiply);
         assertTrue(multiply.ports().stream()
                 .anyMatch(p -> p.id().equals("a") && p.direction() == PortDirection.INPUT));
-        assertTrue(metadata.find("vfx.op.mul").ports().stream()
+        assertTrue(multiply.ports().stream()
                 .anyMatch(p -> p.id().equals("out") && p.direction() == PortDirection.OUTPUT));
-        assertTrue(metadata.find("vfx.op.constant").ports().stream()
+        var constant = metadata.find("vfx.op.constant");
+        assertNotNull(constant);
+        assertTrue(constant.ports().stream()
                 .anyMatch(p -> p.id().equals("out") && p.type() == ValueType.FLOAT));
     }
 }

@@ -10,6 +10,7 @@ import org.academy.internal.common.ability.program.editor.ProgramEditorNodeCatal
 import org.academy.api.common.ability.program.ProgramCatalogs.Group;
 import org.academy.api.common.ability.program.ProgramCatalogs.PresentationStatus;
 import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -82,7 +83,7 @@ public final class ProgramPaletteCatalog {
             Set<Identifier> capabilities,
             boolean hasEntry,
             Layer layer,
-            String query,
+            @Nullable String query,
             Function<String, String> translate,
             Function<Entry, String> entrySearchText
     ) {

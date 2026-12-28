@@ -136,7 +136,7 @@ public final class Darkmatter extends AbilityCategory {
                 LEGACY.put(slash, spawn(new AbilityPresentation.Slash(slash.position(), slash.getXRot(), slash.getYRot(),
                         slash.getScale(), slash.getSwingDirection(), slash.getDuration())));
             }
-            @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+            @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
                 LEGACY.entrySet().removeIf(entry -> {
                     if (!entry.getKey().isRemoved() && entry.getKey().level() == Minecraft.getInstance().level && !entry.getValue().isStopped()) return false;
                     entry.getValue().stop();
@@ -203,7 +203,7 @@ public final class Darkmatter extends AbilityCategory {
             }
 
             @SubscribeEvent
-            public static void tick(ClientTickEvent.Post event) {
+            public static void tick(ClientTickEvent.Post ignored) {
                 InterferenceFieldClient.tick();
                 resetWorld();
                 var iterator = EFFECTS.values().iterator();
@@ -659,7 +659,7 @@ public final class Darkmatter extends AbilityCategory {
             }
 
             @SubscribeEvent
-            public static void tick(ClientTickEvent.Post event) {
+            public static void tick(ClientTickEvent.Post ignored) {
                 BLADES.entrySet().removeIf(entry -> {
                     if (!entry.getKey().isRemoved() && entry.getKey().level() == Minecraft.getInstance().level && !entry.getValue().isStopped())
                         return false;

@@ -171,8 +171,8 @@ class ProgramStructureGroupNodesTest {
         @Override public Optional<ProgramBlockPosition> raycastBlock(ProgramWorldPosition origin,ProgramDirection direction,double distance) { return Optional.empty(); }
         int starts, polls, closes, singleCloses;
         boolean changeReceipt, emptyCompletes;
-        UUID receipt;
-        List<ProgramStructureReference> targets;
+        @Nullable UUID receipt;
+        @Nullable List<ProgramStructureReference> targets;
         @Nullable ProgramStructureMoveRequest request;
         private Operation start(List<ProgramStructureReference> targets) {
             starts++; this.targets = targets; receipt = UUID.randomUUID();

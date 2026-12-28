@@ -119,7 +119,7 @@ public final class BlackWing extends Skill {
         }
 
         @SubscribeEvent
-        public static void tick(ClientTickEvent.Post event) {
+        public static void tick(ClientTickEvent.Post ignored) {
             var player = Minecraft.getInstance().player;
             var epoch = player == null ? -1 : Accelerator.Client.WingVfx.blackActivationEpoch(player.getId());
             if (Minecraft.getInstance().isPaused()) {
@@ -360,7 +360,7 @@ public final class BlackWing extends Skill {
         }
 
         @SubscribeEvent
-        public static void onServerStopped(ServerStoppedEvent event) {
+        public static void onServerStopped(ServerStoppedEvent ignored) {
             Server.ATTACK_SESSIONS.clear();
             Server.OBSERVERS.clear();
         }

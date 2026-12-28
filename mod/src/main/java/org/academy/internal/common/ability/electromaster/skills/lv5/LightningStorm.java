@@ -232,7 +232,7 @@ public class LightningStorm extends Skill {
         }
 
         @SubscribeEvent
-        public void onTick(ServerTickEvent.Pre event) {
+        public void onTick(ServerTickEvent.Pre ignored) {
             if (player.hasDisconnected() || !player.isAlive() || strikesLeft <= 0) {
                 end();
                 return;

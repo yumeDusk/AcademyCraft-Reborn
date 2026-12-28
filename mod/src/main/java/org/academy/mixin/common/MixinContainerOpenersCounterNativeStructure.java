@@ -23,7 +23,7 @@ import java.util.List;
 @Mixin(ContainerOpenersCounter.class)
 public abstract class MixinContainerOpenersCounterNativeStructure {
     @Inject(method = "decrementOpeners", at = @At("HEAD"), cancellable = true)
-    private void academy$preventNativeCounterUnderflow(LivingEntity entity, Level level, BlockPos position,
+    private void academy$preventNativeCounterUnderflow(LivingEntity ignoredEntity, Level level, BlockPos position,
             BlockState state, CallbackInfo callback) {
 
         if (NativeStructureDimensions.isStorageLevel(level.dimension()) && state.is(Blocks.CHEST)

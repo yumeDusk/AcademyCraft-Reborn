@@ -195,7 +195,7 @@ public final class PlatinumWing extends Skill {
             }
 
             @SubscribeEvent
-            public static void onClientTick(ClientTickEvent.Post event) {
+            public static void onClientTick(ClientTickEvent.Post ignored) {
                 var level = Minecraft.getInstance().level;
                 if (level == null) {
                     for (var state : ACTIVE.values()) {
@@ -269,7 +269,7 @@ public final class PlatinumWing extends Skill {
         }
 
         @SubscribeEvent
-        public static void tick(ClientTickEvent.Post event) {
+        public static void tick(ClientTickEvent.Post ignored) {
             var mc = Minecraft.getInstance();
             var player = mc.player;
             if (player == null || !player.getData(AttachmentTypes.ACTIVATED_PLATINUM_WING.get()) || mc.isPaused()) {
@@ -532,12 +532,12 @@ public final class PlatinumWing extends Skill {
         }
 
         @SubscribeEvent
-        public static void onServerTick(ServerTickEvent.Post event) {
+        public static void onServerTick(ServerTickEvent.Post ignored) {
             Server.onServerTick();
         }
 
         @SubscribeEvent
-        public static void onServerStopping(ServerStoppingEvent event) {
+        public static void onServerStopping(ServerStoppingEvent ignored) {
             Server.clearExecutionState();
         }
     }

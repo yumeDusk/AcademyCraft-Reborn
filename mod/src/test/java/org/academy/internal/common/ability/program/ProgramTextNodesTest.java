@@ -122,8 +122,9 @@ class ProgramTextNodesTest {
                                                Map<String, ProgramValue<?>> values) {
         var inputs = new HashMap<String, List<ProgramValue<?>>>();
         values.forEach((key, value) -> inputs.put(key, List.of(value)));
-        return ((ProgramNodeExecutor<C>) CommonProgramExecutors.INSTANCE.find(id))
-                .execute(context, configuration, new ProgramInputView(inputs));
+        var executor = (ProgramNodeExecutor<C>) CommonProgramExecutors.INSTANCE.find(id);
+        assertNotNull(executor, id::toString);
+        return executor.execute(context, configuration, new ProgramInputView(inputs));
     }
 
     private static ProgramValue<?> text(String value) { return new ProgramValue<>(ProgramValueTypes.TEXT, value); }

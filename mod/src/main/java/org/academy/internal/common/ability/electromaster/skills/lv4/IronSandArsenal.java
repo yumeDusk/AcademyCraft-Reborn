@@ -363,7 +363,7 @@ public class IronSandArsenal extends Skill {
         }
 
         @SubscribeEvent
-        public static void onClientTick(ClientTickEvent.Post event) {
+        public static void onClientTick(ClientTickEvent.Post ignored) {
             IronSandArsenal.Client.IronSandVfxClient.tick();
             ElectromasterWeaponVfx.clientTick();
             if (activeSequence != 0 && (Minecraft.getInstance().player == null || Minecraft.getInstance().gui.screen() != null))
@@ -371,7 +371,7 @@ public class IronSandArsenal extends Skill {
         }
 
         @SubscribeEvent
-        public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        public static void onLogout(ClientPlayerNetworkEvent.LoggingOut ignored) {
             activeSequence = 0;
             sequence = 0;
             IronSandArsenal.Client.IronSandVfxClient.clear();
@@ -526,7 +526,7 @@ public class IronSandArsenal extends Skill {
         }
 
         @SubscribeEvent
-        public void tick(ServerTickEvent.Pre event) {
+        public void tick(ServerTickEvent.Pre ignored) {
             if (ended) return;
             var now = player.level().getServer().getTickCount();
             var skill = Skills.IRON_SAND_ARSENAL.get();

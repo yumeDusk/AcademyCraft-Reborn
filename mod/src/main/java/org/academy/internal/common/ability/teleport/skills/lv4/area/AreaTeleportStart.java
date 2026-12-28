@@ -388,7 +388,6 @@ public final class AreaTeleportStart {
             }
         }
 
-        @SuppressWarnings("unchecked")
         private static <T> List<ScheduledTickSnapshot<T>> captureScheduledTicks(
                 LevelTicks<T> ticks,
                 AreaTeleportState.Region region

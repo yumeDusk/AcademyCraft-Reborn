@@ -37,7 +37,7 @@ final class AddonPrograms {
         if (!ProgramBindings.CONSTRUCTION.equals("darkmatter") || !ProgramBindings.CONTROL.equals("mentalout")) {
             throw new IllegalStateException("Missing addon program bindings");
         }
-        var nodes = DeferredRegister.<ProgramNodeType<?>>create(Registries.Keys.PROGRAM_NODE_TYPES, AcademyCraft.MOD_ID);
+        var nodes = DeferredRegister.create(Registries.Keys.PROGRAM_NODE_TYPES, AcademyCraft.MOD_ID);
         for (var definition : Definitions.ALL) {
             definition.categoryNodeTypes().forEach((id, type) -> nodes.register(id.getPath(), () -> type));
         }

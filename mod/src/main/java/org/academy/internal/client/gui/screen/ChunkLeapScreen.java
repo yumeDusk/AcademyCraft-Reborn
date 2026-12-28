@@ -295,7 +295,7 @@ public final class ChunkLeapScreen extends UiScreen {
                 mapFont.width(Component.translatable("chunk_leap.page.entities"))) * 2 + 16;
         var tabsLeft = (width - tabsWidth) / 2;
         var pickerRight = frame.right() - guideWidth - 2;
-        var pickerWidth = Math.min(142, Math.max(92, frame.width() / 4));
+        var pickerWidth = Math.clamp(frame.width() / 4, 92, 142);
         var pickerMinLeft = tabsLeft + tabsWidth + 4;
         var compactHeader = tabsLeft < titleRight || pickerRight - pickerMinLeft < 78;
         var titleY = SkillTypography.centerY(frame.y() + 5, CONTROL_H, mapFont);
@@ -317,8 +317,8 @@ public final class ChunkLeapScreen extends UiScreen {
     }
 
     private static int loadableChunksPerAxis() {
-        return Math.max(4, Math.min(ChunkMapViewClient.MAX_REQUEST_SIDE,
-                ChunkLeapClientConfig.viewRadiusChunks() * 2));
+        int diameter = ChunkLeapClientConfig.viewRadiusChunks() * 2;
+        return Math.clamp(diameter, 4, ChunkMapViewClient.MAX_REQUEST_SIDE);
     }
 
     private double minZoom() {

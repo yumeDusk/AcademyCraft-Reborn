@@ -92,7 +92,7 @@ public final class MisakaNetworkAllocations extends SavedData {
         return out;
     }
 
-    public static int sum(Map<UUID, Integer> percents) {
+    public static int sum(@Nullable Map<UUID, Integer> percents) {
         if (percents == null) {
             return 0;
         }
@@ -120,7 +120,7 @@ public final class MisakaNetworkAllocations extends SavedData {
         return stored == null ? 0 : stored.getOrDefault(playerId, 0);
     }
 
-    public void set(UUID networkId, Map<UUID, Integer> percents) {
+    public void set(@Nullable UUID networkId, Map<UUID, Integer> percents) {
         if (networkId == null) {
             return;
         }
@@ -134,7 +134,7 @@ public final class MisakaNetworkAllocations extends SavedData {
         setDirty();
     }
 
-    public void ensureDefaultPrivilege(UUID networkId, UUID privilegePlayer) {
+    public void ensureDefaultPrivilege(@Nullable UUID networkId, @Nullable UUID privilegePlayer) {
         if (networkId == null || privilegePlayer == null) {
             return;
         }

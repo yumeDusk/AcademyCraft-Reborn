@@ -48,7 +48,7 @@ public final class VectorOperationService {
         return provider().mayAffect(projectile, target);
     }
 
-    public static void stop(AbilityExecutionHandle handle) {
+    public static void stop(@Nullable AbilityExecutionHandle handle) {
         if (handle != null) handle.stop();
     }
 

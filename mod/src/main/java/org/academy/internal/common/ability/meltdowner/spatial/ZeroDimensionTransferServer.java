@@ -58,7 +58,7 @@ public final class ZeroDimensionTransferServer {
         var saved = player.getPersistentData().getString(PROFILE).orElse("");
         if (!saved.isEmpty() && saved.length() <= 16384) {
             try {
-                var result = JSON.fromJson(saved, Profile.class);
+                var result = JSON.<@Nullable Profile>fromJson(saved, Profile.class);
                 if (result != null) return result;
             } catch (RuntimeException invalid) { AcademyCraft.LOGGER.warn("Invalid zero dimension profile for {}", player.getUUID()); }
         }

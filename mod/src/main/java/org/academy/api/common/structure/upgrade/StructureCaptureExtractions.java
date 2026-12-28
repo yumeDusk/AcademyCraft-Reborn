@@ -120,11 +120,10 @@ public final class StructureCaptureExtractions {
             if (!preparation.active()) return preparation.finish(rejected("extraction_preparation_cancelled"));
             if (inspected.value().isEmpty()) return preparation.observation(inspected.status(), inspected.detail());
             selection = inspected.value().orElseThrow();
-            capture = selection.request();
-        } else {
-            if (!STRUCTURES.upgrades().current(host, selection)) return preparation.finish(rejected("capture_source_changed_during_preparation"));
-            capture = selection.request();
+        } else if (!STRUCTURES.upgrades().current(host, selection)) {
+            return preparation.finish(rejected("capture_source_changed_during_preparation"));
         }
+        capture = selection.request();
         var estimate = STRUCTURES.upgrades().estimateMass(host, capture);
         if (estimate.isEmpty()) return preparation.finish(rejected("extraction_backend_unavailable"));
         double mass = estimate.getAsDouble();

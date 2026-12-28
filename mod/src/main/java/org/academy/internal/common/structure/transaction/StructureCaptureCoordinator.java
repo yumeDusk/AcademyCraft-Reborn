@@ -600,7 +600,7 @@ public final class StructureCaptureCoordinator {
         return copied;
     }
 
-    public static StructurePipeline.CaptureSlice advance(ServerLevel host, UUID transactionId,
+    public static StructurePipeline.CaptureSlice advance(@Nullable ServerLevel host, @Nullable UUID transactionId,
                                                          StructurePipeline.WorkLimit limit) {
         if (host == null || transactionId == null || limit == null) {
             return new StructurePipeline.CaptureSlice(StructurePipeline.CaptureStage.FAILED, 0, false,

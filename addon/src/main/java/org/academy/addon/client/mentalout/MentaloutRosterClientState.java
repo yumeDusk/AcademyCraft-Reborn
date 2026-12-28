@@ -107,7 +107,7 @@ public final class MentaloutRosterClientState {
         if (totalChunks == 0) finishFullTransfer();
     }
 
-    public static synchronized boolean applyFullChunk(long revision, int chunkIndex, List<Entry> entries) {
+    public static synchronized boolean applyFullChunk(long revision, int chunkIndex, @Nullable List<Entry> entries) {
         var transfer = pendingFull;
         if (transfer == null || transfer.revision != revision) {
             if (revision > snapshot.revision()) {

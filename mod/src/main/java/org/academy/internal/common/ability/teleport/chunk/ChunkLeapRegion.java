@@ -65,7 +65,7 @@ public record ChunkLeapRegion(ResourceKey<Level> dimension, int minChunkX, int m
         return (long) width * height;
     }
 
-    public boolean sameShape(ChunkLeapRegion other) {
+    public boolean sameShape(@Nullable ChunkLeapRegion other) {
         return other != null && width == other.width && height == other.height;
     }
 

@@ -213,7 +213,7 @@ public final class MisakaOrbitalStrikeSupport {
         }
     }
 
-    public static void cancel(@Nullable MinecraftServer server, UUID satelliteId) {
+    public static void cancel(@Nullable MinecraftServer server, @Nullable UUID satelliteId) {
         if (server == null || satelliteId == null) {
             return;
         }
@@ -313,7 +313,7 @@ public final class MisakaOrbitalStrikeSupport {
         return new Vec3(impact.getX() + 0.5, apexY, impact.getZ() + 0.5);
     }
 
-    public static @Nullable Vec3 visualAim(ServerLevel level, MisakaRelayEntry entry) {
+    public static @Nullable Vec3 visualAim(ServerLevel level, @Nullable MisakaRelayEntry entry) {
         if (entry == null
                 || entry.strikeMode == MisakaRelayEntry.StrikeMode.IDLE
                 || entry.strikeTarget == null) {

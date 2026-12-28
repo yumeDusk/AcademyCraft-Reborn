@@ -513,11 +513,11 @@ public final class DarkmatterCreation extends Skill {
             return new ProgramCreationResult(SummonResult.SUMMONED, creature.getUUID());
         }
 
-        public static void discardProgramCreated(ServerPlayer player, UUID uuid) {
+        public static void discardProgramCreated(@Nullable ServerPlayer player, @Nullable UUID uuid) {
             if (player != null && uuid != null) discardOne(player, uuid);
         }
 
-        public static void removeOwned(ServerPlayer player, UUID uuid) {
+        public static void removeOwned(@Nullable ServerPlayer player, @Nullable UUID uuid) {
             if (player == null || uuid == null) return;
             var removed = new boolean[1];
             updateData(player, data -> removed[0] = data.removeSummon(uuid) > 0.0f);

@@ -43,6 +43,7 @@ import org.academy.api.server.ability.AbilityCastPresentation;
 import org.academy.api.server.ability.SkillFlightController;
 import org.academy.api.server.effect.EntityCutEffects;
 import org.academy.api.server.vanilla.MinecraftServerContext;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -205,7 +206,7 @@ public final class DarkmatterSixWings extends Skill {
                     && player.getData(AddonAttachmentTypes.DARKMATTER_SIX_WINGS.get());
         }
 
-        public static float adjustCategoryCost(ServerPlayer player, Skill skill,
+        public static float adjustCategoryCost(@Nullable ServerPlayer player, @Nullable Skill skill,
                                                float baseCost, float adjustedCost) {
             if (player == null || skill == null || !Float.isFinite(baseCost)
                     || !Float.isFinite(adjustedCost) || baseCost < 0.0f || adjustedCost < 0.0f

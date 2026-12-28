@@ -924,7 +924,7 @@ public final class VectorStructureService {
         terminate(player.getUUID());
     }
 
-    public static void clear(ServerPlayer player) {
+    public static void clear(@Nullable ServerPlayer player) {
         if (player == null) return;
         var playerId = player.getUUID();
         var capture = CAPTURES.remove(playerId);

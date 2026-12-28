@@ -294,7 +294,7 @@ public final class CrossingTheAbyss extends Skill {
             return hit != null && hit.getEntity() instanceof LivingEntity living ? living : null;
         }
 
-        public static void forceDeactivate(ServerPlayer player) {
+        public static void forceDeactivate(@Nullable ServerPlayer player) {
             if (player == null) return;
             var skill = Skills.CROSSING_THE_ABYSS.get();
             var data = skill.getRuntimeData(player).orElse(null);

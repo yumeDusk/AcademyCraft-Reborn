@@ -64,7 +64,7 @@ public final class TemporalClientRuntime {
     }
 
     public static void applyState(
-            UUID newSessionId,
+            @Nullable UUID newSessionId,
             long newRevision,
             long newServerHeartbeat,
             Map<UUID, Integer> masks,
@@ -374,7 +374,7 @@ public final class TemporalClientRuntime {
         return vanillaPhase;
     }
 
-    public static boolean dispatchPlayerTicks(ClientLevel level, Player player) {
+    public static boolean dispatchPlayerTicks(@Nullable ClientLevel level, @Nullable Player player) {
         if (level == null || player == null || player.isRemoved()
                 || compensatingRemote) {
             return false;

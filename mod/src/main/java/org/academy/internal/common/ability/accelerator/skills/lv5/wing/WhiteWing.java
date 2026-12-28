@@ -39,6 +39,7 @@ import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.world.damagesource.CategoryDamageRuntime;
 import org.academy.internal.server.ability.AbilitySystemServer;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -242,7 +243,7 @@ public final class WhiteWing extends Skill {
                     && player.getData(AttachmentTypes.ACTIVATED_WHITE_WING.get());
         }
 
-        public static void forceDeactivate(ServerPlayer player) {
+        public static void forceDeactivate(@Nullable ServerPlayer player) {
             if (player == null) return;
             WingFlightSupport.forceDeactivateSkill(player, Skills.WHITE_WING.get());
             WingFlightRuntime.clear(player, Skills.WHITE_WING.get());

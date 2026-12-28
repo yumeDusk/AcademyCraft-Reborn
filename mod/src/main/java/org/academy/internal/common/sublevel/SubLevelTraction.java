@@ -36,11 +36,11 @@ public final class SubLevelTraction {
         requireThread(server);
         var reference = proposed.block().structure();
         var handle = SubLevelQueries.resolve(server, reference).orElse(null);
-        if (handle == null || !handle.runtimeId().equals(proposed.runtimeId()) || !liveActor(host, actor)) {
+        if (handle == null || !handle.runtimeId().equals(proposed.runtimeId()) || invalidActor(host, actor)) {
             return failed(NOT_AVAILABLE);
         }
         if (!permission.test(actor, handle)) return failed(DENIED);
-        if (!liveActor(host, actor) || SubLevelQueries.resolve(server, reference)
+        if (invalidActor(host, actor) || SubLevelQueries.resolve(server, reference)
                 .filter(current -> current.runtimeId().equals(proposed.runtimeId())).isEmpty()) return failed(NOT_AVAILABLE);
         var eye = actor.getEyePosition();
         var direction = SubLevelMotionController.normalized(actor.getLookAngle());
@@ -141,7 +141,7 @@ public final class SubLevelTraction {
         @Override public StructureTraction.Status status() {
             requireThread(host.getServer());
             if (state != ACTIVE) return state;
-            if (host.getGameTime() >= expiresAt || !actorId.equals(actor.getUUID()) || !liveActor(host, actor)
+            if (host.getGameTime() >= expiresAt || !actorId.equals(actor.getUUID()) || invalidActor(host, actor)
                     || SubLevelQueries.resolve(host.getServer(), reference)
                     .filter(handle -> handle.runtimeId().equals(runtimeId)).isEmpty()
                     || StructureDirectControl.validate(host, reference, actor, token) != StructureDirectControl.Status.ACTIVE) {
@@ -212,12 +212,12 @@ public final class SubLevelTraction {
         @Override public void close() { requireThread(host.getServer()); finish(CLOSED); }
     }
 
-    private static boolean liveActor(ServerLevel host, Entity actor) {
+    private static boolean invalidActor(ServerLevel host, Entity actor) {
         if (!actor.isAlive() || actor.isRemoved() || actor.level() != host
-                || host.getServer().getLevel(host.dimension()) != host || host.getEntity(actor.getUUID()) != actor) return false;
-        return !(actor instanceof ServerPlayer player)
-                || host.getServer().getPlayerList().getPlayer(actor.getUUID()) == player
-                && player.connection != null && player.connection.isAcceptingMessages() && !player.hasDisconnected();
+                || host.getServer().getLevel(host.dimension()) != host || host.getEntity(actor.getUUID()) != actor) return true;
+        return (actor instanceof ServerPlayer player)
+                && (host.getServer().getPlayerList().getPlayer(actor.getUUID()) != player
+                || player.connection == null || !player.connection.isAcceptingMessages() || player.hasDisconnected());
     }
 
     private static boolean rejectsTarget(ServerLevel host, SubLevel body, Vec3 point, Vec3 target, Vec3 velocity) {

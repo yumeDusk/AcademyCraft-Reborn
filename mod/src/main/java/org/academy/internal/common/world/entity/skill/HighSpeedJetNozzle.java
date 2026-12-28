@@ -148,7 +148,7 @@ public final class HighSpeedJetNozzle extends Entity {
         return syncedOwner == null ? ownerUuid : syncedOwner;
     }
 
-    public boolean isOwnedBy(Player player) {
+    public boolean isOwnedBy(@Nullable Player player) {
         return player != null && player.getUUID().equals(ownerUuid());
     }
 
@@ -178,12 +178,12 @@ public final class HighSpeedJetNozzle extends Entity {
                 && supportPos.equals(pos) && face() == face;
     }
 
-    public boolean isAttachedTo(Entity entity) {
+    public boolean isAttachedTo(@Nullable Entity entity) {
         return entity != null && supportEntityUuid != null
                 && supportEntityUuid.equals(entity.getUUID());
     }
 
-    public boolean isAttachedTo(StructureRef support) {
+    public boolean isAttachedTo(@Nullable StructureRef support) {
         return support != null && support.equals(structureSupport);
     }
 
@@ -315,7 +315,7 @@ public final class HighSpeedJetNozzle extends Entity {
         }
     }
 
-    public boolean jetIntersects(AABB bounds, ServerPlayer owner) {
+    public boolean jetIntersects(@Nullable AABB bounds, @Nullable ServerPlayer owner) {
         if (bounds == null || owner == null || owner.level() != level() && !projectedFor(owner)) return false;
         var direction = direction();
         var rangeScale = AeromanipConfig.rangeMultiplier(owner, SkillNames.HIGH_SPEED_JET);

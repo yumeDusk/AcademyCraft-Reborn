@@ -20,7 +20,7 @@ public final class MisakaNetManageSupport {
     private MisakaNetManageSupport() {
     }
 
-    public static boolean canManage(ServerPlayer player, @Nullable MisakaSisterRecord record) {
+    public static boolean canManage(@Nullable ServerPlayer player, @Nullable MisakaSisterRecord record) {
         if (record == null || player == null || record.networkNodePos == null) {
             return false;
         }
@@ -48,7 +48,7 @@ public final class MisakaNetManageSupport {
 
     public static @Nullable MisakaNetManageDataPacket buildManagePage(
             ServerPlayer player,
-            UUID misakaUuid,
+            @Nullable UUID misakaUuid,
             int pageIndex
     ) {
         var server = player.level().getServer();
@@ -152,7 +152,7 @@ public final class MisakaNetManageSupport {
         );
     }
 
-    public static boolean setAllocations(ServerPlayer player, UUID misakaUuid, Map<UUID, Integer> percents) {
+    public static boolean setAllocations(ServerPlayer player, @Nullable UUID misakaUuid, Map<UUID, Integer> percents) {
         var server = player.level().getServer();
         if (server == null || misakaUuid == null) {
             return false;
@@ -184,8 +184,8 @@ public final class MisakaNetManageSupport {
 
     public static boolean disconnectSister(
             ServerPlayer actor,
-            UUID consoleMisakaUuid,
-            UUID targetMisakaUuid
+            @Nullable UUID consoleMisakaUuid,
+            @Nullable UUID targetMisakaUuid
     ) {
         if (actor == null || consoleMisakaUuid == null || targetMisakaUuid == null) {
             return false;
@@ -218,8 +218,8 @@ public final class MisakaNetManageSupport {
 
     public static boolean setMemberPermission(
             ServerPlayer actor,
-            UUID misakaUuid,
-            String targetPlayerName,
+            @Nullable UUID misakaUuid,
+            @Nullable String targetPlayerName,
             MisakaNetworkPermission permission,
             boolean grant
     ) {

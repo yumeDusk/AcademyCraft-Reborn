@@ -136,7 +136,7 @@ public final class MisakaPanelSupport {
         return sister.rosterRecord().orElse(null);
     }
 
-    public static @Nullable SisterInteraction load(ServerPlayer player, UUID entityUuid) {
+    public static @Nullable SisterInteraction load(@Nullable ServerPlayer player, @Nullable UUID entityUuid) {
         if (player == null || entityUuid == null) {
             return null;
         }

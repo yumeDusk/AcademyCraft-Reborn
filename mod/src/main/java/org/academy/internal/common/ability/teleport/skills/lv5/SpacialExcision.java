@@ -2783,7 +2783,7 @@ public final class SpacialExcision extends Skill {
 
         @SubscribeEvent
         public void onTeleportSkillStart(SkillExecutionStartEvent event) {
-            if (ended || !isOwnerTeleportExecution(event.context())) return;
+            if (ended || isNotOwnerTeleportExecution(event.context())) return;
             teleportExecutions.push(event.context());
             pending.put(event.context(), new ArrayList<>());
         }
@@ -2797,7 +2797,7 @@ public final class SpacialExcision extends Skill {
 
         @SubscribeEvent
         public void onTeleportSkillFinish(SkillExecutionFinishEvent event) {
-            if (!isOwnerTeleportExecution(event.context())) return;
+            if (isNotOwnerTeleportExecution(event.context())) return;
             var recorded = pending.remove(event.context());
             removeTeleportExecutionByIdentity(event.context());
             if (!event.successful() || recorded == null) return;
@@ -2906,11 +2906,11 @@ public final class SpacialExcision extends Skill {
             return isEligibleCombatTarget(target) && !TeamRelations.areAllied(player, target);
         }
 
-        private boolean isOwnerTeleportExecution(ActiveExecutionContext context) {
-            if (context.player() != player) return false;
+        private boolean isNotOwnerTeleportExecution(ActiveExecutionContext context) {
+            if (context.player() != player) return true;
             var skill = context.skill();
-            return skill != Skills.SPACIAL_EXCISION.get()
-                    && skill.getCategory() == AbilityCategories.TELEPORT.get();
+            return skill == Skills.SPACIAL_EXCISION.get()
+                    || skill.getCategory() != AbilityCategories.TELEPORT.get();
         }
 
         private void recordSuccessfulTeleport(TeleportCompletedEvent event) {

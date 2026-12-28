@@ -211,7 +211,7 @@ public final class LaminarCutter extends Skill {
         }
 
         public static boolean tryProgramCast(
-                ServerPlayer player,
+                @Nullable ServerPlayer player,
                 Vec3 direction,
                 float maximumRange,
                 float damageScale,
@@ -223,7 +223,7 @@ public final class LaminarCutter extends Skill {
         }
 
         public static boolean tryProgramCast(
-                ServerPlayer player,
+                @Nullable ServerPlayer player,
                 Vec3 direction,
                 float maximumRange,
                 float damageScale,
@@ -316,7 +316,7 @@ public final class LaminarCutter extends Skill {
             return tier == AeromanipChargeTier.INSTANT ? 0.55 : 1.25;
         }
 
-        public static Vec3 bladeRight(Vec3 direction) {
+        public static Vec3 bladeRight(@Nullable Vec3 direction) {
             if (direction == null || !Double.isFinite(direction.x)
                     || !Double.isFinite(direction.y) || !Double.isFinite(direction.z)) {
                 return new Vec3(1.0, 0.0, 0.0);
@@ -432,7 +432,7 @@ public final class LaminarCutter extends Skill {
                     bladePlaneDirection, airCostMultiplier, null);
         }
 
-        public static boolean tryProgramCast(ServerPlayer player, Vec3 origin, Vec3 direction, float maximumRange,
+        public static boolean tryProgramCast(@Nullable ServerPlayer player, Vec3 origin, Vec3 direction, float maximumRange,
                 float damageScale, float baseCost, AeromanipChargeTier tier, @Nullable Vec3 bladePlaneDirection,
                 float airCostMultiplier, @Nullable ProgramProjection projection) {
             if (player == null || origin == null || direction == null

@@ -124,8 +124,8 @@ public final class HighSpeedJet extends Skill {
     }
 
     public static boolean isOutsideNozzleRetentionRange(
-            Vec3 ownerPosition,
-            Vec3 nozzlePosition
+            @Nullable Vec3 ownerPosition,
+            @Nullable Vec3 nozzlePosition
     ) {
         if (ownerPosition == null || nozzlePosition == null) return false;
         var distanceSqr = ownerPosition.distanceToSqr(nozzlePosition);
@@ -331,7 +331,7 @@ public final class HighSpeedJet extends Skill {
             var skill = Skills.HIGH_SPEED_JET.get();
             var level = player.level();
             if (!skill.isEnabled(player)) return;
-            var target = resolvePlacementTarget(player, 0.0f);
+            var target = resolvePlacementTarget(player);
             if (target == null) return;
             var loaded = ownedNozzles(level, player);
             var existing = loaded.stream()
@@ -358,7 +358,7 @@ public final class HighSpeedJet extends Skill {
             var level = player.level();
             if (!skill.isEnabled(player)) return;
             if (packet.launchStructure()) {
-                var target = resolvePlacementTarget(player, 0.0f);
+                var target = resolvePlacementTarget(player);
                 if (target instanceof EntityPlacement entity
                         && entity.entity() instanceof Projectile projectile) {
                     var projectileNozzles = ownedNozzles(level, player).stream()
@@ -733,9 +733,9 @@ public final class HighSpeedJet extends Skill {
         return direction.normalize();
     }
 
-    private static @Nullable PlacementTarget resolvePlacementTarget(Player player, float partialTick) {
+    private static @Nullable PlacementTarget resolvePlacementTarget(Player player) {
         if (player == null) return null;
-        return resolvePlacementTarget(player, partialTick, player.getEyePosition(partialTick), player.getViewVector(partialTick));
+        return resolvePlacementTarget(player, 0.0f, player.getEyePosition(0.0f), player.getViewVector(0.0f));
     }
 
     private static @Nullable PlacementTarget resolvePlacementTarget(Player player, float partialTick, Vec3 eye, Vec3 look) {

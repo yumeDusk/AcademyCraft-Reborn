@@ -34,8 +34,8 @@ public final class SubLevelTerrainBreaker {
         nonPlayerPolicy = policy == null ? entity -> false : policy;
     }
 
-    public static void remember(ServerLevel host, SubLevelId id, Entity actor) {
-        if (host == null || id == null || actor == null || !(actor instanceof Player)) return;
+    public static void remember(ServerLevel host, SubLevelId id, @Nullable Entity actor) {
+        if (host == null || id == null || !(actor instanceof Player)) return;
         GRANTS.put(id, new Grant(actor.getUUID(), host.dimension(), host.getGameTime() + GRANT_TICKS));
         HOSTS.put(host, Boolean.TRUE);
     }
@@ -109,7 +109,7 @@ public final class SubLevelTerrainBreaker {
         return new StructurePose(center.subtract(orientation.localToWorldDirection(localCenterOfMass)), rotation);
     }
 
-    public static void sweep(ServerLevel host, SubLevel subLevel, StructurePose previous, StructurePose current,
+    public static void sweep(ServerLevel host, SubLevel subLevel, @Nullable StructurePose previous, @Nullable StructurePose current,
                              List<AABB> localBoxes) {
         if (host == null || subLevel == null || previous == null || current == null || localBoxes.isEmpty()) return;
         if (previous.equals(current)) return;

@@ -114,7 +114,7 @@ public final class BlockTransferRuntime {
             var cells = new ArrayList<Cell>();
             var vacancies = new ArrayList<BlockPos>();
             for (var position : positions) {
-                if (!source.isLoaded(position) || direct && !neighborsLoaded(source, position))
+                if (!source.isLoaded(position) || direct && hasUnloadedNeighbors(source, position))
                     return failure(Status.UNAVAILABLE, "source_unloaded");
                 if (isTransferBlocked(actor, source, position, permission)) return failure(Status.DENIED, "source_permission");
                 var image = TransferCellPayload.read(source, position);
@@ -122,7 +122,7 @@ public final class BlockTransferRuntime {
                 var offset = rotate(position.subtract(origin), width, depth, request.rotation());
                 var target = request.anchor().offset(offset);
                 if (source == destination && positions.contains(target)) return failure(Status.BLOCKED, "selection_overlap");
-                if (!destination.isLoaded(target) || direct && !neighborsLoaded(destination, target))
+                if (!destination.isLoaded(target) || direct && hasUnloadedNeighbors(destination, target))
                     return failure(Status.UNAVAILABLE, "destination_unloaded");
                 if (isTransferBlocked(actor, destination, target, permission)) return failure(Status.DENIED, "destination_permission");
                 if (PayloadIsolation.locked(source, position) || PayloadIsolation.locked(destination, target)) {
@@ -248,13 +248,13 @@ public final class BlockTransferRuntime {
         if (plan != null && plan.actor == actor) PLANS.remove(id);
     }
 
-    private static boolean neighborsLoaded(ServerLevel level, BlockPos pos) {
+    private static boolean hasUnloadedNeighbors(ServerLevel level, BlockPos pos) {
         int x = pos.getX(), z = pos.getZ();
         var chunks = level.getChunkSource();
-        return ((x & 15) != 0 || chunks.getChunkNow((x - 1) >> 4, z >> 4) != null)
-                && ((x & 15) != 15 || chunks.getChunkNow((x + 1) >> 4, z >> 4) != null)
-                && ((z & 15) != 0 || chunks.getChunkNow(x >> 4, (z - 1) >> 4) != null)
-                && ((z & 15) != 15 || chunks.getChunkNow(x >> 4, (z + 1) >> 4) != null);
+        return ((x & 15) == 0 && chunks.getChunkNow((x - 1) >> 4, z >> 4) == null)
+                || ((x & 15) == 15 && chunks.getChunkNow((x + 1) >> 4, z >> 4) == null)
+                || ((z & 15) == 0 && chunks.getChunkNow(x >> 4, (z - 1) >> 4) == null)
+                || ((z & 15) == 15 && chunks.getChunkNow(x >> 4, (z + 1) >> 4) == null);
     }
 
     private static boolean isTransferBlocked(LivingEntity actor, ServerLevel level, BlockPos position,

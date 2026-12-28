@@ -21,7 +21,7 @@ public final class TemporalBoundaryProtection {
         return !boundaryHookActive;
     }
 
-    public static boolean isProtected(Entity entity) {
+    public static boolean isProtected(@Nullable Entity entity) {
         if (entity == null || entity.level().isClientSide()) return false;
         var server = entity.level().getServer();
         return server instanceof MinecraftServerContext context && context.hasAcademyCraftServer()

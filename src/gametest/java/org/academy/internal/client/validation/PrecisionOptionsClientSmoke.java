@@ -177,7 +177,7 @@ public final class PrecisionOptionsClientSmoke {
             }
         } catch (Throwable failure) {
             done = true;
-            AcademyCraft.LOGGER.error("Precision option smoke failed at step " + step, failure);
+            AcademyCraft.LOGGER.error("Precision option smoke failed at step {}", step, failure);
             client.stop();
         }
     }

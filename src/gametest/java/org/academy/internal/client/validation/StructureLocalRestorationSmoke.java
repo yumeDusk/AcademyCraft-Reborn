@@ -141,10 +141,11 @@ public final class StructureLocalRestorationSmoke {
         for (var fixture : FIXTURES) {
             var runtime = SubLevelServer.runtime(fixture.host()).orElseThrow();
             boolean retained = !retry && fixture.reference().id().equals(cancelled);
-            var body = runtime.get(new SubLevelId(fixture.reference().id()));
+            var sourceId = new SubLevelId(fixture.reference().id());
+            var body = runtime.get(sourceId);
             check(body.isPresent() == retained, "source owner mismatch: " + fixture);
             if (!retained) {
-                check(!runtime.hasPersisted(new SubLevelId(fixture.reference().id())), "manifest still owns restored source");
+                check(!runtime.hasPersisted(sourceId), "manifest still owns restored source");
                 check(LiveStructureProvenance.metadata(server, fixture.reference()).isEmpty(), "restored source still marked");
                 var placements = TARGETS.get(fixture.reference().id());
                 check(placements != null && placements.size() == 1, "missing placement receipt");

@@ -27,10 +27,12 @@ import org.academy.internal.common.ability.mentalout.resistance.MentalResistance
 import org.academy.internal.common.ability.mentalout.skills.lv5.MindDestruction;
 import org.academy.internal.common.skilldata.OutputControlData;
 import org.academy.internal.common.world.damagesource.PvpSetting;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static org.academy.internal.common.entitycontrol.GameTestAttributes.requireAttribute;
 
@@ -133,7 +135,7 @@ final class MindDestructionRegression {
         var stupor = (ControlHandle) value(effect, "stupor");
         helper.assertTrue(stupor != null && !stupor.isClosed(), "Tagged resistance allows initial stupor");
         pulse(server, effect);
-        helper.assertTrue(resistant.isAlive() && resistant.getHealth() == 1 && stupor.isClosed(),
+        helper.assertTrue(resistant.isAlive() && resistant.getHealth() == 1 && Objects.requireNonNull(stupor).isClosed(),
                 "Latent tagged resistance must be stripped and stupor released on a lethal pulse");
 
         plain.setHealth(5);
@@ -254,9 +256,9 @@ final class MindDestructionRegression {
         MentalResistanceManager.Server.input(packet);
     }
 
-    private static Map<?, ?> effects() { return (Map<?, ?>) value(MindDestruction.class, "ACTIVE"); }
+    private static Map<?, ?> effects() { return (Map<?, ?>) Objects.requireNonNull(value(MindDestruction.class, "ACTIVE")); }
 
-    private static Object value(Object instance, String name) {
+    private static @Nullable Object value(Object instance, String name) {
         try {
             return field(instance instanceof Class<?> type ? type : instance.getClass(), name)
                     .get(instance instanceof Class<?> ? null : instance);

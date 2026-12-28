@@ -42,7 +42,6 @@ public final class StructureCapturePreviewSmoke {
     private static final StructureExtraction.Limits LIMITS = new StructureExtraction.Limits(8, 32, 1_000, 0, 65_536);
     private static final List<Map<String, Object>> RESULTS = new ArrayList<>();
     private static final List<BlockPos> PLACED = new ArrayList<>();
-    private static final Set<UUID> INITIAL_SABLE_IDS = new HashSet<>();
     private static final Set<UUID> OWNED_SABLE_IDS = new HashSet<>();
     private static final List<Map<String, Object>> SPLIT_CELLS = new ArrayList<>();
     private static final List<Map<String, Object>> NEW_SABLE_OBSERVATIONS = new ArrayList<>();

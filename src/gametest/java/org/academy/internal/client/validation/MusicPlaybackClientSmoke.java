@@ -356,7 +356,7 @@ public final class MusicPlaybackClientSmoke {
                 default -> throw new IllegalStateException("Unknown stage " + stage);
             }
         } catch (Throwable failure) {
-            AcademyCraft.LOGGER.error("MUSIC_PLAYBACK_CLIENT_SMOKE_FAILED stage=" + stage, failure);
+            AcademyCraft.LOGGER.error("MUSIC_PLAYBACK_CLIENT_SMOKE_FAILED stage={}", stage, failure);
             try { write(client, false, failure); } catch (Exception ignored) { }
             finished = true;
             client.stop();

@@ -229,10 +229,11 @@ public final class StructurePathDamageSmoke {
                             new LinearSegment(start,end),new LinearSegment(start,end),candidate);
                     if(name().equals("outbound_blocker")) {
                         attack=attack.limitOutboundLength(trace.getRight());
-                        check(!attack.isReflected()&&attack.outbound().length()<5,"unreached reflector survived clipping");
+                        check(!attack.isRedirected()&&attack.outbound().length()<5,"unreached reflector survived clipping");
                     } else {
                         var limited=attack.limitReturnLength(trace.getRight());
-                        check(limited.isReflected()&&limited.outbound()==attack.outbound()&&limited.returnSegment().orElseThrow().length()<5,"return clipping changed outbound");
+                        check(limited.isRedirected()&&limited.outbound()==attack.outbound()
+                                &&limited.returnSegment().orElseThrow().length()<5,"return clipping changed outbound");
                     }
                 } else if(name().equals("scan_budget")) {
                     var actor=new StructureDamage.ActiveActor(new StructureOperation.ActorContext(player.level(),player));

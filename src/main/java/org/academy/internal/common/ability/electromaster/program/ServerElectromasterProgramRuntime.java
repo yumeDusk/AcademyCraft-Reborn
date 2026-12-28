@@ -179,7 +179,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
                 activeProjection = initialProjection;
                 if (activeProjection == null && canProject && entityReference instanceof LivingEntity rawLiving
                         && rawLiving.isAlive() && !rawLiving.isRemoved()
-                        && (rawLiving.level() != targets.level() || !actionReach.contains(rawLiving.position()))
+                        && (rawLiving.level() != player.level() || !actionReach.contains(rawLiving.position()))
                         && rawLiving.level() instanceof ServerLevel targetLevel) {
                     activeProjection = ProgramProjection.target(player, targetLevel, rawLiving.position(), rawLiving);
                     if (activeProjection == null) throw ProgramProjection.unavailable();
@@ -297,8 +297,8 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
                 if (activeProjection == null && canProject && targetReference instanceof Entity raw
                         && raw.isAlive() && !raw.isRemoved() && raw.level() instanceof ServerLevel rawLevel) {
                     var destVec = new Vec3(destination.x(), destination.y(), destination.z());
-                    if (rawLevel != targets.level()
-                            || !destination.dimension().equals(targets.level().dimension().identifier())
+                    if (rawLevel != player.level()
+                            || !destination.dimension().equals(player.level().dimension().identifier())
                             || !actionReach.contains(raw.position())
                             || !actionReach.permitsStep(raw.getBoundingBox().getCenter(), destVec)) {
                         activeProjection = ProgramProjection.targetAny(player, rawLevel, raw.position(), raw);
@@ -403,7 +403,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
             if (projection != null) {
                 target = projection.requireEntity(player);
             } else if (reference instanceof Entity raw && raw.isAlive() && !raw.isRemoved()
-                    && (raw.level() != targets.level() || !actionReach.contains(raw.position()))
+                    && (raw.level() != player.level() || !actionReach.contains(raw.position()))
                     && ProgramSpacePolicy.canProject(player)
                     && raw.level() instanceof ServerLevel rawLevel) {
                 projection = ProgramProjection.targetAny(player, rawLevel, raw.position(), raw);
@@ -887,19 +887,20 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
         var projection = actionReach.projection(block.center());
         if (projection != null) {
             var pos = projection.requireBlock(player);
-            if (!ProgramProjection.loadedArea(projection.level(), new AABB(pos).inflate(2))) {
+            var projectionLevel = projection.level();
+            if (!ProgramProjection.loadedArea(projectionLevel, new AABB(pos).inflate(2))) {
                 throw ProgramProjection.unavailable();
             }
-            return projection.level().getBestNeighborSignal(pos);
+            return projectionLevel.getBestNeighborSignal(pos);
         }
-        return targets.level().getBestNeighborSignal(requireLocalBlock(block));
+        return player.level().getBestNeighborSignal(requireLocalBlock(block));
     }
 
     @Override
     public ProgramActionTransaction.ProgramAction rechargeBlocks(List<ProgramBlockPosition> blocks,
                                                                   boolean redstone, int parameter) {
         if (ProgramSpacePolicy.canProject(player)) {
-            boolean anyRemote = blocks.stream().anyMatch(block -> !block.dimension().equals(targets.level().dimension().identifier())
+            boolean anyRemote = blocks.stream().anyMatch(block -> !block.dimension().equals(player.level().dimension().identifier())
                     || !actionReach.contains(new Vec3(block.x() + 0.5, block.y() + 0.5, block.z() + 0.5)));
             if (anyRemote) {
                 var handles = blocks.stream()
@@ -971,7 +972,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
                     if (projection != null) {
                         resolved = projection.requireLiving(player);
                     } else if (targetReference instanceof LivingEntity rawLiving && rawLiving.isAlive() && !rawLiving.isRemoved()
-                            && (rawLiving.level() != targets.level() || !actionReach.contains(rawLiving.position()))
+                            && (rawLiving.level() != player.level() || !actionReach.contains(rawLiving.position()))
                             && ProgramSpacePolicy.canProject(player)
                             && rawLiving.level() instanceof ServerLevel rawLevel) {
                         projection = ProgramProjection.targetAny(player, rawLevel, rawLiving.position(), rawLiving);
@@ -1092,13 +1093,13 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
 
     private BlockPos requireLocalBlock(Object value) {
         if (!(value instanceof ProgramBlockPosition(var dimension, var x, var y, var z))
-                || !dimension.equals(targets.level().dimension().identifier())) {
+                || !dimension.equals(player.level().dimension().identifier())) {
             throw new IllegalArgumentException("Block target is in another dimension");
         }
         var position = new BlockPos(x, y, z);
-        if (!targets.level().hasChunkAt(position)
-                || position.getY() < targets.level().getMinY()
-                || position.getY() >= targets.level().getMaxY()
+        if (!player.level().hasChunkAt(position)
+                || position.getY() < player.level().getMinY()
+                || position.getY() >= player.level().getMaxY()
                 || !actionReach.contains(Vec3.atCenterOf(position))) {
             throw new IllegalArgumentException("Block target is outside program range");
         }
@@ -1115,14 +1116,14 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
             throw new IllegalArgumentException("Structure host block is outside program range");
         }
         var position = new BlockPos(block.x(), block.y(), block.z());
-        if (!targets.level().hasChunkAt(position) || !targets.level().isInWorldBounds(position)) {
+        if (!player.level().hasChunkAt(position) || !player.level().isInWorldBounds(position)) {
             throw new IllegalArgumentException("Structure host block is unavailable");
         }
         return position;
     }
 
     private ProgramStructureReference programReference(StructureRef reference) {
-        var handle = StructureSpaces.resolve(targets.level().getServer(), reference).orElseThrow(() ->
+        var handle = StructureSpaces.resolve(player.level().getServer(), reference).orElseThrow(() ->
                 new IllegalStateException("Committed structure handle is unavailable"));
         return new ProgramStructureReference(reference, handle.runtimeId());
     }

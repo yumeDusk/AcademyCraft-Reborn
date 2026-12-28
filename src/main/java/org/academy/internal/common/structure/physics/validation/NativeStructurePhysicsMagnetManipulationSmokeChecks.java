@@ -304,7 +304,11 @@ final class NativeStructurePhysicsMagnetManipulationSmokeChecks implements AutoC
                     reference = null;
                     worldGraph = new StructureProgramWorldSmoke(player, "electromaster", source.above(12));
                 }
-                if (worldGraph.advance(evidence)) return finish();
+                if (worldGraph.advance(evidence)) {
+                    close();
+                    phase = Phase.DONE;
+                    return true;
+                }
             }
             case DONE -> {
                 return true;
@@ -320,12 +324,6 @@ final class NativeStructurePhysicsMagnetManipulationSmokeChecks implements AutoC
             previousBounds = region.bounds();
             AcademyCraft.LOGGER.info("NATIVE_STRUCTURE_MAGNET_REBIND tick={} bounds={}", ticks, previousBounds);
         }
-    }
-
-    private boolean finish() {
-        close();
-        phase = Phase.DONE;
-        return true;
     }
 
     private void configure(ServerPlayer target) {

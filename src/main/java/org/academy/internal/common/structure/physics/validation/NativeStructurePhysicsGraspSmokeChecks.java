@@ -198,8 +198,13 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
                 }
                 PneumaticGrasp.Server.stop(player); assertStopped(player);
                 before = motion(); beforeSteps = steps();
-                evidence.append("grasp_server_real_skill_pd=true\ngrasp_server_cp_air_charged=true\ngrasp_server_distance_adjusted=true\n"
-                        + "grasp_native_occludes_farther_item=true\ngrasp_duplicate_start_charge_count_preserved=true\n");
+                evidence.append("""
+                        grasp_server_real_skill_pd=true
+                        grasp_server_cp_air_charged=true
+                        grasp_server_distance_adjusted=true
+                        grasp_native_occludes_farther_item=true
+                        grasp_duplicate_start_charge_count_preserved=true
+                        """);
                 next(Phase.RELEASE);
             }
             case RELEASE -> {
@@ -285,7 +290,10 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
             }
             case SETTLE -> {
                 if (!settled()) return false;
-                if (camera == null) return finish();
+                if (camera == null) {
+                    finish();
+                    return true;
+                }
                 player.snapTo(fixtureEye.x + 6, fixtureEye.y - player.getEyeHeight(), fixtureEye.z, 90, 0);
                 originalAirCapacity = AeromanipConfig.settings(camera).compressedAirCapacity;
                 AeromanipConfig.settings(camera).compressedAirCapacity = 2048;
@@ -300,8 +308,11 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
             case TAP_SETTLE -> {
                 if (age < 5) return false;
                 assertStopped(camera);
-                evidence.append("grasp_client_default_g_tap_observed=true\ngrasp_client_default_g_tap_no_leak=true\n"
-                        + "grasp_client_default_g_tap_packet_arrival_inferred=false\n");
+                evidence.append("""
+                        grasp_client_default_g_tap_observed=true
+                        grasp_client_default_g_tap_no_leak=true
+                        grasp_client_default_g_tap_packet_arrival_inferred=false
+                        """);
                 aim(camera); // Prepare the next case after the initial window-focus mouse movement.
                 baseline = inputs; next(Phase.CUSTOM_START);
                 status("CUSTOM_G_START", "Test binding: tap G to start; scroll once; tap H to release (G press / H release)", true);
@@ -352,13 +363,24 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
             }
             case CUSTOM_FALL -> {
                 assertGravity("Actual H release retained a physics command");
-                evidence.append("grasp_client_actual_window_input=true\ngrasp_client_probe_input_injection=false\n"
-                        + "grasp_client_custom_binding=G_PRESS_H_RELEASE\ngrasp_client_default_g_continuous_hold_executed=false\n"
-                        + "grasp_client_native_pd_motion=true\ngrasp_client_cp_air_charged=true\ngrasp_client_release_gravity=true\n");
+                evidence.append("""
+                        grasp_client_actual_window_input=true
+                        grasp_client_probe_input_injection=false
+                        grasp_client_custom_binding=G_PRESS_H_RELEASE
+                        grasp_client_default_g_continuous_hold_executed=false
+                        grasp_client_native_pd_motion=true
+                        grasp_client_cp_air_charged=true
+                        grasp_client_release_gravity=true
+                        """);
                 next(Phase.FINAL_SETTLE); status("RESTORE_BINDINGS", "Restoring original bindings and finishing the automatic checks", false);
                 manualState = new ManualState("RESTORE_BINDINGS", "Restore original bindings", false, true);
             }
-            case FINAL_SETTLE -> { if (settled()) return finish(); }
+            case FINAL_SETTLE -> {
+                if (settled()) {
+                    finish();
+                    return true;
+                }
+            }
             case DONE -> { return true; }
         }
         return false;
@@ -418,9 +440,14 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
         npc = EntityTypes.ARMOR_STAND.create(host, EntitySpawnReason.COMMAND);
         require(npc != null, "Cannot recreate NPC after policy-side removal");
         npc.setNoGravity(true); aim(npc); require(host.addFreshEntity(npc), "Cannot register replacement policy NPC");
-        evidence.append("grasp_npc_permission_denied_and_revoked=true\ngrasp_npc_mass_budget_enforced=true\n"
-                + "grasp_npc_policy_exception_preserved=true\ngrasp_npc_policy_failure_releases_exact_lease=true\n"
-                + "grasp_npc_out_of_bounds_terminal=true\ngrasp_npc_policy_actor_removal_releases=true\n");
+        evidence.append("""
+                grasp_npc_permission_denied_and_revoked=true
+                grasp_npc_mass_budget_enforced=true
+                grasp_npc_policy_exception_preserved=true
+                grasp_npc_policy_failure_releases_exact_lease=true
+                grasp_npc_out_of_bounds_terminal=true
+                grasp_npc_policy_actor_removal_releases=true
+                """);
     }
 
     private void spawnItem(Vec3 point) {
@@ -524,9 +551,10 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
         catch (IOException failure) { throw new IllegalStateException("Cannot write isolated grasp status", failure); }
         AcademyCraft.LOGGER.info("NATIVE_STRUCTURE_GRASP_STAGE {} {}", stage, instruction);
     }
-    private boolean finish() {
+    private void finish() {
         evidence.append("grasp_window_pose_writes=0\ngrasp_window_velocity_writes=0\ngrasp_manual_wait_ticks=").append(manualTicks).append('\n');
-        close(); phase = Phase.DONE; return true;
+        close();
+        phase = Phase.DONE;
     }
     @Override public void close() {
         if (closed) return;

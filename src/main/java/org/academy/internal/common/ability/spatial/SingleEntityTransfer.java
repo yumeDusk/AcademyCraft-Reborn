@@ -175,7 +175,7 @@ public final class SingleEntityTransfer {
                                                     ServerLevel destination, AABB bounds) {
         if (bounds.minY < destination.getMinY() || bounds.maxY > destination.getMaxY()
                 || !destination.getWorldBorder().isWithinBounds(bounds)) return Status.BLOCKED;
-        if (!permitted(caster, source, entity.getBoundingBox()) || !permitted(caster, destination, bounds)) {
+        if (isInteractionDenied(caster, source, entity.getBoundingBox()) || isInteractionDenied(caster, destination, bounds)) {
             return Status.DENIED;
         }
         var min = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);
@@ -193,17 +193,17 @@ public final class SingleEntityTransfer {
                 && entity.getType() != EntityTypes.ENDER_DRAGON && entity.getType() != EntityTypes.WITHER;
     }
 
-    private static boolean permitted(LivingEntity caster, ServerLevel level, AABB bounds) {
+    private static boolean isInteractionDenied(LivingEntity caster, ServerLevel level, AABB bounds) {
         var min = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);
         var max = BlockPos.containing(Math.nextDown(bounds.maxX), Math.nextDown(bounds.maxY), Math.nextDown(bounds.maxZ));
         long cells = (long) (max.getX() - min.getX() + 1) * (max.getY() - min.getY() + 1)
                 * (max.getZ() - min.getZ() + 1);
-        if (cells <= 0 || cells > 512) return false;
+        if (cells <= 0 || cells > 512) return true;
         for (var position : BlockPos.betweenClosed(min, max)) {
             if (StructureBackendRouter.privateBlockPosition(level, position)
-                    || !caster.mayInteract(level, position) || !level.mayInteract(caster, position)) return false;
+                    || !caster.mayInteract(level, position) || !level.mayInteract(caster, position)) return true;
         }
-        return true;
+        return false;
     }
 
     private static EntitySpatialTransfers.Result restore(ServerLevel source, ServerLevel destination,

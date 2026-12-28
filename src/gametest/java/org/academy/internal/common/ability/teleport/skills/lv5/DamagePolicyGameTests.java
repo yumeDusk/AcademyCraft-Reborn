@@ -182,7 +182,7 @@ public final class DamagePolicyGameTests {
                                 : target.hurtServer(helper.getLevel(), source, 60.0f));
                 var expected = 940.0f;
                 helper.assertTrue(Math.abs(target.getHealth() - expected) < 0.01f,
-                        "Chest Item event modifiers must not change Academy damage: " + type
+                        "Chest Item event modifiers must not change Academy damage: " + type + " multiplier " + multiplier
                                 + " expected " + expected + " got " + target.getHealth());
                 target.discard();
             }

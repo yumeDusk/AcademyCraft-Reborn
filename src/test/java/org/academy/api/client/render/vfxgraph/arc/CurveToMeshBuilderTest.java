@@ -144,7 +144,8 @@ class CurveToMeshBuilderTest {
         var ny = buf.getFloat(16);
         var nz = buf.getFloat(20);
         var nlen = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
-        assertEquals(1.0f, nlen, 0.01f, "Normal should be unit length");
+        assertEquals(1.0f, nlen, 0.01f,
+                () -> "Normal should be unit length at vertex (" + px + ", " + py + ", " + pz + ")");
     }
 
     @Test

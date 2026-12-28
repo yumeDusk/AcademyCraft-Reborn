@@ -131,10 +131,6 @@ public final class ChunkStructureSwapSmoke {
     }
     private static StructureDynamics.State motion(ServerPlayer player, ProgramStructureReference target) { return StructureDynamics.motion(player.level(), target.reference()).orElseThrow(); }
     private static Vec3 center(StructureDynamics.State state) { return state.pose().localToWorldPoint(state.localCenterOfMass()); }
-    private static AABB bounds(ServerPlayer player, ProgramStructureReference target) {
-        var body = StructureBackendRouter.orientationAccess(player.level(), target.reference()).orElseThrow().observe(player.level(), target.reference()).orElseThrow();
-        return body.localBoxes().stream().map(box -> TranslationSweep.Box.of(box, body.motion().pose()).bounds()).reduce(AABB::minmax).orElseThrow();
-    }
     private static double angle(StructurePose a, StructurePose b) { return 2 * Math.acos(Math.min(1, Math.abs(a.rotation().dot(b.rotation())))); }
     private static void check(boolean value, String detail) { if (!value) throw new IllegalStateException(detail); }
 }

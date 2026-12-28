@@ -168,7 +168,7 @@ public final class ServerDarkmatterProgramRuntime implements DarkmatterProgramRu
         var actions = new ArrayList<ProgramActionTransaction.ProgramAction>();
         var positions = new HashSet<ProgramBlockPosition>();
         var entities = new HashSet<UUID>();
-        var level = targets.level();
+        var level = player.level();
         for (var member : members.values()) {
             var handle = member instanceof ProgramFactor.Projection phase ? resolve.apply(phase) : null;
             if (member instanceof ProgramFactor.Entity || member instanceof ProgramFactor.Projection phase && phase.entity().isPresent()) {
@@ -327,7 +327,7 @@ public final class ServerDarkmatterProgramRuntime implements DarkmatterProgramRu
             float power
     ) {
         var handle = actionReach.projection(position);
-        var level = handle == null ? targets.level() : handle.level();
+        var level = handle == null ? player.level() : handle.level();
         var point = handle == null ? beetlePosition(position) : handle.origin();
         if (blockEvent != null && !blockEvent.dimension().equals(level.dimension().identifier())) throw ProgramProjection.unavailable();
         requireInBlockRange(point);
@@ -398,11 +398,11 @@ public final class ServerDarkmatterProgramRuntime implements DarkmatterProgramRu
             return pos;
         }
         Objects.requireNonNull(block, "block");
-        if (!block.dimension().equals(targets.level().dimension().identifier())) {
+        if (!block.dimension().equals(player.level().dimension().identifier())) {
             throw new IllegalArgumentException("Block is in another dimension");
         }
         var position = new BlockPos(block.x(), block.y(), block.z());
-        if (!targets.level().hasChunkAt(position) || !actionReach.contains(Vec3.atCenterOf(position)))
+        if (!player.level().hasChunkAt(position) || !actionReach.contains(Vec3.atCenterOf(position)))
             throw ProgramProjection.unavailable();
         requireInBlockRange(Vec3.atCenterOf(position));
         return position;
@@ -424,7 +424,7 @@ public final class ServerDarkmatterProgramRuntime implements DarkmatterProgramRu
     }
 
     private void requireInBlockRange(Vec3 position) {
-        if (blockEvent != null && (!targets.level().dimension().identifier().equals(blockEvent.dimension())
+        if (blockEvent != null && (!player.level().dimension().identifier().equals(blockEvent.dimension())
                 || !blockEvent.position().closerToCenterThan(position, blockEvent.range()))) {
             throw new IllegalArgumentException("Target is outside the darkmatter block influence range");
         }

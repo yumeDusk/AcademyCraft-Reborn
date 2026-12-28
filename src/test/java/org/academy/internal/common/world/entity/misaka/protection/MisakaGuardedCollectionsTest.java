@@ -298,7 +298,7 @@ class MisakaGuardedCollectionsTest {
             }
             assertEquals(List.of("protected", "protected"), list);
             list.removeAll(List.of("protected"));
-            list.retainAll(List.of());
+            list.retainAll(List.<String>of());
             list.subList(0, list.size()).clear();
             assertEquals(List.of("protected", "protected"), list);
             list.listIterator().next();

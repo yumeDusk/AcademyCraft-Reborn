@@ -226,9 +226,14 @@ final class NativeStructurePhysicsEntityControlSmokeChecks implements AutoClosea
         dying.setHealth(0);
         rejectState(() -> deadRenew.renew(8));
         NativeStructurePhysicsLeaseSmokeChecks.assertInvalidated(deadRenew); dying.discard();
-        evidence.append("entity_same_uuid_impostor_rejected=true\nentity_leave_immediate_invalidated=true\n"
-                + "entity_same_tick_return_not_restored=true\nentity_same_uuid_replacement_isolated=true\n"
-                + "entity_dead_set_rejected_immediately=true\nentity_dead_renew_rejected_immediately=true\n");
+        evidence.append("""
+                entity_same_uuid_impostor_rejected=true
+                entity_leave_immediate_invalidated=true
+                entity_same_tick_return_not_restored=true
+                entity_same_uuid_replacement_isolated=true
+                entity_dead_set_rejected_immediately=true
+                entity_dead_renew_rejected_immediately=true
+                """);
     }
 
     private void verifyPlayers() {
@@ -277,11 +282,17 @@ final class NativeStructurePhysicsEntityControlSmokeChecks implements AutoClosea
         server.getPlayerList().remove(fixture.player());
         NativeStructurePhysicsLeaseSmokeChecks.assertInvalidated(logout);
         cleanup(fixture);
-        evidence.append("entity_player_fixture=embedded_channel\nentity_player_actual_tcp_disconnect=false\n"
-                + "entity_unregistered_player_rejected=true\nentity_registered_player_acquire=true\n"
-                + "entity_player_dimension_roundtrip_invalidated=true\nentity_player_dead_renew_rejected=true\n"
-                + "entity_player_disconnect_flag_set_rejected=true\nentity_player_closed_channel_renew_rejected=true\n"
-                + "entity_player_logout_immediate_invalidated=true\n");
+        evidence.append("""
+                entity_player_fixture=embedded_channel
+                entity_player_actual_tcp_disconnect=false
+                entity_unregistered_player_rejected=true
+                entity_registered_player_acquire=true
+                entity_player_dimension_roundtrip_invalidated=true
+                entity_player_dead_renew_rejected=true
+                entity_player_disconnect_flag_set_rejected=true
+                entity_player_closed_channel_renew_rejected=true
+                entity_player_logout_immediate_invalidated=true
+                """);
     }
 
     private ArmorStand npc() {

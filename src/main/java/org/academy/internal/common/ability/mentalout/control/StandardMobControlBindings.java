@@ -136,7 +136,7 @@ final class StandardMobControlBindings {
             combat.lookAt(target);
             combat.observeAdapterAttack(target);
 
-            if (!canExecuteCombat()) {
+            if (isCombatBlocked()) {
                 navigator.stop();
                 return;
             }
@@ -150,13 +150,13 @@ final class StandardMobControlBindings {
 
         @Override
         public void beforeNavigationTick() {
-            if (!canExecuteCombat() || destination == null || combat.inAttackPosition(target)) return;
+            if (isCombatBlocked() || destination == null || combat.inAttackPosition(target)) return;
             navigator.advance(destination, 1.1, true);
         }
 
         @Override
         public void beforeMoveControlTick() {
-            if (!canExecuteCombat() || destination == null || combat.inAttackPosition(target)) return;
+            if (isCombatBlocked() || destination == null || combat.inAttackPosition(target)) return;
             navigator.reassert(destination, 1.1, true);
             combat.lookAt(target);
         }
@@ -166,14 +166,14 @@ final class StandardMobControlBindings {
             combat.lookAt(target);
         }
 
-        private boolean canExecuteCombat() {
+        private boolean isCombatBlocked() {
             if (target == null || !target.isAlive() || target.isRemoved()
-                    || target.level() != mob.level() || MentalControlRuntime.isFrozen(mob)) return false;
+                    || target.level() != mob.level() || MentalControlRuntime.isFrozen(mob)) return true;
             // A separately arbitrated movement/action command keeps ownership. Target policy is
             // still maintained, but its generic combat fallback must not steal that executor.
-            return MentalControlRuntime.effectiveDirective(mob, ControlCapability.PATH_CONTROL).isEmpty()
-                    && MentalControlRuntime.effectiveDirective(mob, ControlCapability.DIRECT_CONTROL).isEmpty()
-                    && MentalControlRuntime.effectiveDirective(mob, ControlCapability.GUARD_CONTROL).isEmpty();
+            return MentalControlRuntime.effectiveDirective(mob, ControlCapability.PATH_CONTROL).isPresent()
+                    || MentalControlRuntime.effectiveDirective(mob, ControlCapability.DIRECT_CONTROL).isPresent()
+                    || MentalControlRuntime.effectiveDirective(mob, ControlCapability.GUARD_CONTROL).isPresent();
         }
 
         @Override

@@ -177,24 +177,24 @@ public class Disarm extends Skill {
         }
     }
 
-    private static @Nullable ItemEntity disarmTarget(LivingEntity target, boolean delayedPickup) {
+    private static void disarmTarget(LivingEntity target, boolean delayedPickup) {
         var level = target.level();
         var rng = new Random();
 
         // Priority 1: offhand
         var offHand = target.getOffhandItem();
         if (!offHand.isEmpty()) {
-            var dropped = dropItem(level, target, offHand, rng, delayedPickup);
+            dropItem(level, target, offHand, rng, delayedPickup);
             target.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-            return dropped;
+            return;
         }
 
         // Priority 2: main hand
         var mainHand = target.getMainHandItem();
         if (!mainHand.isEmpty()) {
-            var dropped = dropItem(level, target, mainHand, rng, delayedPickup);
+            dropItem(level, target, mainHand, rng, delayedPickup);
             target.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            return dropped;
+            return;
         }
 
         // Priority 3: armor (random piece)
@@ -205,9 +205,9 @@ public class Disarm extends Skill {
         }
         if (!armorItems.isEmpty()) {
             var slot = armorItems.get(rng.nextInt(armorItems.size()));
-            var dropped = dropItem(level, target, target.getItemBySlot(slot), rng, delayedPickup);
+            dropItem(level, target, target.getItemBySlot(slot), rng, delayedPickup);
             target.setItemSlot(slot, ItemStack.EMPTY);
-            return dropped;
+            return;
         }
 
         // Priority 4: hotbar and inventory (Player only)
@@ -216,25 +216,24 @@ public class Disarm extends Skill {
             for (var i = 0; i < 9; i++) {
                 var stack = inv.getItem(i);
                 if (!stack.isEmpty()) {
-                    var dropped = dropItem(level, target, stack, rng, delayedPickup);
+                    dropItem(level, target, stack, rng, delayedPickup);
                     inv.setItem(i, ItemStack.EMPTY);
-                    return dropped;
+                    return;
                 }
             }
             for (var i = 9; i < inv.getContainerSize(); i++) {
                 var stack = inv.getItem(i);
                 if (!stack.isEmpty()) {
-                    var dropped = dropItem(level, target, stack, rng, delayedPickup);
+                    dropItem(level, target, stack, rng, delayedPickup);
                     inv.setItem(i, ItemStack.EMPTY);
-                    return dropped;
+                    return;
                 }
             }
         }
-        return null;
     }
 
-    private static ItemEntity dropItem(Level level, LivingEntity target, ItemStack stack, Random rng,
-                                       boolean delayedPickup) {
+    private static void dropItem(Level level, LivingEntity target, ItemStack stack, Random rng,
+                                 boolean delayedPickup) {
         var item = new ItemEntity(level, target.getX(), target.getY() + 1, target.getZ(), stack.copy());
         level.addFreshEntity(item);
         SkillSounds.DISARM_DROP.play(item);
@@ -243,7 +242,6 @@ public class Disarm extends Skill {
         if (delayedPickup || !(target instanceof Player)) item.setPickUpDelay(100);
         item.setDeltaMovement(new Vec3(
                 rng.nextDouble() * 4 - 2, rng.nextDouble() * 2, rng.nextDouble() * 4 - 2));
-        return item;
     }
 
     public static final class Server {

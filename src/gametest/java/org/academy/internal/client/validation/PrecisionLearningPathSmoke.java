@@ -324,7 +324,7 @@ public final class PrecisionLearningPathSmoke {
         check(row >= 0 && available.get(row).family(), "family card missing: " + id);
         int visibleRows = Math.max(1, (number("canvasH") - 67) / 14);
         int scroll = Math.max(0, row - visibleRows + 1);
-        setField("paletteScroll", scroll);
+        setPaletteScroll(scroll);
         clickPalette(paletteX() + paletteWidth() / 2.0, number("canvasY") + 64 + (row - scroll) * 14 + 6);
         check(id.equals(field("paletteFamilyId")) && call("selectedPaletteFamily") != null, "family did not open");
         check(cards().stream().noneMatch(ProgramPaletteCatalog.Card::family), "family did not drill into concrete nodes");
@@ -357,7 +357,7 @@ public final class PrecisionLearningPathSmoke {
         var search = field("search");
         search.getClass().getMethod("setText", String.class).invoke(search, value);
         INVOCATIONS.merge("TextInputWidget.setText", 1, Integer::sum);
-        setField("paletteScroll", 0);
+        setPaletteScroll(0);
     }
 
     private static void checkCardTranslations(List<ProgramPaletteCatalog.Card> values) {
@@ -518,8 +518,8 @@ public final class PrecisionLearningPathSmoke {
         return field.get(screen);
     }
 
-    private static void setField(String name, Object value) throws Exception {
-        var field = ModularProgramScreen.class.getDeclaredField(name);
+    private static void setPaletteScroll(int value) throws Exception {
+        var field = ModularProgramScreen.class.getDeclaredField("paletteScroll");
         field.setAccessible(true);
         field.set(screen, value);
     }

@@ -378,7 +378,7 @@ public final class ShaderRegressionClientSmoke {
 
     private static void finish(Minecraft client, @Nullable Throwable failure) {
         if (failure == null) AcademyCraft.LOGGER.info("SHADER_REGRESSION_SMOKE_PASSED run={} scenes={}", RUN, Scene.values().length);
-        else AcademyCraft.LOGGER.error("SHADER_REGRESSION_SMOKE_FAILED scene=" + scene + " phase=" + phase, failure);
+        else AcademyCraft.LOGGER.error("SHADER_REGRESSION_SMOKE_FAILED scene={} phase={}", scene, phase, failure);
         phase = Phase.DONE;
         client.stop();
     }

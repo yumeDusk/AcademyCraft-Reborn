@@ -334,19 +334,17 @@ final class NativeStructurePhysicsKineticThrowSmokeChecks implements AutoCloseab
                     reference = null;
                     worldGraph = new StructureProgramWorldSmoke(player, "accelerator", source.above(12));
                 }
-                if (worldGraph.advance(evidence)) return finish();
+                if (worldGraph.advance(evidence)) {
+                    close();
+                    phase = Phase.DONE;
+                    return true;
+                }
             }
             case DONE -> {
                 return true;
             }
         }
         return false;
-    }
-
-    private boolean finish() {
-        close();
-        phase = Phase.DONE;
-        return true;
     }
 
     private void spawnZombie() {

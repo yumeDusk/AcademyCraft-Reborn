@@ -435,19 +435,17 @@ final class NativeStructurePhysicsHighSpeedJetSmokeChecks implements AutoCloseab
                     programReference = null;
                     worldGraph = new StructureProgramWorldSmoke(player, "aeromanip", source.above(12));
                 }
-                if (worldGraph.advance(evidence)) return finish();
+                if (worldGraph.advance(evidence)) {
+                    close();
+                    phase = Phase.DONE;
+                    return true;
+                }
             }
             case DONE -> {
                 return true;
             }
         }
         return false;
-    }
-
-    private boolean finish() {
-        close();
-        phase = Phase.DONE;
-        return true;
     }
 
     private void configure(ServerPlayer target) {

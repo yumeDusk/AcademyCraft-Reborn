@@ -103,7 +103,7 @@ public final class NativeStructureMiningSessions {
                 var before = handle.world().read(pos);
                 var blockEntity = storage.getBlockEntity(pos);
                 if (!NativeStructureMiningPolicy.canMine(before.state(), blockEntity)
-                        || !hostAllows(player, player.level(), handle, pos)) return;
+                        || hostDenies(player, player.level(), handle, pos)) return;
                 var session = new Session(client, player, requestId, handle, storage, hit, before, blockEntity);
                 session.observation = proposed;
                 session.receipt = receipt;
@@ -306,19 +306,19 @@ public final class NativeStructureMiningSessions {
         return !gameMode.academy$isDestroyingBlock() && !gameMode.academy$hasDelayedDestroy();
     }
 
-    private static boolean hostAllows(ServerPlayer player, ServerLevel host, StructureHandle handle, BlockPos position) {
+    private static boolean hostDenies(ServerPlayer player, ServerLevel host, StructureHandle handle, BlockPos position) {
         var bounds = BlockStructureOrientedBox.transform(new AABB(position), handle.pose()).bounds();
         if (bounds.minX < -30_000_000 || bounds.maxX > 30_000_000
-                || bounds.minZ < -30_000_000 || bounds.maxZ > 30_000_000) return false;
+                || bounds.minZ < -30_000_000 || bounds.maxZ > 30_000_000) return true;
         int minX = Mth.floor(bounds.minX), minY = Mth.floor(bounds.minY), minZ = Mth.floor(bounds.minZ);
         int maxX = Mth.floor(Math.nextDown(bounds.maxX)), maxY = Mth.floor(Math.nextDown(bounds.maxY));
         int maxZ = Mth.floor(Math.nextDown(bounds.maxZ));
-        if ((long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1) > 64) return false;
+        if ((long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1) > 64) return true;
         for (var cell : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
             if (host.isOutsideBuildHeight(cell) || !host.hasChunkAt(cell)
-                    || !host.getWorldBorder().isWithinBounds(cell) || !host.mayInteract(player, cell)) return false;
+                    || !host.getWorldBorder().isWithinBounds(cell) || !host.mayInteract(player, cell)) return true;
         }
-        return true;
+        return false;
     }
 
     private static boolean localUnavailable(ServerLevel storage, BlockPos position) {
@@ -481,7 +481,7 @@ public final class NativeStructureMiningSessions {
                 if (!unchanged()) return null;
                 var hit = receipt == null ? NativeStructurePlayerTarget.current(player, observation) : receipt.revalidate();
                 if (hit == null || !hit.block().equals(initialHit.block()) || !hit.runtimeId().equals(initialHit.runtimeId())
-                        || !hostAllows(player, host, handle, position) || !unchanged()) return null;
+                        || hostDenies(player, host, handle, position) || !unchanged()) return null;
                 lastWorldPoint = hit.worldPoint();
                 return hit;
             } catch (IllegalStateException unavailable) {

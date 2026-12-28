@@ -60,7 +60,7 @@ public final class NativeStructureTraction {
         var point = handle.pose().localToWorldPoint(hit.localPoint());
         var body = bodyBounds(nativeRegion, handle).orElse(null);
         if (body == null || !nativeRegion.tractionAvailable(reference)) return failure(NOT_AVAILABLE);
-        if (!acceptsTarget(host, nativeRegion, body, point, point, Vec3.ZERO)) return failure(OUT_OF_BOUNDS);
+        if (rejectsTarget(host, nativeRegion, body, point, point, Vec3.ZERO)) return failure(OUT_OF_BOUNDS);
         var control = anchor(hit.localPoint(), point, Vec3.ZERO, settings);
         Optional<StructurePhysicsLease> acquired;
         try { acquired = region.acquireEntityControl(reference, actor, controllerId, control, settings.leaseTicks()); }
@@ -164,7 +164,7 @@ public final class NativeStructureTraction {
                 if (motion.mass() > settings.maxMass()) return finish(TOO_HEAVY);
                 var body = bodyBounds(region, handle).orElse(null);
                 if (body == null) return finish(NOT_AVAILABLE);
-                if (!acceptsTarget(host, region, body, point, targetPosition, targetVelocity)) {
+                if (rejectsTarget(host, region, body, point, targetPosition, targetVelocity)) {
                     // One bounded rebase per update: a pull whose target crosses the current box
                     // follows it instead of forcing every long-range move to end at the edge.
                     var border = host.getWorldBorder();
@@ -173,7 +173,7 @@ public final class NativeStructureTraction {
                     var candidate = NativeStructureTractionBounds.recentered(region.bounds(), body, point,
                             targetPosition, targetVelocity, host.getMinY(), host.getMaxY(), limits);
                     if (candidate == null || !region.rebind(candidate)
-                            || !acceptsTarget(host, region, body, point, targetPosition, targetVelocity)) {
+                            || rejectsTarget(host, region, body, point, targetPosition, targetVelocity)) {
                         return finish(OUT_OF_BOUNDS);
                     }
                     // The rebase rebuilds the native world on the next tick; this update stays
@@ -237,12 +237,12 @@ public final class NativeStructureTraction {
                 .map(local -> BlockStructureOrientedBox.transform(local, handle.pose()).bounds());
     }
 
-    private static boolean acceptsTarget(ServerLevel host, NativeStructurePhysics.Region region,
+    private static boolean rejectsTarget(ServerLevel host, NativeStructurePhysics.Region region,
                                          AABB body, Vec3 point, Vec3 target, Vec3 velocity) {
-        if (!NativeStructureTractionBounds.accepts(region.bounds(), body, point, target, velocity)) return false;
+        if (!NativeStructureTractionBounds.accepts(region.bounds(), body, point, target, velocity)) return true;
         var moved = body.move(target.subtract(point));
         var predicted = moved.move(velocity.scale(0.05));
-        return insideHost(host, body) && insideHost(host, moved) && insideHost(host, predicted);
+        return !insideHost(host, body) || !insideHost(host, moved) || !insideHost(host, predicted);
     }
 
     private static boolean insideHost(ServerLevel host, AABB bounds) {

@@ -55,7 +55,7 @@ public final class SubLevelTraction {
         if (motion.mass() > settings.maxMass()) return failed(TOO_HEAVY);
         var body = SubLevelServer.runtime(host).flatMap(runtime -> runtime.get(new SubLevelId(reference.id()))).orElse(null);
         if (body == null || !body.localBounds().inflate(1.0E-6).contains(hit.localPoint())) return failed(INVALID_TARGET);
-        if (!acceptsTarget(host, body, hit.worldPoint(), hit.worldPoint(), Vec3.ZERO)) return failed(OUT_OF_BOUNDS);
+        if (rejectsTarget(host, body, hit.worldPoint(), hit.worldPoint(), Vec3.ZERO)) return failed(OUT_OF_BOUNDS);
 
         // Each returned session gets a distinct token, even when a caller reuses controllerId.
         // Closing an older session can therefore never release its successor.
@@ -182,7 +182,7 @@ public final class SubLevelTraction {
                 if (motion.mass() > settings.maxMass()) return finish(TOO_HEAVY);
                 var body = SubLevelServer.runtime(host)
                         .flatMap(runtime -> runtime.get(new SubLevelId(reference.id()))).orElse(null);
-                if (body == null || !acceptsTarget(host, body, point, position, velocity)) return finish(OUT_OF_BOUNDS);
+                if (body == null || rejectsTarget(host, body, point, position, velocity)) return finish(OUT_OF_BOUNDS);
                 observedPoint = point;
                 target = position;
                 targetVelocity = velocity;
@@ -225,16 +225,16 @@ public final class SubLevelTraction {
                 && player.connection != null && player.connection.isAcceptingMessages() && !player.hasDisconnected();
     }
 
-    private static boolean acceptsTarget(ServerLevel host, SubLevel body, Vec3 point, Vec3 target, Vec3 velocity) {
+    private static boolean rejectsTarget(ServerLevel host, SubLevel body, Vec3 point, Vec3 target, Vec3 velocity) {
         var runtime = SubLevelServer.runtime(host).orElse(null);
-        if (runtime == null) return false;
+        if (runtime == null) return true;
         var origin = runtime.universe().world().origin();
         var border = host.getWorldBorder();
         var limits = new AABB(Math.max(border.getMinX(), origin.x() - 999_999.75),
                 Math.max(host.getMinY(), origin.y() - 999_999.75), Math.max(border.getMinZ(), origin.z() - 999_999.75),
                 Math.min(border.getMaxX(), origin.x() + 999_999.75), Math.min(host.getMaxY(), origin.y() + 999_999.75),
                 Math.min(border.getMaxZ(), origin.z() + 999_999.75));
-        return fitsTarget(limits, body.worldBounds(), point, target, velocity);
+        return !fitsTarget(limits, body.worldBounds(), point, target, velocity);
     }
 
     static boolean fitsTarget(AABB limits, AABB body, Vec3 point, Vec3 target, Vec3 velocity) {

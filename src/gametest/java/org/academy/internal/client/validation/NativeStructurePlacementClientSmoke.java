@@ -165,7 +165,7 @@ public final class NativeStructurePlacementClientSmoke {
         } else if (phase == Phase.REPLAY && !replaySent) {
             if (++stableTicks < 8) return;
             require(firstHit != null, "Replay requires original real-client hit");
-            MisakaNetworkClient.send(new NativeStructureUsePacket(firstHit, InteractionHand.MAIN_HAND));
+            MisakaNetworkClient.send(new NativeStructureUsePacket(1L, firstHit, InteractionHand.MAIN_HAND));
             replaySent = true;
             AcademyCraft.LOGGER.info("NATIVE_STRUCTURE_PLACEMENT_OLD_PACKET_SENT runtime={} revision={}", firstHit.runtimeId(), firstHit.geometryRevision());
         } else if (phase == Phase.PHOTO) {

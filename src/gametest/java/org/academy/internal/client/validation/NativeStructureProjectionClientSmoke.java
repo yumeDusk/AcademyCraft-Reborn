@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
@@ -172,7 +173,7 @@ public final class NativeStructureProjectionClientSmoke {
                     || !view.getBlockState(LAMP).getValue(RedstoneLampBlock.LIT)
                     || stamp.revision() == originalHit.geometryRevision()) return;
             replaySent = true;
-            MisakaNetworkClient.send(new NativeStructureUsePacket(originalHit));
+            MisakaNetworkClient.send(new NativeStructureUsePacket(1L, originalHit, InteractionHand.MAIN_HAND));
             AcademyCraft.LOGGER.info("NATIVE_STRUCTURE_PROJECTION_CLIENT_NONCE_REPLAY_SENT old={} current={}",
                     originalHit.geometryRevision(), stamp.revision());
             return;

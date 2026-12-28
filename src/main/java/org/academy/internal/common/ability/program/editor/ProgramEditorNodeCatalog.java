@@ -26,6 +26,7 @@ import org.academy.api.common.ability.program.ProgramNodeSchema;
 import org.academy.api.common.ability.program.ProgramNodeType;
 import org.academy.internal.common.ability.program.ProgramGroupAction;
 import org.academy.api.common.ability.program.ProgramValueTypes;
+import org.academy.api.server.ability.program.ProgramSkillCasting;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
@@ -459,6 +460,9 @@ public final class ProgramEditorNodeCatalog implements ProgramNodeLookup {
         public @Nullable String descriptionTranslationKey() { return descriptionTranslationKey; }
     }
 
+    private record CastSelection(Identifier category) {
+    }
+
     public record Entry(
             Identifier id,
             ProgramNodeType<?> type,
@@ -483,7 +487,17 @@ public final class ProgramEditorNodeCatalog implements ProgramNodeLookup {
 
         @Override
         public JsonElement defaultConfiguration() {
-            return defaultConfiguration.deepCopy();
+            var result = defaultConfiguration.deepCopy();
+            if (metadata instanceof CastSelection && result.isJsonObject()) {
+                var skills = castSkills();
+                if (!skills.isEmpty()) result.getAsJsonObject().addProperty("skill", skills.getFirst().toString());
+            }
+            return result;
+        }
+
+        public List<Identifier> castSkills() {
+            return metadata instanceof CastSelection selection
+                    ? ProgramSkillCasting.skillsForCategory(selection.category()) : ProgramSkillCasting.skills();
         }
 
         /**
@@ -619,6 +633,9 @@ public final class ProgramEditorNodeCatalog implements ProgramNodeLookup {
                 boolean visible,
                 @Nullable Object metadata
         ) {
+            if (metadata == null && id.getPath().equals("program/core/action/cast_skill")) {
+                metadata = new CastSelection(category);
+            }
             put(
                     entries,
                     Objects.requireNonNull(id, "id"),

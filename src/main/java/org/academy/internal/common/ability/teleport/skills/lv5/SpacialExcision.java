@@ -92,6 +92,7 @@ public final class SpacialExcision extends Skill {
         super(Builder
                 .of(AbilityCategories.TELEPORT.get())
                 .level(AbilityLevel.LEVEL5)
+                .programCast(Server::tryActivate)
                 .energyCost(100_000)
                 .cpCost(ACTIVATION_CP)
                 .iterationTicks(20)

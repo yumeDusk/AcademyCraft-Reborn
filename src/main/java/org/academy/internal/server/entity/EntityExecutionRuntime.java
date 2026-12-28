@@ -30,6 +30,7 @@ import org.academy.internal.common.network.EntityExecutionStatePacket;
 import org.academy.internal.common.sounds.SoundEvents;
 import org.academy.internal.common.world.damagesource.CtaFriendlyFireWhitelist;
 import org.academy.internal.common.world.damagesource.PvpSetting;
+import org.academy.internal.common.world.entity.misaka.protection.MisakaVitalState;
 import org.academy.internal.server.terminal.ControlTerminal;
 import org.academy.mixin.common.LivingEntityDamageInvoker;
 import org.jspecify.annotations.NonNull;
@@ -375,6 +376,7 @@ public final class EntityExecutionRuntime {
             var actor = context.actor();
             var target = context.target();
             return target.getUUID().equals(targetId) && target.getId() == targetEntityId
+                    && !MisakaVitalState.protects(target)
                     && (actor.level() == level || !lethalCompletion && binding != null && binding.entity() == target
                             && binding.level() == level && binding.valid()
                             || lethalCompletion && ProgramDamage

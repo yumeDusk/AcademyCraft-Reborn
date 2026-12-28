@@ -46,6 +46,7 @@ public final class MentalStupor extends Skill {
         super(Builder
                 .of(AbilityCategories.MENTALOUT.get())
                 .level(AbilityLevel.LEVEL2)
+                .programCast(Server::tryToggle)
                 .energyCost(10_000)
                 .cpCost(0)
                 .iterationTicks(0)
@@ -131,20 +132,24 @@ public final class MentalStupor extends Skill {
                     MentaloutRequestGuard.SkillUse.MENTAL_STUPOR,
                     packet.requestSequence
             )) return;
-            var player = packet.getPacketListener().getPlayer();
+            tryToggle(packet.getPacketListener().getPlayer());
+        }
+
+        public static boolean tryToggle(ServerPlayer player) {
             var skill = Skills.MENTAL_STUPOR.get();
             if (!skill.isEnabled(player)) {
                 feedback(player, "message.academy.mentalout.skill_unavailable");
-                return;
+                return false;
             }
             var context = MentaloutControlContext.get(player);
             if (context == null || !context.hasEntries()) {
                 feedback(player, "message.academy.mentalout.roster_empty");
-                return;
+                return false;
             }
             var wasActive = context.isStuporEnabled();
             var result = context.toggleStupor();
-            if (!result.insufficientCp() && (wasActive != result.active() || result.applied() > 0)) {
+            boolean applied = !result.insufficientCp() && (wasActive != result.active() || result.applied() > 0);
+            if (applied) {
                 SkillSounds.MENTAL_STUPOR_KEY.play(player);
                 (result.active() ? SkillSounds.MENTAL_STUPOR_STOP : SkillSounds.MENTAL_STUPOR_CLEAR).play(player);
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.MENTAL_REMOTE_CLICK, 10);
@@ -165,6 +170,7 @@ public final class MentalStupor extends Skill {
                         result.failed()
                 );
             }
+            return applied;
         }
 
         private static void feedback(ServerPlayer player, String key, Object... arguments) {

@@ -4127,7 +4127,7 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession) :
     private fun cardTooltip(card: ProgramPaletteCatalog.Card): List<TooltipLine> = if (!card.family())
         tooltipLines(card.members().first()) else listOf(
             TooltipLine(cardLabel(card), TEXT),
-            TooltipLine(Component.translatable(card.descriptionTranslationKey()).string, DIM),
+            TooltipLine(AbilityDescriptionResolver.resolveProgramNodeDescription(definition.category(), card.descriptionTranslationKey()), DIM),
             TooltipLine(Component.translatable("screen.academy.program.palette.family_hint", card.members().size).string, DIM)
         )
 

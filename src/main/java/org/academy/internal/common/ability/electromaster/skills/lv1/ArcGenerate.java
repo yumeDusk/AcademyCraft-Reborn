@@ -61,6 +61,7 @@ public final class ArcGenerate extends Skill {
                         .of(AbilityCategories.ELECTROMASTER.get())
                         .damage()
                         .level(AbilityLevel.LEVEL1)
+                        .programCast(Server::tryAutomatedAttack)
                         .energyCost(5_000)
                         .cpCost(10)
                         .iterationTicks(5)
@@ -97,7 +98,6 @@ public final class ArcGenerate extends Skill {
 
     @Override
     public void initServer(MinecraftServerContext context) {
-        org.academy.api.server.ability.program.ProgramSkillCasting.register(this, Server::tryAutomatedAttack);
         MisakaNetworkServer.NETWORK_MANAGER.register(Server.class);
     }
 

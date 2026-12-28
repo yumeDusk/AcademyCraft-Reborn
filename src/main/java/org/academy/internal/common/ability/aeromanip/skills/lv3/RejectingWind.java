@@ -64,6 +64,7 @@ public final class RejectingWind extends Skill {
         super(Builder.of(AbilityCategories.AEROMANIP.get())
                 .damage()
                 .level(AbilityLevel.LEVEL3)
+                .programCast(Server::tryAutomatedAttack)
                 .energyCost(30_000)
                 .iterationTicks(10)
                 .maxStacks(4)

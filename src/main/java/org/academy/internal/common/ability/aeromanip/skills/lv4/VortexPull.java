@@ -68,6 +68,7 @@ public final class VortexPull extends Skill {
     public VortexPull() {
         super(Builder.of(AbilityCategories.AEROMANIP.get())
                 .level(AbilityLevel.LEVEL4)
+                .programCast(player -> Server.pullAt(player, Server.targetCenter(player), 1.0f))
                 .energyCost(60_000)
                 .iterationTicks(15)
                 .maxStacks(5)
@@ -130,8 +131,6 @@ public final class VortexPull extends Skill {
     @Override
     public void initServer(@NonNull MinecraftServerContext context) {
         MisakaNetworkServer.NETWORK_MANAGER.register(Server.class);
-        org.academy.api.server.ability.program.ProgramSkillCasting.register(this,
-                player -> Server.pullAt(player, Server.targetCenter(player), 1.0f));
     }
 
     public static final class Client {

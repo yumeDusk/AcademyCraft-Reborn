@@ -1,6 +1,7 @@
 package org.academy.internal.client.ability.program;
 
 import com.google.gson.JsonPrimitive;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.academy.api.common.ability.program.ProgramValueTypes;
 import org.academy.internal.common.ability.accelerator.program.AcceleratorProgramNodeCatalog;
@@ -29,6 +30,19 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ProgramConfigurationOptionsTest {
+    @Test
+    void savedCastKeepsItsIdUntilThePlayerChoosesAnAvailableSkill() {
+        var saved = new JsonPrimitive("academy:vortex_pull");
+        var blast = new ProgramConfigurationOptions.Option(new JsonPrimitive("academy:vector_blast"),
+                Component.translatable("skill.academy.vector_blast"));
+        var options = List.of(blast);
+
+        var selected = ProgramConfigurationOptions.selected(options, saved);
+        assertEquals(saved, selected.value());
+        assertEquals(saved.getAsString(), selected.label().getString());
+        assertEquals(blast, ProgramConfigurationOptions.step(options, saved, 1));
+    }
+
     @Test
     void factorEntityFilterOffersCategoriesAndAcceptsAConnectedCategoryString() {
         var catalog = AbilityProgramDefinitions.mentalout().editorCatalog();

@@ -179,8 +179,7 @@ public final class ProgramConfigurationOptions {
         if (field.equals("skill") && (entry.id().getPath().equals("program/core/action/cast_skill")
                 || entry.id().getPath().equals("program/core/flow/skill_trigger"))) {
             if (entry.id().getPath().equals("program/core/action/cast_skill")) {
-                var casts = org.academy.api.server.ability.program.ProgramSkillCasting.skills();
-                if (!casts.isEmpty()) return casts.stream().map(id -> skillOption(id.toString())).toList();
+                return entry.castSkills().stream().map(id -> skillOption(id.toString())).toList();
             }
             return StreamSupport.stream(Registries.SKILLS.spliterator(), false)
                     .map(skill -> skill.getKey().toString()).sorted().map(ProgramConfigurationOptions::skillOption).toList();
@@ -515,10 +514,13 @@ public final class ProgramConfigurationOptions {
     }
 
     public static Option selected(List<Option> options, JsonElement currentValue) {
-        return options.stream()
-                .filter(option -> sameValue(option.value(), currentValue))
-                .findFirst()
-                .orElseGet(options::getFirst);
+        for (var option : options) {
+            if (sameValue(option.value(), currentValue)) return option;
+        }
+        if (currentValue instanceof JsonPrimitive saved && saved.isString() && saved.getAsString().contains(":")) {
+            return new Option(saved, Component.literal(saved.getAsString()));
+        }
+        return options.getFirst();
     }
 
     private static List<Option> scalarTypes(boolean includeBoolean) {
@@ -574,7 +576,8 @@ public final class ProgramConfigurationOptions {
     }
 
     private static Option skillOption(String id) {
-        return new Option(new JsonPrimitive(id), Component.literal(id));
+        var translation = "skill." + id.replace(':', '.').replace('/', '.');
+        return new Option(new JsonPrimitive(id), Component.translatableWithFallback(translation, id));
     }
 
     private static boolean sameValue(JsonPrimitive option, JsonElement currentValue) {

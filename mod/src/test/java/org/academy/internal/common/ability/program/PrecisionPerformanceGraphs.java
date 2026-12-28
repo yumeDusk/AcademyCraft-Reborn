@@ -95,7 +95,6 @@ public final class PrecisionPerformanceGraphs {
         if (!compiled.valid()) throw new IllegalStateException("Invalid performance graph: " + compiled.diagnostics());
     }
 
-    private static JsonObject value(double value) { var result = new JsonObject(); result.addProperty("value", value); return result; }
     private static ProgramGraph.Edge edge(int from, String output, int to, String input) {
         return new ProgramGraph.Edge(new ProgramGraph.Endpoint(from, output), new ProgramGraph.Endpoint(to, input));
     }

@@ -397,7 +397,7 @@ public final class ChunkLeapScreen extends UiScreen {
             renderer.renderMap(graphics, g);
             graphics.fill(g.left(), g.top(), g.right(), g.bottom(), 0x26000000);
             renderer.renderGrid(graphics, g);
-            if (page == Page.BLOCKS) renderBlockSelection(graphics, g, mouseX, mouseY);
+            if (page == Page.BLOCKS) renderBlockSelection(renderer, graphics, g, mouseX, mouseY);
             if (ChunkLeapClientConfig.showEntities() || page == Page.ENTITIES) {
                 var hovered = hoveredEntityId(mouseX, mouseY);
                 renderer.renderMarkers(graphics, g, dimension, page == Page.ENTITIES ? selectedEntityId() : -1, hovered,
@@ -426,8 +426,8 @@ public final class ChunkLeapScreen extends UiScreen {
 
     private int statusFrames;
 
-    private void renderBlockSelection(GuiGraphicsExtractor graphics, ChunkMapRenderer.Geometry g,
-                                      int mouseX, int mouseY) {
+    private void renderBlockSelection(ChunkMapRenderer renderer, GuiGraphicsExtractor graphics,
+                                      ChunkMapRenderer.Geometry g, int mouseX, int mouseY) {
         var candidate = blockGesture == null ? null : blockGesture.candidate;
         var draft = candidate == null ? selection.source() : candidate.replacement();
         var source = dimension.equals(draft.dimension()) ? draft.chunks() : Set.<ChunkPos>of();
@@ -1090,8 +1090,9 @@ public final class ChunkLeapScreen extends UiScreen {
             var gesture = blockGesture;
             updateBlockGesture(gesture, event);
             blockGesture = null;
-            if (gesture.candidate != null) {
-                applySourceGesture(gesture);
+            var candidate = gesture.candidate;
+            if (candidate != null) {
+                applySourceGesture(gesture, candidate);
             } else {
                 var g = geometry();
                 if (!gesture.dragged && inside(event.x(), event.y(), g.left(), g.top(), g.width(), g.height())
@@ -1105,8 +1106,7 @@ public final class ChunkLeapScreen extends UiScreen {
         return super.mouseReleased(event);
     }
 
-    private void applySourceGesture(BlockGesture gesture) {
-        var candidate = gesture.candidate;
+    private void applySourceGesture(BlockGesture gesture, ChunkMapSelection.Candidate candidate) {
         if (!candidate.valid()) {
             flash(rejectionMessage(candidate.rejection(), gesture.limit), DANGER);
             return;

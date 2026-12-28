@@ -68,13 +68,13 @@ public class GenericConfig {
     void migrateLegacyKeys(JsonObject root) {
         var booleanMap = objectAt(root, "booleanMap");
         if (booleanMap != null) {
-            if (booleanMap.has("destroyBlocks") && !generalHas(root, "blockDestruction")) {
+            if (booleanMap.has("destroyBlocks") && missingGeneralKey(root, "blockDestruction")) {
                 general.blockDestruction = booleanMap.get("destroyBlocks").getAsBoolean();
             }
-            if (booleanMap.has("attackPlayer") && !generalHas(root, "pvp")) {
+            if (booleanMap.has("attackPlayer") && missingGeneralKey(root, "pvp")) {
                 general.pvp = booleanMap.get("attackPlayer").getAsBoolean();
             }
-            if (booleanMap.has("devMode") && !generalHas(root, "devMode")) {
+            if (booleanMap.has("devMode") && missingGeneralKey(root, "devMode")) {
                 general.devMode = booleanMap.get("devMode").getAsBoolean();
             }
             if (booleanMap.has("genPhaseLiquid") && !worldgenHas(root)) {
@@ -92,8 +92,8 @@ public class GenericConfig {
         }
     }
 
-    private static boolean generalHas(JsonObject root, String key) {
-        return sectionHas(root, "general", key);
+    private static boolean missingGeneralKey(JsonObject root, String key) {
+        return !sectionHas(root, "general", key);
     }
 
     private static boolean worldgenHas(JsonObject root) {

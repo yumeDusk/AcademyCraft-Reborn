@@ -104,8 +104,8 @@ public final class ShieldSuppressionRuntime {
     private static boolean ceiling(ShieldPoolAdapter adapter, Entity subject, float ceiling) {
         return provider(adapter, () -> reconciling(subject, () -> { adapter.setCeiling(subject, ceiling); return true; }), false);
     }
-    private static boolean write(ShieldPoolAdapter adapter, Entity subject, float amount) {
-        return provider(adapter, () -> reconciling(subject, () -> {
+    private static void write(ShieldPoolAdapter adapter, Entity subject, float amount) {
+        provider(adapter, () -> reconciling(subject, () -> {
             adapter.writeCurrent(subject, amount);
             recordCommitted(subject, id(adapter), current(adapter, subject));
             return true;

@@ -853,11 +853,7 @@ public final class VectorStructureService {
     }
 
     public static long hoverDeadline(long liftedAt) {
-        return liftProfile().hoverDeadline(liftedAt);
-    }
-
-    private static KineticLiftProfile liftProfile() {
-        return SubLevelEnhancementBootstrap.KINETIC_LIFT;
+        return SubLevelEnhancementBootstrap.KINETIC_LIFT.hoverDeadline(liftedAt);
     }
 
     private static StructureMotionState motionState(StructureDynamics.State state) {
@@ -1085,7 +1081,7 @@ public final class VectorStructureService {
                 positions.stream().mapToInt(BlockPos::getY).min().orElseThrow(),
                 positions.stream().mapToInt(BlockPos::getZ).min().orElseThrow());
 
-        var plan = liftProfile().planTarget(Math.clamp(tier, 0, 2),
+        var plan = SubLevelEnhancementBootstrap.KINETIC_LIFT.planTarget(Math.clamp(tier, 0, 2),
                 new KineticLiftProfile.SourceBaseline(StructurePose.identity(sourceOrigin),
                         motion.localCenterOfMass()));
         traceLiftProbeBaseline(player, reference, motion, sourceOrigin, plan.sourceWorldCenterOfMass());
@@ -1237,7 +1233,7 @@ public final class VectorStructureService {
         var settings = KineticStructureControl.settings(motion.mass(), held.tier,
                 skill.getEffectiveProficiencyMilestone(player), range);
         var local = motion.localCenterOfMass();
-        var plan = liftProfile().planTarget(Math.clamp(held.tier, 0, 2),
+        var plan = SubLevelEnhancementBootstrap.KINETIC_LIFT.planTarget(Math.clamp(held.tier, 0, 2),
                 new KineticLiftProfile.SourceBaseline(motion.pose(), motion.localCenterOfMass()));
         held.liftPlan = plan;
         held.liftStartY = plan.sourceWorldCenterOfMass().y;

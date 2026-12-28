@@ -389,15 +389,16 @@ public final class LiveStructureDamage implements StructureDamage {
     @Override public StructureOperation.Result<Batch> query(Authority authority, Request request) {
         var context = context(authority);
         if (context == null) return failure(StructureOperation.Status.DENIED, "damage_authority_unavailable");
-        requireThread(context.host());
+        var host = context.host();
+        requireThread(host);
         if (!allowed(context)) return failure(StructureOperation.Status.DENIED, "damage_actor_unavailable");
         if (Math.abs(request.center().x) > 30_000_000 || Math.abs(request.center().z) > 30_000_000
-                || !context.host().isInWorldBounds(BlockPos.containing(request.center()))
-                || StructureBackendRouter.privateBlockPosition(context.host(), BlockPos.containing(request.center()))) {
+                || !host.isInWorldBounds(BlockPos.containing(request.center()))
+                || StructureBackendRouter.privateBlockPosition(host, BlockPos.containing(request.center()))) {
             return failure(StructureOperation.Status.DENIED, "damage_requires_host_coordinates");
         }
         if (mutating) return failure(StructureOperation.Status.CONFLICT, "damage_callback_reentry");
-        var registry = SERVERS.computeIfAbsent(context.host().getServer(), ignored -> new LinkedHashMap<>());
+        var registry = SERVERS.computeIfAbsent(host.getServer(), ignored -> new LinkedHashMap<>());
         if (registry.containsKey(request.effectId())) return failure(StructureOperation.Status.CONFLICT, "damage_effect_already_submitted");
         if (registry.size() >= 256 || registry.values().stream().filter(Operation::active).count() >= 16) {
             return failure(StructureOperation.Status.CONFLICT, "damage_capacity");
@@ -405,7 +406,7 @@ public final class LiveStructureDamage implements StructureDamage {
         Operation operation;
         try {
             operation = new Operation(context, request,
-                    StructureBackendRouter.damageDomains(context.host(), DamageRegion.bounds(request.center(), request.radius()), 256));
+                    StructureBackendRouter.damageDomains(host, DamageRegion.bounds(request.center(), request.radius()), 256));
         } catch (RuntimeException unavailable) {
             return failure(StructureOperation.Status.BLOCKED, "damage_coverage_unavailable");
         }
@@ -503,13 +504,14 @@ public final class LiveStructureDamage implements StructureDamage {
     }
 
     private static void prepare(Operation operation) {
-        long now = operation.context.host().getGameTime();
+        var host = operation.context.host();
+        long now = host.getGameTime();
         if (operation.lastSlice == now) return;
         operation.lastSlice = now;
         operation.refreshBudget();
         try {
 
-            for (var domain : StructureBackendRouter.damageDomains(operation.context.host(),
+            for (var domain : StructureBackendRouter.damageDomains(host,
                     DamageRegion.bounds(operation.request.center(), operation.request.radius()), 256)) {
                 if (!operation.accepts(domain)) continue;
                 var key = new Activation(domain.handle().reference(), domain.handle().runtimeId());
@@ -542,7 +544,7 @@ public final class LiveStructureDamage implements StructureDamage {
         operation.prepared = List.copyOf(result);
         if (result.isEmpty() && operation.finishedScan() && operation.request.targets().descendants()) {
             if (operation.targetFamily.stream().anyMatch(reference -> SubLevelFractures
-                    .topologyPending(operation.context.host(), reference))) {
+                    .topologyPending(host, reference))) {
                 operation.familyQuietUntil = now+3;
                 return;
             }
@@ -561,6 +563,7 @@ public final class LiveStructureDamage implements StructureDamage {
         var level = target.level(op);
         var position = target.position();
         var actor = op.context.actor();
+        var host = op.context.host();
         NativeStructureBreakDrops.Scope drops = null;
         if (target.domain != null) {
             var handle = target.domain.handle();
@@ -568,7 +571,7 @@ public final class LiveStructureDamage implements StructureDamage {
             var hit = new StructureHit(new SpaceBlockRef(handle.reference(), target.local), handle.runtimeId(),
                     handle.geometryRevision(), target.pose, Direction.UP, localPoint,
                     target.pose.localToWorldPoint(localPoint), false);
-            drops = NativeStructureBreakDrops.openProjected(op.context.host(), level, hit, target.payload, target.entity,
+            drops = NativeStructureBreakDrops.openProjected(host, level, hit, target.payload, target.entity,
                     target.domain.origin(), target.domain.localBounds().move(Vec3.atLowerCornerOf(target.domain.origin())).inflate(2));
         }
         try {
@@ -598,7 +601,6 @@ public final class LiveStructureDamage implements StructureDamage {
                 var world = target.domain == null ? position : BlockPos.containing(target.pose.localToWorldPoint(Vec3.atCenterOf(target.local)));
                 if (op.path.reportRemovedCells() && target.domain == null) {
                     var state = target.payload.state();
-                    var host = op.context.host();
                     var sound = state.getSounds(host, world, null);
                     sound.breakSound().ifPresent(event -> host.playSound(null, world, event.value(), SoundSource.BLOCKS,
                             (sound.volume() + 1) / 2, sound.pitch() * .8f));
@@ -606,11 +608,11 @@ public final class LiveStructureDamage implements StructureDamage {
                                     ParticleTypes.BLOCK, state),
                             world.getX()+.5, world.getY()+.5, world.getZ()+.5, 5, .24, .24, .24, .035);
                 } else {
-                    op.context.host().levelEvent(2001, world, Block.getId(target.payload.state()));
+                    host.levelEvent(2001, world, Block.getId(target.payload.state()));
                 }
             }
         } catch (RuntimeException failure) {
-            if (drops != null) SubLevelMiningRecovery.retain(op.context.host().getServer(), drops, failure);
+            if (drops != null) SubLevelMiningRecovery.retain(host.getServer(), drops, failure);
             throw failure;
         } finally { if (drops != null) drops.close(); }
     }
@@ -664,8 +666,9 @@ public final class LiveStructureDamage implements StructureDamage {
     private static @Nullable Operation lookup(Authority authority, UUID id) {
         var context = context(authority);
         if (context == null) return null;
-        requireThread(context.host());
-        var registry = SERVERS.get(context.host().getServer());
+        var host = context.host();
+        requireThread(host);
+        var registry = SERVERS.get(host.getServer());
         var op = registry == null ? null : registry.get(id);
         return op != null && op.context.same(context) ? op : null;
     }
@@ -775,7 +778,9 @@ public final class LiveStructureDamage implements StructureDamage {
         @Nullable Batch batch;
         List<Observation> prepared = List.of();
         Operation(DamageAuthorization context, Request request, List<DamageDomain> domains) {
-            this.context = context; this.request = request; this.id = request.effectId(); started = context.host().getGameTime();
+            this.context = context; this.request = request; this.id = request.effectId();
+            var host = context.host();
+            started = host.getGameTime();
             request.targets().only().ifPresent(value -> targetFamily.add(stable(value)));
             for (var domain : domains) initialSources.add(stable(domain.handle().reference()));
 
@@ -785,7 +790,7 @@ public final class LiveStructureDamage implements StructureDamage {
                 cursors.add(cursor(domain));
             }
             if (request.targets().host()) cursors.add(new Cursor(null, DamageRegion.cells(request.center(), request.radius(),
-                    new AABB(-30_000_000, context.host().getMinY(), -30_000_000, 30_000_000, context.host().getMaxY(), 30_000_000))));
+                    new AABB(-30_000_000, host.getMinY(), -30_000_000, 30_000_000, host.getMaxY(), 30_000_000))));
         }
         boolean accepts(DamageDomain domain) {
             var reference = domain.handle().reference();

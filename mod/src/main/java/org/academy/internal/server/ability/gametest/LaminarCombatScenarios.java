@@ -24,6 +24,7 @@ import org.academy.internal.server.ability.AbilitySystemServer;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
 
 import static org.academy.internal.server.ability.gametest.HostileTargetGameTests.check;
 
@@ -65,7 +66,7 @@ final class LaminarCombatScenarios {
     static void attack(GameTestHelper helper, ServerPlayer caster, ServerPlayer victim, String scenario, Runnable finish) {
         prepare(caster);
         for (var player : List.of(caster, victim)) {
-            player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(80);
+            Objects.requireNonNull(player.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(80);
             player.setHealth(80);
             player.setInvulnerableTime(0);
         }

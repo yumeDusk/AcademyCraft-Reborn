@@ -19,6 +19,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -35,6 +36,7 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.accelerator.program.ServerAcceleratorProgramRuntime;
 import org.academy.internal.common.ability.aeromanip.program.ServerAeromanipProgramRuntime;
 import org.academy.internal.common.ability.electromaster.program.ServerElectromasterProgramRuntime;
+import org.academy.internal.common.ability.electromaster.skills.lv3.CurrentRecharge;
 import org.academy.internal.common.ability.meltdowner.program.ServerMeltdownerProgramRuntime;
 import org.academy.internal.common.ability.meltdowner.skills.lv1.SingleHighSpeedElectronBeam;
 import org.academy.internal.common.ability.meltdowner.skills.lv2.MiningBeam;
@@ -57,7 +59,7 @@ public final class SkillRepairGameTests {
     }
 
     private static void registerTests(GameTestData.Suite event) {
-        for (var scenario : List.of("mining_held", "mining_program", "teleport_air", "container_full", "container_collect", "block_normals")) {
+        for (var scenario : List.of("mining_held", "mining_program", "teleport_air", "container_full", "container_collect", "block_normals", "current_recharge")) {
             var environment = event.registerEnvironment(AcademyCraft.academy("skill_repair/" + scenario));
             event.registerTest(AcademyCraft.academy("skill_repair_" + scenario), new Instance(GameTestData.of(
                     environment, ResourceLocation.withDefaultNamespace("empty"), scenario.equals("mining_program") ? 1220 : 80, 0, true,
@@ -86,7 +88,9 @@ public final class SkillRepairGameTests {
             system.setPlayerSkillProficiency(player.getUUID(), mining, 3000);
             var origin = helper.absoluteVec(new Vec3(2.5, 3.5, 5.5));
             player.moveTo(origin.x, origin.y, origin.z, -90, 0);
-            if (scenario.startsWith("container_")) {
+            if (scenario.equals("current_recharge")) {
+                verifyRedstoneCharge(helper, player);
+            } else if (scenario.startsWith("container_")) {
                 verifyContainer(helper, player, scenario.equals("container_full"));
             } else if (scenario.equals("block_normals")) {
                 verifyNormals(helper, player);
@@ -138,6 +142,23 @@ public final class SkillRepairGameTests {
             if (!pending) level.getServer().getPlayerList().remove(player);
         }
         helper.succeed();
+    }
+
+    private static void verifyRedstoneCharge(GameTestHelper helper, ServerPlayer player) {
+        var system = AbilitySystemServer.getSystem(player);
+        system.setPlayerAbilityCategory(player.getUUID(), AbilityCategories.ELECTROMASTER.get());
+        system.addPlayerSkill(player, Skills.CURRENT_RECHARGE.get().getKeyString());
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(4, 3, 5));
+        level.setBlockAndUpdate(pos, Blocks.REDSTONE_LAMP.defaultBlockState());
+        var charge = CurrentRecharge.Server.startRedstoneCharge(player, List.of(pos), 20);
+        try {
+            helper.assertTrue(level.getBlockState(pos).getValue(BlockStateProperties.LIT),
+                    "Current recharge must light the targeted lamp");
+        } finally {
+            charge.unregister();
+        }
+        helper.assertFalse(level.hasNeighborSignal(pos), "Stopping current recharge must clear the artificial signal");
     }
 
     private static void verifyMining(GameTestHelper helper, BlockPos pos) {

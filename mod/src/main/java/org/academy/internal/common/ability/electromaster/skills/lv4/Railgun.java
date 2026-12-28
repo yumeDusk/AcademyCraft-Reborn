@@ -621,6 +621,7 @@ public final class Railgun extends Skill {
         }
 
         public static class Context extends ServerContext {
+            private static final int MAX_CHARGE_HOLD_TICKS = 400;
             private final boolean rightHand;
             private final boolean mainHandRight;
             private final ResourceKey<Level> dimension;
@@ -683,6 +684,7 @@ public final class Railgun extends Skill {
                 ticks++;
 
                 if (ended
+                        || ticks > MAX_CHARGE_HOLD_TICKS
                         || player.hasDisconnected()
                         || !player.isAlive()
                         || !player.serverLevel().dimension().equals(dimension)

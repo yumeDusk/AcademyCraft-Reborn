@@ -9,6 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import org.academy.AcademyCraft;
 import org.academy.api.common.structure.*;
 import org.academy.api.common.structure.upgrade.StructureCaptureExtractions;
+import org.academy.nativebridge.physics.NativePhysicsException;
 import org.academy.nativebridge.physics.PhysicsBox;
 import org.academy.nativebridge.physics.PhysicsPose;
 import org.academy.nativebridge.physics.PhysicsQuaternion;
@@ -1046,8 +1047,13 @@ public final class SubLevelRuntime {
 
     private boolean addBody(SubLevelId id, PhysicsPose pose, List<PhysicsBox> boxes) {
         if (universe.activeCount() >= SubLevelPhysicsUniverse.MAX_ACTIVE) return false;
-        universe.add(id, pose, boxes);
-        return true;
+        try {
+            universe.add(id, pose, boxes);
+            return true;
+        } catch (NativePhysicsException failure) {
+            if (failure.status() == 3) return false;
+            throw failure;
+        }
     }
 
     private void remember(SubLevel subLevel) {

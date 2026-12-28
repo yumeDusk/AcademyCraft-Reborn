@@ -287,7 +287,7 @@ public final class CurrentRecharge extends Skill {
         private static void refreshRedstoneTarget(ServerLevel level, BlockPos pos) {
             if (!level.isLoaded(pos)) return;
             var state = level.getBlockState(pos);
-            level.neighborChanged(pos, Blocks.REDSTONE_BLOCK, null);
+            level.neighborChanged(pos, Blocks.REDSTONE_BLOCK, pos);
             level.updateNeighborsAt(pos, state.getBlock());
         }
 

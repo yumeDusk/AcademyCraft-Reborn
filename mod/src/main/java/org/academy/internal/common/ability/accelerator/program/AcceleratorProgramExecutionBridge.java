@@ -195,7 +195,7 @@ public final class AcceleratorProgramExecutionBridge {
                     stage(context, configuration.directed() ? runtime.kineticImpact(
                             entity(inputs, "entity"), direction(inputs), AcceleratorProgramStrength.STANDARD
                     ) : runtime.kineticShockwave(
-                            worldPosition(inputs, "position"),
+                            worldPosition(inputs),
                             direction(inputs),
                             configuration.power(),
                             configuration.destroyBlocks(),
@@ -238,7 +238,7 @@ public final class AcceleratorProgramExecutionBridge {
                  AcceleratorProgramNodeCatalog.ExtractStructureConfiguration configuration,
                  ProgramInputView inputs) -> structureResult(
                         runtime(context).extractStructure(
-                                blockPosition(inputs, "host"),
+                                blockPosition(inputs),
                                 configuration.tier(),
                                 configuration.budget()),
                         true,
@@ -381,14 +381,14 @@ public final class AcceleratorProgramExecutionBridge {
                 port, ProgramValueTypes.VECTOR).value();
     }
 
-    private static ProgramWorldPosition worldPosition(ProgramInputView inputs, String port) {
+    private static ProgramWorldPosition worldPosition(ProgramInputView inputs) {
         return (ProgramWorldPosition) inputs.requireCompatible(
-                port, ProgramValueTypes.WORLD_POSITION).value();
+                "position", ProgramValueTypes.WORLD_POSITION).value();
     }
 
-    private static ProgramBlockPosition blockPosition(ProgramInputView inputs, String port) {
+    private static ProgramBlockPosition blockPosition(ProgramInputView inputs) {
         return (ProgramBlockPosition) inputs.requireCompatible(
-                port, ProgramValueTypes.BLOCK_POSITION).value();
+                "host", ProgramValueTypes.BLOCK_POSITION).value();
     }
 
     private static ProgramStructureReference structureReference(ProgramInputView inputs) {

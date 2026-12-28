@@ -51,7 +51,7 @@ public abstract class MixinServerLevelTemporalScaling {
     private void academy$loadDimensionTime(CallbackInfo ignoredCi) {
         if (serverLevelData instanceof TemporalDimensionClock.DerivedData derived) {
             derived.academy$attachDimensionClock(TemporalDimensionClock.load(
-                    (ServerLevel) (Object) this, serverLevelData.getGameTime()));
+                    ServerLevel.class.cast(this), serverLevelData.getGameTime()));
         }
     }
 
@@ -60,7 +60,7 @@ public abstract class MixinServerLevelTemporalScaling {
             Entity entity,
             CallbackInfo ci
     ) {
-        var level = (ServerLevel) (Object) this;
+        var level = ServerLevel.class.cast(this);
         var context = (MinecraftServerContext) level.getServer();
         if (!context.hasAcademyCraftServer()) return;
         var runtime = (TemporalRuntime) context.getAcademyCraftServer()
@@ -78,7 +78,7 @@ public abstract class MixinServerLevelTemporalScaling {
 
     @Inject(method = "tickTime", at = @At("HEAD"), cancellable = true)
     private void academy$dispatchScaledLevelClock(CallbackInfo ci) {
-        var level = (ServerLevel) (Object) this;
+        var level = ServerLevel.class.cast(this);
         var context = (MinecraftServerContext) level.getServer();
         if (!context.hasAcademyCraftServer()) return;
         var runtime = (TemporalRuntime) context.getAcademyCraftServer()
@@ -101,7 +101,7 @@ public abstract class MixinServerLevelTemporalScaling {
             )
     )
     private void academy$dispatchWorldBorderTicks(WorldBorder border) {
-        var level = (ServerLevel) (Object) this;
+        var level = ServerLevel.class.cast(this);
         var context = (MinecraftServerContext) level.getServer();
         if (!context.hasAcademyCraftServer()) {
             border.tick();
@@ -156,7 +156,7 @@ public abstract class MixinServerLevelTemporalScaling {
             )
     )
     private void academy$dispatchDragonFightTicks(EnderDragonFight fight) {
-        var level = (ServerLevel) (Object) this;
+        var level = ServerLevel.class.cast(this);
         var context = (MinecraftServerContext) level.getServer();
         if (!context.hasAcademyCraftServer()) {
             fight.tick();
@@ -175,7 +175,7 @@ public abstract class MixinServerLevelTemporalScaling {
             boolean spawnEnemies,
             CallbackInfo ci
     ) {
-        var level = (ServerLevel) (Object) this;
+        var level = ServerLevel.class.cast(this);
         var context = (MinecraftServerContext) level.getServer();
         if (!context.hasAcademyCraftServer()) return;
         var runtime = (TemporalRuntime) context.getAcademyCraftServer()
@@ -193,7 +193,7 @@ public abstract class MixinServerLevelTemporalScaling {
             BlockEventData eventData,
             CallbackInfoReturnable<Boolean> cir
     ) {
-        var level = (ServerLevel) (Object) this;
+        var level = ServerLevel.class.cast(this);
         var context = (MinecraftServerContext) level.getServer();
         if (!context.hasAcademyCraftServer()) return;
         var runtime = (TemporalRuntime) context.getAcademyCraftServer()
@@ -217,7 +217,7 @@ public abstract class MixinServerLevelTemporalScaling {
             int maxTicks,
             BiConsumer<BlockPos, T> callback
     ) {
-        var level = (ServerLevel) (Object) this;
+        var level = ServerLevel.class.cast(this);
         var context = (MinecraftServerContext) level.getServer();
         if (!context.hasAcademyCraftServer()) {
             queue.tick(gameTime, maxTicks, callback);
@@ -235,7 +235,7 @@ public abstract class MixinServerLevelTemporalScaling {
 
     @WrapMethod(method = "tickChunk")
     private void academy$scopeRandomTicks(LevelChunk chunk, int speed, Operation<Void> original) {
-        var level = (ServerLevel) (Object) this;
+        var level = ServerLevel.class.cast(this);
         var context = (MinecraftServerContext) level.getServer();
         if (!context.hasAcademyCraftServer()) {
             original.call(chunk, speed);

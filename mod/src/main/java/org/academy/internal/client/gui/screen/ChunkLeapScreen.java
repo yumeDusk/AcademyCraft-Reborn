@@ -403,7 +403,7 @@ public final class ChunkLeapScreen extends UiScreen {
         }
         updateHoverInspection(g, mouseX, mouseY);
         renderCompass(graphics, g);
-        border(graphics, g.left(), g.top(), g.width(), g.height(), BORDER_DIM);
+        border(graphics, g.left(), g.top(), g.width(), g.height());
 
         renderSidePanel(graphics, mouseX, mouseY);
         if (coordinateBoxesVisible && coordinateXBox != null && coordinateZBox != null) {
@@ -860,8 +860,8 @@ public final class ChunkLeapScreen extends UiScreen {
         }
     }
 
-    private static void border(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int color) {
-        SkillChromeDraw.strokeRectExact(graphics, x, y, w, h, color);
+    private static void border(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+        SkillChromeDraw.strokeRectExact(graphics, x, y, w, h, BORDER_DIM);
     }
 
     private static boolean inside(double mouseX, double mouseY, int x, int y, int w, int h) {

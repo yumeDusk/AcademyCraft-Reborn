@@ -1493,7 +1493,7 @@ public class PlayerCPManager implements AbilitySubsystem, AbilityCapacity {
             }
             @Override public double recover(double amount) {
                 if (!Double.isFinite(amount) || amount <= 0) return 0;
-                double received = Math.min(amount, Math.max(0, capacity() - current()));
+                double received = Math.clamp(capacity() - current(), 0.0, amount);
                 if (received > 0) {
                     setCurrMP(uuid, (float) (current() + received));
                     syncManager.schedulePlayerSync(uuid, SyncTypes.CP_DATA);

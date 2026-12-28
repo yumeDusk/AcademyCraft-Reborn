@@ -136,7 +136,7 @@ class AeromanipProgramExecutionBridgeTest {
                 List.of(
                         node(1, AeromanipProgramNodeIds.LOOK_TARGET, new JsonObject()),
                         directionNode(2, 1.0, 0.0, 0.0),
-                        powerNode(3, AeromanipProgramNodeIds.AIRFLOW_PUSH)
+                        node(3, AeromanipProgramNodeIds.AIRFLOW_PUSH, powerConfiguration())
                 ),
                 List.of(
                         edge(1, "entity", 3, "entity"),
@@ -270,7 +270,7 @@ class AeromanipProgramExecutionBridgeTest {
         var graph = new ProgramGraph(
                 List.of(
                         worldPositionNode(1, 0.0, 64.0, 2.0),
-                        floatNode(2),
+                        node(2, CommonProgramNodeIds.FLOAT_CONSTANT, floatConfiguration()),
                         node(3, CommonProgramNodeIds.ENTITIES_AROUND, new JsonObject()),
                         node(4, AeromanipProgramNodeIds.CONVERGING_AIRFLOW, configuration)
                 ),
@@ -309,7 +309,7 @@ class AeromanipProgramExecutionBridgeTest {
         configuration.addProperty("restore_when_settled", false);
         var graph = new ProgramGraph(
                 List.of(
-                        blockPositionNode(1),
+                        node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, blockPositionConfiguration()),
                         directionNode(2, 1.0, 0.0, 0.0),
                         node(3, AeromanipProgramNodeIds.LAUNCH_BLOCK_STRUCTURE, configuration)
                 ),
@@ -346,10 +346,10 @@ class AeromanipProgramExecutionBridgeTest {
         return new ProgramGraph.Node(id, type, nodeType.schemaVersion(), configuration);
     }
 
-    private static ProgramGraph.Node powerNode(int id, Identifier type) {
+    private static JsonObject powerConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("power", 1);
-        return node(id, type, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Node directionNode(
@@ -379,19 +379,19 @@ class AeromanipProgramExecutionBridgeTest {
         return node(id, CommonProgramNodeIds.WORLD_POSITION_CONSTANT, configuration);
     }
 
-    private static ProgramGraph.Node blockPositionNode(int id) {
+    private static JsonObject blockPositionConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
         configuration.addProperty("x", 2);
         configuration.addProperty("y", 64);
         configuration.addProperty("z", 4);
-        return node(id, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, configuration);
+        return configuration;
     }
 
-    private static ProgramGraph.Node floatNode(int id) {
+    private static JsonObject floatConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("value", 8.0);
-        return node(id, CommonProgramNodeIds.FLOAT_CONSTANT, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Edge edge(

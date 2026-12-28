@@ -197,7 +197,7 @@ public final class OrbitalStrikeProxyVfxClient {
         boolean firing = proxy.isFiring();
         boolean hyper = proxy.isHyper();
         if (!firing) {
-            var idle = spawn(MIST_FIELD, proxyPos(proxy), IDLE_SCALE, true);
+            var idle = spawn(MIST_FIELD, proxyPos(proxy), IDLE_SCALE);
             return new Bundle(false, hyper, null, null, null, idle, 0);
         }
         var impact = impactSurface(proxy.getImpact());
@@ -210,11 +210,11 @@ public final class OrbitalStrikeProxyVfxClient {
 
         float fireScale = hyper ? FIRE_SCALE_HYPER : FIRE_SCALE;
         float fieldScale = hyper ? FIELD_SCALE_HYPER : FIELD_SCALE;
-        var fire = spawn(FIRE, impact, fireScale, true);
+        var fire = spawn(FIRE, impact, fireScale);
         fire.setRotation(upRotation());
-        var field = spawn(MIST_FIELD, impact, fieldScale, true);
+        var field = spawn(MIST_FIELD, impact, fieldScale);
         var stream = spawn(MIST_STREAM, new Vector3f(impact.x, impact.y + 0.45f, impact.z),
-                hyper ? STREAM_SCALE_HYPER : STREAM_SCALE, true);
+                hyper ? STREAM_SCALE_HYPER : STREAM_SCALE);
         return new Bundle(true, hyper, fire, field, stream, null, 0);
     }
 
@@ -259,17 +259,17 @@ public final class OrbitalStrikeProxyVfxClient {
         }
     }
 
-    private static ActiveEffect spawn(Identifier asset, Vector3f pos, float scale, boolean alwaysVisible) {
+    private static ActiveEffect spawn(Identifier asset, Vector3f pos, float scale) {
         var effect = VfxGraphManager.INSTANCE.spawn(asset, pos);
         effect.setScale(scale);
-        effect.setAlwaysVisible(alwaysVisible);
+        effect.setAlwaysVisible(true);
         effect.setRotation(upRotation());
         return effect;
     }
 
     private static void spawnOneShot(Identifier asset, Vector3f pos, float scale, float lifeSeconds) {
         try {
-            var effect = spawn(asset, pos, scale, true);
+            var effect = spawn(asset, pos, scale);
             effect.setLifetimeSeconds(lifeSeconds);
         } catch (RuntimeException exception) {
             AcademyCraft.getLogger().debug("Orbital strike one-shot VFX failed: {}", asset, exception);

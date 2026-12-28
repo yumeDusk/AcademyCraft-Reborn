@@ -386,7 +386,7 @@ public final class SkillTuning {
 
     private static float clampedMaxHealthPart(float damage, float maxHealthPart) {
         return Float.isFinite(maxHealthPart) && maxHealthPart > 0.0f
-                ? Math.min(maxHealthPart, Math.max(0.0f, damage))
+                ? Math.clamp(damage, 0.0f, maxHealthPart)
                 : 0.0f;
     }
 

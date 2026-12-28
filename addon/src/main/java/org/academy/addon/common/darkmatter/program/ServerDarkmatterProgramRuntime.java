@@ -202,19 +202,17 @@ public final class ServerDarkmatterProgramRuntime implements DarkmatterProgramRu
             float power, @Nullable Projection projection
     ) {
         return new ProgramActionTransaction.ProgramAction() {
-            private BlockPos target;
-
             @Override
             public void validate() {
                 requireCasterReady(AddonSkills.DARKMATTER_DISASSEMBLE.get());
-                target = checkedBlock(block, projection);
+                var target = checkedBlock(block, projection);
                 requireDisassembleBlock(target, projection);
             }
 
             @Override
             public ProgramActionTransaction.Undo apply() {
                 requireCasterReady(AddonSkills.DARKMATTER_DISASSEMBLE.get());
-                target = checkedBlock(block, projection);
+                var target = checkedBlock(block, projection);
                 if (!DarkmatterDisassemble.Server.tryProgramDestroyBlock(
                         player,
                         target,
@@ -246,18 +244,16 @@ public final class ServerDarkmatterProgramRuntime implements DarkmatterProgramRu
             float power
     ) {
         return new ProgramActionTransaction.ProgramAction() {
-            private Vec3 normalizedDirection;
-
             @Override
             public void validate() {
                 requireCasterReady(AddonSkills.DARKMATTER_CUT.get());
-                normalizedDirection = requireHorizontalDirection(direction);
+                requireHorizontalDirection(direction);
             }
 
             @Override
             public ProgramActionTransaction.Undo apply() {
                 requireCasterReady(AddonSkills.DARKMATTER_CUT.get());
-                normalizedDirection = requireHorizontalDirection(direction);
+                var normalizedDirection = requireHorizontalDirection(direction);
                 if (!DarkmatterCut.Server.tryProgramCast(
                         player,
                         normalizedDirection,
@@ -277,18 +273,16 @@ public final class ServerDarkmatterProgramRuntime implements DarkmatterProgramRu
             float power, @Nullable Projection projection
     ) {
         return new ProgramActionTransaction.ProgramAction() {
-            private LivingEntity target;
-
             @Override
             public void validate() {
                 requireCasterReady(AddonSkills.DARKMATTER_DISASSEMBLE.get());
-                target = requireDisassembleTarget(entity, projection);
+                requireDisassembleTarget(entity, projection);
             }
 
             @Override
             public ProgramActionTransaction.Undo apply() {
                 requireCasterReady(AddonSkills.DARKMATTER_DISASSEMBLE.get());
-                target = requireDisassembleTarget(entity, projection);
+                var target = requireDisassembleTarget(entity, projection);
                 if (!DarkmatterDisassemble.Server.tryProgramAttack(
                         player,
                         target,

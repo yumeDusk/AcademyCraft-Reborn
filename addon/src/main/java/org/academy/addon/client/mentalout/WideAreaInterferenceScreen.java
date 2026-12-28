@@ -538,7 +538,6 @@ public final class WideAreaInterferenceScreen extends UiScreen {
                     Component.translatable("screen.academy.wide_area_interference.roster.empty").getString(),
                     roster.x + inset,
                     listTop + inset,
-                    SECONDARY,
                     captionFontSize,
                     roster.width - inset * 2,
                     scaled(8.0f));
@@ -905,7 +904,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
             text(graphics, workText("filter_help"), workPanel.x + inset, workPanel.y + scaled(112),
                     SECONDARY, captionFontSize, workPanel.width - inset * 2);
         }
-        var state = selectedTargets.isEmpty() ? "none" : WorkOrderClientState.status(selectedTargets.iterator().next());
+        var state = selectedTargets.isEmpty() ? "none" : WorkOrderClientState.status(selectedTargets.getFirst());
         text(graphics, workText("status." + state), workPanel.x + inset,
                 workPanel.bottom() - scaled(13), SECONDARY, captionFontSize, workPanel.width - inset * 2);
         if (workPage == 1 && !editingVertices && workFirst != null && workLast != null && workPanel.height >= scaled(245)) {
@@ -1825,7 +1824,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
         var labelText = label.getString();
         if (bounds.contains(mouseX, mouseY) && roster.contains(mouseX, mouseY)) hoverText = labelText;
         var labelWidth = Math.max(1, bounds.width - (bounds.x < roster.right() ? 2 : scaled(6.0f)));
-        var fontSize = fitFontSize(labelText, bodyFontSize, SkillGuiTokens.FONT_MIN_READABLE, labelWidth);
+        var fontSize = fitFontSize(labelText, bodyFontSize, labelWidth);
         centeredText(graphics,
                 labelText,
                 bounds.x + bounds.width / 2.0f,
@@ -1886,7 +1885,6 @@ public final class WideAreaInterferenceScreen extends UiScreen {
             String value,
             int x,
             int y,
-            int color,
             float fontSize,
             int maximumWidth,
             int lineHeight
@@ -1898,15 +1896,15 @@ public final class WideAreaInterferenceScreen extends UiScreen {
             if (index == count - 1 && lines.size() > count) {
                 line = ProgramUiGraphics.fit(line + "…", maximumWidth, fontSize);
             }
-            text(graphics, line, x, y + index * lineHeight, color, fontSize, maximumWidth);
+            text(graphics, line, x, y + index * lineHeight, SECONDARY, fontSize, maximumWidth);
         }
     }
 
-    private float fitFontSize(String value, float preferred, float minimum, float maximumWidth) {
+    private float fitFontSize(String value, float preferred, float maximumWidth) {
         if (value == null || value.isEmpty() || maximumWidth <= 0.0f) return preferred;
         var width = TextWidget.Companion.getTextWidth(value, preferred);
         if (width <= maximumWidth) return preferred;
-        return Math.max(minimum, preferred * maximumWidth / width);
+        return Math.max(SkillGuiTokens.FONT_MIN_READABLE, preferred * maximumWidth / width);
     }
 
     private int centeredTextY(int height, float fontSize) {

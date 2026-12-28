@@ -38,7 +38,7 @@ public final class CloudVortexEmitter {
     }
 
     public static SimNode create(VfxBlock block, PortValueSource ignoredPorts) {
-        var count = Math.clamp((int) property(block, 1024), 32, 1536);
+        var count = Math.clamp((int) property(block), 32, 1536);
         // Stable buffer seeds keep ownership valid when another block swap-removes particles.
         var owned = new HashMap<Float, Integer>();
         var indices = new int[count];
@@ -132,12 +132,12 @@ public final class CloudVortexEmitter {
         return value * value * (3 - 2 * value);
     }
 
-    private static float property(VfxBlock block, float fallback) {
+    private static float property(VfxBlock block) {
         try {
-            var value = Float.parseFloat(block.properties().getOrDefault("count", Float.toString(fallback)));
-            return Float.isFinite(value) ? value : fallback;
+            var value = Float.parseFloat(block.properties().getOrDefault("count", Float.toString(1024.0f)));
+            return Float.isFinite(value) ? value : 1024.0f;
         } catch (NumberFormatException ignored) {
-            return fallback;
+            return 1024.0f;
         }
     }
 

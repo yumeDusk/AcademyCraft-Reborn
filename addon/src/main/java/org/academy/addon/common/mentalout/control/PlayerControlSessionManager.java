@@ -1284,8 +1284,6 @@ public final class PlayerControlSessionManager {
                 case STOPPED -> feedback(player, "message.academy.mentalout.takeover.stopped");
                 case NOT_IN_ROSTER -> feedback(player, "message.academy.mentalout.takeover.not_in_roster");
                 case INVALID_TARGET -> feedback(player, "message.academy.mentalout.invalid_target");
-                case PROTECTED -> {
-                }
                 case RESISTANT -> feedback(player, "message.academy.mentalout.control_resistance");
                 case CONTROL_CYCLE -> feedback(player, "message.academy.mentalout.control_cycle");
                 case INSUFFICIENT_CP -> feedback(player, "message.academy.mentalout.insufficient_cp");

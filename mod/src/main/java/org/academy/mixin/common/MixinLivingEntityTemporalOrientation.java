@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinLivingEntityTemporalOrientation {
     @Inject(method = {"setYHeadRot", "setYBodyRot"}, at = @At("HEAD"), cancellable = true)
     private void academy$protectTemporalBodyOrientation(float ignoredRotation, CallbackInfo ci) {
-        if (TemporalMutationProtection.shouldBlock((LivingEntity) (Object) this)) ci.cancel();
+        if (TemporalMutationProtection.shouldBlock(LivingEntity.class.cast(this))) ci.cancel();
     }
 }

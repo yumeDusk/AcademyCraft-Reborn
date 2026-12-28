@@ -224,11 +224,12 @@ public final class RelaySatelliteTrailVfxClient {
     private static void tickPulses(RelaySatelliteEntity satellite, TrailBundle bundle) {
         if (bundle.mode == TrailMode.LAUNCH) {
             float t = Mth.clamp(satellite.getLaunchProgress(1.0f), 0f, 1f);
-            if (shouldWashPad(satellite, bundle) && (bundle.ageTicks % 4) == 0) {
+            var pad = bundle.padOrigin;
+            if (pad != null && shouldWashPad(satellite, pad, bundle.ageTicks) && (bundle.ageTicks % 4) == 0) {
                 var wash = new Vector3f(
-                        bundle.padOrigin.x,
-                        bundle.padOrigin.y + PAD_SURFACE_EPS,
-                        bundle.padOrigin.z
+                        pad.x,
+                        pad.y + PAD_SURFACE_EPS,
+                        pad.z
                 );
                 float fade = 1f - (bundle.ageTicks / (float) PAD_WASH_MAX_TICKS);
                 spawnTimed(MIST_BURST, wash, IDENTITY_ROT, 0.75f * fade, PAD_WASH_LIFE);
@@ -251,11 +252,11 @@ public final class RelaySatelliteTrailVfxClient {
         bundle.ageTicks++;
     }
 
-    private static boolean shouldWashPad(RelaySatelliteEntity satellite, TrailBundle bundle) {
-        if (bundle.padOrigin == null || bundle.ageTicks >= PAD_WASH_MAX_TICKS) {
+    private static boolean shouldWashPad(RelaySatelliteEntity satellite, Vector3f pad, int ageTicks) {
+        if (ageTicks >= PAD_WASH_MAX_TICKS) {
             return false;
         }
-        float height = (float) (satellite.getY() - bundle.padOrigin.y);
+        float height = (float) (satellite.getY() - pad.y);
         return height < PAD_WASH_MAX_HEIGHT;
     }
 

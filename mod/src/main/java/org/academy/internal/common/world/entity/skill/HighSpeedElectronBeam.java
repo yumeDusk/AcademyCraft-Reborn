@@ -269,7 +269,7 @@ public class HighSpeedElectronBeam extends InterpolatedRenderEntity {
         } else {
             if (shouldStopRay) {
                 if (currentRayLifeTicks <= 0) {
-                    if (level() instanceof ServerLevel serverLevel) {
+                    if (level() instanceof ServerLevel) {
                         kill();
                     }
                 } else {

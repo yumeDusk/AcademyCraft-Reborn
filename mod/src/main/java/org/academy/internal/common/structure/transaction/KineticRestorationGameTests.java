@@ -27,6 +27,7 @@ import org.academy.internal.common.structure.upgrade.lifecycle.LiveStructureProv
 import org.academy.internal.common.structure.upgrade.lifecycle.SkillStructureRestoration;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @GameTestHolder("academy")
@@ -116,7 +117,7 @@ public final class KineticRestorationGameTests extends GameTestData.Instance {
             var seed = center.above(2);
             level.setBlock(seed, Blocks.IRON_BLOCK.defaultBlockState(), 2);
             level.setBlock(seed.east(), Blocks.CHEST.defaultBlockState(), 2);
-            var chest = (ChestBlockEntity) level.getBlockEntity(seed.east());
+            var chest = (ChestBlockEntity) Objects.requireNonNull(level.getBlockEntity(seed.east()));
             chest.setItem(0, new ItemStack(Items.DIAMOND, 19));
             var request = new StructureCaptureRequest(List.of(seed, seed.east()), 8, 8, StructureCaptureRequest.ALLOW, true)
                     .withSkillCreation(UUID.randomUUID(), AcademyCraft.academy("kinetic_throw"));

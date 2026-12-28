@@ -21,7 +21,7 @@ import java.util.Queue;
 @Mixin(ParticleEngine.class)
 public abstract class MixinTemporalParticleEngine {
     @Inject(method = "tick", at = @At("HEAD"))
-    private void academy$restoreParticleHistory(CallbackInfo ci) {
+    private void academy$restoreParticleHistory(CallbackInfo ignoredCi) {
         TemporalParticleHistory.beginTick((ParticleEngine) (Object) this);
     }
 
@@ -31,7 +31,7 @@ public abstract class MixinTemporalParticleEngine {
     }
 
     @Inject(method = "clearParticles", at = @At("HEAD"))
-    private void academy$clearParticleHistory(CallbackInfo ci) {
+    private void academy$clearParticleHistory(CallbackInfo ignoredCi) {
         TemporalParticleHistory.clear();
     }
 

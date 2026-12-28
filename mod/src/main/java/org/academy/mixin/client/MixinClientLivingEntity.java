@@ -23,7 +23,7 @@ public abstract class MixinClientLivingEntity {
     )
     private void academy$protectVectorReflectionEffect(
             MobEffectInstance effect,
-            Entity source,
+            Entity ignoredSource,
             CallbackInfoReturnable<Boolean> cir
     ) {
         if ((Object) this instanceof LocalPlayer player
@@ -50,7 +50,7 @@ public abstract class MixinClientLivingEntity {
     )
     private void academy$protectVectorReflectionForcedEffect(
             MobEffectInstance effect,
-            Entity source,
+            Entity ignoredSource,
             CallbackInfo ci
     ) {
         if ((Object) this instanceof LocalPlayer player
@@ -72,7 +72,7 @@ public abstract class MixinClientLivingEntity {
 
     @Inject(method = "getEffect", at = @At("RETURN"), cancellable = true)
     private void academy$protectVectorReflectionGetEffect(
-            Holder<MobEffect> effect,
+            Holder<MobEffect> ignoredEffect,
             CallbackInfoReturnable<MobEffectInstance> cir
     ) {
         var instance = cir.getReturnValue();
@@ -119,7 +119,7 @@ public abstract class MixinClientLivingEntity {
     }
 
     @Inject(method = "die", at = @At("HEAD"), cancellable = true)
-    private void academy$protectVectorReflectionDeath(DamageSource source, CallbackInfo ci) {
+    private void academy$protectVectorReflectionDeath(DamageSource ignoredSource, CallbackInfo ci) {
         if ((Object) this instanceof LocalPlayer player
                 && VectorReflectionClientRuntime.isProtected(player)) {
             VectorReflectionClientRuntime.sanitize(player);
@@ -129,9 +129,9 @@ public abstract class MixinClientLivingEntity {
 
     @Inject(method = "knockback", at = @At("HEAD"), cancellable = true)
     private void academy$protectVectorReflectionKnockback(
-            double power,
-            double x,
-            double z,
+            double ignoredPower,
+            double ignoredX,
+            double ignoredZ,
             CallbackInfo ci
     ) {
         if ((Object) this instanceof LocalPlayer player
@@ -141,7 +141,7 @@ public abstract class MixinClientLivingEntity {
     }
 
     @Inject(method = "animateHurt", at = @At("HEAD"), cancellable = true)
-    private void academy$protectVectorHurtAnimation(float direction, CallbackInfo ci) {
+    private void academy$protectVectorHurtAnimation(float ignoredDirection, CallbackInfo ci) {
         if ((Object) this instanceof LocalPlayer player
                 && VectorReflectionClientRuntime.isProtected(player)) {
             VectorReflectionClientRuntime.sanitize(player);
@@ -150,7 +150,7 @@ public abstract class MixinClientLivingEntity {
     }
 
     @Inject(method = "handleDamageEvent", at = @At("HEAD"), cancellable = true)
-    private void academy$protectVectorDamageEvent(DamageSource source, CallbackInfo ci) {
+    private void academy$protectVectorDamageEvent(DamageSource ignoredSource, CallbackInfo ci) {
         if ((Object) this instanceof LocalPlayer player
                 && VectorReflectionClientRuntime.isProtected(player)) {
             VectorReflectionClientRuntime.sanitize(player);

@@ -1,6 +1,7 @@
 package org.academy.internal.server.ability;
 
 import net.minecraft.advancements.AdvancementType;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -1340,7 +1341,7 @@ public class PlayerCPManager implements AbilitySubsystem, AbilityCapacity {
         for (var entry : playerData.getSkillDataMap().entrySet()) {
             var id = ResourceLocation.tryParse(entry.getKey());
             if (id == null) continue;
-            var skill = Registries.SKILLS.getHolder(id).map(reference -> reference.value()).orElse(null);
+            var skill = Registries.SKILLS.getHolder(id).map(Holder.Reference::value).orElse(null);
             if (skill == null || !LearningHelper.isSkillAvailableForCategory(category, skill)) continue;
             skillBonus += CommonSkillBonuses.reachedProficiencyThresholds(
                     entry.getValue().getProficiency()

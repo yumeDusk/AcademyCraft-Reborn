@@ -61,8 +61,8 @@ public abstract class MixinCamera implements CameraStateCapture {
     }
 
     @Inject(method = "setup", at = @At("RETURN"))
-    private void academy$finishAlignment(BlockGetter level, Entity entity, boolean reverse, boolean mirror,
-                                         float phase, CallbackInfo ci) {
+    private void academy$finishAlignment(BlockGetter ignoredLevel, Entity ignoredEntity, boolean ignoredReverse, boolean ignoredMirror,
+                                         float phase, CallbackInfo ignoredCi) {
         if (TemporalClientRuntime.useProtectedCameraSetup((Camera) (Object) this)) {
             academy$alignProtected(phase);
             return;
@@ -113,8 +113,8 @@ public abstract class MixinCamera implements CameraStateCapture {
 
     @Inject(method = "setup", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/Camera;setPosition(DDD)V", shift = At.Shift.AFTER))
-    private void academy$alignReplayCamera(BlockGetter level, Entity entity, boolean reverse, boolean mirror,
-                                           float partialTick, CallbackInfo ci) {
+    private void academy$alignReplayCamera(BlockGetter ignoredLevel, Entity ignoredEntity, boolean ignoredReverse, boolean ignoredMirror,
+                                           float partialTick, CallbackInfo ignoredCi) {
         if (TemporalClientRuntime.useProtectedCameraSetup((Camera) (Object) this)) return;
         academy$applyReplay(partialTick);
     }

@@ -26,6 +26,7 @@ import org.academy.api.server.time.TemporalTimeline;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -173,16 +174,17 @@ public final class TemporalLifecycleGameTests {
             helper.assertTrue(reward.isRemoved() && level.getEntity(unrelated.getUUID()) == unrelated,
                     "Death rollback did not distinguish the original and unrelated XP awards");
             timeline.resume();
-            helper.assertTrue(TemporalApi.get(revived).effectiveScale(revived, TemporalChannel.ENTITY) == 1,
+            helper.assertTrue(TemporalApi.get(Objects.requireNonNull(revived)).effectiveScale(revived, TemporalChannel.ENTITY) == 1,
                     "Restored entity retained the timeline freeze");
             revived.setPos(start.add(0, 0, 1));
         }
 
         private void startRegion() {
             var revived = level.getEntity(victim.getUUID());
-            helper.assertTrue(timeline.mode() == TemporalTimeline.Mode.PAUSED
-                    && revived != null && revived.position().distanceToSqr(start) < 1e-8,
-                    "The new numeric entity ID broke the recording branch");
+            if (timeline.mode() != TemporalTimeline.Mode.PAUSED
+                    || revived == null || !(revived.position().distanceToSqr(start) < 1e-8)) {
+                throw new GameTestAssertException("The new numeric entity ID broke the recording branch");
+            }
             timeline.close();
             revived.discard();
             victim = spawn(1, 1, false);

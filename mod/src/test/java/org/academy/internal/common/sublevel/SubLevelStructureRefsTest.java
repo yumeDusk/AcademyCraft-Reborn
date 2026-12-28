@@ -53,7 +53,7 @@ class SubLevelStructureRefsTest {
 
         assertEquals(1, first.generation());
         assertEquals(2, second.generation());
-        assertFalse(first.runtimeId().equals(second.runtimeId()));
+        assertNotEquals(first.runtimeId(), second.runtimeId());
         assertTrue(SubLevelActivationRegistry.matches(id, second.runtimeId(), 2));
         assertFalse(SubLevelActivationRegistry.matches(id, first.runtimeId(), 1));
     }

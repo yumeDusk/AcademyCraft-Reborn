@@ -65,7 +65,7 @@ public abstract class MixinServerPlayer extends Player implements ImagineBreaker
     }
 
     @Inject(method = "die", at = @At("TAIL"))
-    private void academy$confirmPlayerCutDeath(DamageSource source, CallbackInfo ci) {
+    private void academy$confirmPlayerCutDeath(DamageSource ignoredSource, CallbackInfo ignoredCi) {
         EntityCutEffectRuntime.playerDeathAccepted((ServerPlayer) (Object) this);
     }
 
@@ -80,7 +80,7 @@ public abstract class MixinServerPlayer extends Player implements ImagineBreaker
             cancellable = true
     )
     private void academy$guardPlayerTeleportTransition(
-            DimensionTransition transition,
+            DimensionTransition ignoredTransition,
             CallbackInfoReturnable<Entity> cir
     ) {
         if (EntityMotionGuard.shouldBlockTeleport((ServerPlayer) (Object) this)) {
@@ -89,17 +89,17 @@ public abstract class MixinServerPlayer extends Player implements ImagineBreaker
     }
 
     @Inject(method = "teleportTo(DDD)V", at = @At("HEAD"), cancellable = true)
-    private void academy$guardSimplePlayerTeleport(double x, double y, double z, CallbackInfo ci) {
+    private void academy$guardSimplePlayerTeleport(double ignoredX, double ignoredY, double ignoredZ, CallbackInfo ci) {
         if (EntityMotionGuard.shouldBlockTeleport((ServerPlayer) (Object) this)) ci.cancel();
     }
 
     @Inject(method = "teleportRelative", at = @At("HEAD"), cancellable = true)
-    private void academy$guardRelativePlayerTeleport(double x, double y, double z, CallbackInfo ci) {
+    private void academy$guardRelativePlayerTeleport(double ignoredX, double ignoredY, double ignoredZ, CallbackInfo ci) {
         if (EntityMotionGuard.shouldBlockTeleport((ServerPlayer) (Object) this)) ci.cancel();
     }
 
     @Inject(method = "moveTo(DDD)V", at = @At("HEAD"), cancellable = true)
-    private void academy$guardPlayerPositionSnap(double x, double y, double z, CallbackInfo ci) {
+    private void academy$guardPlayerPositionSnap(double ignoredX, double ignoredY, double ignoredZ, CallbackInfo ci) {
         if (EntityMotionGuard.shouldBlockPositionSnap((ServerPlayer) (Object) this)) ci.cancel();
     }
 
@@ -110,12 +110,12 @@ public abstract class MixinServerPlayer extends Player implements ImagineBreaker
     )
     private void academy$guardPlayerLevelTeleport(
             ServerLevel level,
-            double x,
-            double y,
-            double z,
-            Set<RelativeMovement> relatives,
-            float yRot,
-            float xRot,
+            double ignoredX,
+            double ignoredY,
+            double ignoredZ,
+            Set<RelativeMovement> ignoredRelatives,
+            float ignoredYRot,
+            float ignoredXRot,
             CallbackInfoReturnable<Boolean> cir
     ) {
         if (NativeStructureDimensions.blocksTravel(level(), level)
@@ -125,14 +125,14 @@ public abstract class MixinServerPlayer extends Player implements ImagineBreaker
     }
 
     @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDFF)V", at = @At("HEAD"), cancellable = true)
-    private void academy$guardPlayerLevelTeleport(ServerLevel level, double x, double y, double z,
-                                                   float yaw, float pitch, CallbackInfo ci) {
+    private void academy$guardPlayerLevelTeleport(ServerLevel level, double ignoredX, double ignoredY, double ignoredZ,
+                                                   float ignoredYaw, float ignoredPitch, CallbackInfo ci) {
         if (NativeStructureDimensions.blocksTravel(level(), level)
                 || EntityMotionGuard.shouldBlockTeleport((ServerPlayer) (Object) this)) ci.cancel();
     }
 
     @Inject(method = "indicateDamage(DD)V", at = @At("HEAD"), cancellable = true)
-    private void academy$suppressDefenseHurtShake(double xd, double zd, CallbackInfo ci) {
+    private void academy$suppressDefenseHurtShake(double ignoredXd, double ignoredZd, CallbackInfo ci) {
         if (DefenseFeedbackSuppression.isSuppressed((ServerPlayer) (Object) this)) ci.cancel();
     }
 

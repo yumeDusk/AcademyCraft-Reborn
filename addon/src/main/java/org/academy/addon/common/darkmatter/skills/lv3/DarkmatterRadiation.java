@@ -662,10 +662,9 @@ public final class DarkmatterRadiation extends Skill {
         private static boolean payMaintenance(ServerPlayer player, DarkmatterRadiation skill) {
             var manager = Darkmatter.resourceService();
             var paid = new boolean[1];
-            var executed = skill.executeContinuous(player, unused -> 0.0f, (context, unused) -> {
-                paid[0] = manager.consume(player, maintenanceCost(context.milestone()),
-                        skill, skill.getIterationTicks(player));
-            }, true);
+            var executed = skill.executeContinuous(player, unused -> 0.0f, (context, unused) ->
+                    paid[0] = manager.consume(player, maintenanceCost(context.milestone()),
+                            skill, skill.getIterationTicks(player)), true);
             return executed && paid[0];
         }
 

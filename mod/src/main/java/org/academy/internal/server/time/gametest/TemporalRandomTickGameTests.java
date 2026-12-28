@@ -2,6 +2,7 @@ package org.academy.internal.server.time.gametest;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
@@ -164,10 +165,10 @@ public final class TemporalRandomTickGameTests {
                 new Scenario(3, true, List.of(leaves, lava))
         )) {
             var field = TemporalField.scale(TemporalScope.save(), Set.of(TemporalChannel.RANDOM_TICK), scenario.scale());
-            try (var lease = runtime.acquireField(field)) {
+            try (var ignoredLease = runtime.acquireField(field)) {
                 var random = RandomSource.create(0L);
                 var sampled = blockPos.mutable();
-                var calls = new ArrayList<Object>();
+                var calls = new ArrayList<>();
                 Operation<Void> original = args -> {
                     var position = args[0] == leaves ? blockPos : fluidPos;
                     helper.assertValueEqual(args[2], position, "Random tick moved during repeated dispatch");
@@ -190,7 +191,9 @@ public final class TemporalRandomTickGameTests {
             Vec3 commandPosition
     ) {
         var nether = level.getServer().getLevel(Level.NETHER);
-        helper.assertTrue(nether != null, "Nether is unavailable for scope validation");
+        if (nether == null) {
+            throw new GameTestAssertException("Nether is unavailable for scope validation");
+        }
         helper.assertValueEqual(
                 executeCommand(
                         level,

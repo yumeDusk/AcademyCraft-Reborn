@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.accelerator.skills.lv4;
 
+import org.academy.api.common.ability.data.SkillData;
 import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
@@ -105,7 +106,7 @@ public class VectorReflection extends Skill {
         InputSystem.markTimeIndependentKeyBinding(Client.KEY_NAME_TOGGLE,
                 () -> AbilitySystemClient.canToggleSkill(Skills.VECTOR_REFLECTION.get())
                         || AbilitySystemClient.getSkillData(Skills.VECTOR_REFLECTION.get())
-                        .map(data -> data.isEnabled()).orElse(false));
+                        .map(SkillData::isEnabled).orElse(false));
     }
 
     @Override

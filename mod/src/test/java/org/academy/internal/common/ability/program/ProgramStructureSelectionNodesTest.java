@@ -94,8 +94,11 @@ class ProgramStructureSelectionNodesTest {
                     edge(6, "index", 8, "value")));
             var program = new AbilityProgram(1, UUID.randomUUID(), "structure selection", definition.category(), graph, ProgramEditorLayout.EMPTY);
             var decoded = ProgramBookCodec.decodeProgram(ProgramBookCodec.encodeProgram(program));
-            assertTrue(decoded.valid()); assertEquals(program, decoded.program());
-            var compiled = assertCompiled(definition.compile(decoded.program().graph(), Set.of()));
+            assertTrue(decoded.valid());
+            var restored = decoded.program();
+            assertNotNull(restored);
+            assertEquals(program, restored);
+            var compiled = assertCompiled(definition.compile(restored.graph(), Set.of()));
             var session = new ProgramVm.Session(compiled);
             var result = session.run(0, 1000, definition.executors(), (ForwardingProgramTargetResolver) Resolver::new);
             assertEquals(ProgramVmResult.Status.COMPLETED, result.status(), result::toString);

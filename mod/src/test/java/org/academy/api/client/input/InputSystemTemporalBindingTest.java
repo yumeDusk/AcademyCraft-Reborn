@@ -114,8 +114,8 @@ class InputSystemTemporalBindingTest {
         InputSystem.addKeyBinding(ESCAPE, InputSystem.combo(KEYBOARD, InputConstants.KEY_R,
                 InputSystem.ANY_ACTION, GLFW.GLFW_MOD_ALT, true), event -> phases.add(event.action()));
         InputSystem.markTimeIndependentKeyBinding(ESCAPE, () -> true);
-        try (var outer = raw(InputConstants.KEY_R, InputConstants.PRESS, true)) {
-            try (var inner = InputSystem.beginTimeIndependentInput(KEYBOARD, InputConstants.KEY_R,
+        try (var ignoredOuter = raw(InputConstants.KEY_R, InputConstants.PRESS, true)) {
+            try (var ignoredInner = InputSystem.beginTimeIndependentInput(KEYBOARD, InputConstants.KEY_R,
                     InputConstants.RELEASE, 0, true)) {
                 assertEquals(GLFW.GLFW_MOD_ALT, InputSystem.modifiersForDispatch(
                         KEYBOARD, InputConstants.KEY_R, InputConstants.RELEASE, 0));

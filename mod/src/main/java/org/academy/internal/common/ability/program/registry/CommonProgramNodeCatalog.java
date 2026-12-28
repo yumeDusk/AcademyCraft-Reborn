@@ -2092,7 +2092,7 @@ public final class CommonProgramNodeCatalog implements ProgramNodeLookup {
             }
         }
 
-        public boolean matches(String message, boolean ownMessage) {
+        public boolean matches(@Nullable String message, boolean ownMessage) {
             if (message == null || (sender.equals("self") && !ownMessage)
                     || (sender.equals("others") && ownMessage)) return false;
             if (mode.equals("any")) return true;

@@ -151,7 +151,7 @@ public final class WhiteWing extends Skill {
         }
 
         @SubscribeEvent
-        public static void tick(ClientTickEvent.Post event) {
+        public static void tick(ClientTickEvent.Post ignored) {
             var mc = Minecraft.getInstance();
             var player = mc.player;
             if (player == null || !player.getData(AttachmentTypes.ACTIVATED_WHITE_WING.get()) || mc.isPaused()) {
@@ -309,7 +309,7 @@ public final class WhiteWing extends Skill {
                 Server.tick(player);
             }
         }
-        @SubscribeEvent public static void onStop(ServerStoppedEvent event) { WhiteWingActionsRuntime.clear(); }
+        @SubscribeEvent public static void onStop(ServerStoppedEvent ignored) { WhiteWingActionsRuntime.clear(); }
 
         @SubscribeEvent
         public static void onPlayerTick(PlayerTickEvent.Post event) {

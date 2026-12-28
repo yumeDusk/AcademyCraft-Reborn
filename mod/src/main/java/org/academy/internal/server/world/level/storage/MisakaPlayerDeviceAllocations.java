@@ -66,7 +66,7 @@ public final class MisakaPlayerDeviceAllocations extends SavedData {
             if (entry.getKey() == null || entry.getValue() == null) {
                 continue;
             }
-            int value = Math.max(0, Math.min(100, entry.getValue()));
+            int value = Math.clamp(entry.getValue(), 0, 100);
             if (value <= 0) {
                 continue;
             }

@@ -378,6 +378,6 @@ public final class MapTileBuilder {
     }
 
     private static int channel(int rgb, int shift, float factor) {
-        return Math.max(0, Math.min(255, (int) (((rgb >> shift) & 0xFF) * factor)));
+        return Math.clamp((int) (((rgb >> shift) & 0xFF) * factor), 0, 255);
     }
 }

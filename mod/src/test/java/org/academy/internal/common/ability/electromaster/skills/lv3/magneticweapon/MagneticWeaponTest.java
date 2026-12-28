@@ -27,7 +27,9 @@ class MagneticWeaponTest {
     }
 
     private static BladePath buildPath() {
-        return MagneticWeaponBladeMotion.build(ORIGIN, TARGET, IDLE, SWEEP, null, null);
+        var path = MagneticWeaponBladeMotion.build(ORIGIN, TARGET, IDLE, SWEEP, null, null);
+        assertNotNull(path);
+        return path;
     }
 
     private static Vec3 facingAt(BladePath path, Timing timing, double elapsed) {

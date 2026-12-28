@@ -63,7 +63,7 @@ public final class DamageTypes {
 
     public static boolean bypassesAbsorption(DamageSource source) {
         return source != null && (source.is(SPACE_DAMAGE) || source.is(MENTAL_DAMAGE)
-                || AbilityDamageProfiles.find(source).map(profile -> profile.bypassAbsorption()).orElse(false));
+                || AbilityDamageProfiles.find(source).map(AbilityDamageProfile::bypassAbsorption).orElse(false));
     }
 
     public static boolean usesDirectActuallyHurt(ResourceKey<DamageType> type) {

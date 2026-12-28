@@ -169,7 +169,7 @@ public class LightningNova extends Skill {
         }
 
         @SubscribeEvent
-        public void onTick(ServerTickEvent.Pre event) {
+        public void onTick(ServerTickEvent.Pre ignored) {
             ticks++;
             if (ended) return;
             if (player.hasDisconnected() || !player.isAlive() || level() != castLevel) {

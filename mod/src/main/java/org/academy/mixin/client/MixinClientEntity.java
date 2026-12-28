@@ -68,8 +68,8 @@ public abstract class MixinClientEntity {
 
     @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
     private void academy$protectVectorReflectionDamage(
-            DamageSource source,
-            float damage,
+            DamageSource ignoredSource,
+            float ignoredDamage,
             CallbackInfoReturnable<Boolean> cir
     ) {
         if ((Object) this instanceof LocalPlayer player

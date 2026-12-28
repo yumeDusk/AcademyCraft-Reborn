@@ -172,7 +172,7 @@ public final class SkillCastAnimationClient {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(ClientTickEvent.Post ignored) {
         var level = Minecraft.getInstance().level;
         if (level != trackedLevel) {
             reset(level);
@@ -204,7 +204,7 @@ public final class SkillCastAnimationClient {
     }
 
     @SubscribeEvent
-    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut ignored) {
         reset(null);
     }
 

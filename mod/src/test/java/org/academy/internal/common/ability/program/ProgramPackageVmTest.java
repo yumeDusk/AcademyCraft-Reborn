@@ -69,6 +69,7 @@ class ProgramPackageVmTest {
     @Test
     void unifiedWaitFloorsDoubleTicksBeforeExecutingTheOriginalWaitBehavior() {
         var wait = ProgramFactorCatalog.variant(CommonProgramNodeIds.WAIT);
+        assertNotNull(wait);
         var initial = program(List.of(node(1, BaseAbilityProgramDefinition.entryId(AcademyCraft.academy("accelerator"))),
                         node(2, CommonProgramNodeIds.FLOAT_CONSTANT, "value", 2.9), node(3, wait),
                         node(4, core("flow/end_run"))),
@@ -94,9 +95,13 @@ class ProgramPackageVmTest {
         var original = ProgramBook.empty(1).replaceSlot(0, packed.replacement()).withPackages(Map.of("number", packed.item()));
         var decoded = ProgramBookCodec.decode(ProgramBookCodec.encode(original));
         assertTrue(decoded.valid());
-        assertEquals(original, decoded.book());
-        var session = session(decoded.book().slot(0).program());
-        var frame = frame(packed.replacement(), decoded.book().packages());
+        var restored = decoded.book();
+        assertNotNull(restored);
+        assertEquals(original, restored);
+        var program = restored.slot(0).program();
+        assertNotNull(program);
+        var session = session(program);
+        var frame = frame(packed.replacement(), restored.packages());
         var result = session.run(0, 100, definition.executors(), frame);
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status(), result.toString());
         assertEquals(new ProgramFactor.Numeric(39), session.variables().get("result").value());

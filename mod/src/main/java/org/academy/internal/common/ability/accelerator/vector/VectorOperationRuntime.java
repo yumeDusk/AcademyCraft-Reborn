@@ -64,7 +64,7 @@ public final class VectorOperationRuntime {
     }
 
     @SubscribeEvent
-    public static synchronized void onReady(AcademyRegistrationsReadyEvent event) { frozen = true; }
+    public static synchronized void onReady(AcademyRegistrationsReadyEvent ignored) { frozen = true; }
 
     private static ServerLevel requireServer(Projectile projectile) {
         Objects.requireNonNull(projectile);

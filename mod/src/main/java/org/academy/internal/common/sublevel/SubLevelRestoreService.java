@@ -201,7 +201,6 @@ public final class SubLevelRestoreService {
     private record Moved(Entity entity, ServerLevel level, Vec3 position, float yaw, float pitch) {
     }
 
-    @SuppressWarnings("unchecked")
     private static boolean registered(ServerLevel level, Entity entity) {
         var manager = level.entityManager;
         var section = manager.sectionStorage.getSection(SectionPos.asLong(entity.blockPosition()));

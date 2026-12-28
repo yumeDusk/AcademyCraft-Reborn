@@ -27,7 +27,7 @@ public abstract class MixinPlayerMagneticWeaponAttack {
     }
 
     @Inject(method = "causeFoodExhaustion", at = @At("HEAD"), cancellable = true)
-    private void academy$suppressMagneticWeaponExhaustion(float amount, CallbackInfo ci) {
+    private void academy$suppressMagneticWeaponExhaustion(float ignoredAmount, CallbackInfo ci) {
         if (MagneticWeaponAttackContext.shouldSuppressExhaustion((Player) (Object) this)) {
             ci.cancel();
         }

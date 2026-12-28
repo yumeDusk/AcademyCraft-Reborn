@@ -229,7 +229,7 @@ public final class AcademyCraftClient {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(ClientTickEvent.Post ignored) {
         synchronizePlayerInput();
         InputSystem.tickMaintainedKeyBindings();
         AbilityControlTabletSpecialRenderer.tickHeldItems();
@@ -493,7 +493,7 @@ public final class AcademyCraftClient {
     }
 
     @SubscribeEvent
-    public static void onClientPauseChange(ClientPauseChangeEvent.Post event) {
+    public static void onClientPauseChange(ClientPauseChangeEvent.Post ignored) {
         Config.INSTANCE.save();
     }
 
@@ -513,7 +513,7 @@ public final class AcademyCraftClient {
     }
 
     @SubscribeEvent
-    public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+    public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut ignored) {
         InputSystem.cancelPendingTaps();
         inputPlayer = null;
         lastSentInput = PlayerInput.EMPTY;

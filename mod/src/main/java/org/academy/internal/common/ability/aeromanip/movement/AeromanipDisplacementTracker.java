@@ -74,7 +74,7 @@ public final class AeromanipDisplacementTracker {
             @Nullable CutPlane cutPlane
     ) {
         if (owner == null || target == null || target == owner || target.isRemoved()
-                || !(target instanceof LivingEntity) || owner.serverLevel() != target.level()
+                || !(target instanceof LivingEntity living) || owner.serverLevel() != target.level()
                 || !finite(previousVelocity) || !finite(appliedVelocity)
                 || !Skills.TURBULENT_CAVITATION.get().isEnabled(owner)
                 || !AeromanipTargeting.canAffectNegatively(owner, target)) return;
@@ -94,7 +94,6 @@ public final class AeromanipDisplacementTracker {
         ticket.recordAppliedMotion(previousVelocity, appliedVelocity);
         ticket.cut = cut;
         TICKETS.put(target.getUUID(), ticket);
-        var living = (LivingEntity) target;
         var lastHit = INITIAL_HITS.get(living);
         if (lastHit == null || now - lastHit >= INITIAL_HIT_INTERVAL_TICKS || now < lastHit) {
             INITIAL_HITS.put(living, now);

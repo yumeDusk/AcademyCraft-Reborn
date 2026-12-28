@@ -52,11 +52,20 @@ class WingFlightAnimationsTest {
         for (var phase : WingFlightAnimationTimeline.Phase.values()) {
             var name = WingFlightAnimations.clipName(phase);
             if (phase == WingFlightAnimationTimeline.Phase.IDLE) assertNull(name);
-            else assertNotNull(clips.getAnimation(name), phase.name());
+            else {
+                assertNotNull(name, phase.name());
+                assertNotNull(clips.getAnimation(name), phase.name());
+            }
         }
-        assertEquals(0.5, clips.getAnimation("startFlyingSlow").length() / 20, EPSILON);
-        assertEquals(1.0, clips.getAnimation("startFlyingFast").length() / 20, EPSILON);
-        assertEquals(0.5, clips.getAnimation("quitFlingFast").length() / 20, EPSILON);
+        var slow = clips.getAnimation("startFlyingSlow");
+        assertNotNull(slow);
+        assertEquals(0.5, slow.length() / 20, EPSILON);
+        var fast = clips.getAnimation("startFlyingFast");
+        assertNotNull(fast);
+        assertEquals(1.0, fast.length() / 20, EPSILON);
+        var quit = clips.getAnimation("quitFlingFast");
+        assertNotNull(quit);
+        assertEquals(0.5, quit.length() / 20, EPSILON);
     }
 
     @Test
@@ -80,7 +89,9 @@ class WingFlightAnimationsTest {
         assertEquals(first.get("leftLeg").getRotX(), repeated.get("leftLeg").getRotX(), EPSILON);
         var stop = new WingFlightAnimationTimeline.Playback(
                 WingFlightAnimationTimeline.Phase.STOP_FLYING_SLOW, 0.25f);
-        var reversed = sample(WingFlightAnimations.clipName(stop.phase()), stop.clipTimeSeconds());
+        var stopClip = WingFlightAnimations.clipName(stop.phase());
+        assertNotNull(stopClip);
+        var reversed = sample(stopClip, stop.clipTimeSeconds());
         var middle = sample("startFlyingSlow", 0.25);
         assertEquals(middle.get("rightArm").getRotZ(), reversed.get("rightArm").getRotZ(), EPSILON);
     }
@@ -145,7 +156,9 @@ class WingFlightAnimationsTest {
     }
 
     private static Map<String, BoneSnapshot> sample(String name, double seconds) {
-        return WingFlightAnimations.sample(rig, clips.getAnimation(name), seconds);
+        var clip = clips.getAnimation(name);
+        assertNotNull(clip);
+        return WingFlightAnimations.sample(rig, clip, seconds);
     }
 
     private static JsonObject resource(String path) throws IOException {

@@ -61,8 +61,10 @@ class ProgramPortTextTest {
         var catalog = AbilityProgramDefinitions.require(AcademyCraft.academy("accelerator")).editorCatalog();
         var zh = language("zh_cn");
         var en = language("en_us");
+        var chatRead = ProgramFactorCatalog.variant(CommonProgramNodeIds.CHAT_READ);
+        assertNotNull(chatRead);
         for (var id : new ResourceLocation[]{CommonProgramNodeIds.CHAT_TEXT, CommonProgramNodeIds.CHAT_TRIGGER_MESSAGE,
-                ProgramFactorCatalog.variant(CommonProgramNodeIds.CHAT_READ)}) {
+                chatRead}) {
             var entry = assertEntry(catalog, id);
             var labels = new ProgramPortText(entry, entry.defaultConfiguration());
             var label = labels.label("text", ProgramValueTypes.TEXT, id.equals(CommonProgramNodeIds.CHAT_TEXT));

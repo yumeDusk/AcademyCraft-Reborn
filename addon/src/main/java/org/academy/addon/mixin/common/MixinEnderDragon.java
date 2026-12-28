@@ -26,7 +26,7 @@ public abstract class MixinEnderDragon {
     }
 
     @Inject(method = "aiStep", at = @At("TAIL"))
-    private void academy$reassertMentalViewAfterDragonPhase(CallbackInfo ci) {
+    private void academy$reassertMentalViewAfterDragonPhase(CallbackInfo ignoredCi) {
         MentalControlRuntime.beforeLookControlTick((EnderDragon) (Object) this);
     }
 

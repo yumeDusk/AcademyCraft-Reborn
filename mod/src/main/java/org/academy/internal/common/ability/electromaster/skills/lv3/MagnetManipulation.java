@@ -251,7 +251,7 @@ public class MagnetManipulation extends Skill {
             }
 
             @SubscribeEvent
-            public static void tick(ClientTickEvent.Post event) {
+            public static void tick(ClientTickEvent.Post ignored) {
                 resetWorld();
                 var iterator = EFFECTS.values().iterator();
                 while (iterator.hasNext()) {
@@ -538,7 +538,7 @@ public class MagnetManipulation extends Skill {
         }
 
         @SubscribeEvent
-        public void onTick(ServerTickEvent.Pre event) {
+        public void onTick(ServerTickEvent.Pre ignored) {
             if (ended) return;
             if (player.serverLevel().getServer().getTickCount() - heartbeat > 40) { end(); return; }
             var skill = Skills.MAGNET_MANIPULATION.get();
@@ -741,7 +741,7 @@ public class MagnetManipulation extends Skill {
         }
 
         @SubscribeEvent
-        public static void onServerStopped(ServerStoppedEvent event) {
+        public static void onServerStopped(ServerStoppedEvent ignored) {
             Server.clearAll();
         }
     }
@@ -759,7 +759,7 @@ public class MagnetManipulation extends Skill {
         }
 
         @SubscribeEvent
-        public static void onClientTick(ClientTickEvent.Post event) {
+        public static void onClientTick(ClientTickEvent.Post ignored) {
             if (Client.activeMode == null) return;
             var minecraft = Minecraft.getInstance();
             var player = minecraft.player;

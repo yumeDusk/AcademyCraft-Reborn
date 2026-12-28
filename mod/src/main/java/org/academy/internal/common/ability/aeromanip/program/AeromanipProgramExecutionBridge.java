@@ -428,16 +428,6 @@ public final class AeromanipProgramExecutionBridge {
                 .orElse(null);
     }
 
-    private static @Nullable ProgramStructurePose optionalStructurePose(
-            ProgramInputView inputs,
-            String port
-    ) {
-        return inputs.first(port)
-                .filter(value -> value.type().equals(ProgramValueTypes.STRUCTURE_POSE))
-                .map(value -> (ProgramStructurePose) value.value())
-                .orElse(null);
-    }
-
     private static @Nullable ProgramBlockPosition optionalBlockPosition(
             ProgramInputView inputs,
             String port

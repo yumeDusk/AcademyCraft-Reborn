@@ -183,13 +183,12 @@ public final class SkillDamageUtil {
         if (!canApplyDirectDamage(level, target, source, amount)) return false;
         var beforeHealth = target.getHealth();
         var beforeAbsorption = target.getAbsorptionAmount();
-        var invoker = target;
-        var containers = invoker.damageContainers;
+        var containers = target.damageContainers;
         var container = new DamageContainer(source, amount);
         containers.push(container);
 
         try {
-            invoker.actuallyHurt(source, amount);
+            target.actuallyHurt(source, amount);
         } catch (Throwable error) {
             LOGGER.warn(
                     "Direct actuallyHurt failed for {}; preserving any damage already committed",
@@ -243,12 +242,11 @@ public final class SkillDamageUtil {
             notifyCompletedDamage(target, () -> level.broadcastDamageEvent(target, source));
         }
         notifyCompletedDamage(target, () -> {
-            var invoker = target;
             if (lethal) {
-                var sound = invoker.getDeathSound();
-                if (sound != null) target.playSound(sound, invoker.getSoundVolume(), target.getVoicePitch());
+                var sound = target.getDeathSound();
+                if (sound != null) target.playSound(sound, target.getSoundVolume(), target.getVoicePitch());
             } else {
-                invoker.playHurtSound(source);
+                target.playHurtSound(source);
             }
         });
     }
@@ -265,7 +263,6 @@ public final class SkillDamageUtil {
             boolean checkDeathProtection
     ) {
         HealthDamageObservations.recordDamageLifecycle(target, source);
-        var invoker = target;
         if (attacker != null) {
             target.setLastHurtByPlayer(attacker);
             target.lastHurtByPlayerTime = 100;
@@ -273,11 +270,11 @@ public final class SkillDamageUtil {
         } else if (source.getEntity() instanceof LivingEntity livingAttacker) {
             target.setLastHurtByMob(livingAttacker);
         }
-        invoker.lastHurt = originalAmount;
-        invoker.lastDamageSource = source;
-        invoker.lastDamageStamp = level.getGameTime();
+        target.lastHurt = originalAmount;
+        target.lastDamageSource = source;
+        target.lastDamageStamp = level.getGameTime();
         if (confirmedLethal) {
-            var protectedFromDeath = checkDeathProtection && invoker.checkTotemDeathProtection(source);
+            var protectedFromDeath = checkDeathProtection && target.checkTotemDeathProtection(source);
             if (protectedFromDeath && !DamageTypes.usesVerifiedTrueHealth(source)) {
                 confirmedLethal = false;
             } else {

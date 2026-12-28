@@ -161,7 +161,7 @@ public final class VectorReflectedDamageAccumulator {
             float amount
     ) {
         if (!canDamage(redirector, target, amount)
-                || !(redirector.level() instanceof ServerLevel level)) return false;
+                || !(redirector.level() instanceof ServerLevel)) return false;
         var source = VectorRedirectedDamageSources.from(
                 originalSource,
                 redirector,

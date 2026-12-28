@@ -20,7 +20,7 @@ public abstract class MixinPlayerModel {
     private void academy$applyCurvedWristToHand(
             HumanoidArm arm,
             PoseStack poseStack,
-            CallbackInfo ci
+            CallbackInfo ignoredCi
     ) {
         var model = (PlayerModel<?>) (Object) this;
         var armPart = arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;

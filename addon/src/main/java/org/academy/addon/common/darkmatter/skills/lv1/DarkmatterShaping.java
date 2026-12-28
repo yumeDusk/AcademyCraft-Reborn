@@ -352,7 +352,7 @@ public final class DarkmatterShaping extends Skill {
         }
 
         public static ModifierValidation validateModifiers(
-                DarkmatterShape shape, Map<String, Integer> requested,
+                @Nullable DarkmatterShape shape, Map<String, Integer> requested,
                 int abilityLevel, int milestone
         ) {
             DarkmatterModifiers.bootstrap();
@@ -502,10 +502,9 @@ public final class DarkmatterShaping extends Skill {
                 case SWORD -> 7.0f;
                 case SPEAR -> 5.0f;
                 case TRIDENT -> 8.0f;
-                case MACE -> 0.0f;
+                case MACE, COATING, BLOCK -> 0.0f;
                 case BOW, CROSSBOW, ARROW -> 3.0f;
                 case ARMOR -> 1.0f;
-                case COATING, BLOCK -> 0.0f;
             };
             return base + phaseDamageBonus(alphaPower);
         }

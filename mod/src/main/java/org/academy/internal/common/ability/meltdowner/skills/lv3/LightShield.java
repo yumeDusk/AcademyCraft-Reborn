@@ -278,7 +278,7 @@ public final class LightShield extends Skill {
         }
 
         @SubscribeEvent
-        public void onTick(ServerTickEvent.Pre event) {
+        public void onTick(ServerTickEvent.Pre ignored) {
             var skill = Skills.LIGHT_SHIELD.get();
             if (player.serverLevel() != initialLevel
                     || !skill.isEnabled(player)

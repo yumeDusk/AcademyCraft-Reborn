@@ -361,7 +361,7 @@ public final class DarkmatterEquipmentEvents {
                     * DarkmatterShaping.Server.gammaShapingMultiplier(shapingMilestone);
             var range = (2.0 + gamma) * DarkmatterSixWings.Server.areaMultiplier(sixMilestone);
             for (var item : player.level().getEntitiesOfClass(ItemEntity.class,
-                    player.getBoundingBox().inflate(range), candidate -> candidate.isAlive())) {
+                    player.getBoundingBox().inflate(range), ItemEntity::isAlive)) {
                 var delta = player.getEyePosition().subtract(item.position());
                 if (delta.lengthSqr() < 0.04) continue;
                 item.setDeltaMovement(item.getDeltaMovement().scale(0.55)

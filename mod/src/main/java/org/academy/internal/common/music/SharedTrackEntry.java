@@ -17,13 +17,28 @@ public record SharedTrackEntry(
         boolean vip,
         String artworkUrl
 ) {
-    public SharedTrackEntry {
+    public SharedTrackEntry(
+            @Nullable String provider,
+            @Nullable String trackId,
+            @Nullable String title,
+            @Nullable String artist,
+            int durationSeconds,
+            boolean vip,
+            @Nullable String artworkUrl
+    ) {
         provider = safe(provider);
         trackId = safe(trackId);
         title = safe(title);
         artist = safe(artist);
         artworkUrl = safe(artworkUrl);
         durationSeconds = Math.max(0, durationSeconds);
+        this.provider = provider;
+        this.trackId = trackId;
+        this.title = title;
+        this.artist = artist;
+        this.durationSeconds = durationSeconds;
+        this.vip = vip;
+        this.artworkUrl = artworkUrl;
     }
 
     public static final StreamCodec<ByteBuf, SharedTrackEntry> CODEC = StreamCodec.of(

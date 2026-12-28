@@ -32,6 +32,7 @@ import org.academy.internal.server.ability.EntityAbilityRuntime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 @GameTestHolder("academy")
@@ -162,7 +163,7 @@ public final class MisakaAbilityGameTests {
         } }
     }
     public static MisakaSisterEntity sister(ServerLevel level, Vec3 position, MisakaPersonality personality) {
-        var sister = EntityTypes.MISAKA_SISTER.get().create(level);
+        var sister = Objects.requireNonNull(EntityTypes.MISAKA_SISTER.get().create(level));
         sister.moveTo(position.x, position.y, position.z, 0, 0);
         level.addFreshEntity(sister);
         var record = sister.rosterRecord().orElseThrow();
@@ -174,7 +175,7 @@ public final class MisakaAbilityGameTests {
         return sister;
     }
     private static IronGolem golem(ServerLevel level, Vec3 position) {
-        var golem = EntityType.IRON_GOLEM.create(level);
+        var golem = Objects.requireNonNull(EntityType.IRON_GOLEM.create(level));
         golem.moveTo(position.x, position.y, position.z, 0, 0);
         golem.setNoAi(true);
         level.addFreshEntity(golem);

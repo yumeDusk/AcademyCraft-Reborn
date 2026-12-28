@@ -32,12 +32,12 @@ import java.util.Set;
 @Mixin(Entity.class)
 public abstract class MixinEntity {
     @Inject(method = "load", at = @At("HEAD"))
-    private void academy$preserveUnavailableItems(CompoundTag tag, CallbackInfo ci) {
+    private void academy$preserveUnavailableItems(CompoundTag tag, CallbackInfo ignoredCi) {
         if ((Object) this instanceof ServerPlayer) UnavailablePlayerItems.reconcile(tag);
     }
 
     @Inject(method = "move", at = @At("HEAD"), cancellable = true)
-    private void academy$guardMovement(MoverType moverType, Vec3 movement, CallbackInfo ci) {
+    private void academy$guardMovement(MoverType ignoredMoverType, Vec3 movement, CallbackInfo ci) {
         var entity = (Entity) (Object) this;
         if (EntityMotionGuard.shouldBlockMovement(entity, movement) || TemporalEntityTracking.blockMotion(entity)) ci.cancel();
     }
@@ -49,7 +49,7 @@ public abstract class MixinEntity {
     }
 
     @Inject(method = "move", at = @At("RETURN"))
-    private void academy$captureTemporalBoundary(MoverType moverType, Vec3 movement, CallbackInfo ci) {
+    private void academy$captureTemporalBoundary(MoverType ignoredMoverType, Vec3 ignoredMovement, CallbackInfo ignoredCi) {
         TemporalEntityTracking.afterMove((Entity) (Object) this);
     }
 
@@ -79,12 +79,12 @@ public abstract class MixinEntity {
     }
 
     @Inject(method = "addDeltaMovement", at = @At("HEAD"), cancellable = true)
-    private void academy$guardAddedVelocity(Vec3 velocity, CallbackInfo ci) {
+    private void academy$guardAddedVelocity(Vec3 ignoredVelocity, CallbackInfo ci) {
         if (EntityMotionGuard.shouldBlockVelocity((Entity) (Object) this)) ci.cancel();
     }
 
     @Inject(method = "lerpMotion", at = @At("HEAD"), cancellable = true)
-    private void academy$guardInterpolatedVelocity(double x, double y, double z, CallbackInfo ci) {
+    private void academy$guardInterpolatedVelocity(double ignoredX, double ignoredY, double ignoredZ, CallbackInfo ci) {
         if (EntityMotionGuard.shouldBlockVelocity((Entity) (Object) this)) ci.cancel();
     }
 
@@ -130,7 +130,7 @@ public abstract class MixinEntity {
             cancellable = true
     )
     private void academy$guardBlockPositionSnap(
-            BlockPos position, float yRot, float xRot, CallbackInfo ci
+            BlockPos position, float ignoredYRot, float ignoredXRot, CallbackInfo ci
     ) {
         if (EntityMotionGuard.shouldBlockPositionSnap(
                 (Entity) (Object) this, Vec3.atBottomCenterOf(position))) ci.cancel();
@@ -142,14 +142,14 @@ public abstract class MixinEntity {
             cancellable = true
     )
     private void academy$guardVectorPositionAndRotationSnap(
-            Vec3 position, float yRot, float xRot, CallbackInfo ci
+            Vec3 position, float ignoredYRot, float ignoredXRot, CallbackInfo ci
     ) {
         if (EntityMotionGuard.shouldBlockPositionSnap((Entity) (Object) this, position)) ci.cancel();
     }
 
     @Inject(method = "moveTo(DDDFF)V", at = @At("HEAD"), cancellable = true)
     private void academy$guardPositionAndRotationSnap(
-            double x, double y, double z, float yRot, float xRot, CallbackInfo ci
+            double x, double y, double z, float ignoredYRot, float ignoredXRot, CallbackInfo ci
     ) {
         if (EntityMotionGuard.shouldBlockPositionSnap(
                 (Entity) (Object) this, new Vec3(x, y, z))) ci.cancel();
@@ -157,7 +157,7 @@ public abstract class MixinEntity {
 
     @Inject(method = "absMoveTo(DDDFF)V", at = @At("HEAD"), cancellable = true)
     private void academy$guardAbsolutePositionAndRotation(
-            double x, double y, double z, float yRot, float xRot, CallbackInfo ci
+            double x, double y, double z, float ignoredYRot, float ignoredXRot, CallbackInfo ci
     ) {
         if (EntityMotionGuard.shouldBlockPositionSnap(
                 (Entity) (Object) this, new Vec3(x, y, z))) ci.cancel();
@@ -172,7 +172,7 @@ public abstract class MixinEntity {
     @Inject(method = "changeDimension(Lnet/minecraft/world/level/portal/DimensionTransition;)Lnet/minecraft/world/entity/Entity;",
             at = @At("HEAD"), cancellable = true)
     private void academy$guardTeleportTransition(
-            DimensionTransition transition,
+            DimensionTransition ignoredTransition,
             CallbackInfoReturnable<Entity> cir
     ) {
         if (EntityMotionGuard.shouldBlockTeleport((Entity) (Object) this)) cir.setReturnValue(null);
@@ -194,9 +194,9 @@ public abstract class MixinEntity {
             double x,
             double y,
             double z,
-            Set<RelativeMovement> relatives,
-            float yRot,
-            float xRot,
+            Set<RelativeMovement> ignoredRelatives,
+            float ignoredYRot,
+            float ignoredXRot,
             CallbackInfoReturnable<Boolean> cir
     ) {
         var entity = (Entity) (Object) this;

@@ -43,7 +43,9 @@ class NativeStructurePhysicsRegionsTest {
         assertEquals(List.of(expectedSecond, expectedFirst),
                 NativeStructurePhysics.describeSaved(List.of(other, inactiveFailed, active)));
         assertThrows(UnsupportedOperationException.class, descriptions::clear);
-        assertTrue(active.physicsAttachment().resumeAllowed());
+        var activePhysics = active.physicsAttachment();
+        assertNotNull(activePhysics);
+        assertTrue(activePhysics.resumeAllowed());
         assertFalse(inactiveFailed.active());
     }
 

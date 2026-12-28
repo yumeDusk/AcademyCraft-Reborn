@@ -144,7 +144,6 @@ class PrecisionOperationScreen(
         }
     }
 
-    @Suppress("DuplicatedCode")
     private fun syncLayout() {
         if (!::layout.isInitialized || layout.panel.width <= 0.0f || layout.root.isLayoutDirty) return
         val panel = rect(layout.panel)

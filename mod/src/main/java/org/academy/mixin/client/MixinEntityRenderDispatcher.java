@@ -43,7 +43,7 @@ public abstract class MixinEntityRenderDispatcher {
         }
         if (!shouldRenderShadow && entity instanceof LivingEntity living
                 && RenderSystem.getVertexSorting() == VertexSorting.ORTHOGRAPHIC_Z) {
-            try (var preview = EntityRenderContext.inventoryPreview(living)) {
+            try (var ignoredPreview = EntityRenderContext.inventoryPreview(living)) {
                 original.call(entity, x, y, z, yaw, partialTick, pose, buffers, light);
             }
             return;
@@ -78,7 +78,7 @@ public abstract class MixinEntityRenderDispatcher {
     }
 
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-    private void academy$hideGodViewPlayer(Entity entity, Frustum culler, double camX, double camY, double camZ,
+    private void academy$hideGodViewPlayer(Entity entity, Frustum ignoredCuller, double ignoredCamX, double ignoredCamY, double ignoredCamZ,
                                            CallbackInfoReturnable<Boolean> cir) {
         if (EntityCutClient.hides(entity)
                 || ChunkLeapGodView.isActive() && entity == Minecraft.getInstance().player) {

@@ -51,8 +51,12 @@ class TemporalReplayClientTest {
         var other = UUID.randomUUID();
         area(first, 0, Mode.RECORDING, 5);
         tracks.receive(new TemporalReplayState(LEVEL, second, Mode.RECORDING, 0, 5, actor, Vec3.ZERO, 0));
-        assertEquals(second, tracks.find(actor, 0, 0, 0).id());
-        assertEquals(first, tracks.find(other, 0, 0, 0).id());
+        var actorTrack = tracks.find(actor, 0, 0, 0);
+        assertNotNull(actorTrack);
+        assertEquals(second, actorTrack.id());
+        var otherTrack = tracks.find(other, 0, 0, 0);
+        assertNotNull(otherTrack);
+        assertEquals(first, otherTrack.id());
         assertNull(tracks.find(null, 100, 0, 0));
         try {
             var firstHistory = TemporalAnimationHistory.recording(other, first);

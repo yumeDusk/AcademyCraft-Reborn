@@ -197,7 +197,7 @@ final class MobDirectControlBinding implements ControlBinding {
     }
 
     private void attackFromView() {
-        if (!(mob.level() instanceof ServerLevel level)) return;
+        if (!(mob.level() instanceof ServerLevel)) return;
         var ranged = mob instanceof RangedAttackMob;
         var target = raycast(ranged ? 24.0 : Math.max(3.0, mob.getBbWidth() + 2.5));
         if (target == null || MentalControlRuntime.attackDecision(mob, target) == AttackDecision.DENY) return;

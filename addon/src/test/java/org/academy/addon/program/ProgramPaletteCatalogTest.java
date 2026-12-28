@@ -430,8 +430,9 @@ class ProgramPaletteCatalogTest {
                 }
             }
             assertEquals(1, members(cards(entries, capabilities, ProgramEditors.Layer.ADVANCED, "union")).size());
-            assertEquals(PresentationStatus.AVAILABLE,
-                    catalog.entry(PROGRAM_CATALOGS.variant(CommonProgramNodeIds.CASTER)).presentationStatus());
+            var caster = PROGRAM_CATALOGS.variant(CommonProgramNodeIds.CASTER);
+            assertNotNull(caster);
+            assertEquals(PresentationStatus.AVAILABLE, assertEntry(catalog, caster).presentationStatus());
         }
     }
 

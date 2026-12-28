@@ -173,7 +173,7 @@ public final class SpacialExcision extends Skill {
         }
 
         @SubscribeEvent
-        public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut ignored) {
             Vfx.releaseTransientResources();
         }
 
@@ -610,7 +610,7 @@ public final class SpacialExcision extends Skill {
             }
         }
 
-        public static record CutCamera(
+        public record CutCamera(
                 Vector3f pos,
                 Matrix4f projectionMatrix,
                 Matrix4f viewRotationMatrix,
@@ -1487,15 +1487,14 @@ public final class SpacialExcision extends Skill {
                         clearLatestFrame();
                         return;
                     }
-                    var now = gameTime;
                     var dimension = level.dimension().location();
                     List<Session> snapshot;
-                    pruneEndedSessions(now);
+                    pruneEndedSessions(gameTime);
                     var iterator = SESSIONS.entrySet().iterator();
                     while (iterator.hasNext()) {
                         var entry = iterator.next();
-                        if (now < entry.getValue().localEndTick) continue;
-                        rememberEndedSession(entry.getKey(), now + TOMBSTONE_TICKS);
+                        if (gameTime < entry.getValue().localEndTick) continue;
+                        rememberEndedSession(entry.getKey(), gameTime + TOMBSTONE_TICKS);
                         iterator.remove();
                     }
                     snapshot = List.copyOf(SESSIONS.values());
@@ -1513,7 +1512,7 @@ public final class SpacialExcision extends Skill {
                         for (var segment : session.segments) {
                             if (!dimension.equals(segment.dimension)) continue;
                             var progress = SpacialExcisionMath.transitionProgress(
-                                    now, segment.localCreatedTick, session.localEndTick);
+                                    gameTime, segment.localCreatedTick, session.localEndTick);
                             if (progress <= 0.0f) continue;
                             var basis = segment.basis;
                             var falloffWidth = effectiveFalloffWidth(
@@ -1522,18 +1521,17 @@ public final class SpacialExcision extends Skill {
                             var proxy = nearMaskProxy(camera, segment, basis, falloffWidth);
                             var visible = new VisibleCut(
                                     segment, progress,
-                                    RenderMath.breathScale(segment.breathParams, now),
+                                    RenderMath.breathScale(segment.breathParams, gameTime),
                                     basis, requestedWorldDisplacement(basis, progress),
                                     falloffWidth,
                                     proxy.offset(), proxy.clipOriginalToCameraFront());
                             visibleCuts.add(visible);
-                            var lineRequired = LINE_MAX_VERTICES_PER_SEGMENT;
                             var lineGrowthRequirement = lineGrowthVertexRequirement(lineVertices);
                             if (lineGrowthRequirement < 0) {
                                 clearLatestFrame();
                                 return;
                             }
-                            if (lineData.remaining() < (long) lineRequired * LINE_VERTEX_STRIDE) {
+                            if (lineData.remaining() < (long) LINE_MAX_VERTICES_PER_SEGMENT * LINE_VERTEX_STRIDE) {
                                 var grown = grow(lineData, lineGrowthRequirement, LINE_VERTEX_STRIDE);
                                 if (grown == null) {
                                     clearLatestFrame();
@@ -1547,7 +1545,7 @@ public final class SpacialExcision extends Skill {
                     }
                     if (!visibleCuts.isEmpty()) {
                         latestCamera = camera;
-                        latestGameTime = now;
+                        latestGameTime = gameTime;
                         latestVisibleCuts = List.copyOf(visibleCuts);
                     } else {
                         clearLatestFrame();
@@ -3205,7 +3203,7 @@ public final class SpacialExcision extends Skill {
             return normalized.scale(MAX_PULL_SPEED / normalizedLength);
         }
 
-        public static record TickActions(boolean spawnStrike, boolean persistentDamage) {
+        public record TickActions(boolean spawnStrike, boolean persistentDamage) {
         }
     }
 

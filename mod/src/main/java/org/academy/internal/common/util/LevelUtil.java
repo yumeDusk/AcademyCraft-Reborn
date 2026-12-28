@@ -471,7 +471,7 @@ public class LevelUtil {
             if (dist < minBlockedDist) {
                 var blockState = level.getBlockState(pos);
                 if (!canAbilityBreak(level, pos, blockState, breaker)) continue;
-                try (var dropScope = AbilityBlockDrops.capture(breaker)) {
+                try (var ignoredDropScope = AbilityBlockDrops.capture(breaker)) {
                     var blockEntity = blockState.hasBlockEntity() ? level.getBlockEntity(pos) : null;
 
                     if (dropBlock || breaker != null

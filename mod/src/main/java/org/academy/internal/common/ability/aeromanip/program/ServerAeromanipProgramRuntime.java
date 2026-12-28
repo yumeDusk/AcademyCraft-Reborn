@@ -441,7 +441,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
                 return StructureOperation.result(operationResult(result));
             }
             pendingExtraction = HighSpeedJetStructureService.diagnostic(player)
-                    .map(state -> state.reference()).orElse(null);
+                    .map(HighSpeedJetStructureService.Diagnostic::reference).orElse(null);
             pendingCaptureOperation = HighSpeedJetStructureService.pendingProgramCapture(player).orElse(null);
             captureMonitor.track(Optional.ofNullable(pendingCaptureOperation));
             extractionHost = player.serverLevel();

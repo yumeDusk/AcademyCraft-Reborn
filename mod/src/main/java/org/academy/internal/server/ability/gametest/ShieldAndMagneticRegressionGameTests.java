@@ -2,6 +2,7 @@ package org.academy.internal.server.ability.gametest;
 
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
@@ -98,7 +99,7 @@ public final class ShieldAndMagneticRegressionGameTests {
         Supplier<InteractionResult> replay = () -> SovereigntyRecheck.use(player, hand, stack);
         check(helper, SovereigntyRecheck.check(player, () -> InteractionResult.FAIL, replay) == InteractionResult.FAIL
                 && !player.isUsingItem(), "Ordinary failure is preserved");
-        try (var lease = ControlSovereignty.grant(player, TYPE)) {
+        try (var ignoredLease = ControlSovereignty.grant(player, TYPE)) {
             check(helper, ControlSovereignty.isSovereign(player), "Granted control");
             SovereigntyRecheck.check(player, () -> {
                 SovereigntyRecheck.reached();
@@ -179,7 +180,9 @@ public final class ShieldAndMagneticRegressionGameTests {
 
     private static void resistanceDamage(GameTestHelper helper, ServerPlayer attacker, ServerPlayer defender) {
         var resistance = defender.getAttribute(PlayerAttributes.TRUE_RESISTANCE);
-        check(helper, resistance != null, "Player true resistance attribute must be registered");
+        if (resistance == null) {
+            throw new GameTestAssertException("Player true resistance attribute must be registered");
+        }
         resistance.setBaseValue(2);
         var melt = SkillDamageSource.of(attacker, Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get());
         var meltBefore = defender.getHealth();

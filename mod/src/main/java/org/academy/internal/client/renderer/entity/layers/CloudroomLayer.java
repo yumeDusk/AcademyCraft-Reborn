@@ -14,6 +14,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import org.academy.api.client.ability.AbilitySystemClient;
 import org.academy.api.client.render.Render;
 import org.academy.api.client.render.gpu.RenderSetup;
+import org.academy.api.common.ability.data.SkillData;
 import org.academy.internal.client.render.overlay.WorldLineOverlayPass;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.meltdowner.skills.lv3.Cloudroom;
@@ -43,7 +44,7 @@ public final class CloudroomLayer<S extends LivingEntity, M extends EntityModel<
         if (player == null || !player.isAlive() || entity == player || entity.level() != player.level()
                 || !entity.isAlive() || entity.isSpectator()) return false;
         var skill = Skills.CLOUDROOM.get();
-        if (!AbilitySystemClient.getSkillData(skill).map(data -> data.isEnabled()).orElse(false)) return false;
+        if (!AbilitySystemClient.getSkillData(skill).map(SkillData::isEnabled).orElse(false)) return false;
         var milestone = AbilitySystemClient.getSkillProficiencyMilestone(skill);
         if (entity.isInvisibleTo(player) && milestone < 3) return false;
         var radius = Cloudroom.detectionRadius(milestone);

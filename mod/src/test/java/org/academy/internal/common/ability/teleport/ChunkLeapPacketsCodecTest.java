@@ -17,7 +17,6 @@ import org.academy.internal.common.ability.teleport.map.ChunkMapClientState;
 import org.academy.internal.common.ability.teleport.map.MapTileBuilder;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -82,6 +81,7 @@ class ChunkLeapPacketsCodecTest {
                 new ChunkPos(3, 0),
                 new ChunkPos(0, 5)));
         var opId = UUID.randomUUID();
+        assertNotNull(source);
         var packet = new ChunkLeapPackets.SwapRequestPacket(opId, source, OVERWORLD, 100, -60, false);
         var decoded = roundTrip(packet, ChunkLeapPackets.SwapRequestPacket.CODEC);
         assertEquals(opId, decoded.opId());
@@ -168,7 +168,7 @@ class ChunkLeapPacketsCodecTest {
         assertEquals(2, decoded.tiles().size());
         assertEquals(-5, decoded.tiles().getFirst().chunkX());
         assertEquals(9, decoded.tiles().getFirst().chunkZ());
-        assertTrue(Arrays.equals(texels, decoded.tiles().getFirst().texels()),
+        assertArrayEquals(texels, decoded.tiles().getFirst().texels(),
                 "a chunk's detail raster must survive the round trip unchanged");
     }
 

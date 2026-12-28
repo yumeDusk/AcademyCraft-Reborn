@@ -130,7 +130,7 @@ public class Cloudroom extends Skill {
         }
 
         @SubscribeEvent
-        public void onTick(ServerTickEvent.Pre event) {
+        public void onTick(ServerTickEvent.Pre ignored) {
             var skill = Skills.CLOUDROOM.get();
             if (!skill.isEnabled(player) || !player.isAlive() || player.hasDisconnected()) {
                 end();

@@ -165,19 +165,6 @@ public final class MeltdownerProgramNodeCatalog implements ProgramNodeLookup {
         );
     }
 
-    private static ProgramNodeType<PowerConfiguration> powerType(
-            ProgramNodeSchema schema,
-            ResourceLocation capability
-    ) {
-        return new FixedNodeType<>(
-                PowerConfiguration.CODEC,
-                unused -> schema,
-                ProgramNodeRole.ACTION,
-                ProgramNodePurity.ACTION,
-                capabilityScope(capability)
-        );
-    }
-
     private static <C> ProgramNodeType<C> beamType(
             Codec<C> codec,
             Function<C, ProgramNodeSchema> schema,

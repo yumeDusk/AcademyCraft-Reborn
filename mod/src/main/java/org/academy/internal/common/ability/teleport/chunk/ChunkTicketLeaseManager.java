@@ -97,7 +97,7 @@ public final class ChunkTicketLeaseManager {
 
     private static Lease acquireChunks(ServerLevel level, String owner, List<ChunkPos> chunks, int radius, TicketType<ChunkPos> type) {
         release(owner);
-        var safeRadius = Math.max(0, Math.min(2, radius));
+        var safeRadius = Math.clamp(radius, 0, 2);
         for (var pos : chunks) {
             acquireTicket(level, pos, safeRadius, type);
         }

@@ -88,10 +88,12 @@ class ProgramStructureOrientationNodesTest {
                         ResourceLocation.parse("academy:" + category), graph, ProgramEditorLayout.EMPTY);
                 var decoded = ProgramBookCodec.decodeProgram(ProgramBookCodec.encodeProgram(program));
                 assertTrue(decoded.valid());
-                assertEquals(program, decoded.program());
-                var compiled = definition(category).compile(decoded.program().graph(), Set.of(capability(category)));
+                var restored = decoded.program();
+                assertNotNull(restored);
+                assertEquals(program, restored);
+                var compiled = definition(category).compile(restored.graph(), Set.of(capability(category)));
                 assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-                assertEquals(new JsonObject(), decoded.program().graph().nodes().stream()
+                assertEquals(new JsonObject(), restored.graph().nodes().stream()
                         .filter(node -> node.id() == 4).findFirst().orElseThrow().configuration());
             }
         }
@@ -329,7 +331,7 @@ class ProgramStructureOrientationNodesTest {
     }
 
     private static final class ScriptedRuntime implements ProgramStructureOrientationRuntime {
-        private UUID operationId;
+        private @Nullable UUID operationId;
         private int submissions;
         private int polls;
         private int commandPolls;
@@ -337,7 +339,7 @@ class ProgramStructureOrientationNodesTest {
         private boolean blocked;
         private boolean unavailable;
         private boolean throwsFailure;
-        private ProgramStructurePose pose;
+        private @Nullable ProgramStructurePose pose;
 
         @Override public Operation rotateOrientation(ProgramStructureControl control, @Nullable ProgramStructurePose pose) {
             this.pose = pose;

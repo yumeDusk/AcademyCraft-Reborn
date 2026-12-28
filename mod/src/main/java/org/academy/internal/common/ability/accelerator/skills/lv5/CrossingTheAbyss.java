@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.accelerator.skills.lv5;
 
+import org.academy.api.common.ability.data.SkillData;
 import org.lwjgl.glfw.GLFW;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
@@ -314,7 +315,7 @@ public final class CrossingTheAbyss extends Skill {
                 active = AbilitySystemServer.getSystem(player).ensurePermanentOccupation(
                         player.getUUID(), skill.getMaintenanceCost(player), skill);
                 if (!active) forceDeactivate(player);
-            } else if (skill.getRuntimeData(player).map(data -> data.isEnabled()).orElse(false)) {
+            } else if (skill.getRuntimeData(player).map(SkillData::isEnabled).orElse(false)) {
                 forceDeactivate(player);
             }
             sync(player, active);
@@ -561,10 +562,10 @@ public final class CrossingTheAbyss extends Skill {
         public static void onDeath(LivingDeathEvent event) { Server.spreadHealingReduction(event); }
 
         @SubscribeEvent
-        public static void onServerTick(ServerTickEvent.Post event) { Server.cleanup(); }
+        public static void onServerTick(ServerTickEvent.Post ignored) { Server.cleanup(); }
 
         @SubscribeEvent
-        public static void onServerStopped(ServerStoppedEvent event) { Server.clearAll(); }
+        public static void onServerStopped(ServerStoppedEvent ignored) { Server.clearAll(); }
     }
 
     @PacketTarget(ThreadType.SERVER)

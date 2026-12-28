@@ -1007,7 +1007,7 @@ public final class Accelerator extends AbilityCategory {
             }
         }
 
-        public static enum WingKind {
+        public enum WingKind {
             STORM,
             BLACK,
             WHITE,
@@ -1260,10 +1260,10 @@ public final class Accelerator extends AbilityCategory {
                 return Math.clamp(value, 0.0f, 1.0f);
             }
 
-            public static record Projection(Pose blackWing, Pose whiteWing, Pose ascension) {
+            public record Projection(Pose blackWing, Pose whiteWing, Pose ascension) {
             }
 
-            public static record Pose(float radialScale, float lengthScale, float spreadDegrees, float pitchDegrees) {
+            public record Pose(float radialScale, float lengthScale, float spreadDegrees, float pitchDegrees) {
                 private static final Pose HIDDEN = new Pose(0.0f, 0.0f, 0.0f, 0.0f);
 
                 public boolean visible() {

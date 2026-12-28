@@ -55,8 +55,8 @@ class TemporalGraphFrameTest {
         particles.kill(index);
         particles.strips().clear();
         particles.setPosition(particles.spawn(), -1, -2, -3);
-        graph.arcBuffer().clear();
-        graph.arcBuffer().add().addPoint(-1, -2, -3, 0, 0);
+        arcs.clear();
+        arcs.add().addPoint(-1, -2, -3, 0, 0);
 
         assertEquals(new Vector3f(1, 2, 3), frame.transform().position());
         assertEquals(new Vector3f(2, 2, 3), frame.center());

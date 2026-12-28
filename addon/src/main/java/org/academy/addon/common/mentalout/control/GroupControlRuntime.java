@@ -860,11 +860,10 @@ public final class GroupControlRuntime {
             if (miningProgressTicks < miningTicks(state, tool, level, currentBlock)) return;
             if (!WorkScheduling.budget(level).spend(WorkBudget.Operation.ACTION)) return;
             if (canBreak(controller, level, currentBlock)) {
-                if (WORLD_ACTIONS.harvestBlock(level, currentBlock, controller, subject, tool, drops -> {
-                    drops.stream().filter(stack -> !stack.isEmpty())
-                            .filter(stack -> !WORLD_ACTIONS.collect(controller, stack))
-                            .forEach(this::bufferMiningDrop);
-                })) {
+                if (WORLD_ACTIONS.harvestBlock(level, currentBlock, controller, subject, tool, drops ->
+                        drops.stream().filter(stack -> !stack.isEmpty())
+                                .filter(stack -> !WORLD_ACTIONS.collect(controller, stack))
+                                .forEach(this::bufferMiningDrop))) {
                     if (settings != null) ControlledEquipment.damageRealTool(subject, tool, 1);
                 }
             } else if (settings != null) {
@@ -1282,24 +1281,23 @@ public final class GroupControlRuntime {
 
         private static void addToController(ServerPlayer controller, ItemStack stack) {
             if (stack.isEmpty()) return;
-            var remainder = stack;
             var inventory = controller.getInventory();
-            for (int pass = 0; pass < 2 && !remainder.isEmpty(); pass++) {
-                for (int slot = 0; slot < inventory.items.size() && !remainder.isEmpty(); slot++) {
+            for (int pass = 0; pass < 2 && !stack.isEmpty(); pass++) {
+                for (int slot = 0; slot < inventory.items.size() && !stack.isEmpty(); slot++) {
                     var existing = inventory.getItem(slot);
-                    if (pass == 0 && (existing.isEmpty() || !ItemStack.isSameItemSameComponents(existing, remainder))) continue;
+                    if (pass == 0 && (existing.isEmpty() || !ItemStack.isSameItemSameComponents(existing, stack))) continue;
                     if (pass == 1 && !existing.isEmpty()) continue;
-                    var room = Math.min(inventory.getMaxStackSize(), remainder.getMaxStackSize()) - existing.getCount();
-                    var moved = Math.clamp(room, 0, remainder.getCount());
+                    var room = Math.min(inventory.getMaxStackSize(), stack.getMaxStackSize()) - existing.getCount();
+                    var moved = Math.clamp(room, 0, stack.getCount());
                     if (moved == 0) continue;
-                    if (existing.isEmpty()) inventory.setItem(slot, remainder.split(moved));
-                    else { existing.grow(moved); remainder.shrink(moved); }
+                    if (existing.isEmpty()) inventory.setItem(slot, stack.split(moved));
+                    else { existing.grow(moved); stack.shrink(moved); }
                 }
             }
             inventory.setChanged();
-            if (!remainder.isEmpty() && controller.level() instanceof ServerLevel level) {
-                Block.popResource(level, controller.blockPosition(), remainder.copy());
-                remainder.setCount(0);
+            if (!stack.isEmpty() && controller.level() instanceof ServerLevel level) {
+                Block.popResource(level, controller.blockPosition(), stack.copy());
+                stack.setCount(0);
             }
         }
 

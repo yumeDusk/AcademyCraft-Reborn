@@ -260,7 +260,7 @@ public final class MisakaLifecycleGuard {
     }
 
     public static boolean mayStopTracking(ServerEntity sender, Entity entity, ServerPlayer player) {
-        if (!(entity instanceof MisakaSisterEntity sister)) return true;
+        if (!(entity instanceof MisakaSisterEntity)) return true;
         if (!(entity.level() instanceof ServerLevel level) || !level.getServer().isSameThread()) return false;
         var tracker = tracked(entity);
         if (tracker == null || tracker.academy$serverEntity() != sender || tracker.academy$trackedEntity() != entity) return false;

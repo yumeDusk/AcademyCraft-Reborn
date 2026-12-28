@@ -67,12 +67,15 @@ class TargetSelectionModelTest {
         assertEquals(box.getXsize(), probe.getXsize());
         assertEquals(box.getZsize(), probe.getZsize());
         assertTrue(probe.getYsize() < 0.1);
-        assertEquals(box, TargetSelectionModel.layout(box, true, 0, true).bounds());
+        var layout = TargetSelectionModel.layout(box, true, 0, true);
+        assertNotNull(layout);
+        assertEquals(box, layout.bounds());
     }
 
     @Test
     void allEightCornersHaveThickerHorizontalAndVerticalCoreEdges() {
         var layout = TargetSelectionModel.layout(new AABB(0, 0, 0, 0.6, 1.8, 0.6), false, 0);
+        assertNotNull(layout);
         var geometry = surfaces(layout, 0);
         for (int corner = 0; corner < 8; corner++) {
             int start = 32 + corner * 4;

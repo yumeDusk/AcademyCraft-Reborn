@@ -1430,7 +1430,7 @@ public final class TemporalRuntime implements TemporalService {
                     && existing.channel == channel) {
                 return existing;
             }
-            var binding = new ScheduledQueueBinding<T>(
+            var binding = new ScheduledQueueBinding<>(
                     this,
                     level,
                     queue,
@@ -1483,7 +1483,6 @@ public final class TemporalRuntime implements TemporalService {
         ensureScheduledQueueRebased((ScheduledQueueBinding) binding);
     }
 
-    @SuppressWarnings("unchecked")
     private <T> void rebaseScheduledQueue(
             ScheduledQueueBinding<T> binding,
             List<TemporalField> targetFields

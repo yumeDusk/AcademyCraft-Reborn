@@ -143,7 +143,7 @@ public final class AbilityProgramManager {
             if (decoded.valid()) {
                 var book = decoded.book();
                 if (book.schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
-                        && book.slots().size() > 0
+                        && !book.slots().isEmpty()
                         && book.slots().size() <= SLOT_COUNT
                         && book.hasCompatiblePrograms(category)) {
                     var definition = AbilityProgramDefinitions.find(category);
@@ -183,7 +183,7 @@ public final class AbilityProgramManager {
     ) {
         if (trigger == ProgramTriggers.Type.OWNED_PROJECTILE
                 && AbilityProgramTriggerRuntime.currentLaunch(player).isEmpty()) return;
-        try (var observation = ProgramAutomaticMetrics.dispatch(player.getUUID(), trigger)) {
+        try (var ignoredObservation = ProgramAutomaticMetrics.dispatch(player.getUUID(), trigger)) {
             if (!unlocked(player)) { ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.LOCKED); return; }
             var currentCategory = AbilitySystemServer.getSystem(player)
                     .getPlayerAbilityCategory(player.getUUID());
@@ -247,7 +247,6 @@ public final class AbilityProgramManager {
                     AcademyProfiler.incrementCounter("program.trigger.compile_candidates");
                     compiled = definition.compile(program, capabilities);
                 }
-                var executionSlot = slot;
                 if (!compiled.valid()) { ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.COMPILE_INVALID); continue; }
                 var loopKey = new LoopExecutionKey(player.getUUID(), category, slot, program.id());
                 if (trigger == ProgramTriggers.Type.LOOP
@@ -271,7 +270,7 @@ public final class AbilityProgramManager {
                 try (var ignored = ProgramAutomaticMetrics.stage(ProgramAutomaticMetrics.Stage.EXECUTE)) {
                     outcome = OutputControl.callWithoutOutputAdjustment(() -> adapter.execute(
                             compiled.program(), player, ProgramTriggers.costMultiplier(program),
-                            executionSlot, invocation));
+                            slot, invocation));
                 }
                 ProgramAutomaticMetrics.count(!outcome.successful()
                         ? ProgramAutomaticMetrics.Counter.EXECUTION_REJECTED
@@ -280,11 +279,10 @@ public final class AbilityProgramManager {
                 if (!outcome.successful()) ProgramRunObservations.rejected(invocation, outcome.nodeId(),
                         outcome.vmDiagnostic(), outcome.port(), outcome.detail());
                 if (outcome.deferred()) {
-                    var finalSlot = slot;
                     invocation.onRunComplete(result -> {
-                        sendRunTrace(player, category, finalSlot, current.revision(), invocation, result);
+                        sendRunTrace(player, category, slot, current.revision(), invocation, result);
                         if (result.status() == ProgramVmResult.Status.COMPLETED && invocation.loopStopRequested()) {
-                            deactivateCompletedLoop(player, category, finalSlot, program);
+                            deactivateCompletedLoop(player, category, slot, program);
                         }
                     });
                 }

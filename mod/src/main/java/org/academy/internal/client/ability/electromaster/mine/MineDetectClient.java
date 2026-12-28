@@ -184,15 +184,13 @@ public final class MineDetectClient {
         instance = null;
     }
 
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { reset(); }
-    @SubscribeEvent public static void stopped(GameShuttingDownEvent event) { reset(); }
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut ignored) { reset(); }
+    @SubscribeEvent public static void stopped(GameShuttingDownEvent ignored) { reset(); }
     @SubscribeEvent
     public static void resources(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener((ResourceManagerReloadListener) resources -> {
-            reset();
-        });
+        event.registerReloadListener((ResourceManagerReloadListener) resources -> reset());
     }
-    @SubscribeEvent public static void tags(TagsUpdatedEvent event) {
+    @SubscribeEvent public static void tags(TagsUpdatedEvent ignored) {
         Minecraft.getInstance().execute(MineDetectClient::reset);
     }
     @SubscribeEvent public static void chunkLoad(ChunkEvent.Load event) { chunkChanged(event); }

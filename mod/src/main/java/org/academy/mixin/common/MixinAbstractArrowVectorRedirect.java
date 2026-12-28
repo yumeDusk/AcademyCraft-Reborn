@@ -25,21 +25,20 @@ public abstract class MixinAbstractArrowVectorRedirect {
     }
 
     @Inject(method = "tick", at = @At("RETURN"))
-    private void academy$captureTemporalArrow(CallbackInfo ci) {
+    private void academy$captureTemporalArrow(CallbackInfo ignoredCi) {
         TemporalEntityTracking.afterMove((AbstractArrow) (Object) this);
     }
 
     @Inject(method = "playerTouch", at = @At("HEAD"), cancellable = true)
     private void academy$allowOriginalOwnerPickup(Player player, CallbackInfo ci) {
         var arrow = (AbstractArrow) (Object) this;
-        var accessor = arrow;
         if (arrow.level().isClientSide()
-                || !(accessor.inGround || arrow.isNoPhysics())
+                || !(arrow.inGround || arrow.isNoPhysics())
                 || arrow.shakeTime > 0
                 || !VectorProjectileRedirects.allowsOriginalOwnerPickup(arrow, player)) {
             return;
         }
-        if (accessor.tryPickup(player)) {
+        if (arrow.tryPickup(player)) {
             player.take(arrow, 1);
             arrow.discard();
         }

@@ -214,7 +214,7 @@ public final class EntityCutClient {
     }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         updateScene();
         if (scene == null || Minecraft.getInstance().isPaused()) return;
         long now = scene.getGameTime();
@@ -332,7 +332,7 @@ public final class EntityCutClient {
         if (level != scene) { clear(); scene = level; }
     }
 
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { clear(); scene = null; }
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut ignored) { clear(); scene = null; }
 
     @SubscribeEvent
     public static void playerJoined(EntityJoinLevelEvent event) {

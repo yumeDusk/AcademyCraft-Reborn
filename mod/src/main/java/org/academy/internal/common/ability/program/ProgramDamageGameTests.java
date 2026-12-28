@@ -22,6 +22,7 @@ import org.academy.internal.common.world.damagesource.SkillDamageUtil;
 import org.academy.internal.server.ability.AbilitySystemServer;
 import org.academy.internal.server.damage.HealthLossGuards;
 
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -52,7 +53,7 @@ public final class ProgramDamageGameTests {
         data.setAcademyMaxCp(1000);
         data.getCpData().setMaxCP(1000);
         data.getCpData().setAvailableCP(1000);
-        defender.getAttribute(PlayerAttributes.TRUE_RESISTANCE).setBaseValue(2);
+        Objects.requireNonNull(defender.getAttribute(PlayerAttributes.TRUE_RESISTANCE)).setBaseValue(2);
         reflection.toggle(defender);
         helper.assertTrue(VectorReflection.Server.usesFullInstanceProtection(defender), "Reflection not active");
         var cp = system.getPlayerAvailableCP(victim);

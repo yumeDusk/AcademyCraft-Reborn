@@ -91,7 +91,7 @@ public final class ProgramProjection implements ProgramRuntime.Projection {
     }
 
     @SubscribeEvent
-    public static void stopped(ServerStoppedEvent event) {
+    public static void stopped(ServerStoppedEvent ignored) {
         GENERATIONS.clear();
     }
 

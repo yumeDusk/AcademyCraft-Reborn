@@ -361,7 +361,7 @@ object OnlineMusicManager {
     }
 
     @SubscribeEvent
-    fun onMainLoop(@Suppress("unused") event: MainLoopEvent) {
+    fun onMainLoop(event: MainLoopEvent) {
         pollLogin()
     }
 

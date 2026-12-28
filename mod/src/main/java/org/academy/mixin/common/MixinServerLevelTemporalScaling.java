@@ -53,7 +53,7 @@ public abstract class MixinServerLevelTemporalScaling {
 
     @Inject(method = "<init>", at = @At(value = "FIELD", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER,
             target = "Lnet/minecraft/server/level/ServerLevel;chunkSource:Lnet/minecraft/server/level/ServerChunkCache;"))
-    private void academy$loadDimensionTime(CallbackInfo ci) {
+    private void academy$loadDimensionTime(CallbackInfo ignoredCi) {
         if (serverLevelData instanceof TemporalDimensionClock.DerivedData derived) {
             derived.academy$attachDimensionClock(TemporalDimensionClock.load(
                     (ServerLevel) (Object) this, serverLevelData.getGameTime()));
@@ -101,7 +101,7 @@ public abstract class MixinServerLevelTemporalScaling {
     }
 
     @Inject(method = "tickTime", at = @At("TAIL"))
-    private void academy$advanceDerivedDimensionTime(CallbackInfo ci) {
+    private void academy$advanceDerivedDimensionTime(CallbackInfo ignoredCi) {
         if (!tickTime && serverLevelData instanceof TemporalDimensionClock.DerivedData) {
             serverLevelData.setGameTime(serverLevelData.getGameTime() + 1);
         }
@@ -322,7 +322,7 @@ public abstract class MixinServerLevelTemporalScaling {
 
     @WrapOperation(method = "tickChunk", at = @At(value = "INVOKE", ordinal = 0,
             target = "Lnet/minecraft/util/RandomSource;nextInt(I)I"))
-    private int academy$sampleThunder(RandomSource random, int bound, Operation<Integer> original, LevelChunk chunk, int speed) {
+    private int academy$sampleThunder(RandomSource random, int bound, Operation<Integer> original, LevelChunk chunk, int ignoredSpeed) {
         var level = (ServerLevel) (Object) this;
         var context = (MinecraftServerContext) level.getServer();
         if (!context.hasAcademyCraftServer()) return original.call(random, bound);

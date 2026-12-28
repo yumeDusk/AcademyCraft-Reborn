@@ -234,7 +234,7 @@ class ProgramNumericUpgradesTest {
     private record Rejection(AbilityProgram program, ProgramNumericUpgrades.Reason reason) {}
 
     private static AbilityProgram allOperations() {
-        var nodes = new ArrayList<ProgramGraph.Node>(List.of(entry(), stop()));
+        var nodes = new ArrayList<>(List.of(entry(), stop()));
         var edges = new ArrayList<>(List.of(edge(1, "flow", 2, "flow")));
         int id = 10;
         for (var kind : List.of("integer", "big_integer", "float")) {
@@ -310,13 +310,15 @@ class ProgramNumericUpgradesTest {
 
     private static AbilityProgramDefinition customDefinition(ResourceLocation override, AtomicInteger executions) {
         var extension = new UnrelatedExtension();
-        var entryType = DEFINITION.nodeLookup().find(BaseAbilityProgramDefinition.entryId(AcademyCraft.academy("accelerator")));
+        var entryId = BaseAbilityProgramDefinition.entryId(AcademyCraft.academy("accelerator"));
+        var entryType = DEFINITION.nodeLookup().find(entryId);
+        assertNotNull(entryType);
         var editor = ProgramEditorNodeCatalog.builder(DEFINITION.category()).includeCommonNodes()
-                .add(BaseAbilityProgramDefinition.entryId(AcademyCraft.academy("accelerator")), entryType, new JsonObject(), ProgramCatalogs.Group.FLOW,
+                .add(entryId, entryType, new JsonObject(), ProgramCatalogs.Group.FLOW,
                         "test.entry", "test.port.", null)
                 .add(CUSTOM, extension, new JsonObject(), ProgramCatalogs.Group.VALUE,
                         "test.extension", "test.port.", null).build();
-        return new AbilityProgramDefinition(DEFINITION.category(), Map.of(BaseAbilityProgramDefinition.entryId(AcademyCraft.academy("accelerator")), entryType, CUSTOM, extension),
+        return new AbilityProgramDefinition(DEFINITION.category(), Map.of(entryId, entryType, CUSTOM, extension),
                 id -> id.equals(CUSTOM) || id.equals(override) ? (unused, unused2, unused3) -> {
                     executions.incrementAndGet();
                     return ProgramNodeStep.data(Map.of("value", new ProgramValue<>(ProgramValueTypes.INTEGER, 1)));

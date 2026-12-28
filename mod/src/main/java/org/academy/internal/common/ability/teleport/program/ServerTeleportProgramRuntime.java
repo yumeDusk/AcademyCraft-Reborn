@@ -869,7 +869,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                     var paid = AbilitySystemServer.getSystem(player).tryTimedOccupationIf(player,
                             BLOCK_ITEM_BASE_CP_COST * costMultiplier, Skills.SELF_TELEPORT.get(), () -> {
                                 transfer.started = true;
-                                var collected = new ArrayList<ItemStack>(removeBlockCollectingDrops(
+                                var collected = new ArrayList<>(removeBlockCollectingDrops(
                                         level, target, state, player.getMainHandItem()));
                                 removed.forEach(item -> collected.add(item.stack.copy()));
                                 for (var stack : collected) addToInventory(stack);

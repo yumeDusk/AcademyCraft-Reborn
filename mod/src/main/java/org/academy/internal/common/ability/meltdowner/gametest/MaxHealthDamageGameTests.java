@@ -26,6 +26,7 @@ import org.academy.internal.common.world.entity.skill.HighSpeedElectronBeam;
 import org.academy.internal.server.ability.AbilitySystemServer;
 
 import java.util.Collection;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -71,7 +72,7 @@ public final class MaxHealthDamageGameTests {
                     "Test caster must have Disintegrate enabled before launching its beam");
             var target = helper.spawn(EntityType.COW, 3, 2, 5);
             target.setNoAi(true);
-            target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+            Objects.requireNonNull(target.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(1000.0);
             target.setHealth(1000.0f);
             var origin = helper.absoluteVec(new Vec3(3.5, 2.5, 1.5));
             player.moveTo(origin.x, origin.y, origin.z - 2, 0, 0);

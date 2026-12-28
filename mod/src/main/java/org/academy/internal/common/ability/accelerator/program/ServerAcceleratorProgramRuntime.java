@@ -776,7 +776,7 @@ public final class ServerAcceleratorProgramRuntime implements AcceleratorProgram
                 return StructureOperation.result(operationResult(result));
             }
             pendingExtraction = VectorStructureService.diagnostic(player)
-                    .map(state -> state.reference()).orElse(null);
+                    .map(VectorStructureService.Diagnostic::reference).orElse(null);
             pendingExtractionTransaction = VectorStructureService.pendingProgramCapture(player).orElse(null);
             pendingExtractionHost = player.serverLevel();
             captureMonitor.track(Optional.ofNullable(pendingExtractionTransaction));
@@ -1191,14 +1191,6 @@ public final class ServerAcceleratorProgramRuntime implements AcceleratorProgram
             throw new IllegalArgumentException("Position is not finite");
         }
         return targets.requireLocalPosition(position);
-    }
-
-    private BlockPos requireLocalBlock(ProgramBlockPosition position) {
-        Objects.requireNonNull(position, "position");
-        if (!position.dimension().equals(level().dimension().location())) {
-            throw new IllegalArgumentException("Block is in another dimension");
-        }
-        return new BlockPos(position.x(), position.y(), position.z());
     }
 
     private BlockPos requireStructureHost(ProgramBlockPosition block) {

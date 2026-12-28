@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Rotation;
 import org.academy.AcademyCraft;
 import org.academy.api.server.time.*;
 
+import java.util.Objects;
 import java.util.Set;
 
 @GameTestHolder("academy")
@@ -150,7 +151,7 @@ public final class TemporalLivingReplayGameTests {
             helper.assertTrue(effect != null && effect.getDuration() == 4 && effect.getAmplifier() == 1
                     && !target.hasEffect(MobEffects.GLOWING) && target.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed,
                     "Effect duration, amplifier or attribute was not restored");
-            var hidden = effect.hiddenEffect;
+            var hidden = Objects.requireNonNull(effect).hiddenEffect;
             helper.assertTrue(hidden != null && hidden.getDuration() == 80, "Lost the previous effect layer");
             helper.assertTrue(target.getMainHandItem() == main && target.getOffhandItem() == off,
                     "Equipment replay did not move the actual hand stacks");

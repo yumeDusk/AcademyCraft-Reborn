@@ -170,7 +170,7 @@ public final class PaperAirplane extends AbstractArrow implements ItemSupplier {
     }
 
     private void dropAndDiscard() {
-        if (level() instanceof ServerLevel serverLevel) {
+        if (level() instanceof ServerLevel) {
             spawnAtLocation(getDefaultPickupItem(), 0.1f);
         }
         discard();

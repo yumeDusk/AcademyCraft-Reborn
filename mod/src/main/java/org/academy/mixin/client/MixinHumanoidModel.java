@@ -46,7 +46,7 @@ public abstract class MixinHumanoidModel {
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("HEAD"))
-    private void academy$resetPose(LivingEntity entity, float walk, float speed, float age, float yaw, float pitch, CallbackInfo ci) {
+    private void academy$resetPose(LivingEntity entity, float ignoredWalk, float ignoredSpeed, float ignoredAge, float ignoredYaw, float ignoredPitch, CallbackInfo ignoredCi) {
         var model = (HumanoidModel<?>) (Object) this;
         if (academy$modifiedPose) {
             academy$resetParts(model);
@@ -60,7 +60,7 @@ public abstract class MixinHumanoidModel {
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("RETURN"))
-    private void academy$applyPose(LivingEntity entity, float walk, float speed, float age, float yaw, float pitch, CallbackInfo ci) {
+    private void academy$applyPose(LivingEntity entity, float ignoredWalk, float ignoredSpeed, float ignoredAge, float yaw, float pitch, CallbackInfo ignoredCi) {
         if (!(entity instanceof AbstractClientPlayer player)
                 || !(EntityRenderContext.current(player) instanceof AvatarRenderState state)) return;
         var model = (HumanoidModel<?>) (Object) this;

@@ -60,7 +60,7 @@ class ProgramTaskTemplatesTest {
             var moved = PROGRAM_CATALOGS.document(result, definition, capabilities)
                     .moveNode(result.graph().nodes().getFirst().id(), 64, 64);
             assertTrue(moved.successful());
-            assertTrue(moved.document().validation().valid());
+            assertTrue(moved.orElseThrow().validation().valid());
             var decoded = ProgramBookCodec.decodeProgram(ProgramBookCodec.encodeProgram(result));
             assertTrue(decoded.valid());
             assertEquals(result, decoded.program(), "Templates require no private persistence format");
@@ -136,8 +136,9 @@ class ProgramTaskTemplatesTest {
         assertFalse(guard.graph().nodes().stream().anyMatch(node -> node.type().equals(CommonProgramNodeIds.ENTITIES_AROUND)));
 
         var disassemble = advanced(ProgramEditors.Kind.CONSTRUCTION_FILTERED_BLOCK);
-        var filter = node(disassemble, PROGRAM_CATALOGS
-                .variant(CommonProgramNodeIds.FILTER_BLOCK_EXACT));
+        var filterType = PROGRAM_CATALOGS.variant(CommonProgramNodeIds.FILTER_BLOCK_EXACT);
+        assertNotNull(filterType);
+        var filter = node(disassemble, filterType);
         assertEquals("minecraft:stone", filter.configuration().getAsJsonObject().get("selectors").getAsString());
         var action = node(disassemble, DarkmatterProgramNodeIds.DISASSEMBLE);
         var sample = node(disassemble, AcademyCraft.academy("program/core/state/factor_sample"));
@@ -244,7 +245,7 @@ class ProgramTaskTemplatesTest {
         var edited = PROGRAM_CATALOGS.document(program, definition, capabilities)
                 .configureNode(distance.id(), editedConfiguration);
         assertTrue(edited.successful());
-        assertTrue(edited.document().validation().valid());
+        assertTrue(edited.orElseThrow().validation().valid());
         var independent = PROGRAM_EDITORS.create(empty(definition), definition, capabilities, kind);
         assertEquals(3.0, independent.graph().nodes().stream().filter(node -> node.type().equals(
                 CommonProgramNodeIds.FLOAT_CONSTANT)).findFirst().orElseThrow().configuration()

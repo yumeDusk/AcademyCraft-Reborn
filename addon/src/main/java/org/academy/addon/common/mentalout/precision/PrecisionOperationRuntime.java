@@ -481,9 +481,8 @@ public final class PrecisionOperationRuntime {
                     }
                     fixedCost += fixedActionCost(player, action.kind);
                 }
-                case END_INTRUSION, REMOVE_CONTROL -> {
-                }
-                case HEALTH_RATIO_BRANCH, DISTANCE_BRANCH, ENTITY_TYPE_BRANCH,
+                case END_INTRUSION, REMOVE_CONTROL,
+                     HEALTH_RATIO_BRANCH, DISTANCE_BRANCH, ENTITY_TYPE_BRANCH,
                      STATUS_EFFECT_BRANCH -> {
                 }
                 case PATH_TO -> applyDirective(

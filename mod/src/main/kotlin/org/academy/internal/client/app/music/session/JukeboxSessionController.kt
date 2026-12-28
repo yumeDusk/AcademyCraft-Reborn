@@ -158,7 +158,7 @@ object JukeboxSessionController {
     }
 
     @SubscribeEvent
-    fun onLoggingIn(@Suppress("unused") event: ClientPlayerNetworkEvent.LoggingIn) {
+    fun onLoggingIn(event: ClientPlayerNetworkEvent.LoggingIn) {
         // 把本地静音偏好同步给服务端：订阅时服务端会顺带回推当前点播状态喵.
         if (subscribed) {
             MisakaNetworkClient.send(MusicJukeboxPackets.ActionPacket.subscribe(true))
@@ -169,12 +169,12 @@ object JukeboxSessionController {
     }
 
     @SubscribeEvent
-    fun onLoggingOut(@Suppress("unused") event: ClientPlayerNetworkEvent.LoggingOut) {
+    fun onLoggingOut(event: ClientPlayerNetworkEvent.LoggingOut) {
         releaseLocally()
     }
 
     @SubscribeEvent
-    fun onMainLoop(@Suppress("unused") event: MainLoopEvent) {
+    fun onMainLoop(event: MainLoopEvent) {
         if (!subscribed || state?.enabled != true) return
         if (RoomSessionController.roomState != null) return
         val sync = lastSync ?: return

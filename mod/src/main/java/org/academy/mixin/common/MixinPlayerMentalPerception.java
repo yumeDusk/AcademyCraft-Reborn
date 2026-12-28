@@ -27,7 +27,7 @@ public abstract class MixinPlayerMentalPerception {
     @Inject(method = "interactOn", at = @At("HEAD"), cancellable = true)
     private void academy$rejectHiddenInteraction(
             Entity target,
-            InteractionHand hand,
+            InteractionHand ignoredHand,
             CallbackInfoReturnable<InteractionResult> cir
     ) {
         if ((Object) this instanceof ServerPlayer observer

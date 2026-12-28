@@ -15,19 +15,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(BaseContainerBlockEntity.class)
 public abstract class MixinTransferContainerIsolation implements Container {
     @Inject(method = {"canOpen", "stillValid"}, at = @At("HEAD"), cancellable = true)
-    private void academy$locked(Player player, CallbackInfoReturnable<Boolean> result) {
+    private void academy$locked(Player ignoredPlayer, CallbackInfoReturnable<Boolean> result) {
         if (PayloadIsolation.denied((BlockEntity) (Object) this)) result.setReturnValue(false);
     }
     @Inject(method = {"getItem", "removeItemNoUpdate"}, at = @At("HEAD"), cancellable = true)
-    private void academy$read(int slot, CallbackInfoReturnable<ItemStack> result) {
+    private void academy$read(int ignoredSlot, CallbackInfoReturnable<ItemStack> result) {
         if (PayloadIsolation.denied((BlockEntity) (Object) this)) result.setReturnValue(ItemStack.EMPTY);
     }
     @Inject(method = "removeItem", at = @At("HEAD"), cancellable = true)
-    private void academy$take(int slot, int count, CallbackInfoReturnable<ItemStack> result) {
+    private void academy$take(int ignoredSlot, int ignoredCount, CallbackInfoReturnable<ItemStack> result) {
         if (PayloadIsolation.denied((BlockEntity) (Object) this)) result.setReturnValue(ItemStack.EMPTY);
     }
     @Inject(method = "setItem(ILnet/minecraft/world/item/ItemStack;)V", at = @At("HEAD"), cancellable = true)
-    private void academy$write(int slot, ItemStack stack, CallbackInfo callback) {
+    private void academy$write(int ignoredSlot, ItemStack ignoredStack, CallbackInfo callback) {
         if (PayloadIsolation.denied((BlockEntity) (Object) this)) callback.cancel();
     }
     @Inject(method = "clearContent", at = @At("HEAD"), cancellable = true)

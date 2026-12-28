@@ -717,7 +717,7 @@ public final class ProgramVm {
         @SuppressWarnings("unchecked") var configuration = (C) node.configuration();
         @SuppressWarnings("unchecked") var type =
                 (ProgramNodeType<C>) node.type();
-        try (var sound = ProgramActionSound.enter(context.attachment(ProgramExecutionFrame.class)
+        try (var ignoredSound = ProgramActionSound.enter(context.attachment(ProgramExecutionFrame.class)
                 .map(ProgramExecutionFrame::soundsMuted).orElse(false))) {
             if (node.role() == ProgramNodeRole.ACTION && context.attachment(ProgramExecutionFrame.class)
                     .flatMap(ProgramExecutionFrame::invocation).flatMap(ProgramInvocationContext::blockEvent).isPresent()

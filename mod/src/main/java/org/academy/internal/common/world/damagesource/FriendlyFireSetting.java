@@ -90,7 +90,7 @@ public final class FriendlyFireSetting {
         return value instanceof Entity owner ? owner : null;
     }
 
-    private static @Nullable Object invoke(Entity entity, String name) {
+    private static @Nullable Object invoke(@Nullable Entity entity, String name) {
         if (entity == null) return null;
         try {
             var method = entity.getClass().getMethod(name);

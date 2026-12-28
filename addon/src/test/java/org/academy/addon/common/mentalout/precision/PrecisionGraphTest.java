@@ -22,28 +22,18 @@ class PrecisionGraphTest {
         AddonProgramTestSetup.setup();
     }
 
-    private static void writeLegacyNode(
-            DataOutputStream data,
-            int id,
-            PrecisionGraph.NodeKind kind,
-            double parameter
-    ) throws Exception {
+    private static void writeLegacyNode(DataOutputStream data, int id, PrecisionGraph.NodeKind kind) throws Exception {
         data.writeInt(id);
         data.writeByte(kind.ordinal());
-        data.writeDouble(parameter);
+        data.writeDouble(0.0);
         data.writeFloat(0.0f);
         data.writeFloat(0.0f);
     }
 
-    private static void writeStableNode(
-            DataOutputStream data,
-            int id,
-            PrecisionGraph.NodeKind kind,
-            double parameter
-    ) throws Exception {
+    private static void writeStableNode(DataOutputStream data, int id, PrecisionGraph.NodeKind kind) throws Exception {
         data.writeInt(id);
         data.writeByte(kind.wireId());
-        data.writeDouble(parameter);
+        data.writeDouble(0.0);
         data.writeFloat(0.0f);
         data.writeFloat(0.0f);
     }
@@ -120,10 +110,12 @@ class PrecisionGraphTest {
 
         assertTrue(validation.valid());
         assertTrue(compiled.valid());
-        assertEquals(List.of(7, 3), compiled.program().order().stream()
+        var program = compiled.program();
+        assertNotNull(program);
+        assertEquals(List.of(7, 3), program.order().stream()
                 .map(PrecisionGraph.Node::id)
                 .toList());
-        assertNotNull(compiled.program().input(3, 0));
+        assertNotNull(program.input(3, 0));
     }
 
     @Test
@@ -305,8 +297,10 @@ class PrecisionGraphTest {
         assertTrue(validation.valid());
         assertTrue(compiled.valid());
         assertEquals(List.of(3, 4, 5), validation.actionOrder());
-        assertEquals(4, compiled.program().flowTarget(3, 0));
-        assertEquals(5, compiled.program().flowTarget(3, 1));
+        var program = compiled.program();
+        assertNotNull(program);
+        assertEquals(4, program.flowTarget(3, 0));
+        assertEquals(5, program.flowTarget(3, 1));
         assertEquals(2, PrecisionGraph.NodeKind.HEALTH_RATIO_BRANCH.flowOutputCount());
     }
 
@@ -397,8 +391,8 @@ class PrecisionGraphTest {
         try (var data = new DataOutputStream(output)) {
             data.writeByte(1);
             data.writeByte(2);
-            writeLegacyNode(data, 1, PrecisionGraph.NodeKind.ROSTER, 0.0);
-            writeLegacyNode(data, 2, PrecisionGraph.NodeKind.MENTAL_STUPOR, 0.0);
+            writeLegacyNode(data, 1, PrecisionGraph.NodeKind.ROSTER);
+            writeLegacyNode(data, 2, PrecisionGraph.NodeKind.MENTAL_STUPOR);
             data.writeByte(1);
             data.writeInt(1);
             data.writeByte(0);
@@ -449,8 +443,8 @@ class PrecisionGraphTest {
         try (var data = new DataOutputStream(output)) {
             data.writeByte(2);
             data.writeByte(2);
-            writeStableNode(data, 1, PrecisionGraph.NodeKind.ROSTER, 0.0);
-            writeStableNode(data, 2, PrecisionGraph.NodeKind.MENTAL_STUPOR, 0.0);
+            writeStableNode(data, 1, PrecisionGraph.NodeKind.ROSTER);
+            writeStableNode(data, 2, PrecisionGraph.NodeKind.MENTAL_STUPOR);
             data.writeByte(1);
             data.writeInt(1);
             data.writeByte(0);

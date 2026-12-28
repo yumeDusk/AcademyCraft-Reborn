@@ -22,9 +22,8 @@ public final class VectorProjectileStateAdapter {
         if (!resumeFlight(projectile, redirectedVelocity)) return;
 
         if (projectile instanceof ShulkerBullet bullet) {
-            var target = previousOwner != null && previousOwner.isAlive()
+            bullet.finalTarget = previousOwner != null && previousOwner.isAlive()
                     && previousOwner != projectile.getOwner() ? previousOwner : null;
-            bullet.finalTarget = target;
             var direction = bullet.currentMoveDirection;
             bullet.selectNextMoveDirection(
                     direction == null ? null : direction.getAxis());

@@ -510,7 +510,7 @@ public final class MindDestruction extends Skill {
             this.nextDamageTick = nextDamageTick;
             this.pulsesRemaining = pulsesRemaining;
             this.stupor = stupor;
-            this.stacks = Math.max(1, Math.min(MAX_DOT_STACKS, stacks));
+            this.stacks = Math.clamp(stacks, 1, MAX_DOT_STACKS);
         }
     }
 }

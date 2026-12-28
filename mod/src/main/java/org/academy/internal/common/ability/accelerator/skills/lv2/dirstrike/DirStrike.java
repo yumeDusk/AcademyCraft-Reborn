@@ -944,12 +944,11 @@ public class DirStrike extends Skill {
 
         private static void executeStrike(ServerPlayer player, boolean airborne) {
             var skill = Skills.DIR_STRIKE.get();
-            skill.executeActive(player, (ctx, actualCost) -> {
-                strike(player, player.serverLevel(), airborne, skill.getEffectiveProficiencyMilestone(player),
-                        skill.scaledRange(player, 1), getDamage(ctx.system().getPlayerAbilityPowerMultiplier(player.getUUID()),
-                        ctx.system().getPlayerDamageMultiplier(player.getUUID())), target -> !TeamRelations.areAllied(player, target)
-                                && !PvpSetting.shouldPrevent(player, target));
-            });
+            skill.executeActive(player, (ctx, actualCost) ->
+                    strike(player, player.serverLevel(), airborne, skill.getEffectiveProficiencyMilestone(player),
+                            skill.scaledRange(player, 1), getDamage(ctx.system().getPlayerAbilityPowerMultiplier(player.getUUID()),
+                            ctx.system().getPlayerDamageMultiplier(player.getUUID())), target -> !TeamRelations.areAllied(player, target)
+                                    && !PvpSetting.shouldPrevent(player, target)));
         }
 
         private static boolean isInsideStrikeArea(double xOffset, double zOffset, double radius,

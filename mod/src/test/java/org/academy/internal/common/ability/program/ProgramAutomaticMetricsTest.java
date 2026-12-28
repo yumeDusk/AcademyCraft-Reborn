@@ -39,11 +39,11 @@ class ProgramAutomaticMetricsTest {
             var expected = new IllegalStateException("business failure");
             try (var ignored = ProgramAutomaticMetrics.dispatch(outer, ProgramTriggers.Type.LOOP)) {
                 var actual = assertThrows(IllegalStateException.class, () -> {
-                    try (var nested = ProgramAutomaticMetrics.dispatch(inner, ProgramTriggers.Type.HEALTH)) { throw expected; }
+                    try (var ignoredNested = ProgramAutomaticMetrics.dispatch(inner, ProgramTriggers.Type.HEALTH)) { throw expected; }
                 });
                 assertSame(expected, actual);
                 ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.ACCEPTED_IMMEDIATE);
-                try (var unowned = ProgramAutomaticMetrics.dispatch(UUID.randomUUID(), ProgramTriggers.Type.LOOP)) {
+                try (var ignoredUnowned = ProgramAutomaticMetrics.dispatch(UUID.randomUUID(), ProgramTriggers.Type.LOOP)) {
                     ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.LOCKED);
                 }
                 ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.ACCEPTED_IMMEDIATE);
@@ -75,7 +75,7 @@ class ProgramAutomaticMetricsTest {
             }
             assertThrows(IllegalStateException.class, () -> {
                 try (var ignored = ProgramAutomaticMetrics.dispatch(owner, ProgramTriggers.Type.HEALTH);
-                     var stage = ProgramAutomaticMetrics.stage(ProgramAutomaticMetrics.Stage.BOOK)) {
+                     var ignoredStage = ProgramAutomaticMetrics.stage(ProgramAutomaticMetrics.Stage.BOOK)) {
                     ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.LOCKED);
                     throw new IllegalStateException("fixture failure");
                 }
@@ -108,7 +108,11 @@ class ProgramAutomaticMetricsTest {
             var book = ProgramBook.empty(10).replaceSlot(0, graph);
             var decoded = ProgramBookCodec.decode(ProgramBookCodec.encode(book));
             assertTrue(decoded.valid());
-            assertEquals(graph.graph(), decoded.book().slot(0).program().graph());
+            var restored = decoded.book();
+            assertNotNull(restored);
+            var program = restored.slot(0).program();
+            assertNotNull(program);
+            assertEquals(graph.graph(), program.graph());
         }
     }
 

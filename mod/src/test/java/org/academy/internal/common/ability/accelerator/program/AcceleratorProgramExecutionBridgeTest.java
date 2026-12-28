@@ -289,10 +289,10 @@ class AcceleratorProgramExecutionBridgeTest {
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 AcceleratorProgramNodeCatalog.ACCELERATOR), new JsonObject()),
                         directionNode(2, 0.0, 1.0, 0.0),
-                        worldPositionNode(3, 4.5, 65.0, -2.5),
+                        worldPositionNode(3),
                         floatNode(4, 0),
                         floatNode(5, 7),
-                        shockwaveNode(6, 1.5f, true, 4),
+                        shockwaveNode(6),
                         node(7, CommonProgramNodeIds.VECTOR_CONSTRUCT, new JsonObject()),
                         strengthNode(8, AcceleratorProgramNodeIds.DISPLACE_TARGET, 0)
                 ),
@@ -380,16 +380,11 @@ class AcceleratorProgramExecutionBridgeTest {
         return node(id, type, configuration);
     }
 
-    private static ProgramGraph.Node shockwaveNode(
-            int id,
-            float power,
-            boolean destroyBlocks,
-            int radius
-    ) {
+    private static ProgramGraph.Node shockwaveNode(int id) {
         var configuration = new JsonObject();
-        configuration.addProperty("power", power);
-        configuration.addProperty("destroy_blocks", destroyBlocks);
-        configuration.addProperty("radius", radius);
+        configuration.addProperty("power", 1.5f);
+        configuration.addProperty("destroy_blocks", true);
+        configuration.addProperty("radius", 4);
         return node(id, AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE, configuration);
     }
 
@@ -412,17 +407,12 @@ class AcceleratorProgramExecutionBridgeTest {
         return node(id, CommonProgramNodeIds.FLOAT_CONSTANT, configuration);
     }
 
-    private static ProgramGraph.Node worldPositionNode(
-            int id,
-            double x,
-            double y,
-            double z
-    ) {
+    private static ProgramGraph.Node worldPositionNode(int id) {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
-        configuration.addProperty("x", x);
-        configuration.addProperty("y", y);
-        configuration.addProperty("z", z);
+        configuration.addProperty("x", 4.5);
+        configuration.addProperty("y", 65.0);
+        configuration.addProperty("z", -2.5);
         return node(id, CommonProgramNodeIds.WORLD_POSITION_CONSTANT, configuration);
     }
 
@@ -441,7 +431,7 @@ class AcceleratorProgramExecutionBridgeTest {
     private static final class FakeRuntime implements AcceleratorProgramRuntime {
         private final List<?> projectiles;
         private final List<String> applied = new ArrayList<>();
-        private ProgramStructureReference activeStructure;
+        private @Nullable ProgramStructureReference activeStructure;
 
         private FakeRuntime(List<?> projectiles) {
             this.projectiles = projectiles;

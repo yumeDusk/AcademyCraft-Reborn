@@ -182,7 +182,6 @@ public final class MagneticHookItem extends Item {
     }
 
     // No replacement exists in this snapshot; ItemStack still routes tooltips through this method.
-    @SuppressWarnings("deprecation")
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.academy.magnetic_hook.tooltip.1")

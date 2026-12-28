@@ -66,7 +66,7 @@ class TeleportProgramExecutionBridgeTest {
                 TeleportProgramNodeIds.ENTITY_TELEPORT, blockTeleport);
         assertNotNull(blockSchema);
         assertEquals(List.of("flow", "block", "destination", "direction", "power"),
-                blockSchema.inputs().stream().map(port -> port.name()).toList());
+                blockSchema.inputs().stream().map(ProgramPortDefinition::name).toList());
         assertFalse(blockSchema.input("power").orElseThrow().required());
         var structureTeleport = blockTeleport.deepCopy();
         structureTeleport.addProperty("target_type", "structure");
@@ -75,12 +75,12 @@ class TeleportProgramExecutionBridgeTest {
         assertEquals(ProgramValueTypes.STRUCTURE_REFERENCE,
                 structureSchema.input("structure").orElseThrow().type());
         assertEquals(List.of("flow", "structure", "destination", "direction", "power"),
-                structureSchema.inputs().stream().map(port -> port.name()).toList());
+                structureSchema.inputs().stream().map(ProgramPortDefinition::name).toList());
         var safetySchema = catalog.schema(
                 TeleportProgramNodeIds.SPACE_SAFETY, new JsonObject());
         assertNotNull(safetySchema);
         assertEquals(List.of("entity", "position"),
-                safetySchema.inputs().stream().map(port -> port.name()).toList());
+                safetySchema.inputs().stream().map(ProgramPortDefinition::name).toList());
 
         var place = new JsonObject();
         place.addProperty("mode", "place");
@@ -88,7 +88,7 @@ class TeleportProgramExecutionBridgeTest {
                 TeleportProgramNodeIds.BLOCK_ITEM_TELEPORT, place);
         assertNotNull(placeSchema);
         assertEquals(List.of("flow", "position", "slot", "direction"),
-                placeSchema.inputs().stream().map(port -> port.name()).toList());
+                placeSchema.inputs().stream().map(ProgramPortDefinition::name).toList());
         assertFalse(placeSchema.inputs().get(2).required());
         var direction = placeSchema.input("direction").orElseThrow();
         assertFalse(direction.required());
@@ -100,7 +100,7 @@ class TeleportProgramExecutionBridgeTest {
                 TeleportProgramNodeIds.BLOCK_ITEM_TELEPORT, collect);
         assertNotNull(collectSchema);
         assertEquals(List.of("flow", "position"),
-                collectSchema.inputs().stream().map(port -> port.name()).toList());
+                collectSchema.inputs().stream().map(ProgramPortDefinition::name).toList());
 
         var invalid = new JsonObject();
         invalid.addProperty("power", 3);
@@ -175,7 +175,7 @@ class TeleportProgramExecutionBridgeTest {
         var graph = new ProgramGraph(
                 List.of(
                         node(1, CommonProgramNodeIds.TRIGGER_LOOP, trigger),
-                        blockPositionNode(2, 4, 65, -2),
+                        blockPositionNode(2),
                         node(3, CommonProgramNodeIds.INTEGER_CONSTANT, integer),
                         node(4, TeleportProgramNodeIds.BLOCK_ITEM_TELEPORT, blockTeleport)
                 ),
@@ -208,7 +208,7 @@ class TeleportProgramExecutionBridgeTest {
         east.addProperty("y", 0);
         east.addProperty("z", 0);
         var graph = new ProgramGraph(List.of(
-                blockPositionNode(1, 4, 65, -2),
+                blockPositionNode(1),
                 node(2, CommonProgramNodeIds.DIRECTION_CONSTANT, east),
                 node(3, TeleportProgramNodeIds.BLOCK_ITEM_TELEPORT, new JsonObject())
         ), List.of(edge(1, "position", 3, "position"), edge(2, "direction", 3, "direction")));
@@ -260,17 +260,12 @@ class TeleportProgramExecutionBridgeTest {
         return node(id, CommonProgramNodeIds.WORLD_POSITION_CONSTANT, configuration);
     }
 
-    private static ProgramGraph.Node blockPositionNode(
-            int id,
-            int x,
-            int y,
-            int z
-    ) {
+    private static ProgramGraph.Node blockPositionNode(int id) {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
-        configuration.addProperty("x", x);
-        configuration.addProperty("y", y);
-        configuration.addProperty("z", z);
+        configuration.addProperty("x", 4);
+        configuration.addProperty("y", 65);
+        configuration.addProperty("z", -2);
         return node(id, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, configuration);
     }
 
@@ -288,7 +283,7 @@ class TeleportProgramExecutionBridgeTest {
 
     private static final class FakeRuntime implements TeleportProgramRuntime {
         private final List<String> applied = new ArrayList<>();
-        private ProgramDirection placementDirection;
+        private @Nullable ProgramDirection placementDirection;
 
         @Override
         public Object caster() {

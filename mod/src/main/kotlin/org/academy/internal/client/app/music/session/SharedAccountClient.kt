@@ -161,12 +161,12 @@ object SharedAccountClient {
     }
 
     @SubscribeEvent
-    fun onLoggingIn(@Suppress("unused") event: ClientPlayerNetworkEvent.LoggingIn) {
+    fun onLoggingIn(event: ClientPlayerNetworkEvent.LoggingIn) {
         requestPlaylist()
     }
 
     @SubscribeEvent
-    fun onLoggingOut(@Suppress("unused") event: ClientPlayerNetworkEvent.LoggingOut) {
+    fun onLoggingOut(event: ClientPlayerNetworkEvent.LoggingOut) {
         lastStatus = null
         pendingResolves.values.forEach { it.completeExceptionally(IOException("disconnected")) }
         pendingResolves.clear()

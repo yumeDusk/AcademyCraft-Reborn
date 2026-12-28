@@ -387,7 +387,7 @@ public final class EntityControlApi {
         if (entity.isRemoved() || !hasGuards(state)) STATES.remove(entity.getUUID(), state);
     }
 
-    private static boolean matchesDimension(LivingEntity entity, String dimensionId) {
+    private static boolean matchesDimension(LivingEntity entity, @Nullable String dimensionId) {
         return dimensionId == null || dimensionId.equals(entity.level().dimension().location().toString());
     }
 
@@ -436,7 +436,7 @@ public final class EntityControlApi {
         private long healthCapUntil;
         private boolean protectedFromRemoval;
         private boolean locationLocked;
-        private String dimensionId;
+        private @Nullable String dimensionId;
         private double x;
         private double y;
         private double z;

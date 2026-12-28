@@ -59,13 +59,12 @@ final class DarkmatterBlockBehaviorScreen extends UiScreen {
         int pad = twoColumns ? 10 : 8;
         int colGap = 8;
         int colWidth = twoColumns ? (scrollWidth - pad * 2 - colGap) / 2 : (scrollWidth - pad * 2);
-        int col1X = pad;
         int col2X = twoColumns ? pad + colWidth + colGap : pad;
         int labelWidth = twoColumns ? Math.min(104, scrollWidth * 38 / 100) : Math.max(52, scrollWidth * 36 / 100);
         int controlX = pad + labelWidth + 4;
         int controlWidth = Math.max(48, scrollWidth - pad - controlX);
         int toggleRightX = scrollWidth - pad - TOGGLE_WIDTH;
-        int glintToggleX = twoColumns ? col1X + colWidth - TOGGLE_WIDTH : toggleRightX;
+        int glintToggleX = twoColumns ? pad + colWidth - TOGGLE_WIDTH : toggleRightX;
         int jadeToggleX = twoColumns ? col2X + colWidth - TOGGLE_WIDTH : toggleRightX;
         int triggerCount = DarkmatterBlockBehavior.Trigger.values().length;
         int triggerRows = twoColumns ? (triggerCount + 1) / 2 : triggerCount;
@@ -83,7 +82,7 @@ final class DarkmatterBlockBehaviorScreen extends UiScreen {
         int formHeight = Math.max(40, visibleHeight - FOOTER_HEIGHT);
         return new BehaviorLayout(
                 frameWidth, visibleHeight, scrollWidth, formHeight, contentHeight,
-                twoColumns, pad, col1X, col2X, colWidth, labelWidth,
+                twoColumns, pad, pad, col2X, colWidth, labelWidth,
                 controlX, controlWidth, toggleRightX, glintToggleX, jadeToggleX
         );
     }
@@ -193,7 +192,7 @@ final class DarkmatterBlockBehaviorScreen extends UiScreen {
         y += 8;
 
         if (lo.twoColumns()) {
-            int numW = Math.min(42, Math.max(32, colW / 3));
+            int numW = Math.clamp(colW / 3, 32, 42);
             label(panel, "range", col1X, y + 3, Math.max(20, colW - numW - 4));
             range = field(panel, "range_input", Integer.toString(current.range()), col1X + colW - numW, y, numW, 2);
             hint(range, "range", "");
@@ -302,7 +301,7 @@ final class DarkmatterBlockBehaviorScreen extends UiScreen {
             frame.addChild("scrollbar", scrollbar);
         }
 
-        int doneW = Math.min(80, Math.max(52, frameWidth / 3));
+        int doneW = Math.clamp(frameWidth / 3, 52, 80);
         status = new TextWidget("");
         status.setTextSize(SkillGuiTokens.FONT_MIN_READABLE);
         status.setLayoutParams(at(pad, formHeight + 13, Math.max(24, frameWidth - doneW - pad * 2 - 8), 16));

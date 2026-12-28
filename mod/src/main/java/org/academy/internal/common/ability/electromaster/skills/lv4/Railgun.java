@@ -236,7 +236,7 @@ public final class Railgun extends Skill {
         }
 
         float destructionRadius() {
-            return 1.0f * beamWidthMultiplier;
+            return beamWidthMultiplier;
         }
 
         float damageMultiplier() {
@@ -307,7 +307,7 @@ public final class Railgun extends Skill {
             }
 
             @SubscribeEvent
-            public static void tick(ClientTickEvent.Post event) {
+            public static void tick(ClientTickEvent.Post ignored) {
                 if (!registered) return;
                 var mc = Minecraft.getInstance();
                 if (mc.level == null) {
@@ -588,7 +588,7 @@ public final class Railgun extends Skill {
             var thrownCoins = player.serverLevel().getEntitiesOfClass(
                     ThrownCoin.class,
                     box,
-                    coin -> coin.isAlive()
+                    ThrownCoin::isAlive
             );
             if (!thrownCoins.isEmpty()) {
                 return new AmmoSource(AmmoKind.COIN, null, thrownCoins.getFirst());
@@ -680,7 +680,7 @@ public final class Railgun extends Skill {
             }
 
             @SubscribeEvent
-            public void onTick(ServerTickEvent.Post event) {
+            public void onTick(ServerTickEvent.Post ignored) {
                 ticks++;
 
                 if (ended
@@ -911,7 +911,7 @@ public final class Railgun extends Skill {
             }
 
             @SubscribeEvent
-            public void onTick(ServerTickEvent.Post event) {
+            public void onTick(ServerTickEvent.Post ignored) {
                 if (ended
                         || player.hasDisconnected()
                         || !player.isAlive()

@@ -6,6 +6,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.ReferenceCountUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
@@ -210,7 +211,7 @@ public final class HostileTargetGameTests {
         var leaves = pos.east();
         level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
         level.setBlockAndUpdate(leaves, Blocks.OAK_LEAVES.defaultBlockState());
-        var inventory = (Container) level.getBlockEntity(pos);
+        var inventory = (Container) Objects.requireNonNull(level.getBlockEntity(pos));
         inventory.setItem(0, new ItemStack(Items.NEEDLE.get(), 3));
         var pulse = new MeltdownerBeamActions.Pulse(Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get(),
                 1, 0, 1, 1, false, false, true, false, 0, null);
@@ -327,7 +328,7 @@ public final class HostileTargetGameTests {
                 var pos = base.south(3 * i);
                 var leaves = pos.east(2);
                 level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
-                var inventory = (Container) level.getBlockEntity(pos);
+                var inventory = (Container) Objects.requireNonNull(level.getBlockEntity(pos));
                 inventory.setItem(0, new ItemStack(Items.NEEDLE.get(), 3));
                 level.setBlockAndUpdate(leaves.below(), Blocks.OAK_LOG.defaultBlockState());
                 level.setBlockAndUpdate(leaves, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1));
@@ -423,7 +424,7 @@ public final class HostileTargetGameTests {
         target.setNoAi(true);
         target.setNoGravity(true);
         target.setPersistenceRequired();
-        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        Objects.requireNonNull(target.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(100);
         target.setHealth(100);
         if (armored) {
             target.setItemSlot(EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE));
@@ -505,7 +506,7 @@ public final class HostileTargetGameTests {
         var skill = Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get();
         enableMeltdowner(owner, skill);
         var rider = mountedTarget(helper);
-        var horse = (LivingEntity) rider.getVehicle();
+        var horse = (LivingEntity) Objects.requireNonNull(rider.getVehicle());
         var health = horse.getHealth();
         var center = rider.position().add(0, 0.05, 0);
         check(helper, horse.getBoundingBox().inflate(.125).contains(center), "Beam must overlap both hitboxes");
@@ -547,7 +548,7 @@ public final class HostileTargetGameTests {
 
     private static void erosionCruise(GameTestHelper helper, ServerPlayer owner, Runnable finish, String scenario) {
         var target = mountedTarget(helper);
-        var horse = (LivingEntity) target.getVehicle();
+        var horse = (LivingEntity) Objects.requireNonNull(target.getVehicle());
         var skill = Skills.AUTO_CRUISE_BEAM_CANNON.get();
         enableMeltdowner(owner, skill);
         var delay = Math.max(1, SingleHighSpeedElectronBeam.getConfiguredAttackDelayTicks(owner));
@@ -645,7 +646,7 @@ public final class HostileTargetGameTests {
             check(helper, owner.getYRot() == 127.5f && owner.getXRot() == -23.5f, "Untargeted rotation changed");
             var turn = runtime.teleportEntity(owner, point, new ProgramDirection(1, 1, 0), 1, type);
             turn.validate();
-            try (var undo = turn.apply()) {
+            try (var ignoredUndo = turn.apply()) {
                 check(helper, owner.getYRot() == -90 && owner.getXRot() == -45, "Explicit direction was ignored");
             }
             check(helper, owner.getYRot() == 127.5f && owner.getXRot() == -23.5f, "Rollback lost the original view");
@@ -703,9 +704,9 @@ public final class HostileTargetGameTests {
                 enableTeleport(owner);
                 var origin = new ProgramBlockPosition(end.dimension().location(), 40, 160, 40);
                 var destination = new ProgramBlockPosition(end.dimension().location(), 39, 160, 43);
-                var fragment = EntityTypes.EROSION_FRAGMENT.get()
-                        .create(end);
-                var orb = EntityType.EXPERIENCE_ORB.create(end);
+                var fragment = Objects.requireNonNull(EntityTypes.EROSION_FRAGMENT.get()
+                        .create(end));
+                var orb = Objects.requireNonNull(EntityType.EXPERIENCE_ORB.create(end));
                 var drop = new ItemEntity(end, 40.5, 160, 40.5, new ItemStack(Items.NEEDLE.get(), 3));
                 for (var entity : List.of(fragment, orb, drop)) {
                     entity.setPos(40.5, 160, 40.5);
@@ -728,6 +729,7 @@ public final class HostileTargetGameTests {
                 for (int i = 0; i < 72; i++) {
                     var entity = i < 64 ? EntityType.EXPERIENCE_ORB.create(end)
                             : EntityType.ENDERMAN.create(end);
+                    if (entity == null) throw new GameTestAssertException("Query fixture entity creation failed");
                     entity.setPos(40.5, 160, 40.5);
                     check(helper, end.addFreshEntity(entity), "Could not fill query");
                     spawned.add(entity);

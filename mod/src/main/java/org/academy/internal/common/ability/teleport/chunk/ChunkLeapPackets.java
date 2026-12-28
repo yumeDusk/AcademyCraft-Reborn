@@ -1159,6 +1159,6 @@ public final class ChunkLeapPackets {
     }
 
     static int clampCoord(int value) {
-        return Math.max(-30_000_000, Math.min(30_000_000, value));
+        return Math.clamp(value, -30_000_000, 30_000_000);
     }
 }

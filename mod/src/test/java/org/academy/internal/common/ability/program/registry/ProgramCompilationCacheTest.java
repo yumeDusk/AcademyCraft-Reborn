@@ -23,6 +23,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture.assertCompiled;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramCompilationCacheTest {
@@ -101,8 +102,8 @@ class ProgramCompilationCacheTest {
         var calls = new AtomicInteger();
         var first = compile(cache, graph(CommonProgramNodeIds.INTEGER_CONSTANT, firstConfig), Set.of(), calls);
         var second = compile(cache, graph(CommonProgramNodeIds.INTEGER_CONSTANT, secondConfig), Set.of(), calls);
-        assertEquals(0, ((CommonProgramNodeCatalog.IntegerConfiguration) first.program().nodes().get(1).configuration()).value());
-        assertEquals(1, ((CommonProgramNodeCatalog.IntegerConfiguration) second.program().nodes().get(1).configuration()).value());
+        assertEquals(0, ((CommonProgramNodeCatalog.IntegerConfiguration) assertCompiled(first).nodes().get(1).configuration()).value());
+        assertEquals(1, ((CommonProgramNodeCatalog.IntegerConfiguration) assertCompiled(second).nodes().get(1).configuration()).value());
         assertEquals(2, calls.get());
         assertEquals(2, cache.stats().entries());
     }
@@ -117,9 +118,9 @@ class ProgramCompilationCacheTest {
         var second = compile(cache, graph(CommonProgramNodeIds.FLOAT_CONSTANT, negative), Set.of(), calls);
         assertNotSame(first, second);
         assertNotEquals(Double.doubleToRawLongBits(((CommonProgramNodeCatalog.FloatConfiguration)
-                        first.program().nodes().get(1).configuration()).value()),
+                        assertCompiled(first).nodes().get(1).configuration()).value()),
                 Double.doubleToRawLongBits(((CommonProgramNodeCatalog.FloatConfiguration)
-                        second.program().nodes().get(1).configuration()).value()));
+                        assertCompiled(second).nodes().get(1).configuration()).value()));
         var ordered = new JsonObject(); ordered.addProperty("value", 7); ordered.addProperty("unused", "safe");
         var reversed = new JsonObject(); reversed.addProperty("unused", "safe"); reversed.addProperty("value", 7);
         var canonical = compile(cache, graph(CommonProgramNodeIds.INTEGER_CONSTANT, ordered), Set.of(), calls);
@@ -137,8 +138,8 @@ class ProgramCompilationCacheTest {
         var first = compile(cache, graph, Set.of(), calls);
         value.set(2);
         var second = compile(cache, graph, Set.of(), calls);
-        assertEquals(1, ((CommonProgramNodeCatalog.IntegerConfiguration) first.program().nodes().get(1).configuration()).value());
-        assertEquals(2, ((CommonProgramNodeCatalog.IntegerConfiguration) second.program().nodes().get(1).configuration()).value());
+        assertEquals(1, ((CommonProgramNodeCatalog.IntegerConfiguration) assertCompiled(first).nodes().get(1).configuration()).value());
+        assertEquals(2, ((CommonProgramNodeCatalog.IntegerConfiguration) assertCompiled(second).nodes().get(1).configuration()).value());
         assertEquals(2, calls.get());
         assertEquals(0, cache.stats().entries());
         assertEquals(0, cache.stats().identityGraphs());
@@ -151,7 +152,7 @@ class ProgramCompilationCacheTest {
         var type = new MutableType();
         var configuration = new JsonObject(); configuration.addProperty("value", "original");
         var graph = graph(CUSTOM, configuration);
-        var types = Map.<ResourceLocation, ProgramNodeType<?>>of(
+        Map<ResourceLocation, ProgramNodeType<?>> types = Map.of(
                 BaseAbilityProgramDefinition.entryId(CATEGORY), DEFINITION.categoryNodeTypes().get(BaseAbilityProgramDefinition.entryId(CATEGORY)),
                 CUSTOM, type);
         var context = new ProgramCompileContext(CATEGORY, Set.of(), ProgramLimits.DEFAULT);
@@ -159,17 +160,16 @@ class ProgramCompilationCacheTest {
         var first = cache.compile(graph, context, types, () -> {
             calls.incrementAndGet(); return ProgramCompiler.compile(graph, context, lookup);
         });
-        assertTrue(first.valid());
-        ((MutableConfiguration) first.program().nodes().get(1).configuration()).values().add("modified");
+        ((MutableConfiguration) assertCompiled(first).nodes().get(1).configuration()).values().add("modified");
         var second = cache.compile(graph, context, types, () -> {
             calls.incrementAndGet(); return ProgramCompiler.compile(graph, context, lookup);
         });
-        assertEquals(List.of("original"), ((MutableConfiguration) second.program().nodes().get(1).configuration()).values());
+        assertEquals(List.of("original"), ((MutableConfiguration) assertCompiled(second).nodes().get(1).configuration()).values());
         assertEquals(2, calls.get());
         assertEquals(0, cache.stats().entries());
 
         var extension = new ExtensionType();
-        var extensionTypes = Map.<ResourceLocation, ProgramNodeType<?>>of(
+        Map<ResourceLocation, ProgramNodeType<?>> extensionTypes = Map.of(
                 BaseAbilityProgramDefinition.entryId(CATEGORY), types.get(BaseAbilityProgramDefinition.entryId(CATEGORY)), CUSTOM, extension);
         var extensionLookup = ProgramNodeLookup.firstOf(extensionTypes::get, CommonProgramNodeCatalog.INSTANCE);
         var extensionConfiguration = new JsonObject(); extensionConfiguration.addProperty("value", 1);

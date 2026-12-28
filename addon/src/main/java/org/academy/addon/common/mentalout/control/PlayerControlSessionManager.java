@@ -352,7 +352,7 @@ public final class PlayerControlSessionManager {
         }
     }
 
-    public static boolean isResistant(ServerPlayer subject) {
+    public static boolean isResistant(@Nullable ServerPlayer subject) {
         return MentalResistanceManager.isResistant(subject);
     }
 
@@ -367,7 +367,7 @@ public final class PlayerControlSessionManager {
         return controllingMob != null && controllingMob.state == State.ACTIVE;
     }
 
-    public static long resistanceUntil(ServerPlayer subject) {
+    public static long resistanceUntil(@Nullable ServerPlayer subject) {
         return MentalResistanceManager.resistanceUntil(subject);
     }
 

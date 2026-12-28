@@ -102,12 +102,7 @@ public final class MisakaLoadedSisterIndex {
         if (byUuid != null) {
             return byUuid;
         }
-        var bySerial = getBySerial(serial);
-        if (bySerial == null) {
-            return null;
-        }
-
-        return bySerial;
+        return getBySerial(serial);
     }
 
     public static Collection<MisakaSisterEntity> all() {

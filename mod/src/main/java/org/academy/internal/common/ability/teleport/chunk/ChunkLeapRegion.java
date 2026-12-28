@@ -37,8 +37,8 @@ public record ChunkLeapRegion(ResourceKey<Level> dimension, int minChunkX, int m
             });
 
     public ChunkLeapRegion {
-        width = Math.max(1, Math.min(MAX_SIDE, width));
-        height = Math.max(1, Math.min(MAX_SIDE, height));
+        width = Math.clamp(width, 1, MAX_SIDE);
+        height = Math.clamp(height, 1, MAX_SIDE);
     }
 
     public static ChunkLeapRegion of(ResourceKey<Level> dimension, ChunkPos from, ChunkPos to) {

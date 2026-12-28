@@ -391,14 +391,17 @@ public final class DarkmatterEquipmentEvents {
             return changed;
         }
 
-        private static boolean hurtWithPenetration(
+        private static void hurtWithPenetration(
                 LivingEntity target,
                 DamageSource source,
                 float damage,
                 float penetration
         ) {
             var armor = target.getAttribute(Attributes.ARMOR);
-            if (armor == null || penetration <= 0.0f) return target.hurt(source, damage);
+            if (armor == null || penetration <= 0.0f) {
+                target.hurt(source, damage);
+                return;
+            }
             var existing = armor.getModifier(ENCHANTMENT_PENETRATION_ID);
             if (existing != null) armor.removeModifier(ENCHANTMENT_PENETRATION_ID);
             armor.addTransientModifier(new AttributeModifier(
@@ -406,7 +409,7 @@ public final class DarkmatterEquipmentEvents {
                     -Math.clamp(penetration, 0.0f, 0.50f),
                     AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             try {
-                return target.hurt(source, damage);
+                target.hurt(source, damage);
             } finally {
                 armor.removeModifier(ENCHANTMENT_PENETRATION_ID);
                 if (existing != null) armor.addTransientModifier(existing);

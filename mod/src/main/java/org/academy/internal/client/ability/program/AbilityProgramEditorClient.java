@@ -254,7 +254,7 @@ public final class AbilityProgramEditorClient {
                 && book.slots().stream().allMatch(ProgramBook.Slot::empty);
     }
 
-    static boolean shouldImportCachedBook(ProgramBook server, ProgramBook cached) {
+    static boolean shouldImportCachedBook(ProgramBook server, @Nullable ProgramBook cached) {
         return emptyBook(server)
                 && cached != null
                 && (!cached.packages().isEmpty() || cached.slots().stream().anyMatch(slot -> !slot.empty()));
@@ -1066,7 +1066,8 @@ public final class AbilityProgramEditorClient {
                     runTraces.remove(slot);
                     truncatedTraces.remove(slot);
                 }
-                if (drafts[slot] != null && matchesSaved(drafts[slot], saved.slot(slot).program())) drafts[slot] = null;
+                var draft = drafts[slot];
+                if (draft != null && matchesSaved(draft, saved.slot(slot).program())) drafts[slot] = null;
                 updateRunGraphMatch(slot, saved.slot(slot).program());
             }
             this.saved = saved;

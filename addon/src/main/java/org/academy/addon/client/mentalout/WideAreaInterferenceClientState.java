@@ -248,8 +248,8 @@ public final class WideAreaInterferenceClientState {
     }
 
     public static void setWorkRegionPreview(
-            BlockPos first,
-            BlockPos second,
+            @Nullable BlockPos first,
+            @Nullable BlockPos second,
             int height,
             int verticalOffset
     ) {

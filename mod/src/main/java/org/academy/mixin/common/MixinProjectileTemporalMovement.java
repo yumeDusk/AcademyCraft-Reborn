@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 public abstract class MixinProjectileTemporalMovement {
     @ModifyArgs(method = "tick", at = @At(value = "INVOKE", target = "setPos(DDD)V"))
     private void academy$clipUnobstructedMotion(Args args) {
-        var projectile = (Entity) (Object) this;
+        var projectile = Entity.class.cast(this);
         var position = projectile.position();
         var motion = new Vec3(args.get(0), args.get(1), args.get(2)).subtract(position);
         var target = position.add(TemporalEntityTracking.clipMotion(projectile, motion));
@@ -25,6 +25,6 @@ public abstract class MixinProjectileTemporalMovement {
 
     @Inject(method = "tick", at = @At("RETURN"))
     private void academy$captureTemporalProjectile(CallbackInfo ignoredCi) {
-        TemporalEntityTracking.afterMove((Entity) (Object) this);
+        TemporalEntityTracking.afterMove(Entity.class.cast(this));
     }
 }

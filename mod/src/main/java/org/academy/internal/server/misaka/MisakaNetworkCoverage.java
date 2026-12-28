@@ -42,7 +42,7 @@ public final class MisakaNetworkCoverage {
         FOOTPRINT_CACHE.clear();
     }
 
-    public static List<Sphere> footprint(ServerLevel level, UUID networkId) {
+    public static List<Sphere> footprint(@Nullable ServerLevel level, @Nullable UUID networkId) {
         if (level == null || networkId == null) {
             return List.of();
         }
@@ -109,7 +109,7 @@ public final class MisakaNetworkCoverage {
         return (sampleInEnergyHome && inEnergyFootprint) || relayGrants;
     }
 
-    public static BlockPos samplePos(MisakaSisterRecord record, @Nullable Entity entity) {
+    public static BlockPos samplePos(@Nullable MisakaSisterRecord record, @Nullable Entity entity) {
         if (entity != null && !entity.isRemoved()) {
             return entity.blockPosition();
         }
@@ -132,7 +132,7 @@ public final class MisakaNetworkCoverage {
 
     public static ServerLevel sampleLevel(
             MinecraftServer server,
-            MisakaSisterRecord record,
+            @Nullable MisakaSisterRecord record,
             @Nullable MisakaSisterEntity entity
     ) {
         if (entity != null && !entity.isRemoved()) {
@@ -148,7 +148,7 @@ public final class MisakaNetworkCoverage {
         return level != null ? level : server.overworld();
     }
 
-    public static @Nullable MisakaSisterEntity findLoadedSister(MinecraftServer server, UUID misakaUuid) {
+    public static @Nullable MisakaSisterEntity findLoadedSister(MinecraftServer server, @Nullable UUID misakaUuid) {
         if (server == null || misakaUuid == null) {
             return null;
         }
@@ -166,7 +166,7 @@ public final class MisakaNetworkCoverage {
         return MisakaLoadedSisterIndex.get(misakaUuid, serial);
     }
 
-    public static Map<UUID, MisakaSisterEntity> loadedSistersByUuid(ServerLevel level) {
+    public static Map<UUID, MisakaSisterEntity> loadedSistersByUuid(@Nullable ServerLevel level) {
         if (level == null) {
             return Map.of();
         }

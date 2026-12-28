@@ -33,11 +33,11 @@ public final class ProgramBookCodec {
                 List.of(new ProgramBook.Slot(program)), packages), true);
     }
 
-    public static boolean isPackageEdit(byte[] payload) {
+    public static boolean isPackageEdit(byte @Nullable [] payload) {
         return payload != null && payload.length > 0 && payload[0] == PACKAGE_VERSION;
     }
 
-    public static DecodeResult decodePackageLibrary(byte[] encoded) {
+    public static DecodeResult decodePackageLibrary(byte @Nullable [] encoded) {
         if (!isPackageEdit(encoded)) return malformed();
         var decoded = decode(encoded);
         if (!decoded.valid()) return decoded;
@@ -99,7 +99,7 @@ public final class ProgramBookCodec {
         return encoded;
     }
 
-    public static DecodeResult decode(byte[] encoded) {
+    public static DecodeResult decode(byte @Nullable [] encoded) {
         if (encoded == null || encoded.length == 0) return malformed();
         if (encoded.length > MAX_BOOK_ENCODED_BYTES) {
             return new DecodeResult(null, Diagnostic.TOO_LARGE);
@@ -138,7 +138,7 @@ public final class ProgramBookCodec {
         }
     }
 
-    public static ProgramDecodeResult decodeProgram(byte[] encoded) {
+    public static ProgramDecodeResult decodeProgram(byte @Nullable [] encoded) {
         if (encoded != null && encoded.length > MAX_PROGRAM_ENCODED_BYTES) {
             return new ProgramDecodeResult(null, Diagnostic.TOO_LARGE);
         }

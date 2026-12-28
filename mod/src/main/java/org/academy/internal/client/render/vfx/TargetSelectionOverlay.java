@@ -48,7 +48,7 @@ public final class TargetSelectionOverlay {
         if (level != markerLevel) { MARKERS.clear(); markerLevel = level; }
         var now = animationTime();
         if (TargetSelectionModel.layout(bounds, region, now) == null) return;
-        var marker = MARKERS.computeIfAbsent(key, unused -> new Marker());
+        var marker = MARKERS.computeIfAbsent(key, unused -> new Marker(bounds, palette, state, event, now));
         if (!Objects.equals(marker.target, target) || marker.palette != palette) marker.started = now;
         marker.target = target; marker.bounds = bounds; marker.palette = palette; marker.state = state;
         marker.region = region; marker.grounded = grounded; marker.lastSeen = now; marker.event = event;
@@ -115,5 +115,13 @@ public final class TargetSelectionOverlay {
         boolean region, grounded;
         double started, lastSeen;
         LevelRenderEvent event;
+
+        private Marker(AABB bounds, Palette palette, State state, LevelRenderEvent event, double started) {
+            this.bounds = bounds;
+            this.palette = palette;
+            this.state = state;
+            this.event = event;
+            this.started = started;
+        }
     }
 }

@@ -67,7 +67,7 @@ public final class MisakaLoadedSisterIndex {
         scrubInstance(sister);
     }
 
-    public static @Nullable MisakaSisterEntity getByMisakaUuid(UUID misakaUuid) {
+    public static @Nullable MisakaSisterEntity getByMisakaUuid(@Nullable UUID misakaUuid) {
         if (misakaUuid == null) {
             return null;
         }

@@ -42,7 +42,7 @@ public final class MentaloutRosterClientState {
         return !snapshot.entries().isEmpty();
     }
 
-    public static boolean isControlledTarget(UUID targetUuid) {
+    public static boolean isControlledTarget(@Nullable UUID targetUuid) {
         return targetUuid != null && controlledIds().contains(targetUuid);
     }
 

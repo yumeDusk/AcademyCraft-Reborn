@@ -36,7 +36,7 @@ public final class DirectionalFieldRenderer {
     private static @Nullable Targets targets;
     private static long renderedFrames;
 
-    private record Targets(TextureTarget surface, TextureTarget volume) {
+    private record Targets(TextureTarget surface, TextureTarget volume, GpuBuffer uniforms) {
     }
 
     private record ScreenRect(int x, int y, int width, int height) {
@@ -89,7 +89,7 @@ public final class DirectionalFieldRenderer {
         encoder.clearColorTexture(Graphics.colorTexture(current.volume), new Vector4f(0));
         for (var start = 0; start < fields.size(); start += BATCH_SIZE) {
             var batch = fields.subList(start, Math.min(start + BATCH_SIZE, fields.size()));
-            writeUniforms(level, camera, inverse, batch);
+            writeUniforms(current.uniforms, level, camera, inverse, batch);
             draw(current, Graphics.colorView(current.surface), SURFACE, null);
             draw(current, Graphics.colorView(current.volume), VOLUME, volumeBounds(current.volume, camera, viewProjection, batch));
         }
@@ -106,7 +106,7 @@ public final class DirectionalFieldRenderer {
         var surface = Graphics.target("Directional surface illumination", main.width, main.height, GpuFormat.RGBA8_UNORM, null);
         try {
             targets = new Targets(surface, Graphics.target("Directional air scattering",
-                    Math.max(1, main.width / 2), Math.max(1, main.height / 2), GpuFormat.RGBA8_UNORM, null));
+                    Math.max(1, main.width / 2), Math.max(1, main.height / 2), GpuFormat.RGBA8_UNORM, null), uniforms);
             return targets;
         } catch (RuntimeException | Error failure) {
             surface.destroyBuffers();
@@ -114,7 +114,7 @@ public final class DirectionalFieldRenderer {
         }
     }
 
-    private static void writeUniforms(ClientLevel level, Vec3 camera, Matrix4fc inverse, List<Field> fields) {
+    private static void writeUniforms(GpuBuffer buffer, ClientLevel level, Vec3 camera, Matrix4fc inverse, List<Field> fields) {
         var sample = BlockPos.containing(fields.getFirst().area().origin());
         var light = Math.max(level.getBrightness(LightLayer.BLOCK, sample),
                 Math.max(0, level.getBrightness(LightLayer.SKY, sample) - level.getSkyDarken())) / 15f;
@@ -152,7 +152,7 @@ public final class DirectionalFieldRenderer {
                 var style = i < fields.size() ? fields.get(i).style() : DirectionalFieldStyle.DEFAULT;
                 b.putVec4(style.surfaceStrength(), style.airStrength(), style.edgeWidth(), style.scatterSamples());
             }
-            Graphics.getDevice().createCommandEncoder().writeToBuffer(uniforms.slice(), b.get());
+            Graphics.getDevice().createCommandEncoder().writeToBuffer(buffer.slice(), b.get());
         }
     }
 
@@ -215,7 +215,7 @@ public final class DirectionalFieldRenderer {
             for (var binding : bindings)
                 if (names.contains(binding.name()))
                     pass.setUniform(binding.name(), binding.view(), binding.sampler());
-            pass.setUniform("DirectionalField", uniforms.slice());
+            pass.setUniform("DirectionalField", current.uniforms.slice());
             pass.setVertexBuffer(0, Render.Buffers.getInstance().getFSQuadVBNDC().slice());
             var indices = Graphics.getSequentialBuffer(VertexFormat.Mode.QUADS);
             pass.setIndexBuffer(indices.getBuffer(6), indices.type());

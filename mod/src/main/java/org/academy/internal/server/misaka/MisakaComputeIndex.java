@@ -104,7 +104,7 @@ public final class MisakaComputeIndex extends SavedData {
         playerNameToUuid.remove(name);
     }
 
-    public @Nullable UUID resolvePlayerUuid(String name) {
+    public @Nullable UUID resolvePlayerUuid(@Nullable String name) {
         if (name == null || name.isEmpty()) {
             return null;
         }
@@ -193,7 +193,7 @@ public final class MisakaComputeIndex extends SavedData {
         return holder != null && !holder.equals(except);
     }
 
-    public int networkSisterCount(UUID networkId) {
+    public int networkSisterCount(@Nullable UUID networkId) {
         if (networkId == null) {
             return 0;
         }
@@ -201,7 +201,7 @@ public final class MisakaComputeIndex extends SavedData {
         return list == null ? 0 : list.size();
     }
 
-    public List<UUID> pageSisters(UUID networkId, int offset, int limit) {
+    public List<UUID> pageSisters(@Nullable UUID networkId, int offset, int limit) {
         if (networkId == null || limit <= 0) {
             return List.of();
         }

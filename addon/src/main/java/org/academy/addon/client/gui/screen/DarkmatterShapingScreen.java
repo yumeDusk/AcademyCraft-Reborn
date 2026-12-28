@@ -70,7 +70,8 @@ public final class DarkmatterShapingScreen extends UiScreen {
         int sepGap = panelW < 300 ? 7 : 14;
         int usableW = Math.max(96, panelW - pad * 2 - sepGap * 2);
         int minLeft = Math.clamp(usableW / 4, 36, 54);
-        int leftColW = Math.clamp(usableW * 23 / 100, minLeft, Math.min(96, usableW - 60));
+        int preferredLeftWidth = usableW * 23 / 100;
+        int leftColW = Math.clamp(preferredLeftWidth, minLeft, Math.min(96, usableW - 60));
         int remW = Math.max(40, usableW - leftColW);
         int midColW = Math.max(20, remW * 51 / 100);
         int rightColW = Math.max(20, remW - midColW);

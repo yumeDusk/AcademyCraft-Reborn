@@ -33,12 +33,12 @@ public final class ChunkMapViewClient {
         viewDirty = true;
     }
 
-    public void release(ResourceKey<Level> dimension) {
+    public void release(@Nullable ResourceKey<Level> dimension) {
         if (dimension == null) return;
         MisakaNetworkClient.send(new ChunkLeapPackets.ViewReleasePacket(dimension.location().toString()));
     }
 
-    public void tick(ResourceKey<Level> dimension, ChunkLeapRegion visible, boolean autoLoad) {
+    public void tick(@Nullable ResourceKey<Level> dimension, ChunkLeapRegion visible, boolean autoLoad) {
         if (dimension == null) return;
         if (lastDimension != null && !lastDimension.equals(dimension)) {
             release(lastDimension);

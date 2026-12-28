@@ -114,7 +114,7 @@ public final class MisakaNetworkAllocations extends SavedData {
         return SAVED_DATA_TYPE.get(server.overworld().getDataStorage());
     }
 
-    public Map<UUID, Integer> get(UUID networkId) {
+    public Map<UUID, Integer> get(@Nullable UUID networkId) {
         if (networkId == null) {
             return Map.of();
         }

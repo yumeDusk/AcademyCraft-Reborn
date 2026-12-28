@@ -230,7 +230,7 @@ public final class ChunkMapViewService {
             var level = server.getLevel(session.dimension);
             if (level == null) continue;
             retryAwaiting(session, level, tick);
-            rasterise(player, session, level, tick);
+            rasterise(player, session, level, session.dimension, tick);
             maybeSendEntities(player, session, level, tick);
         }
     }
@@ -252,12 +252,13 @@ public final class ChunkMapViewService {
         }
     }
 
-    private static void rasterise(ServerPlayer player, ViewSession session, ServerLevel level, long tick) {
+    private static void rasterise(ServerPlayer player, ViewSession session, ServerLevel level,
+                                  ResourceKey<Level> dimension, long tick) {
         if (session.pending.isEmpty()) {
 
             if (session.awaiting.isEmpty() && tick - session.lastStatusTick >= 10) {
                 session.lastStatusTick = tick;
-                sendViewStatus(player, session, level);
+                sendViewStatus(player, session, level, dimension);
             }
             return;
         }
@@ -281,7 +282,7 @@ public final class ChunkMapViewService {
         }
         if (!tiles.isEmpty()) {
             MisakaNetworkServer.send(player, new ChunkLeapPackets.TilesPacket(
-                    session.dimension.location().toString(), session.epoch, tiles));
+                    dimension.location().toString(), session.epoch, tiles));
         }
     }
 
@@ -382,7 +383,8 @@ public final class ChunkMapViewService {
         return -1;
     }
 
-    private static void sendViewStatus(ServerPlayer player, ViewSession session, ServerLevel level) {
+    private static void sendViewStatus(ServerPlayer player, ViewSession session, ServerLevel level,
+                                       ResourceKey<Level> dimension) {
         var region = session.region;
         if (region == null) return;
         var total = 0;
@@ -394,7 +396,7 @@ public final class ChunkMapViewService {
             }
         }
         MisakaNetworkServer.send(player, new ChunkLeapPackets.ViewStatusPacket(
-                session.dimension.location().toString(), loaded, total));
+                dimension.location().toString(), loaded, total));
     }
 
     private static void releaseSession(ViewSession session) {

@@ -15,8 +15,8 @@ final class MisakaRelayPowerTicker {
         this.registry = registry;
     }
 
-    boolean isReceivingPower(UUID satelliteId) {
-        if (satelliteId == null || !acceptsPowerFeed(satelliteId)) {
+    boolean isReceivingPower(@Nullable UUID satelliteId) {
+        if (!acceptsPowerFeed(satelliteId)) {
             return false;
         }
         if (registry.fedThisTick.contains(satelliteId)) {
@@ -26,7 +26,7 @@ final class MisakaRelayPowerTicker {
         return entry != null && entry.powered;
     }
 
-    boolean acceptsPowerFeed(UUID satelliteId) {
+    boolean acceptsPowerFeed(@Nullable UUID satelliteId) {
         if (satelliteId == null) {
             return false;
         }
@@ -34,8 +34,8 @@ final class MisakaRelayPowerTicker {
         return entry != null && entry.phase == MisakaRelayEntry.Phase.ORBIT;
     }
 
-    boolean needsCrashRecovery(UUID satelliteId) {
-        if (satelliteId == null || !acceptsPowerFeed(satelliteId)) {
+    boolean needsCrashRecovery(@Nullable UUID satelliteId) {
+        if (!acceptsPowerFeed(satelliteId)) {
             return false;
         }
         var entry = registry.byId.get(satelliteId);
@@ -47,7 +47,7 @@ final class MisakaRelayPowerTicker {
     }
 
     void feed(UUID satelliteId, boolean recoverCrashDebt) {
-        if (satelliteId != null && acceptsPowerFeed(satelliteId)) {
+        if (acceptsPowerFeed(satelliteId)) {
             registry.fedThisTick.add(satelliteId);
             if (recoverCrashDebt) {
                 registry.recoveryFedThisTick.add(satelliteId);

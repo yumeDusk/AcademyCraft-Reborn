@@ -32,7 +32,7 @@ public final class ProgramTextOperations {
     private ProgramTextOperations() {
     }
 
-    public static Optional<Coordinates> parseCoordinates(String text, boolean extract, int index) {
+    public static Optional<Coordinates> parseCoordinates(@Nullable String text, boolean extract, int index) {
         if (text == null || text.length() > MAX_TEXT_LENGTH || index < 0) return Optional.empty();
         if (!extract) return index == 0 ? parseTriple(text.strip()) : Optional.empty();
         var matcher = CANDIDATE.matcher(text);

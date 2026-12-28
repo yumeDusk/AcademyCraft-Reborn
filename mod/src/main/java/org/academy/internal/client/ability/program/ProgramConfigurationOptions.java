@@ -97,7 +97,7 @@ public final class ProgramConfigurationOptions {
     public static List<Option> options(
             ProgramEditorNodeCatalog.Entry entry,
             String field,
-            JsonElement currentValue
+            @Nullable JsonElement currentValue
     ) {
         var dynamicOptions = ProgramNodeEditorOptions.options(entry.id(), field, currentValue)
                 .stream()
@@ -472,14 +472,14 @@ public final class ProgramConfigurationOptions {
         return List.of();
     }
 
-    public static boolean isPowerSlider(String field, JsonElement currentValue) {
+    public static boolean isPowerSlider(String field, @Nullable JsonElement currentValue) {
         return field.equals("power")
                 && currentValue != null
                 && currentValue.isJsonPrimitive()
                 && currentValue.getAsJsonPrimitive().isNumber();
     }
 
-    public static boolean isToggle(String field, JsonElement currentValue) {
+    public static boolean isToggle(String field, @Nullable JsonElement currentValue) {
         return (field.equals("enabled") || field.equals("impact_damage") || field.equals("force_magnetize")
                 || field.equals("include_air") || field.equals("group_mode") || field.equals("destroy_blocks")
                 || field.equals("directed"))
@@ -488,7 +488,7 @@ public final class ProgramConfigurationOptions {
                 && currentValue.getAsJsonPrimitive().isBoolean();
     }
 
-    public static Option step(List<Option> options, JsonElement currentValue, int direction) {
+    public static Option step(List<Option> options, @Nullable JsonElement currentValue, int direction) {
         if (options.isEmpty()) throw new IllegalArgumentException("Options must not be empty");
         var currentIndex = -1;
         for (var index = 0; index < options.size(); index++) {
@@ -503,7 +503,7 @@ public final class ProgramConfigurationOptions {
         return options.get(Math.floorMod(currentIndex + Integer.signum(direction), options.size()));
     }
 
-    public static Option selected(List<Option> options, JsonElement currentValue) {
+    public static Option selected(List<Option> options, @Nullable JsonElement currentValue) {
         for (var option : options) {
             if (sameValue(option.value(), currentValue)) return option;
         }
@@ -570,7 +570,7 @@ public final class ProgramConfigurationOptions {
         return new Option(new JsonPrimitive(id), Component.translatableWithFallback(translation, id));
     }
 
-    private static boolean sameValue(JsonPrimitive option, JsonElement currentValue) {
+    private static boolean sameValue(JsonPrimitive option, @Nullable JsonElement currentValue) {
         return currentValue != null && currentValue.isJsonPrimitive()
                 && option.equals(currentValue.getAsJsonPrimitive());
     }

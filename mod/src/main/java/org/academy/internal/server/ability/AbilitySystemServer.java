@@ -759,7 +759,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
         playerCPManager.refreshCommonSkillBonuses(uuid);
         playerCPManager.releaseAllOccupations(uuid);
         var onlinePlayer = minecraftServer.getPlayerList().getPlayer(uuid);
-        if (onlinePlayer != null && (clearCategorySkills || categoryChanged)) {
+        if (onlinePlayer != null) {
             NeoForge.EVENT_BUS.post(new AbilityCategoryChangedEvent(onlinePlayer, abilityCategory, clearCategorySkills));
         }
     }

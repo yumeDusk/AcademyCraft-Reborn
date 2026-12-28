@@ -83,7 +83,7 @@ public final class TemporalReplayAdapterGameTests {
             helper.assertTrue(normal.reads == 0, "Motion profile called a world adapter");
         }
         var session = service.record(single, 16, TemporalTimeline.Profile.WORLD);
-        helper.runAtTickTime(38, () -> session.close());
+        helper.runAtTickTime(38, session::close);
         helper.startSequence()
                 .thenExecuteAfter(1, () -> normal.value[0] = gap.value[0] = conflict.value[0] = removed.value[0] = 2)
                 .thenExecuteAfter(1, () -> gap.value[0] = -1)

@@ -213,7 +213,7 @@ public final class Accelerator extends AbilityCategory {
                 final long epoch;
                 final BoundedAnimationTimeline<BlackAttack> timeline;
                 final double receivedAt;
-                boolean active;
+                final boolean active;
                 boolean entitySeen;
 
                 BlackPlayback(long epoch, long sequenceFloor, boolean active) {
@@ -582,7 +582,7 @@ public final class Accelerator extends AbilityCategory {
                     var m4 = new Matrix4f(tornado).mul(new Matrix4f().rotate(new Quaternionf().rotateZ(-30.0f * Mth.DEG_TO_RAD).rotateX(-30.0f * Mth.DEG_TO_RAD)));
                     renderTornado(target, m4, time + TORNADO_OFFSET_4, widthScale);
                 } else {
-                    buildAdvancedWings(target, tornado, time, widthScale, 30.0f, 30.0f);
+                    buildAdvancedWings(target, tornado, time, widthScale);
                 }
             }
 
@@ -590,10 +590,10 @@ public final class Accelerator extends AbilityCategory {
                     ByteBuffer target,
                     Matrix4f tornado,
                     float time,
-                    float widthScale,
-                    float spreadDegrees,
-                    float pitchDegrees
+                    float widthScale
             ) {
+                var spreadDegrees = 30.0f;
+                var pitchDegrees = 30.0f;
                 var left = new Matrix4f(tornado)
                         .rotate(new Quaternionf()
                                 .rotateZ(spreadDegrees * Mth.DEG_TO_RAD)
@@ -855,16 +855,15 @@ public final class Accelerator extends AbilityCategory {
                     int entityId, double currentTick, float effectTime
             ) {
                 submitThirdPersonGeometry(
-                        poseStack, collector, PLATINUM_WING_BYPASS, WingKind.PLATINUM,
-                        entityId, currentTick, effectTime
+                        poseStack, collector, entityId, currentTick, effectTime
                 );
             }
 
             private static void submitThirdPersonGeometry(
-                    PoseStack poseStack, SubmitNodeCollector collector, RenderType activeRenderType,
-                    WingKind kind, int entityId, double currentTick, float effectTime
+                    PoseStack poseStack, SubmitNodeCollector collector, int entityId, double currentTick, float effectTime
             ) {
-                collector.submitCustomGeometry(poseStack, activeRenderType, (pose, buffer) -> {
+                var kind = WingKind.PLATINUM;
+                collector.submitCustomGeometry(poseStack, PLATINUM_WING_BYPASS, (pose, buffer) -> {
                     var wingStack = new PoseStack();
                     wingStack.last().pose().set(pose.pose());
             wingStack.last().normal().set(pose.normal());
@@ -879,7 +878,7 @@ public final class Accelerator extends AbilityCategory {
                     int packedLight, float partialTick
             ) {
                 return submitFirstPersonGeometry(
-                        poseStack, collector, player, partialTick, WingKind.PLATINUM, PLATINUM_WING_BYPASS
+                        poseStack, collector, player, partialTick, PLATINUM_WING_BYPASS
                 );
             }
 
@@ -888,7 +887,7 @@ public final class Accelerator extends AbilityCategory {
                     int packedLight, float partialTick
             ) {
                 return submitFirstPersonGeometry(
-                        poseStack, collector, player, partialTick, WingKind.PLATINUM, WHITE_WING_FIRST_PERSON
+                        poseStack, collector, player, partialTick, WHITE_WING_FIRST_PERSON
                 );
             }
 
@@ -897,7 +896,7 @@ public final class Accelerator extends AbilityCategory {
                     int packedLight, float partialTick
             ) {
                 return submitFirstPersonGeometry(
-                        poseStack, collector, player, partialTick, WingKind.PLATINUM, PLATINUM_WING_FIRST_PERSON
+                        poseStack, collector, player, partialTick, PLATINUM_WING_FIRST_PERSON
                 );
             }
 
@@ -909,8 +908,9 @@ public final class Accelerator extends AbilityCategory {
 
             private static boolean submitFirstPersonGeometry(
                     PoseStack poseStack, SubmitNodeCollector collector, LocalPlayer player,
-                    float partialTick, WingKind kind, RenderType activeRenderType
+                    float partialTick, RenderType activeRenderType
             ) {
+                var kind = WingKind.PLATINUM;
                 if (!isActive(player, kind)) return false;
                 var animations = SWEEP_ANIMATIONS.get(kind).entries(player.getId());
                 if (animations.isEmpty()) return false;

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SkillDataProtectionTest {
     @Test
     void rejectsDirectMutationFromAnotherCodeSource() throws ReflectiveOperationException {
-        var data = protectedData(AcademyCraft.class);
+        var data = protectedData(AcademyCraft.class, unused -> {});
 
         SkillData.class.getMethod("setEnabled", boolean.class).invoke(data, false);
         SkillData.class.getMethod("toggleEnabled").invoke(data);
@@ -33,11 +33,6 @@ class SkillDataProtectionTest {
 
         assertFalse(data.isEnabled());
         assertTrue(listenerCalled.get());
-    }
-
-    private static CommonSkillData protectedData(Class<?> owner) throws ReflectiveOperationException {
-        return protectedData(owner, unused -> {
-        });
     }
 
     private static CommonSkillData protectedData(

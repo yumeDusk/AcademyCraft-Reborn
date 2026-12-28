@@ -327,8 +327,8 @@ public final class MentalControlRuntime {
         var explicitTarget = getForcedTarget(subject);
         if (explicitTarget == null) explicitTarget = getGuardTarget(subject);
         if (explicitTarget != null) return false;
-        var brainTarget = subject.getBrain().getMemoryInternal(MemoryModuleType.ATTACK_TARGET);
-        return brainTarget == null || brainTarget.isEmpty()
+        var brainTarget = brainTarget(subject, MemoryModuleType.ATTACK_TARGET);
+        return brainTarget.isEmpty()
                 || attackDecision(subject, brainTarget.get()) == AttackDecision.DENY;
     }
 
@@ -345,8 +345,8 @@ public final class MentalControlRuntime {
                 || !(relation.directive() instanceof ControlDirective.ImpressionAlliance)) return false;
         var target = getRawTarget(subject);
         if (target == null) {
-            var memory = subject.getBrain().getMemoryInternal(MemoryModuleType.ATTACK_TARGET);
-            if (memory != null && memory.isPresent()) target = memory.get();
+            var memory = brainTarget(subject, MemoryModuleType.ATTACK_TARGET);
+            target = memory.orElse(null);
         }
         return target == null || attackDecision(subject, target) == AttackDecision.DENY;
     }
@@ -764,9 +764,9 @@ public final class MentalControlRuntime {
         if (rawTarget != null && attackDecision(mob, rawTarget) == AttackDecision.DENY) {
             mob.setTarget(null);
         }
-        var brainTarget = mob.getBrain().getMemoryInternal(MemoryModuleType.ATTACK_TARGET);
+        var brainTarget = brainTarget(mob, MemoryModuleType.ATTACK_TARGET);
         var clearedCombatTarget = false;
-        if (brainTarget != null && brainTarget.isPresent()
+        if (brainTarget.isPresent()
                 && attackDecision(mob, brainTarget.get()) == AttackDecision.DENY) {
             mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
             clearedCombatTarget = true;
@@ -787,12 +787,16 @@ public final class MentalControlRuntime {
         }
     }
 
+    private static <T extends LivingEntity> Optional<T> brainTarget(LivingEntity subject, MemoryModuleType<T> memoryType) {
+        return Objects.requireNonNullElse(subject.getBrain().getMemoryInternal(memoryType), Optional.empty());
+    }
+
     private static <T extends LivingEntity> boolean clearDeniedBrainTarget(
             Mob mob,
             MemoryModuleType<T> memoryType
     ) {
-        var memory = mob.getBrain().getMemoryInternal(memoryType);
-        if (memory == null || memory.isEmpty()
+        var memory = brainTarget(mob, memoryType);
+        if (memory.isEmpty()
                 || attackDecision(mob, memory.get()) != AttackDecision.DENY) return false;
         mob.getBrain().eraseMemory(memoryType);
         return true;
@@ -1533,8 +1537,8 @@ public final class MentalControlRuntime {
             if (removedTargets == null || removedTargets.isEmpty()) continue;
             var currentTarget = getRawTarget(mob);
             if (currentTarget != null && removedTargets.contains(currentTarget.getUUID())) mob.setTarget(null);
-            var brainTarget = mob.getBrain().getMemoryInternal(MemoryModuleType.ATTACK_TARGET);
-            if (brainTarget != null && brainTarget.isPresent()
+            var brainTarget = brainTarget(mob, MemoryModuleType.ATTACK_TARGET);
+            if (brainTarget.isPresent()
                     && removedTargets.contains(brainTarget.get().getUUID())) {
                 mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
             }

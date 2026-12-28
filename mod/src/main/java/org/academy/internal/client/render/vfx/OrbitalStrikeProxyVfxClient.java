@@ -198,7 +198,7 @@ public final class OrbitalStrikeProxyVfxClient {
         boolean hyper = proxy.isHyper();
         if (!firing) {
             var idle = spawn(MIST_FIELD, proxyPos(proxy), IDLE_SCALE);
-            return new Bundle(false, hyper, null, null, null, idle, 0);
+            return new Bundle(false, hyper, null, null, null, idle);
         }
         var impact = impactSurface(proxy.getImpact());
 
@@ -215,7 +215,7 @@ public final class OrbitalStrikeProxyVfxClient {
         var field = spawn(MIST_FIELD, impact, fieldScale);
         var stream = spawn(MIST_STREAM, new Vector3f(impact.x, impact.y + 0.45f, impact.z),
                 hyper ? STREAM_SCALE_HYPER : STREAM_SCALE);
-        return new Bundle(true, hyper, fire, field, stream, null, 0);
+        return new Bundle(true, hyper, fire, field, stream, null);
     }
 
     private static void tickBundle(OrbitalStrikeProxyEntity proxy, Bundle bundle) {
@@ -310,8 +310,7 @@ public final class OrbitalStrikeProxyVfxClient {
                 @Nullable ActiveEffect fire,
                 @Nullable ActiveEffect field,
                 @Nullable ActiveEffect stream,
-                @Nullable ActiveEffect idle,
-                int pulseTicker
+                @Nullable ActiveEffect idle
         ) {
             this.firing = firing;
             this.hyper = hyper;
@@ -319,7 +318,6 @@ public final class OrbitalStrikeProxyVfxClient {
             this.field = field;
             this.stream = stream;
             this.idle = idle;
-            this.pulseTicker = pulseTicker;
         }
 
         private boolean isDead() {

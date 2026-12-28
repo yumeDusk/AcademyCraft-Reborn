@@ -48,7 +48,7 @@ public final class MentalControlMemory {
         return tag(controller.getUUID()) + "." + role.id();
     }
 
-    public static boolean wasControlledBy(Mob subject, UUID controllerId) {
+    public static boolean wasControlledBy(Mob subject, @Nullable UUID controllerId) {
         return subject != null && controllerId != null && subject.getTags().contains(tag(controllerId));
     }
 

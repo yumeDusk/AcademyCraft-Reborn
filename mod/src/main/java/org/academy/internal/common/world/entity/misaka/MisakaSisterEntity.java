@@ -571,7 +571,7 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
                         new MisakaSisterHandInteractPacket(
                                 getUUID(), hand));
             }
-            return handledWithoutItemClient();
+            return InteractionResult.SUCCESS;
         }
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;
@@ -579,7 +579,7 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
 
         long gameTime = level().getGameTime();
         if (gameTime == lastHandInteractGameTime) {
-            return handledWithoutItem();
+            return InteractionResult.CONSUME;
         }
         lastHandInteractGameTime = gameTime;
         MisakaSisterRosterSync.ensureRegistered(this);
@@ -592,7 +592,7 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
 
         if (stack.getItem() instanceof FavorAdjustmentToolItem tool) {
             tool.adjustFavor(serverPlayer, this, stack);
-            return handledWithoutItem();
+            return InteractionResult.CONSUME;
         }
 
         boolean downed = isIncapacitated();
@@ -604,10 +604,10 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
         if (MisakaFoodTraits.isTower(stack) && downed) {
             if (!InteractionGate.allow(record, name, InteractionGate.Intent.FEED_RECOVER, downed)) {
                 MisakaInteractionFeedback.refuse(this, serverPlayer);
-                return handledWithoutItem();
+                return InteractionResult.CONSUME;
             }
             var server = level().getServer();
-            if (!MisakaVitalState.recover(this)) return handledWithoutItem();
+            if (!MisakaVitalState.recover(this)) return InteractionResult.CONSUME;
             stack.shrink(1);
             MisakaSisterRosterSync.syncFromRecord(this, record);
             MisakaInteractionFeedback.recovered(this, serverPlayer);
@@ -620,13 +620,13 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
             if (stack.is(org.academy.internal.common.world.item.Items.ABILITY_CONTROL_TABLET.get())) {
                 if (!InteractionGate.allow(record, name, InteractionGate.Intent.PANEL)) {
                     MisakaInteractionFeedback.refuse(this, serverPlayer);
-                    return handledWithoutItem();
+                    return InteractionResult.CONSUME;
                 }
                 MisakaPanelSupport.sendPanel(serverPlayer, this);
-                return handledWithoutItem();
+                return InteractionResult.CONSUME;
             }
             MisakaInteractionFeedback.incapacitated(this, serverPlayer);
-            return handledWithoutItem();
+            return InteractionResult.CONSUME;
         }
 
         if (MisakaFoodTraits.isPromax(stack)) {
@@ -636,7 +636,7 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
                 } else {
                     MisakaInteractionFeedback.refuse(this, serverPlayer);
                 }
-                return handledWithoutItem();
+                return InteractionResult.CONSUME;
             }
             if (PerceptionService.tryBreakLimit(level().getServer(), record)) {
                 stack.shrink(1);
@@ -647,13 +647,13 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
                 return InteractionResult.CONSUME;
             }
             MisakaInteractionFeedback.reconstructionBlocked(this, serverPlayer);
-            return handledWithoutItem();
+            return InteractionResult.CONSUME;
         }
 
         if (MisakaFoodTraits.isTower(stack) && !record.awakened) {
             if (!InteractionGate.allow(record, name, InteractionGate.Intent.FEED_TOWER_AWAKEN)) {
                 MisakaInteractionFeedback.refuse(this, serverPlayer);
-                return handledWithoutItem();
+                return InteractionResult.CONSUME;
             }
             PerceptionService.awakenWithTower(record, name, level().getGameTime(), level().getServer());
             stack.shrink(1);
@@ -667,11 +667,11 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
         if (MisakaFoodTraits.isTower(stack) && record.awakened) {
             if (!InteractionGate.allow(record, name, InteractionGate.Intent.FEED_FOOD)) {
                 MisakaInteractionFeedback.refuse(this, serverPlayer);
-                return handledWithoutItem();
+                return InteractionResult.CONSUME;
             }
             if (!foodData.needsFood()) {
                 MisakaInteractionFeedback.full(this, serverPlayer);
-                return handledWithoutItem();
+                return InteractionResult.CONSUME;
             }
             ItemStack fed = stack.copyWithCount(1);
             MisakaFoodTraits.applyTo(this, stack);
@@ -688,11 +688,11 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
         if (isCake || isFood) {
             if (!InteractionGate.allow(record, name, InteractionGate.Intent.FEED_FOOD)) {
                 MisakaInteractionFeedback.refuse(this, serverPlayer);
-                return handledWithoutItem();
+                return InteractionResult.CONSUME;
             }
             if (!foodData.needsFood()) {
                 MisakaInteractionFeedback.full(this, serverPlayer);
-                return handledWithoutItem();
+                return InteractionResult.CONSUME;
             }
             ItemStack fed = stack.copyWithCount(1);
             MisakaFoodTraits.applyTo(this, stack);
@@ -707,17 +707,17 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
         if (stack.is(org.academy.internal.common.world.item.Items.ABILITY_CONTROL_TABLET.get())) {
             if (!InteractionGate.allow(record, name, InteractionGate.Intent.PANEL)) {
                 MisakaInteractionFeedback.refuse(this, serverPlayer);
-                return handledWithoutItem();
+                return InteractionResult.CONSUME;
             }
             MisakaPanelSupport.sendPanel(serverPlayer, this);
             InteractionGate.scheduleAfterInteract(level().getServer(), record, name);
-            return handledWithoutItem();
+            return InteractionResult.CONSUME;
         }
 
         if (stack.isEmpty()) {
             if (!InteractionGate.allow(record, name, InteractionGate.Intent.PET)) {
                 MisakaInteractionFeedback.refuse(this, serverPlayer);
-                return handledWithoutItem();
+                return InteractionResult.CONSUME;
             }
             boolean firstToday = !record.dailyPet;
             if (firstToday) {
@@ -732,7 +732,7 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
                 MisakaInteractionFeedback.petAlready(this, serverPlayer);
             }
             InteractionGate.scheduleAfterInteract(level().getServer(), record, name);
-            return handledWithoutItem();
+            return InteractionResult.CONSUME;
         }
 
         return InteractionResult.PASS;
@@ -740,14 +740,6 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
 
     public InteractionResult forceMobInteract(Player player, InteractionHand hand) {
         return mobInteract(player, hand);
-    }
-
-    private static InteractionResult handledWithoutItem() {
-        return InteractionResult.CONSUME;
-    }
-
-    private static InteractionResult handledWithoutItemClient() {
-        return InteractionResult.SUCCESS;
     }
 
     private static boolean shouldClientRelayHandInteract(ItemStack stack) {

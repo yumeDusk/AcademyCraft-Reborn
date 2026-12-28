@@ -299,7 +299,7 @@ public final class MisakaComputeContribution {
         access.reopenWindow(player);
     }
 
-    static float computeDeviceBudgetMsk(MinecraftServer server, ServerPlayer player, UUID networkId) {
+    static float computeDeviceBudgetMsk(MinecraftServer server, ServerPlayer player, @Nullable UUID networkId) {
         if (server == null || player == null || networkId == null) {
             return 0.0f;
         }
@@ -388,21 +388,21 @@ public final class MisakaComputeContribution {
         return Math.max(0.0f, personal + shared);
     }
 
-    public static float lastSatisfaction(String name) {
+    public static float lastSatisfaction(@Nullable String name) {
         if (name == null || name.isEmpty()) {
             return 0.0f;
         }
         return lastSatisfactionByName.getOrDefault(name, 0.0f);
     }
 
-    public static float lastAllocatedMsk(String name) {
+    public static float lastAllocatedMsk(@Nullable String name) {
         if (name == null || name.isEmpty()) {
             return 0.0f;
         }
         return lastAllocatedMskByName.getOrDefault(name, 0.0f);
     }
 
-    public static float networkDemandMsk(MinecraftServer server, UUID networkId) {
+    public static float networkDemandMsk(MinecraftServer server, @Nullable UUID networkId) {
         if (networkId == null) {
             return 0.0f;
         }
@@ -439,14 +439,14 @@ public final class MisakaComputeContribution {
         return Math.min(1.0f, supplyMsk / demandMsk);
     }
 
-    public static float lastNetworkPriorityAllocatedMsk(UUID networkId) {
+    public static float lastNetworkPriorityAllocatedMsk(@Nullable UUID networkId) {
         if (networkId == null) {
             return 0.0f;
         }
         return lastNetworkPriorityAllocated.getOrDefault(networkId, 0.0f);
     }
 
-    public static float lastNetworkSharedAllocatedMsk(UUID networkId) {
+    public static float lastNetworkSharedAllocatedMsk(@Nullable UUID networkId) {
         if (networkId == null) {
             return 0.0f;
         }

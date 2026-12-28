@@ -556,7 +556,7 @@ public final class LaminarCutter extends Skill {
                                         target, direction.scale(knockback(tier) * force), cutPlane));
                     }
                     if (tier == AeromanipChargeTier.FULL) {
-                        damageEquipment(target, 80);
+                        damageEquipment(target);
                         if (context.milestone() >= 2) disarm(player, target);
                     }
                     if (context.milestone() >= 3) applyFracture(player, target);
@@ -616,12 +616,6 @@ public final class LaminarCutter extends Skill {
             var area = new BladeArea(bladeRight, bladeNormal, halfWidth);
             return area.searchBounds(start, normalized, range).intersects(targetBounds)
                     && ViewTargetScanner.matches(start, normalized, range, area, targetBounds);
-        }
-
-        private static boolean intersectsBlade(LivingEntity target, Vec3 start, Vec3 direction,
-                                               Vec3 bladeRight, Vec3 bladeNormal, double range) {
-            return intersectsBlade(target, start, direction, bladeRight, bladeNormal, range,
-                    BLADE_HALF_WIDTH);
         }
 
         private static boolean intersectsBlade(LivingEntity target, Vec3 start, Vec3 direction,
@@ -707,8 +701,8 @@ public final class LaminarCutter extends Skill {
                     && LevelUtil.canBreakBlock(state, view, pos, miningLevel);
         }
 
-        private static void damageEquipment(LivingEntity target, int amount) {
-            AbilityHitEffects.damageEquipment(target, amount, true);
+        private static void damageEquipment(LivingEntity target) {
+            AbilityHitEffects.damageEquipment(target, 80, true);
         }
 
         private static void disarm(ServerPlayer owner, LivingEntity target) {

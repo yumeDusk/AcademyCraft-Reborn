@@ -208,7 +208,7 @@ public final class MisakaOrbitalStrikeSupport {
                 entry.strikeCooldownTicks--;
             }
             if (entry.strikeMode != MisakaRelayEntry.StrikeMode.IDLE) {
-                tickEntry(server, registry, entry);
+                tickEntry(server, entry);
             }
         }
     }
@@ -237,7 +237,7 @@ public final class MisakaOrbitalStrikeSupport {
         return entry.strikeProxyUuid == null || !entry.strikeProxyUuid.equals(proxy.getUUID());
     }
 
-    private static void tickEntry(MinecraftServer server, MisakaRelayRegistry registry, MisakaRelayEntry entry) {
+    private static void tickEntry(MinecraftServer server, MisakaRelayEntry entry) {
         var level = server.getLevel(entry.dimension);
         if (level == null || entry.strikeTarget == null || !level.hasChunkAt(entry.strikeTarget)) {
             cancel(server, entry.satelliteId);
@@ -272,7 +272,7 @@ public final class MisakaOrbitalStrikeSupport {
                 proxy.moveToSlot(zenith);
                 proxy.setFiring(true);
                 if (entry.strikeTicks % FIRE_PULSE_INTERVAL == 0) {
-                    applyFirePulse(level, entry, proxy);
+                    applyFirePulse(level, entry);
                 }
                 if (entry.strikeTicks >= FIRE_TICKS) {
                     entry.strikeMode = MisakaRelayEntry.StrikeMode.RETURNING;
@@ -347,7 +347,7 @@ public final class MisakaOrbitalStrikeSupport {
         };
     }
 
-    private static void applyFirePulse(ServerLevel level, MisakaRelayEntry entry, OrbitalStrikeProxyEntity proxy) {
+    private static void applyFirePulse(ServerLevel level, MisakaRelayEntry entry) {
         BlockPos impact = entry.strikeTarget;
         if (impact == null) {
             return;

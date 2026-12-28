@@ -25,7 +25,7 @@ public final class CpSponsorshipService {
         if (current == null || targetPlayerId == null || !Float.isFinite(shortfall) || shortfall <= 0.0f) {
             return false;
         }
-        if (Boolean.TRUE.equals(IN_SPONSORSHIP.get())) return false;
+        if (IN_SPONSORSHIP.get()) return false;
         IN_SPONSORSHIP.set(true);
         try {
             return current.payShortfall(targetPlayerId, shortfall);

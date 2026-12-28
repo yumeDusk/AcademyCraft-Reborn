@@ -224,7 +224,7 @@ public final class WideAreaInterference extends Skill {
                     packet.sequence
             )) return;
             var controller = listener.getPlayer();
-            if (!available(controller)) return;
+            if (unavailable(controller)) return;
             var candidates = new ArrayList<LivingEntity>();
             for (var id : packet.targets) {
                 var entity = controller.level().getEntity(id);
@@ -252,7 +252,7 @@ public final class WideAreaInterference extends Skill {
                     packet.sequence
             )) return;
             var controller = listener.getPlayer();
-            if (!available(controller)) return;
+            if (unavailable(controller)) return;
             if (packet.action == Action.COORDINATED_EMPOWER) {
                 LivingEntity target = null;
                 if (!packet.targets.isEmpty()) {
@@ -519,9 +519,9 @@ public final class WideAreaInterference extends Skill {
                     > MAX_COMMAND_RANGE * MAX_COMMAND_RANGE;
         }
 
-        private static boolean available(ServerPlayer player) {
-            return player != null && player.isAlive()
-                    && AddonSkills.WIDE_AREA_INTERFERENCE.get().isEnabled(player);
+        private static boolean unavailable(ServerPlayer player) {
+            return player == null || !player.isAlive()
+                    || !AddonSkills.WIDE_AREA_INTERFERENCE.get().isEnabled(player);
         }
 
         private static void cancelPositioning(UUID controllerId, Set<UUID> subjectIds) {
@@ -675,7 +675,7 @@ public final class WideAreaInterference extends Skill {
     }
 
     private static List<UUID> decodeTargets(ByteBuf buf) {
-        var size = ByteBufCodecs.VAR_INT.decode(buf);
+        int size = ByteBufCodecs.VAR_INT.decode(buf);
         if (size < 0 || size > MAX_TARGETS) {
             throw new DecoderException("Invalid wide-area target count: " + size);
         }

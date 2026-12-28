@@ -100,11 +100,9 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     private int inset;
     private int headerHeight;
     private int rowHeight;
-    private int actionHeight;
     private int rosterFooterHeight;
     private int controlsFooterHeight;
     private int controlsHeaderHeight;
-    private int actionColumns;
     private WideAreaInterference.@Nullable Action armedAction;
     private DragMode dragMode = DragMode.NONE;
     private double dragStartX;
@@ -198,7 +196,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
         rowHeight = Math.max(scaled(22.0f), 4 + (int) Math.ceil(
                 TextWidget.Companion.getTextHeight("Ag", bodyFontSize)
                         + TextWidget.Companion.getTextHeight("Ag", captionFontSize)));
-        actionHeight = scaled(20.0f);
+        var actionHeight = scaled(20.0f);
         rosterFooterHeight = scaled(17.0f);
         controlsFooterHeight = scaled(16.0f);
         controlsHeaderHeight = scaled(19.0f);
@@ -219,7 +217,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
         roster = new Rect(panel.x, contentY, rosterWidth, contentHeight);
         var rightX = roster.right() + gap;
         var rightWidth = Math.max(1, panel.right() - rightX);
-        actionColumns = calculateActionColumns(rightWidth);
+        var actionColumns = calculateActionColumns(rightWidth);
         var actionRows = (OPERATION_LABELS.length + actionColumns - 1) / actionColumns;
         var controlsHeight = controlsHeaderHeight
                 + actionRows * actionHeight + Math.max(0, actionRows - 1) * gap
@@ -539,8 +537,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
                     SECONDARY,
                     captionFontSize,
                     roster.width - inset * 2,
-                    scaled(8.0f),
-                    3);
+                    scaled(8.0f));
         }
         for (var visualRow = 0; visualRow < visible && rosterScroll + visualRow < entries.size(); visualRow++) {
             var entry = entries.get(rosterScroll + visualRow);
@@ -1880,7 +1877,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
         graphics.centeredText(value, centerX, y, color, fontSize, maximumWidth);
     }
 
-    private int wrappedText(
+    private void wrappedText(
             ProgramUiGraphics graphics,
             String value,
             int x,
@@ -1888,11 +1885,10 @@ public final class WideAreaInterferenceScreen extends UiScreen {
             int color,
             float fontSize,
             int maximumWidth,
-            int lineHeight,
-            int maximumLines
+            int lineHeight
     ) {
         var lines = ProgramUiGraphics.wrap(value, maximumWidth, fontSize);
-        var count = Math.min(maximumLines, lines.size());
+        var count = Math.min(3, lines.size());
         for (var index = 0; index < count; index++) {
             var line = lines.get(index);
             if (index == count - 1 && lines.size() > count) {
@@ -1900,7 +1896,6 @@ public final class WideAreaInterferenceScreen extends UiScreen {
             }
             text(graphics, line, x, y + index * lineHeight, color, fontSize, maximumWidth);
         }
-        return count * lineHeight;
     }
 
     private float fitFontSize(String value, float preferred, float minimum, float maximumWidth) {

@@ -466,7 +466,8 @@ public final class ProgramTaskTemplates {
 
         private void connect(int from, String output, int to, String input) {
             var result = document.connect(new ProgramGraph.Endpoint(from, output), new ProgramGraph.Endpoint(to, input));
-            if (!result.successful()) {
+            var updated = result.document();
+            if (updated == null) {
                 var nodes = document.program().graph().nodes();
                 var source = nodes.stream().filter(node -> node.id() == from).findFirst().orElse(null);
                 var target = nodes.stream().filter(node -> node.id() == to).findFirst().orElse(null);
@@ -475,7 +476,7 @@ public final class ProgramTaskTemplates {
                         + " -> #" + to + " (" + (target == null ? "?" : target.type()) + ")." + input
                         + " / " + result.diagnostic());
             }
-            document = result.document();
+            document = updated;
         }
 
         private void connectLegacySample(int source, int action, String port, String kind, double x, double y) {

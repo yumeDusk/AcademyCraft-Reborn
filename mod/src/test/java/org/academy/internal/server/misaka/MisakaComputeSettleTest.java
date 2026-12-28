@@ -46,22 +46,22 @@ class MisakaComputeSettleTest {
                 Set.of("A", "B")
         );
 
-        assertEquals(200f, total(pooled, "A"), 0.001f);
+        assertEquals(200f, totalForA(pooled), 0.001f);
 
         var dispersed = MisakaComputeSettle.settleUnintegrated(
                 groups, demand, online, null, CP_PER_MSK, Set.of("A", "B")
         );
 
-        assertEquals(100f, total(dispersed, "A"), 0.001f);
+        assertEquals(100f, totalForA(dispersed), 0.001f);
         assertEquals(100f, dispersed.poolLeftoverMsk(), 0.001f);
         assertEquals(0.1f, dispersed.satisfactionByName().get("A"), 0.001f);
 
         assertEquals(Map.of(), dispersed.networkCpByName());
     }
 
-    private static float total(MisakaComputeSettle.Result result, String name) {
-        return result.personalAllocatedMskByName().getOrDefault(name, 0f)
-                + result.sharedAllocatedMskByName().getOrDefault(name, 0f);
+    private static float totalForA(MisakaComputeSettle.Result result) {
+        return result.personalAllocatedMskByName().getOrDefault("A", 0f)
+                + result.sharedAllocatedMskByName().getOrDefault("A", 0f);
     }
 
     @Test

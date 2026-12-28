@@ -120,8 +120,8 @@ class SubLevelTerrainCoveragePhysicsTest {
             var universe = new SubLevelPhysicsUniverse(world);
             var boxes = new ArrayList<PhysicsBox>();
             for (int index = 0; index < 257; index++) {
-                boxes.add(new PhysicsBox(new PhysicsVector(index % 8 + 0.5, index / 64 + 0.5,
-                                index / 8 % 8 + 0.5), PhysicsQuaternion.IDENTITY, new PhysicsVector(0.5, 0.5, 0.5)));
+                boxes.add(new PhysicsBox(new PhysicsVector(index % 8 + 0.5, Math.floorDiv(index, 64) + 0.5,
+                                Math.floorDiv(index, 8) % 8 + 0.5), PhysicsQuaternion.IDENTITY, new PhysicsVector(0.5, 0.5, 0.5)));
             }
             var assembly = SubLevelId.random();
             var independent = SubLevelId.random();

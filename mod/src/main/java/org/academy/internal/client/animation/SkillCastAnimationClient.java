@@ -136,10 +136,9 @@ public final class SkillCastAnimationClient {
         if (ACTIVE.size() >= MAX_ENTRIES && !ACTIVE.containsKey(packet.actorEntityId)) {
             prune(level);
             if (ACTIVE.size() >= MAX_ENTRIES) {
-                var oldest = ACTIVE.entrySet().stream()
+                ACTIVE.entrySet().stream()
                         .min(Comparator.comparingDouble(e -> e.getValue().startedAtTick))
-                        .orElse(null);
-                if (oldest != null) ACTIVE.remove(oldest.getKey());
+                        .ifPresent(oldest -> ACTIVE.remove(oldest.getKey()));
             }
         }
 

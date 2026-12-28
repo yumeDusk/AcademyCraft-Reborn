@@ -619,7 +619,7 @@ public final class InputSystem {
             cancelMaintainedKeyBinding(keyName);
         }
         for (var keyName : List.copyOf(ACTIVE_PAIRED_BINDINGS.keySet())) {
-            cancelPairedBinding(keyName, true);
+            cancelPairedBinding(keyName);
         }
     }
 
@@ -814,12 +814,12 @@ public final class InputSystem {
     private static void cancelPairedBindingsFor(String keyName) {
         for (var entry : List.copyOf(ACTIVE_PAIRED_BINDINGS.entrySet())) {
             if (entry.getKey().equals(keyName) || entry.getValue().startName.equals(keyName)) {
-                cancelPairedBinding(entry.getKey(), true);
+                cancelPairedBinding(entry.getKey());
             }
         }
     }
 
-    private static void cancelPairedBinding(String releaseName, boolean suppressPhysicalRelease) {
+    private static void cancelPairedBinding(String releaseName) {
         var active = ACTIVE_PAIRED_BINDINGS.remove(releaseName);
         if (active == null) return;
         var binding = KEY_BINDINGS.get(releaseName);
@@ -829,7 +829,7 @@ public final class InputSystem {
                 InputConstants.RELEASE,
                 active.context.modifiers
         ));
-        if (suppressPhysicalRelease) SUPPRESSED_PAIRED_RELEASES.add(new SuppressedPairedRelease(
+        SUPPRESSED_PAIRED_RELEASES.add(new SuppressedPairedRelease(
                 releaseName, active.context.type, active.context.input));
     }
 

@@ -192,7 +192,7 @@ class ProgramPaletteCatalogTest {
         var common = cards(entries, allCapabilities(entries), ProgramEditors.Layer.COMMON, "");
         assertEquals(List.of(Group.TARGET, Group.COLLECTION, Group.FLOW, Group.ACTION, Group.VALUE),
                 common.stream().map(ProgramEditors.Card::group).distinct().toList());
-        assertEquals(List.of("union", "intersection", "difference", "at", "single", "empty").stream()
+        assertEquals(Stream.of("union", "intersection", "difference", "at", "single", "empty")
                         .map(operation -> Identifier.parse("academy:program/core/collection/factor_" + operation)).toList(),
                 family(common, "collections").members().stream().map(Entry::id).toList());
         assertEquals(List.of(Identifier.parse("academy:program/core/action/accelerator_center_motion")),

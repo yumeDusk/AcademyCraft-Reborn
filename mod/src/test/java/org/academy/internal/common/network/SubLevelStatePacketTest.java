@@ -39,8 +39,8 @@ class SubLevelStatePacketTest {
     @Test
     void maximumCollisionPayloadRoundTripsAndRejectsOverflow() {
         var boxes = IntStream.range(0, 16_384)
-                .mapToObj(index -> new AABB(index % 128, 0, index / 128,
-                        index % 128 + 0.5, 1, index / 128 + 0.5)).toList();
+                .mapToObj(index -> new AABB(index % 128, 0, Math.floorDiv(index, 128),
+                        index % 128 + 0.5, 1, Math.floorDiv(index, 128) + 0.5)).toList();
         var packet = new SubLevelStatePacket(SubLevelId.random(), new PlotPos(0, 0),
                 StructurePose.identity(Vec3.ZERO), boxes,
                 NativeStructureView.EMPTY, false, false);

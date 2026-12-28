@@ -440,8 +440,8 @@ public final class ProgramEditorNodeCatalog implements ProgramCatalogs.Catalog {
         }
 
         public List<Identifier> castSkills() {
-            return metadata instanceof CastSelection selection
-                    ? ProgramSkillCasting.skillsForCategory(selection.category()) : ProgramSkillCasting.skills();
+            return metadata instanceof CastSelection(var selectedCategory)
+                    ? ProgramSkillCasting.skillsForCategory(selectedCategory) : ProgramSkillCasting.skills();
         }
 
         public PresentationStatus presentationStatus() {

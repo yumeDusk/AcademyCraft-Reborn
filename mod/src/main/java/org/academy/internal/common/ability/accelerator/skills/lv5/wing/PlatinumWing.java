@@ -417,25 +417,6 @@ public final class PlatinumWing extends Skill {
             }
         }
 
-        private static void broadcastExecutionVisual(ServerPlayer player, UUID executionId, Entity target) {
-            var packet = new ExecutionVisualPacket(
-                    executionId,
-                    target.getId(),
-                    target.getX(),
-                    target.getY(),
-                    target.getZ(),
-                    target.getYRot(),
-                    target.getBbWidth(),
-                    target.getBbHeight(),
-                    Client.PlatinumExecutionVfxClient.DURATION_TICKS
-            );
-            for (var other : player.level().players()) {
-                if (other.distanceToSqr(player) <= 256.0 * 256.0) {
-                    MisakaNetworkServer.send(other, packet);
-                }
-            }
-        }
-
         private static @Nullable Entity pickTarget(ServerPlayer player) {
             var reach = Skills.PLATINUM_WING.get().scaledRange(player, EXECUTION_REACH);
             var start = player.getEyePosition();

@@ -528,7 +528,7 @@ public final class TemporalClientRuntime {
                 player.getUUID(),
                 ignored -> TickState.start(player.tickCount, now)
         );
-        if (!state.isStalled(now) || !state.canCompensate(now)) return;
+        if (state.isWithinGracePeriod(now) || state.isCompensationCoolingDown(now)) return;
 
         state.lastCompensationNanos = now;
         compensatingLocal = true;
@@ -558,7 +558,7 @@ public final class TemporalClientRuntime {
                     player.getUUID(),
                     ignored -> TickState.start(player.tickCount, now)
             );
-            if (!state.isStalled(now) || !state.canCompensate(now)) continue;
+            if (state.isWithinGracePeriod(now) || state.isCompensationCoolingDown(now)) continue;
 
             state.lastCompensationNanos = now;
             if (!connectionTicked) {
@@ -620,13 +620,13 @@ public final class TemporalClientRuntime {
             lastProgressNanos = now;
         }
 
-        private boolean isStalled(long now) {
-            return now - lastProgressNanos >= FREEZE_GRACE_NANOS;
+        private boolean isWithinGracePeriod(long now) {
+            return now - lastProgressNanos < FREEZE_GRACE_NANOS;
         }
 
-        private boolean canCompensate(long now) {
-            return lastCompensationNanos == Long.MIN_VALUE
-                    || now - lastCompensationNanos >= TICK_NANOS;
+        private boolean isCompensationCoolingDown(long now) {
+            return lastCompensationNanos != Long.MIN_VALUE
+                    && now - lastCompensationNanos < TICK_NANOS;
         }
     }
 

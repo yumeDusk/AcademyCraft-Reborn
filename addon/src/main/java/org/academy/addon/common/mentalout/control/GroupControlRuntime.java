@@ -1004,7 +1004,7 @@ public final class GroupControlRuntime {
                     if (!depositWorkCargo(controller, region)) return;
                     workStatus = "waiting";
                     if (!settings.repeat()) { finish(GroupControlTaskEvent.Status.COMPLETED); return; }
-                } else depositFarmDrops(controller, region, false);
+                } else depositFarmDrops(controller, false);
                 closeMovement();
                 return;
             }
@@ -1034,7 +1034,7 @@ public final class GroupControlRuntime {
                 if (!WorkScheduling.budget(level).spend(WorkBudget.Operation.ACTION)) return;
                 if (settings != null && level.getBlockState(currentBlock).isAir()) plantCrop(controller, level, currentBlock);
                 else harvestCrop(controller, level, currentBlock);
-                if (settings == null) depositFarmDrops(controller, region, false);
+                if (settings == null) depositFarmDrops(controller, false);
                 saveOrder();
             }
             advanceBlock();
@@ -1256,7 +1256,6 @@ public final class GroupControlRuntime {
 
         private void depositFarmDrops(
                 ServerPlayer controller,
-                BlockWorkRegion region,
                 boolean fallbackToController
         ) {
             if (bufferedDrops.isEmpty() || !(subject.level() instanceof ServerLevel level)) return;
@@ -1318,7 +1317,7 @@ public final class GroupControlRuntime {
         }
 
         private BlockWorkRegion workRegion() {
-            return command instanceof GroupControlCommand.Farm farm ? farm.region()
+            return command instanceof GroupControlCommand.Farm(var farmRegion) ? farmRegion
                     : ((GroupControlCommand.GatherResources) command).region();
         }
 
@@ -1671,8 +1670,8 @@ public final class GroupControlRuntime {
             if (controller != null) {
                 if (command instanceof GroupControlCommand.GatherResources) {
                     deliverToController(controller);
-                } else if (command instanceof GroupControlCommand.Farm(var region)) {
-                    depositFarmDrops(controller, region, true);
+                } else if (command instanceof GroupControlCommand.Farm) {
+                    depositFarmDrops(controller, true);
                 }
             }
             if (!terminalNotified) {
@@ -1692,11 +1691,11 @@ public final class GroupControlRuntime {
             if (closed) return;
             if (settings != null) { finishPersistent(GroupControlTaskEvent.Status.CANCELLED); return; }
             removeOrder();
-            if (command instanceof GroupControlCommand.Farm(var region)) {
+            if (command instanceof GroupControlCommand.Farm) {
                 var server = subject.level() instanceof ServerLevel level ? level.getServer() : null;
                 ServerPlayer controller = server == null
                         ? null : server.getPlayerList().getPlayer(controllerId);
-                if (controller != null) depositFarmDrops(controller, region, true);
+                if (controller != null) depositFarmDrops(controller, true);
             }
             if (!terminalNotified) {
                 terminalNotified = true;

@@ -135,6 +135,7 @@ final class DarkmatterBlockBehaviorScreen extends UiScreen {
         int col2X = lo.col2X();
         int colW = lo.colWidth();
         int labelW = lo.labelWidth();
+        int toggleLabelWidth = Math.max(24, lo.toggleRightX() - pad - 4);
         int ctrlX = lo.controlX();
         int ctrlW = lo.controlWidth();
 
@@ -168,13 +169,13 @@ final class DarkmatterBlockBehaviorScreen extends UiScreen {
                     .setTooltipText(Component.translatable(KEY + "gravity_hint").getString());
             y += 18;
         } else {
-            label(panel, "real_shaping", pad, y + 1, Math.max(24, lo.toggleRightX() - pad - 4));
+            label(panel, "real_shaping", pad, y + 1, toggleLabelWidth);
             toggle(panel, "real_shaping", lo.toggleRightX(), y, realShaping, checked -> {
                 realShaping = checked;
                 updateBehaviorControls(panel);
             }).setTooltipText(Component.translatable(KEY + "real_shaping_hint").getString());
             y += 16;
-            label(panel, "gravity", pad, y + 1, Math.max(24, lo.toggleRightX() - pad - 4));
+            label(panel, "gravity", pad, y + 1, toggleLabelWidth);
             toggle(panel, "gravity", lo.toggleRightX(), y, gravity, checked -> gravity = checked)
                     .setTooltipText(Component.translatable(KEY + "gravity_hint").getString());
             y += 18;
@@ -224,7 +225,7 @@ final class DarkmatterBlockBehaviorScreen extends UiScreen {
                         .setTooltipText(Component.translatable(KEY + labelKey + "_hint").getString());
             } else {
                 int ty = y + 16 * trigger.ordinal();
-                label(panel, labelKey, pad, ty + 1, Math.max(24, lo.toggleRightX() - pad - 4));
+                label(panel, labelKey, pad, ty + 1, toggleLabelWidth);
                 toggle(panel, key, lo.toggleRightX(), ty, (triggers & trigger.mask()) != 0,
                         checked -> triggers = checked ? triggers | trigger.mask() : triggers & ~trigger.mask())
                         .setTooltipText(Component.translatable(KEY + labelKey + "_hint").getString());
@@ -280,10 +281,10 @@ final class DarkmatterBlockBehaviorScreen extends UiScreen {
             toggle(panel, "jade_disguise", lo.jadeToggleX(), y, jadeDisguise, checked -> jadeDisguise = checked);
             y += 20;
         } else {
-            label(panel, "glint", pad, y + 1, Math.max(24, lo.toggleRightX() - pad - 4));
+            label(panel, "glint", pad, y + 1, toggleLabelWidth);
             toggle(panel, "glint", lo.glintToggleX(), y, glint, checked -> glint = checked);
             y += 16;
-            label(panel, "jade_disguise", pad, y + 1, Math.max(24, lo.toggleRightX() - pad - 4));
+            label(panel, "jade_disguise", pad, y + 1, toggleLabelWidth);
             toggle(panel, "jade_disguise", lo.jadeToggleX(), y, jadeDisguise, checked -> jadeDisguise = checked);
             y += 20;
         }

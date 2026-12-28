@@ -262,7 +262,7 @@ public final class CurrentRecharge extends Skill {
 
         private static synchronized void addArtificialSignal(ServerLevel level, BlockPos pos) {
             var positions = POWERED_BLOCKS.computeIfAbsent(level, ignored -> new HashMap<>());
-            var previous = positions.getOrDefault(pos, 0);
+            int previous = positions.getOrDefault(pos, 0);
             positions.put(pos.immutable(), previous + 1);
             if (previous == 0) refreshRedstoneTarget(level, pos);
         }
@@ -274,7 +274,7 @@ public final class CurrentRecharge extends Skill {
         private static synchronized void removeArtificialSignal(ServerLevel level, BlockPos pos, boolean notify) {
             var positions = POWERED_BLOCKS.get(level);
             if (positions == null) return;
-            var count = positions.getOrDefault(pos, 0);
+            int count = positions.getOrDefault(pos, 0);
             if (count <= 1) {
                 positions.remove(pos);
                 if (positions.isEmpty()) POWERED_BLOCKS.remove(level);
@@ -330,7 +330,7 @@ public final class CurrentRecharge extends Skill {
             if (active) SkillSounds.CURRENT_RECHARGE_POWER.loop(player);
             if (channeling == active) return;
             channeling = active;
-            var count = CHANNELS.getOrDefault(player, 0);
+            int count = CHANNELS.getOrDefault(player, 0);
             if (active) {
                 CHANNELS.put(player, count + 1);
                 if (count == 0) {

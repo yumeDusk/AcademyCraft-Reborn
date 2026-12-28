@@ -472,9 +472,9 @@ public final class DarkmatterCreationScreen extends UiScreen {
                 label, alphaPercent, 100 - alphaPercent);
     }
 
-    private ButtonWidget addButton(int x, int y, int width, int height, String text,
+    private void addButton(int x, int y, int width, int height, String text,
                                    Runnable action, boolean selected, boolean danger) {
-        return addButton(x, y, width, height, text, action, selected, danger, false);
+        addButton(x, y, width, height, text, action, selected, danger, false);
     }
 
     private ButtonWidget addButton(int x, int y, int width, int height, String text,

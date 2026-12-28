@@ -135,7 +135,7 @@ public final class OrbitalStrikeProxyVfxClient {
             );
             var bundle = entry.getValue();
             if (bundle.firing) {
-                updateFireAnchors(proxy, bundle, partial);
+                updateFireAnchors(proxy, bundle);
             }
         }
     }
@@ -226,7 +226,7 @@ public final class OrbitalStrikeProxyVfxClient {
             }
             return;
         }
-        updateFireAnchors(proxy, bundle, 0.0f);
+        updateFireAnchors(proxy, bundle);
         bundle.pulseTicker++;
         if (bundle.pulseTicker % PULSE_INTERVAL != 0) {
             return;
@@ -243,7 +243,7 @@ public final class OrbitalStrikeProxyVfxClient {
         }
     }
 
-    private static void updateFireAnchors(OrbitalStrikeProxyEntity proxy, Bundle bundle, float unusedPartial) {
+    private static void updateFireAnchors(OrbitalStrikeProxyEntity proxy, Bundle bundle) {
         var impact = impactSurface(proxy.getImpact());
         if (bundle.fire != null) {
             bundle.fire.setPosition(impact);

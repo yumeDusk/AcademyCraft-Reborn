@@ -76,7 +76,6 @@ public class WirelessNodeModel extends Model<WirelessNodeRenderState> {
                     new Keyframe(1.0F, KeyframeAnimations.posVec(0.0F, 0.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM)
             ))
             .build();
-    private final ModelPart all;
     private final ModelPart core_li;
     private final ModelPart base2;
     private final ModelPart innner_ef;
@@ -87,7 +86,7 @@ public class WirelessNodeModel extends Model<WirelessNodeRenderState> {
 
     public WirelessNodeModel(ModelPart root) {
         super(root.getChild("all"), RenderTypes::entityTranslucent);
-        all = root.getChild("all");
+        var all = root.getChild("all");
         core_li = all.getChild("core_li");
         base2 = all.getChild("base2");
         innner_ef = all.getChild("innner_ef");

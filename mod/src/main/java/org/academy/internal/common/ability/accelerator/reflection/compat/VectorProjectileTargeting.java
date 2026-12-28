@@ -96,14 +96,14 @@ public final class VectorProjectileTargeting {
             for (var method : type.getDeclaredMethods()) {
                 if (Modifier.isStatic(method.getModifiers()) || method.getParameterCount() != 1
                         || !isTargetName(method.getName(), true)
-                        || !supported(method.getParameterTypes()[0])
+                        || unsupported(method.getParameterTypes()[0])
                         || !method.trySetAccessible()) continue;
                 result.add(new MethodSlot(method, method.getParameterTypes()[0]));
             }
             for (var field : type.getDeclaredFields()) {
                 if (Modifier.isStatic(field.getModifiers())
                         || !isTargetName(field.getName(), false)
-                        || !supported(field.getType())
+                        || unsupported(field.getType())
                         || !field.trySetAccessible()) continue;
                 result.add(new FieldSlot(field, field.getType()));
             }
@@ -117,11 +117,11 @@ public final class VectorProjectileTargeting {
         return TARGET_NAMES.contains(normalized);
     }
 
-    private static boolean supported(Class<?> type) {
-        return Entity.class.isAssignableFrom(type)
-                || type == UUID.class
-                || type == int.class || type == Integer.class
-                || type == long.class || type == Long.class;
+    private static boolean unsupported(Class<?> type) {
+        return !Entity.class.isAssignableFrom(type)
+                && type != UUID.class
+                && type != int.class && type != Integer.class
+                && type != long.class && type != Long.class;
     }
 
     private static @Nullable Object converted(Class<?> type, @Nullable Entity replacement) {

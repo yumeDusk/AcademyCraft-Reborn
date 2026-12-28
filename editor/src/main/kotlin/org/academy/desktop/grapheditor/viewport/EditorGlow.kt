@@ -80,7 +80,7 @@ class EditorGlow(
         BackdropBlur.applyGaussian(inputView, blurBView, null, blurB!!.width, blurB!!.height, 6f)
 
         // 3) GLOW_BLEND 叠加回视口（Sampler0 = 视口当前内容，模糊层 2/3 用纯黑占位）
-        writeGlowUniforms(1f, 1.35f)
+        writeGlowUniforms()
         val sampler = Graphics.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
         Render.runBlitPass(
             viewport, Render.RenderPipelines.GLOW_BLEND,
@@ -96,11 +96,11 @@ class EditorGlow(
         )
     }
 
-    private fun writeGlowUniforms(radius: Float, intensity: Float) {
+    private fun writeGlowUniforms() {
         val ubo = glowUbo ?: return
         MemoryStack.stackPush().use { stack ->
             val builder = Std140Builder.onStack(stack, GlowEffect.GlowUniforms.UBO_SIZE)
-            GlowEffect.GlowUniforms(radius, intensity).write(builder)
+            GlowEffect.GlowUniforms(1f, 1.35f).write(builder)
             Graphics.getDevice().createCommandEncoder().writeToBuffer(ubo.slice(), builder.get())
         }
     }

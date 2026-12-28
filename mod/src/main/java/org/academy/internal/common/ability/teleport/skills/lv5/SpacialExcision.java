@@ -464,7 +464,7 @@ public final class SpacialExcision extends Skill {
                 for (var i = 0; i < polygon.size(); i++) {
                     var current = polygon.get(i);
                     var next = polygon.get((i + 1) % polygon.size());
-                    if (!current.isFinite() || !next.isFinite()
+                    if (current.isNonFinite() || next.isNonFinite()
                             || current.w() < nearW || next.w() < nearW) {
                         return 0.0;
                     }
@@ -505,7 +505,7 @@ public final class SpacialExcision extends Skill {
                             intersection = new ClipPoint(
                                     intersection.x(), intersection.y(), nearW);
                         }
-                        if (!intersection.isFinite()) return List.of();
+                        if (intersection.isNonFinite()) return List.of();
                         output.add(intersection);
                     }
                     if (currentInside) output.add(current);
@@ -517,7 +517,7 @@ public final class SpacialExcision extends Skill {
             }
 
             private static float clipDistance(ClipPoint point, int boundary, float nearW) {
-                if (!point.isFinite()) return Float.NaN;
+                if (point.isNonFinite()) return Float.NaN;
                 return switch (boundary) {
                     case 0 -> point.w() - nearW;
                     case 1 -> point.x() + point.w();
@@ -590,8 +590,8 @@ public final class SpacialExcision extends Skill {
             }
 
             record ClipPoint(float x, float y, float w) {
-                private boolean isFinite() {
-                    return Float.isFinite(x) && Float.isFinite(y) && Float.isFinite(w);
+                private boolean isNonFinite() {
+                    return !Float.isFinite(x) || !Float.isFinite(y) || !Float.isFinite(w);
                 }
 
                 private ClipPoint lerp(ClipPoint other, float t) {
@@ -1883,13 +1883,13 @@ public final class SpacialExcision extends Skill {
                                 target, left0, right0, right1,
                                 flow0, flow0, flow1,
                                 materialU0, materialU0, materialU1,
-                                0.0f, 1.0f, 1.0f,
+                                1.0f,
                                 progress, progress, progress, visible, camera);
                         count += putLineTriangle(
                                 target, left0, right1, left1,
                                 flow0, flow1, flow1,
                                 materialU0, materialU1, materialU1,
-                                0.0f, 1.0f, 0.0f,
+                                0.0f,
                                 progress, progress, progress, visible, camera);
                     }
                     return count;
@@ -2196,8 +2196,6 @@ public final class SpacialExcision extends Skill {
                         float materialUA,
                         float materialUB,
                         float materialUC,
-                        float materialVA,
-                        float materialVB,
                         float materialVC,
                         float alphaA,
                         float alphaB,
@@ -2206,17 +2204,17 @@ public final class SpacialExcision extends Skill {
                         CutCamera camera
                 ) {
                     if (!putLineClipVertex(
-                            lineClipScratchA, 0, a, flowA, materialUA, materialVA,
+                            lineClipScratchA, 0, a, flowA, materialUA, 0.0f,
                             alphaA, camera)
                             || !putLineClipVertex(
-                            lineClipScratchA, 1, b, flowB, materialUB, materialVB,
+                            lineClipScratchA, 1, b, flowB, materialUB, 1.0f,
                             alphaB, camera)
                             || !putLineClipVertex(
                             lineClipScratchA, 2, c, flowC, materialUC, materialVC,
                             alphaC, camera)) {
                         return 0;
                     }
-                    var clippedCount = prepareLineVertices(3, visible, camera);
+                    var clippedCount = prepareLineVertices(visible, camera);
                     if (clippedCount < 3) return 0;
                     var clipped = visible.clipOriginalToCameraFront()
                             ? lineClipScratchA : lineClipScratchB;
@@ -2257,15 +2255,14 @@ public final class SpacialExcision extends Skill {
                 }
 
                 private int prepareLineVertices(
-                        int inputCount,
                         VisibleCut visible,
                         CutCamera camera
                 ) {
                     var moved = lineClipScratchA;
-                    var movedCount = inputCount;
+                    var movedCount = 3;
                     if (visible.clipOriginalToCameraFront()) {
                         movedCount = clipLineVertices(
-                                lineClipScratchA, inputCount, 0.0f, lineClipScratchB);
+                                lineClipScratchA, 3, 0.0f, lineClipScratchB);
                         if (movedCount < 3) return 0;
                         moved = lineClipScratchB;
                     }
@@ -2999,7 +2996,7 @@ public final class SpacialExcision extends Skill {
         static boolean intersectsExpandedAabb(
                 Vec3 start, Vec3 end, AABB bounds, double halfExtent
         ) {
-            if (!isFinite(start) || !isFinite(end) || !isFinite(bounds)
+            if (!isFinite(start) || !isFinite(end) || isNonFinite(bounds)
                     || !Double.isFinite(halfExtent) || halfExtent < 0.0) {
                 return false;
             }
@@ -3087,7 +3084,7 @@ public final class SpacialExcision extends Skill {
                 Vec3 velocity, AABB bounds, Vec3 start, Vec3 end, double knownDistance
         ) {
             var boundedVelocity = clampVelocity(isFinite(velocity) ? velocity : Vec3.ZERO);
-            if (!isFinite(bounds) || !isFinite(start) || !isFinite(end)) {
+            if (isNonFinite(bounds) || !isFinite(start) || !isFinite(end)) {
                 return boundedVelocity;
             }
 
@@ -3140,7 +3137,7 @@ public final class SpacialExcision extends Skill {
         }
 
         static double attractionDistance(AABB bounds, Vec3 start, Vec3 end) {
-            if (!isFinite(bounds) || !isFinite(start) || !isFinite(end)) {
+            if (isNonFinite(bounds) || !isFinite(start) || !isFinite(end)) {
                 return Double.POSITIVE_INFINITY;
             }
             var centerX = (bounds.minX + bounds.maxX) * 0.5;
@@ -3184,11 +3181,11 @@ public final class SpacialExcision extends Skill {
                     && Double.isFinite(value.y) && Double.isFinite(value.z);
         }
 
-        private static boolean isFinite(AABB bounds) {
-            return Double.isFinite(bounds.minX)
-                    && Double.isFinite(bounds.minY) && Double.isFinite(bounds.minZ)
-                    && Double.isFinite(bounds.maxX) && Double.isFinite(bounds.maxY)
-                    && Double.isFinite(bounds.maxZ);
+        private static boolean isNonFinite(AABB bounds) {
+            return !Double.isFinite(bounds.minX)
+                    || !Double.isFinite(bounds.minY) || !Double.isFinite(bounds.minZ)
+                    || !Double.isFinite(bounds.maxX) || !Double.isFinite(bounds.maxY)
+                    || !Double.isFinite(bounds.maxZ);
         }
 
         private static Vec3 clampVelocity(Vec3 velocity) {

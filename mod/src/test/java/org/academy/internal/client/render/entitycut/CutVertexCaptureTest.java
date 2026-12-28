@@ -148,9 +148,9 @@ class CutVertexCaptureTest {
 
         assertEquals(36, triangles.size());
         assertEquals(3, distinctComponentIds(triangles).size());
-        assertNotEquals(triangles.get(0).componentId(), triangles.get(12).componentId());
+        assertNotEquals(triangles.getFirst().componentId(), triangles.get(12).componentId());
         assertNotEquals(triangles.get(12).componentId(), triangles.get(24).componentId());
-        assertNotEquals(triangles.get(0).componentId(), triangles.get(24).componentId());
+        assertNotEquals(triangles.getFirst().componentId(), triangles.get(24).componentId());
     }
 
     @Test
@@ -165,9 +165,9 @@ class CutVertexCaptureTest {
         assertEquals(2, distinctComponentIds(frameA).size());
         assertEquals(2, distinctComponentIds(frameB).size());
         for (int i = 0; i < 12; i++) {
-            assertEquals(frameA.get(0).componentId(), frameA.get(i).componentId());
+            assertEquals(frameA.getFirst().componentId(), frameA.get(i).componentId());
             assertEquals(frameA.get(12).componentId(), frameA.get(12 + i).componentId());
-            assertEquals(frameB.get(0).componentId(), frameB.get(i).componentId());
+            assertEquals(frameB.getFirst().componentId(), frameB.get(i).componentId());
             assertEquals(frameB.get(12).componentId(), frameB.get(12 + i).componentId());
         }
         for (int i = 0; i < frameA.size(); i++) {

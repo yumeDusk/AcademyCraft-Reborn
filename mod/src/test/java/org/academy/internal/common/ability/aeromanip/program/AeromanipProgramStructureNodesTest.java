@@ -265,14 +265,14 @@ class AeromanipProgramStructureNodesTest {
         assertEquals(List.of(
                 "extract:BlockPos{x=10, y=64, z=10}:2:64",
                 "control:" + STRUCTURE,
-                "launch:" + STRUCTURE + ":0.0,1.0,0.0:2.0:8.0s:force=" + expectedLaunchForce(2.0f),
+                "launch:" + STRUCTURE + ":0.0,1.0,0.0:2.0:8.0s:force=" + expectedLaunchForce(),
                 "staticize:" + STRUCTURE + ":unavailable"
         ), runtime.applied);
         assertFalse(runtime.trajectoryDamageSettled,
                 "launch must not settle preset-trajectory damage");
         assertTrue(runtime.contentOwnerRetained,
                 "unavailable staticization must preserve the unique content owner");
-        assertEquals(expectedLaunchForce(2.0f), runtime.launchForce, 1.0e-9);
+        assertEquals(expectedLaunchForce(), runtime.launchForce, 1.0e-9);
     }
 
     @Test
@@ -501,9 +501,9 @@ class AeromanipProgramStructureNodesTest {
                 MASS, POWER, 0).length();
     }
 
-    private static double expectedLaunchForce(float power) {
+    private static double expectedLaunchForce() {
         return JetStructureControl.limitedThrustForce(
-                new Vec3(0.0, 1.0, 0.0), Vec3.ZERO, MASS, power, 0).length();
+                new Vec3(0.0, 1.0, 0.0), Vec3.ZERO, MASS, 2.0f, 0).length();
     }
 
     private static ProgramVmResult executeToCompletion(

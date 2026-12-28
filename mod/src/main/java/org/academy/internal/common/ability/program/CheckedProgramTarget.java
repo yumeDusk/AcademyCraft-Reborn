@@ -51,8 +51,8 @@ public final class CheckedProgramTarget implements PrecisionTarget {
                 projection = ProgramProjection.at(player, address);
                 if (projection == null) return null;
             }
-        } else if (factor instanceof ProgramFactor.Entity ref) {
-            entity = player.serverLevel().getEntity(ref.id());
+        } else if (factor instanceof ProgramFactor.Entity(var entityId)) {
+            entity = player.serverLevel().getEntity(entityId);
             if (entity == null) return null;
             point = entity.position();
             if (!local(player, point, query)) {

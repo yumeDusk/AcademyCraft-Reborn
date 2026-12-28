@@ -264,19 +264,19 @@ public final class HighSpeedJet extends Skill {
                     return;
                 }
                 var target = updateTarget(event.getPartialTick());
-                if (!(target instanceof BlockPlacement block)) return;
+                if (!(target instanceof BlockPlacement(var blockPos, var blockFace))) return;
                 var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
                 var matrices = event.getMatrixStack();
                 matrices.pushPose();
                 matrices.translate((float) -camera.x, (float) -camera.y, (float) -camera.z);
                 event.submitCustomGeometry(Render.RenderTypes.MINE_DETECT_LINES, (snapshot, consumer) -> {
-                    var state = player.level().getBlockState(block.pos());
-                    var shape = state.getShape(player.level(), block.pos());
+                    var state = player.level().getBlockState(blockPos);
+                    var shape = state.getShape(player.level(), blockPos);
                     var box = shape.isEmpty()
-                            ? new AABB(block.pos())
-                            : shape.bounds().move(block.pos());
+                            ? new AABB(blockPos)
+                            : shape.bounds().move(blockPos);
                     LineBoxRenderer.renderFace(
-                            snapshot, consumer, box, block.face(), 1.0f, 1.0f, 1.0f, 1.0f);
+                            snapshot, consumer, box, blockFace, 1.0f, 1.0f, 1.0f, 1.0f);
                 });
                 matrices.popPose();
             }
@@ -347,9 +347,9 @@ public final class HighSpeedJet extends Skill {
             }
             var configuredMaximum = resolvedMaximumNozzles(player, skill);
             if (loaded.size() >= configuredMaximum) return;
-            if (target instanceof BlockPlacement block
-                    && !level.getBlockState(block.pos())
-                    .isFaceSturdy(level, block.pos(), block.face())) return;
+            if (target instanceof BlockPlacement(var blockPos, var blockFace)
+                    && !level.getBlockState(blockPos)
+                    .isFaceSturdy(level, blockPos, blockFace)) return;
             tryPlaceNozzle(player, target, false, 1.0f);
         }
 
@@ -381,7 +381,7 @@ public final class HighSpeedJet extends Skill {
                     }
                     return;
                 }
-                if (!(target instanceof BlockPlacement block)) {
+                if (!(target instanceof BlockPlacement(var blockPos, var blockFace))) {
                     player.displayClientMessage(Component.translatable(
                             "message.academy.high_speed_jet.structure_target_required"), true);
                     return;
@@ -393,8 +393,8 @@ public final class HighSpeedJet extends Skill {
                 var launched = HighSpeedJetStructureService.launch(
                         player,
                         new HighSpeedJetStructureService.LaunchRequest(
-                                block.pos(),
-                                block.face(),
+                                blockPos,
+                                blockFace,
                                 null,
                                 HighSpeedJetStructureService.DEFAULT_STRUCTURE_RADIUS,
                                 1.0f,
@@ -587,9 +587,9 @@ public final class HighSpeedJet extends Skill {
             if (loaded.stream().anyMatch(nozzle -> nozzle.level() == level && matches(nozzle, target))) return null;
             if (loaded.size() >= resolvedMaximumNozzles(
                     player, Skills.HIGH_SPEED_JET.get())) return null;
-            if (target instanceof BlockPlacement block
-                    && !level.getBlockState(block.pos())
-                    .isFaceSturdy(level, block.pos(), block.face())) return null;
+            if (target instanceof BlockPlacement(var blockPos, var blockFace)
+                    && !level.getBlockState(blockPos)
+                    .isFaceSturdy(level, blockPos, blockFace)) return null;
             if (target instanceof StructurePlacement mounted && (mounted.hit() == null
                     || !level.mayInteract(player, BlockPos.containing(mounted.hit().worldPoint()))
                     || !HighSpeedJetStructureService.resolvesSupportCell(level,
@@ -603,14 +603,14 @@ public final class HighSpeedJet extends Skill {
                     (unused, unused2) -> {
                         var nozzle = new HighSpeedJetNozzle(
                                 EntityTypes.HIGH_SPEED_JET_NOZZLE.get(), level);
-                        if (target instanceof BlockPlacement block) {
-                            nozzle.attach(player.getUUID(), block.pos(), block.face());
+                        if (target instanceof BlockPlacement(var blockPos, var blockFace)) {
+                            nozzle.attach(player.getUUID(), blockPos, blockFace);
                         } else if (target instanceof StructurePlacement mounted && mounted.hit() != null) {
                             var hit = mounted.hit();
                             nozzle.attachToStructure(player.getUUID(), hit.block().structure(),
                                     hit.block().localPosition(), hit.localFace());
-                        } else if (target instanceof EntityPlacement entity) {
-                            nozzle.attach(player.getUUID(), entity.entity(), entity.direction());
+                        } else if (target instanceof EntityPlacement(var targetEntity, var direction)) {
+                            nozzle.attach(player.getUUID(), targetEntity, direction);
                         }
                         if (temporary) nozzle.markTemporary();
                         if (projection != null) nozzle.bindProjection(projection);
@@ -653,24 +653,23 @@ public final class HighSpeedJet extends Skill {
         }
 
         private static boolean matches(HighSpeedJetNozzle nozzle, PlacementTarget target) {
-            if (target instanceof BlockPlacement block) {
-                return nozzle.isAttachedTo(block.pos(), block.face());
+            if (target instanceof BlockPlacement(var blockPos, var blockFace)) {
+                return nozzle.isAttachedTo(blockPos, blockFace);
             }
             if (target instanceof StructurePlacement mounted && mounted.hit() != null) {
                 return nozzle.structureMount().filter(mount -> mount.reference().equals(mounted.hit().block().structure())
                         && mount.offset().equals(mounted.hit().block().localPosition())
                         && mount.face() == mounted.hit().localFace()).isPresent();
             }
-            return target instanceof EntityPlacement entity
-                    && nozzle.isAttachedTo(entity.entity())
-                    && nearestFace(nozzle.direction()) == nearestFace(entity.direction());
+            return target instanceof EntityPlacement(var targetEntity, var direction)
+                    && nozzle.isAttachedTo(targetEntity)
+                    && nearestFace(nozzle.direction()) == nearestFace(direction);
         }
 
-        private static float requireCostMultiplier(float multiplier) {
+        private static void requireCostMultiplier(float multiplier) {
             if (!Float.isFinite(multiplier) || multiplier <= 0.0f) {
                 throw new IllegalArgumentException("Program cost multiplier must be positive");
             }
-            return multiplier;
         }
     }
 

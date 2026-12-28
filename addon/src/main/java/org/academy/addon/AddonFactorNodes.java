@@ -520,7 +520,7 @@ public final class AddonFactorNodes {
                     .map(dimension -> new ProgramBlockPosition(dimension, position.x(), position.y(), position.z()))
                     .orElse(position);
         }
-        if (target instanceof ProgramFactor.Entity entity) return entity.id();
+        if (target instanceof ProgramFactor.Entity(var entityId)) return entityId;
         throw new IllegalArgumentException("Entanglement requires an entity or a block position");
     }
 

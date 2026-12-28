@@ -509,7 +509,7 @@ public final class MagneticStructureService {
         if (session.stage() == Stage.CAPTURING) {
             return ProgramResult.rejected("not_movable:capturing");
         }
-        if (!isFiniteVector(target)) return ProgramResult.rejected("invalid_target");
+        if (isInvalidVector(target)) return ProgramResult.rejected("invalid_target");
         var level = player.serverLevel();
         var block = BlockPos.containing(target);
         if (!level.hasChunkAt(block) || !level.getWorldBorder().isWithinBounds(block)) {
@@ -544,7 +544,7 @@ public final class MagneticStructureService {
         if (control == null) return ProgramResult.rejected("no_matching_control");
         var session = control.session;
         if (session.directControl) {
-            if (!isFiniteVector(direction) || direction.lengthSqr() <= 1.0e-8) {
+            if (isInvalidVector(direction) || direction.lengthSqr() <= 1.0e-8) {
                 return ProgramResult.rejected("invalid_direction");
             }
             if (!Double.isFinite(speedScale) || speedScale < 0.1 || speedScale > 2.0) {
@@ -555,7 +555,7 @@ public final class MagneticStructureService {
         if (session.stage() != Stage.PULLING) {
             return ProgramResult.rejected("not_launchable:" + session.stage().name().toLowerCase(Locale.ROOT));
         }
-        if (!isFiniteVector(direction) || direction.lengthSqr() <= 1.0e-8) {
+        if (isInvalidVector(direction) || direction.lengthSqr() <= 1.0e-8) {
             return ProgramResult.rejected("invalid_direction");
         }
         if (!Double.isFinite(speedScale) || speedScale < 0.1 || speedScale > 2.0) {
@@ -780,11 +780,11 @@ public final class MagneticStructureService {
         control.session.close();
     }
 
-    private static boolean isFiniteVector(Vec3 value) {
-        return value != null
-                && Double.isFinite(value.x)
-                && Double.isFinite(value.y)
-                && Double.isFinite(value.z);
+    private static boolean isInvalidVector(Vec3 value) {
+        return value == null
+                || !Double.isFinite(value.x)
+                || !Double.isFinite(value.y)
+                || !Double.isFinite(value.z);
     }
 
     private static void requireThread(ServerPlayer player) {

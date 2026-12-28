@@ -185,7 +185,7 @@ public final class ServerMisakaComputeAccess implements MisakaComputeAccess {
 
     @Override
     public float consumeRate(ServerPlayer player, ResourceLocation deviceId, float mskPerSecond) {
-        if (Boolean.TRUE.equals(reentrantOnCompute.get())) {
+        if (reentrantOnCompute.get()) {
             return 0.0f;
         }
         if (player == null || deviceId == null) {
@@ -213,7 +213,7 @@ public final class ServerMisakaComputeAccess implements MisakaComputeAccess {
             return 0.0f;
         }
 
-        if (effective <= 0 && neverConfigured) {
+        if (effective <= 0) {
             refreshPresence(player);
             effective = effectivePercent(player, deviceId);
             if (effective <= 0) {
@@ -351,7 +351,7 @@ public final class ServerMisakaComputeAccess implements MisakaComputeAccess {
     @Override
     public boolean trySelectNetwork(ServerPlayer player, UUID network) {
         if (server == null || player.serverLevel().getServer() != server || NO_NETWORK.equals(network)
-                || Boolean.TRUE.equals(reentrantOnCompute.get())) return false;
+                || reentrantOnCompute.get()) return false;
         var governance = MisakaNetworkGovernance.get(server);
         if (!governance.hasPermission(player, network, MisakaNetworkPermission.ACCESS)
                 || !MisakaNetworkCoverage.canUseMisakaService(player.serverLevel(), network, player.blockPosition())) {

@@ -142,8 +142,8 @@ public final class SatelliteEnergyGameTests {
                 fixture.tower().setEnergyStored(200_000);
                 fixture.feed();
                 var item = (AbilityControlTabletItem) tablet.getItem();
-                item.setStoredEnergy(tablet, item.getMaxEnergyStored(tablet) - 7);
-                item.setStoredEnergy(second, item.getMaxEnergyStored(second));
+                AbilityControlTabletItem.setStoredEnergy(tablet, item.getMaxEnergyStored(tablet) - 7);
+                AbilityControlTabletItem.setStoredEnergy(second, item.getMaxEnergyStored(second));
                 int before = fixture.tower().getEnergyStored();
                 helper.assertTrue(SatelliteEnergyService.chargeEquipment(receiver, receiver, fixture.network(), 1000) == 7,
                         "Partially full equipment requests only its remaining capacity");
@@ -158,7 +158,7 @@ public final class SatelliteEnergyGameTests {
                                 && before - fixture.tower().getEnergyStored() == 300,
                         "FE is written back to the inventory slot without losing items or energy");
                 receiver.getInventory().setItem(21, ItemStack.EMPTY);
-                item.setStoredEnergy(tablet, 0);
+                AbilityControlTabletItem.setStoredEnergy(tablet, 0);
                 var governance = MisakaNetworkGovernance.get(server);
                 governance.revoke(fixture.network(), receiver.getUUID(), MisakaNetworkPermission.ENERGY_USE);
                 var preferences = MisakaEquipmentChargingData.get(server);

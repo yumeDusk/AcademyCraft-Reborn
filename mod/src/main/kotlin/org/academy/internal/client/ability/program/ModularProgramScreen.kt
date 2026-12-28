@@ -310,9 +310,9 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
         updateSearchBounds()
     }
 
-    private fun applySidebarLayout(preserveView: Boolean) {
-        val centerX = if (preserveView && canvasW > 0) screenToGraphX(canvasX + canvasW / 2.0) else 0.0
-        val centerY = if (preserveView && canvasH > 0) screenToGraphY(canvasY + canvasH / 2.0) else 0.0
+    private fun applySidebarLayout() {
+        val centerX = if (canvasW > 0) screenToGraphX(canvasX + canvasW / 2.0) else 0.0
+        val centerY = if (canvasH > 0) screenToGraphY(canvasY + canvasH / 2.0) else 0.0
         if (precisionGuide != null) {
             val measuredTitle = ceil(TextWidget.getTextWidth(title.string, ProgramUiGraphics.HEADING_FONT_SIZE)).toInt()
             val chrome = buildPrecisionEditorChrome(
@@ -349,10 +349,8 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
                 layout.root.requestLayout()
             }
         }
-        if (preserveView) {
-            panX = canvasW / 2.0 - centerX * zoom
-            panY = canvasH / 2.0 - centerY * zoom
-        }
+        panX = canvasW / 2.0 - centerX * zoom
+        panY = canvasH / 2.0 - centerY * zoom
         updateSearchBounds()
         syncConfigurationInputs()
     }
@@ -716,7 +714,7 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
         if (family != null) {
             button(graphics, x + 4, canvasY + paletteTabOffset, width - 8, 12,
                 Component.translatable("screen.academy.program.palette.back", cardLabel(family)),
-                mouseX, mouseY, false, false)
+                mouseX, mouseY, selected = false, small = false)
         } else if (paletteLayer == ProgramEditors.Layer.COMMON) {
             smallText(graphics, Component.translatable("screen.academy.program.palette.common_hint").string,
                 x + 4, canvasY + paletteTabOffset + 3, DIM, width - 8)
@@ -867,7 +865,8 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
             val control = starterDismissBounds(permanent)
             val key = if (permanent) "dismiss_world" else "close"
             button(graphics, control.x, control.y, control.width, control.height,
-                Component.translatable("screen.academy.program.starter.$key"), mouseX, mouseY, false, false)
+                Component.translatable("screen.academy.program.starter.$key"),
+                mouseX, mouseY, selected = false, small = false)
         }
     }
 
@@ -1469,8 +1468,9 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
             val status = chrome.status
             val locate = diagnosticNode(feedback.target) != null
             if (locate) {
-                renderControl(graphics, status.x, status.y, status.width, status.height, true, false,
-                    status.contains(mouseX.toDouble(), mouseY.toDouble()))
+                renderControl(graphics, status.x, status.y, status.width, status.height,
+                    enabled = true, selected = false,
+                    hovered = status.contains(mouseX.toDouble(), mouseY.toDouble()))
             }
             val text = if (!feedback.error && feedback.target == null &&
                 feedback.text == diagnosticText(PrecisionGraph.Diagnostic.OK) && precisionHasChanges()) {
@@ -2704,7 +2704,8 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
         }
         smallText(graphics, upgradeText("scroll_hint").string, b.x + 8, b.y + b.height - 39, DIM, b.width - 16)
         val keep = numericUpgradeKeepBounds()
-        button(graphics, keep.x, keep.y, keep.width, keep.height, upgradeText("keep"), mouseX, mouseY, false, false)
+        button(graphics, keep.x, keep.y, keep.width, keep.height, upgradeText("keep"),
+            mouseX, mouseY, selected = false, small = false)
         val apply = numericUpgradeApplyBounds()
         val enabled = plan.canApply() && numericUpgradeIdentityCurrent(plan)
         renderControl(graphics, apply.x, apply.y, apply.width, apply.height, enabled, false,
@@ -2795,7 +2796,7 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
             updateSearchBounds()
         } else {
             leftCollapsed = !leftCollapsed
-            applySidebarLayout(true)
+            applySidebarLayout()
         }
     }
 
@@ -2807,7 +2808,7 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
             syncConfigurationInputs()
         } else {
             rightCollapsed = !rightCollapsed
-            applySidebarLayout(true)
+            applySidebarLayout()
         }
     }
 
@@ -3720,7 +3721,8 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
         graphics.fill(bounds.x + 8, bounds.y + 20, bounds.x + bounds.width - 8, bounds.y + 21, BORDER_MUTED)
         if (state.selection != null) {
             smallText(graphics, packageText("name").string, bounds.x + 8, bounds.y + 25, DIM, bounds.width - 16)
-            renderControl(graphics, bounds.x + 8, bounds.y + 35, bounds.width - 16, 15, true, false, true)
+            renderControl(graphics, bounds.x + 8, bounds.y + 35, bounds.width - 16, 15,
+                enabled = true, selected = false, hovered = true)
         } else {
             val names = packages.keys.sorted()
             val rows = packageRows(bounds)
@@ -4668,7 +4670,6 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
         private const val SECTION_BACKGROUND = 0x14000000
         private const val CANVAS_BACKGROUND = 0x28000000
         private const val CONTROL_BACKGROUND = 0x16000000
-        private const val INPUT_BACKGROUND = 0x28000000
         private const val ROW_BACKGROUND = 0x14FFFFFF
         private const val HOVER_BACKGROUND = 0x2AFFFFFF
         private const val SELECTED_BACKGROUND = 0x30FFFFFF
@@ -5006,16 +5007,6 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession<in M
                 ProgramUiGraphics.HEADING_FONT_SIZE,
                 maxWidth.toFloat()
             )
-        }
-
-        private fun renderInstrumentFrame(
-            graphics: ProgramUiGraphics,
-            x: Int,
-            y: Int,
-            width: Int,
-            height: Int
-        ) {
-            SkillChromeDraw.drawTerminalFrame(graphics, x, y, width, height, bgColor = 0x00000000)
         }
 
         private fun renderSection(

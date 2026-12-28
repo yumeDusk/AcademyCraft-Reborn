@@ -170,11 +170,11 @@ public final class ProgramFactorAbilityNodes {
                         var local = actor.serverLevel().dimension().location();
                         var area = ProgramReach.action(actor).resolve();
                         if (factors.values().stream().anyMatch(f -> f instanceof ProgramFactor.Projection
-                                || f instanceof ProgramFactor.Vector v && ProgramProjection.remote(actor, v.value().position(local), area))) {
+                                || f instanceof ProgramFactor.Vector(var vector) && ProgramProjection.remote(actor, vector.position(local), area))) {
                             var handles = frame(context).projections();
                             return stage(context, runtime.rechargeProjectedBlocks(
-                                    factors.values().stream().map(f -> f instanceof ProgramFactor.Vector v
-                                            ? ProgramProjection.requirePoint(actor, v.value().position(local))
+                                    factors.values().stream().map(f -> f instanceof ProgramFactor.Vector(var vector)
+                                            ? ProgramProjection.requirePoint(actor, vector.position(local))
                                             : handles.require(f)).toList(), redstone, parameter));
                         }
                         var blocks = factors.values().stream()

@@ -754,7 +754,7 @@ public final class DarkmatterCreation extends Skill {
     }
 
     private static int decodeBoundedCount(ByteBuf buf, int maximum, String field) {
-        var count = ByteBufCodecs.VAR_INT.decode(buf);
+        int count = ByteBufCodecs.VAR_INT.decode(buf);
         if (count < 0 || count > maximum) {
             throw new DecoderException(field + " count " + count + " is outside 0.." + maximum);
         }

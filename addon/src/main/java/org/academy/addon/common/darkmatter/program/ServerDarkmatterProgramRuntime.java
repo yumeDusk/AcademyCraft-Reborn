@@ -177,8 +177,8 @@ public final class ServerDarkmatterProgramRuntime implements DarkmatterProgramRu
                 }
                 actions.add(disassembleEntity(living, power, handle));
             } else if (member instanceof ProgramFactor.Vector || handle != null) {
-                var block = ProgramBlockPosition.containing(member instanceof ProgramFactor.Vector vector
-                        ? vector.value().position(level.dimension().location()) : ((ProgramFactor.Projection) member).address());
+                var block = ProgramBlockPosition.containing(member instanceof ProgramFactor.Vector(var vector)
+                        ? vector.position(level.dimension().location()) : ((ProgramFactor.Projection) member).address());
                 if (!positions.add(block)) continue;
                 if (handle == null) handle = actionReach.projection(block.center());
                 var pos = checkedBlock(block, handle);

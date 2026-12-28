@@ -16,11 +16,9 @@ import org.academy.internal.client.renderer.blockentity.state.WindGenTopRenderSt
  * @author MapleBadd
  */
 public class WindGenTopModel extends Model<WindGenTopRenderState> {
-    private final ModelPart all;
-
     public WindGenTopModel(ModelPart root) {
         super(root, RenderType::entityCutoutNoCull);
-        all = root.getChild("all");
+        root.getChild("all");
     }
 
     public static LayerDefinition createBodyLayer() {

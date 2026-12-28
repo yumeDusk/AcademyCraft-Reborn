@@ -18,7 +18,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -254,7 +253,7 @@ public final class VectorAccel extends Skill {
                     var nextOnGround = landed
                             || (currentVel.y <= 0.0
                             && !level.noCollision(player, movedBox.move(0.0, -1.0e-4, 0.0)));
-                    currentVel = advanceVelocity(currentVel, currentPos, movedBox, simulatedOnGround);
+                    currentVel = advanceVelocity(currentVel, simulatedOnGround);
                     simulatedOnGround = nextOnGround;
                     if (currentVel.lengthSqr() < 1.0e-4) {
                         trajectoryPath.add(currentPos);
@@ -263,7 +262,7 @@ public final class VectorAccel extends Skill {
                 }
             }
 
-            private Vec3 advanceVelocity(Vec3 movement, Vec3 position, AABB boundingBox, boolean onGround) {
+            private Vec3 advanceVelocity(Vec3 movement, boolean onGround) {
                 var movementY = movement.y;
                 var levitation = player.getEffect(MobEffects.LEVITATION);
                 if (levitation != null) {

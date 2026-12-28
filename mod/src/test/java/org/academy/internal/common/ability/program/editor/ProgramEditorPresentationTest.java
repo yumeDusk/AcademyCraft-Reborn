@@ -64,7 +64,7 @@ class ProgramEditorPresentationTest {
         assertNotNull(entry);
         assertNotNull(entry.presentationStatus().titleTranslationKey());
         assertNotNull(entry.presentationStatus().descriptionTranslationKey());
-        var visible = copyWithId(entry, ResourceLocation.parse("test:program/custom_value"), true);
+        var visible = visibleCopyWithId(entry, ResourceLocation.parse("test:program/custom_value"));
         assertEquals(ProgramCatalogs.PresentationStatus.AVAILABLE, visible.presentationStatus());
         assertNull(visible.presentationStatus().titleTranslationKey());
         assertNull(visible.presentationStatus().descriptionTranslationKey());
@@ -73,10 +73,11 @@ class ProgramEditorPresentationTest {
         assertEquals(entry.defaultSchema(), visible.defaultSchema());
     }
 
-    private static ProgramEditorNodeCatalog.Entry copyWithId(ProgramEditorNodeCatalog.Entry entry,
-                                                            ResourceLocation id, boolean visible) {
+    private static ProgramEditorNodeCatalog.Entry visibleCopyWithId(
+            ProgramEditorNodeCatalog.Entry entry, ResourceLocation id
+    ) {
         return new ProgramEditorNodeCatalog.Entry(id, entry.type(), entry.defaultConfiguration(), entry.defaultSchema(),
-                entry.group(), entry.displayName(), entry.translationKey(), entry.portTranslationPrefix(), visible, entry.metadata());
+                entry.group(), entry.displayName(), entry.translationKey(), entry.portTranslationPrefix(), true, entry.metadata());
     }
 
     private static ProgramGraph.Endpoint endpoint(int nodeId, String port) {

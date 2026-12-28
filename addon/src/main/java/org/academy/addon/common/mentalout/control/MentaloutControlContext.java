@@ -151,7 +151,7 @@ public final class MentaloutControlContext extends ServerContext {
     public static void releaseMisidentificationTarget(UUID targetUuid) {
         var contexts = BY_MISIDENTIFICATION_TARGET.get(targetUuid);
         if (contexts == null) return;
-        List.copyOf(contexts).forEach(context -> context.clearTargetMisidentification(true));
+        List.copyOf(contexts).forEach(MentaloutControlContext::clearTargetMisidentification);
     }
 
     public static void onMisidentificationTargetDeath(LivingEntity target) {
@@ -179,7 +179,7 @@ public final class MentaloutControlContext extends ServerContext {
         if (!MentaloutTargetValidation.isValidRosterTarget(player, target)) {
             return ToggleResult.INVALID;
         }
-        if (!supportsAnyControl(target)) return ToggleResult.UNSUPPORTED;
+        if (isControlUnsupported(target)) return ToggleResult.UNSUPPORTED;
 
         var context = existing == null ? new MentaloutControlContext(player) : existing;
         var added = context.add(target);
@@ -197,7 +197,7 @@ public final class MentaloutControlContext extends ServerContext {
         if (!MentaloutTargetValidation.isValidRosterTarget(player, target)) {
             return ToggleResult.INVALID;
         }
-        if (!supportsAnyControl(target)) return ToggleResult.UNSUPPORTED;
+        if (isControlUnsupported(target)) return ToggleResult.UNSUPPORTED;
 
         var context = existing == null ? new MentaloutControlContext(player) : existing;
         var added = context.add(target);
@@ -211,7 +211,7 @@ public final class MentaloutControlContext extends ServerContext {
         var existing = get(player);
         if (existing != null && existing.entries.containsKey(mob.getUUID())) return ToggleResult.INVALID;
         if (!MentaloutTargetValidation.isValidRosterTarget(player, mob)) return ToggleResult.INVALID;
-        if (!supportsAnyControl(mob)) return ToggleResult.UNSUPPORTED;
+        if (isControlUnsupported(mob)) return ToggleResult.UNSUPPORTED;
 
         var context = existing == null ? new MentaloutControlContext(player) : existing;
         var added = context.add(mob);
@@ -275,8 +275,8 @@ public final class MentaloutControlContext extends ServerContext {
         return Math.round(value / step) * step;
     }
 
-    private static boolean supportsAnyControl(LivingEntity subject) {
-        return supportLevel(subject) != SUPPORT_UNSUPPORTED;
+    private static boolean isControlUnsupported(LivingEntity subject) {
+        return supportLevel(subject) == SUPPORT_UNSUPPORTED;
     }
 
     private static boolean isOverridden(Entry entry) {
@@ -332,7 +332,7 @@ public final class MentaloutControlContext extends ServerContext {
 
     public BatchResult applyTargetMisidentification(LivingEntity forcedTarget) {
         if (isTargetMisidentificationTarget(forcedTarget)) {
-            clearTargetMisidentification(true);
+            clearTargetMisidentification();
             return BatchResult.NONE;
         }
         return applyTargetMisidentification(forcedTarget, entries.keySet(), true);
@@ -978,7 +978,7 @@ public final class MentaloutControlContext extends ServerContext {
         var skill = AddonSkills.TARGET_MISIDENTIFICATION.get();
         if (ended || misidentificationAutoTransferred
                 || !skill.isEnabled(player) || !skill.hasProficiencyMilestone(player, 3)) {
-            clearTargetMisidentification(true);
+            clearTargetMisidentification();
             return;
         }
         var replacementTarget = player.level().getEntitiesOfClass(
@@ -993,7 +993,7 @@ public final class MentaloutControlContext extends ServerContext {
                         candidate.distanceToSqr(previousTarget)))
                 .orElse(null);
         if (replacementTarget == null) {
-            clearTargetMisidentification(true);
+            clearTargetMisidentification();
             return;
         }
         var replacements = new HashMap<Entry, ControlHandle>();
@@ -1016,7 +1016,7 @@ public final class MentaloutControlContext extends ServerContext {
             entry.globalMisidentification = entry.misidentification != null;
         }
         if (replacements.isEmpty()) {
-            clearTargetMisidentification(true);
+            clearTargetMisidentification();
             return;
         }
         setMisidentificationTarget(replacementTarget.getUUID());
@@ -1078,7 +1078,7 @@ public final class MentaloutControlContext extends ServerContext {
         misidentificationTargetUuid = null;
     }
 
-    private boolean clearTargetMisidentification(boolean sync) {
+    private boolean clearTargetMisidentification() {
         var changed = misidentificationTargetUuid != null;
         for (var entry : entries.values()) {
             if (!entry.globalMisidentification || entry.misidentification == null) continue;
@@ -1089,7 +1089,7 @@ public final class MentaloutControlContext extends ServerContext {
         }
         detachMisidentificationTarget();
         misidentificationAutoTransferred = false;
-        if (changed && sync && !ended && BY_CONTROLLER.get(player.getUUID()) == this) sendFullUpdate();
+        if (changed && !ended && BY_CONTROLLER.get(player.getUUID()) == this) sendFullUpdate();
         return changed;
     }
 

@@ -212,8 +212,8 @@ class NativePhysicsArtifactTest {
         return writeManifest(directory.resolve("artifact.properties"), library, extra);
     }
 
-    private Path writeManifest(Path target, Path library) throws IOException {
-        return Files.writeString(target, "format=academy-native-physics-v1\nabi=2\nengine="
+    private void writeManifest(Path target, Path library) throws IOException {
+        Files.writeString(target, "format=academy-native-physics-v1\nabi=2\nengine="
                 + NativePhysicsArtifact.ENGINE + "\nplatform=" + NativePhysicsArtifact.currentPlatform()
                 + "\nlibrary=" + library.getFileName() + "\nsha256="
                 + NativePhysicsArtifact.digest(library) + "\n");

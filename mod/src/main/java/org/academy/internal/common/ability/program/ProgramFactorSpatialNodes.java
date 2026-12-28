@@ -200,8 +200,8 @@ public final class ProgramFactorSpatialNodes {
                         var metrics = new ArrayList<MeasuredEntity>();
                         var metric = text(inputs, kind);
                         for (var factor : factors(inputs)) {
-                            if (entityMetric(context, entity(context, factor), metric) instanceof ProgramFactor.Numeric number) {
-                                metrics.add(new MeasuredEntity(factor, number.value()));
+                            if (entityMetric(context, entity(context, factor), metric) instanceof ProgramFactor.Numeric(var number)) {
+                                metrics.add(new MeasuredEntity(factor, number));
                             }
                         }
                         var comparator = Comparator.comparingDouble(MeasuredEntity::data);
@@ -319,11 +319,11 @@ public final class ProgramFactorSpatialNodes {
                                     factor -> magneticEntityOrStructure(context, factor))),
             query("filter/chargeable_factor", UNIT, false, List.of(requiredInput("collection", FACTOR_COLLECTION)),
                     output("value", FACTOR_COLLECTION), ELECTROMASTER, (context, config, inputs) ->
-                            filterBlocks(context, inputs, target -> chargeable(context, target), unused -> false)),
+                            filterBlocks(context, inputs, ProgramFactorSpatialNodes::chargeable, unused -> false)),
             query("query/factor_chargeable_nearby", UNIT, false, List.of(requiredInput("position", VECTOR), optionalInput("radius", FLOAT)),
                     output("value", FACTOR_COLLECTION), ELECTROMASTER, (context, config, inputs) ->
                             collection(nearbyBlocks(context, position(context, inputs), queryRadius(inputs, queryLimit(caster(context))),
-                                    ProgramFactor.Collection.MAX_MEMBERS, target -> chargeable(context, target)))),
+                                    ProgramFactor.Collection.MAX_MEMBERS, ProgramFactorSpatialNodes::chargeable))),
             query("query/factor_magnetic_nearby", UNIT, false, List.of(requiredInput("position", VECTOR), optionalInput("radius", FLOAT)),
                     output("value", FACTOR_COLLECTION), ELECTROMASTER, (context, config, inputs) -> {
                         var center = position(context, inputs);
@@ -516,7 +516,7 @@ public final class ProgramFactorSpatialNodes {
         return target -> states.computeIfAbsent(target.state(), MagneticTargets::isMagnetic);
     }
 
-    private static boolean chargeable(ProgramVmContext context, BlockTarget target) {
+    private static boolean chargeable(BlockTarget target) {
         var state = target.state();
         if (state.isAir()) return false;
 
@@ -663,7 +663,7 @@ public final class ProgramFactorSpatialNodes {
         var player = caster(context);
         var area = ProgramReach.query(player).resolve();
         return collection(factors(inputs).stream().filter(factor -> {
-            if (factor instanceof ProgramFactor.Vector point) return block(player, area, point.value()).filter(blocks).isPresent();
+            if (factor instanceof ProgramFactor.Vector(var point)) return block(player, area, point).filter(blocks).isPresent();
             if (factor instanceof ProgramFactor.Projection phase && phase.entity().isEmpty()) {
                 return ProgramProjection.resolve(context, phase).blockAvailable(player, false)
                         && block(player, area, ProgramVector.addressed(phase.address())).filter(blocks).isPresent();
@@ -705,7 +705,7 @@ public final class ProgramFactorSpatialNodes {
     }
 
     private static double requestedRadius(ProgramInputView inputs, double fallback) {
-        var radius = inputs.first("radius").map(value -> ((Number) value.value()).doubleValue()).orElse(fallback);
+        double radius = inputs.first("radius").map(value -> ((Number) value.value()).doubleValue()).orElse(fallback);
         if (!Double.isFinite(radius) || radius < 0) throw new IllegalArgumentException("Invalid query radius");
         return radius;
     }
@@ -741,12 +741,12 @@ public final class ProgramFactorSpatialNodes {
             var handle = ProgramProjection.handles(context).find(phase);
             return handle != null && handle.available(player, false) ? handle.requireEntity(player) : null;
         }
-        if (!(value instanceof ProgramFactor.Entity ref)) return null;
-        var entity = player.serverLevel().getEntity(ref.id());
+        if (!(value instanceof ProgramFactor.Entity(var entityId))) return null;
+        var entity = player.serverLevel().getEntity(entityId);
         if (entity == null && ProgramSpacePolicy.canProject(player)) {
             for (var other : player.serverLevel().getServer().getAllLevels()) {
                 if (other == player.serverLevel()) continue;
-                entity = other.getEntity(ref.id());
+                entity = other.getEntity(entityId);
                 if (entity != null) break;
             }
         }

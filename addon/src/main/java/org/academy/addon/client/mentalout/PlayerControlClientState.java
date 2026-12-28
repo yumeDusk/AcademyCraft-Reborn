@@ -126,7 +126,7 @@ public final class PlayerControlClientState {
             long sequence,
             PlayerControlFrame frame
     ) {
-        if (!matches(requestedSession, requestedRevision)
+        if (sessionMismatch(requestedSession, requestedRevision)
                 || !isInputSubject()
                 || sequence <= authorizedSequence) return;
         authorizedSequence = sequence;
@@ -140,7 +140,7 @@ public final class PlayerControlClientState {
             float cp,
             float maxCp
     ) {
-        if (!matches(requestedSession, requestedRevision)) return;
+        if (sessionMismatch(requestedSession, requestedRevision)) return;
         struggle = Mth.clamp(requestedStruggle, 0, 100);
         controllerCp = Math.max(0.0f, cp);
         controllerMaxCp = Math.max(0.0f, maxCp);
@@ -152,7 +152,7 @@ public final class PlayerControlClientState {
             long sequence,
             PlayerControlSessionManager.TargetViewState state
     ) {
-        if (!matches(requestedSession, requestedRevision) || !isController()
+        if (sessionMismatch(requestedSession, requestedRevision) || !isController()
                 || sequence <= targetViewSequence) return;
         targetViewSequence = sequence;
         targetViewState = state;
@@ -482,8 +482,8 @@ public final class PlayerControlClientState {
         return (positive ? 1.0f : 0.0f) - (negative ? 1.0f : 0.0f);
     }
 
-    private static boolean matches(UUID requestedSession, long requestedRevision) {
-        return sessionId != null && sessionId.equals(requestedSession) && revision == requestedRevision;
+    private static boolean sessionMismatch(UUID requestedSession, long requestedRevision) {
+        return sessionId == null || !sessionId.equals(requestedSession) || revision != requestedRevision;
     }
 
     private static void acknowledge(UUID requestedSession, long requestedRevision, boolean ready) {

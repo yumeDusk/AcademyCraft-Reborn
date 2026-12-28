@@ -6,6 +6,8 @@ import imgui.flag.ImDrawFlags
 import imgui.flag.ImGuiMouseButton
 import org.academy.api.client.render.vfxgraph.model.VfxContextType
 import org.academy.desktop.grapheditor.canvas.Camera2D
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /**
  * VFX 容器画布（M26）：渲染 [VfxContainerModel] 的 context 容器框（内部 block 垂直排列）、
@@ -866,10 +868,10 @@ class VfxContainerCanvas(
         val gridColor = col(0.5f, 0.5f, 0.5f, 0.25f)
         val step = 100f * camera.zoom
         if (step < 4f) return
-        val startGx = Math.floor(camera.screenToGraphX(originX).toDouble() / 100.0).toInt() - 1
-        val endGx = Math.ceil(camera.screenToGraphX(originX + width).toDouble() / 100.0).toInt() + 1
-        val startGy = Math.floor(camera.screenToGraphY(originY).toDouble() / 100.0).toInt() - 1
-        val endGy = Math.ceil(camera.screenToGraphY(originY + height).toDouble() / 100.0).toInt() + 1
+        val startGx = floor(camera.screenToGraphX(originX).toDouble() / 100.0).toInt() - 1
+        val endGx = ceil(camera.screenToGraphX(originX + width).toDouble() / 100.0).toInt() + 1
+        val startGy = floor(camera.screenToGraphY(originY).toDouble() / 100.0).toInt() - 1
+        val endGy = ceil(camera.screenToGraphY(originY + height).toDouble() / 100.0).toInt() + 1
         for (gx in startGx..endGx) {
             val sx = camera.graphToScreenX(gx * 100f)
             drawList.addLine(sx, originY, sx, originY + height, gridColor)

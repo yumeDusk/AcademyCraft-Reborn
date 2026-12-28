@@ -115,7 +115,7 @@ class ProgramStructureSelectionNodesTest {
         }
     }
 
-    private static ProgramNodeStep execute(ResourceLocation id, ProgramInputView inputs, Object resolver) {
+    private static ProgramNodeStep execute(ResourceLocation id, ProgramInputView inputs, @Nullable Object resolver) {
         var type = assertNode(CommonProgramNodeCatalog.INSTANCE, id);
         var configuration = type.configurationCodec().parse(JsonOps.INSTANCE, new JsonObject()).getOrThrow();
         @SuppressWarnings("unchecked") var executor = (ProgramNodeExecutor<Object>) CommonProgramExecutors.INSTANCE.find(id);

@@ -384,17 +384,12 @@ public final class VectorExternalInterceptionService {
             );
             return;
         }
-        if (!damageOnly && VectorMotionRedirects.redirectProfiledEntity(plan)) {
+        if (VectorMotionRedirects.redirectProfiledEntity(plan)) {
             VectorCompatibilityDiagnostics.record(attack, outcomePrefix + "_motion_redirect");
             return;
         }
         var execution = VectorRedirectExecutor.execute(plan);
         VectorRedirectEffectPacket.broadcast(plan, execution.redirectedLength());
-        VectorCompatibilityDiagnostics.record(
-                attack,
-                damageOnly
-                        ? outcomePrefix + "_damage_only"
-                        : outcomePrefix + "_hits=" + execution.hitCount()
-        );
+        VectorCompatibilityDiagnostics.record(attack, outcomePrefix + "_hits=" + execution.hitCount());
     }
 }

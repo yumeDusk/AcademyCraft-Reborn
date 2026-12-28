@@ -40,14 +40,13 @@ public final class EnergyLaserTowerRenderer
         if (!blockEntity.isMain()) return;
         super.render(blockEntity, partialTick, poseStack, buffers, light, overlay);
         var renderState = new EnergyLaserTowerRenderState();
-        extractBeam(blockEntity, renderState, partialTick);
+        extractBeam(blockEntity, renderState);
         if (renderState.beamActive) {
             submitBeam(renderState, poseStack, WorldLineOverlayPass.blockEffects(new SubmitNodeCollector(buffers)));
         }
     }
 
-    private static void extractBeam(EnergyLaserTowerBlockEntity blockEntity, EnergyLaserTowerRenderState renderState,
-                                    float partialTick) {
+    private static void extractBeam(EnergyLaserTowerBlockEntity blockEntity, EnergyLaserTowerRenderState renderState) {
         renderState.main = blockEntity.isMain();
         renderState.beamActive = false;
         renderState.beamEndRelative = new Vec3(
@@ -94,7 +93,7 @@ public final class EnergyLaserTowerRenderer
         var delta = relativeEnd.subtract(BEAM_START);
         double length = delta.length();
         double max = MisakaRelayOrbits.MAX_BEAM_TRACK_RANGE;
-        if (!(length > max) || !Double.isFinite(length) || length <= 1.0e-6) {
+        if (!(length > max) || !Double.isFinite(length)) {
             return relativeEnd;
         }
         return BEAM_START.add(delta.scale(max / length));

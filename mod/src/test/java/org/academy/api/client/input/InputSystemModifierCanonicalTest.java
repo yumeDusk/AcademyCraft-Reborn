@@ -72,7 +72,7 @@ class InputSystemModifierCanonicalTest {
 
         var snapshotLeft = InputSystem.modifiersForDispatch(InputSystem.InputType.KEYBOARD,
                 InputConstants.KEY_N, InputConstants.PRESS, LEFT_ALT);
-        releaseKey(InputConstants.KEY_N);
+        releaseNKey();
         var dispatchLeft = InputSystem.modifiersForDispatch(InputSystem.InputType.KEYBOARD,
                 InputConstants.KEY_N, InputConstants.RELEASE, 0);
         InputSystem.dispatch(InputSystem.InputType.KEYBOARD, InputConstants.KEY_N,
@@ -80,7 +80,7 @@ class InputSystemModifierCanonicalTest {
 
         var snapshotRight = InputSystem.modifiersForDispatch(InputSystem.InputType.KEYBOARD,
                 InputConstants.KEY_N, InputConstants.PRESS, RIGHT_ALT);
-        releaseKey(InputConstants.KEY_N);
+        releaseNKey();
         var dispatchRight = InputSystem.modifiersForDispatch(InputSystem.InputType.KEYBOARD,
                 InputConstants.KEY_N, InputConstants.RELEASE, 0);
         InputSystem.dispatch(InputSystem.InputType.KEYBOARD, InputConstants.KEY_N,
@@ -124,7 +124,7 @@ class InputSystemModifierCanonicalTest {
 
         InputSystem.modifiersForDispatch(InputSystem.InputType.KEYBOARD,
                 InputConstants.KEY_N, InputConstants.PRESS, RIGHT_SHIFT);
-        releaseKey(InputConstants.KEY_N);
+        releaseNKey();
         var dispatchRight = InputSystem.modifiersForDispatch(InputSystem.InputType.KEYBOARD,
                 InputConstants.KEY_N, InputConstants.RELEASE, 0);
         InputSystem.dispatch(InputSystem.InputType.KEYBOARD, InputConstants.KEY_N,
@@ -132,7 +132,7 @@ class InputSystemModifierCanonicalTest {
 
         InputSystem.modifiersForDispatch(InputSystem.InputType.KEYBOARD,
                 InputConstants.KEY_N, InputConstants.PRESS, LEFT_SHIFT);
-        releaseKey(InputConstants.KEY_N);
+        releaseNKey();
         var dispatchLeft = InputSystem.modifiersForDispatch(InputSystem.InputType.KEYBOARD,
                 InputConstants.KEY_N, InputConstants.RELEASE, 0);
         InputSystem.dispatch(InputSystem.InputType.KEYBOARD, InputConstants.KEY_N,
@@ -237,8 +237,8 @@ class InputSystemModifierCanonicalTest {
         keyboardState().put(key, InputConstants.PRESS);
     }
 
-    private static void releaseKey(int key) {
-        keyboardState().put(key, InputConstants.RELEASE);
+    private static void releaseNKey() {
+        keyboardState().put(InputConstants.KEY_N, InputConstants.RELEASE);
     }
 
     @SuppressWarnings("unchecked")

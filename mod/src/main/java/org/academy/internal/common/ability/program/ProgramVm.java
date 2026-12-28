@@ -25,7 +25,7 @@ public final class ProgramVm {
     private static final int MAX_FAILURE_LOG_KEYS = 256;
     private static final int MAX_FAILURE_REASON_LENGTH = 160;
     private static final Pattern CONFIGURATION_RANGE = Pattern.compile(
-            "Value ([-+0-9.eE]{1,32}) outside of range \\[([-+0-9.eE]{1,32}):([-+0-9.eE]{1,32})\\]");
+            "Value ([-+0-9.eE]{1,32}) outside of range \\[([-+0-9.eE]{1,32}):([-+0-9.eE]{1,32})]");
     private static final Map<FailureKey, FailureWindow> FAILURE_LOGS = new LinkedHashMap<>();
 
     private ProgramVm() {

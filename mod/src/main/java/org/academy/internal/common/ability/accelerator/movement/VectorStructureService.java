@@ -379,7 +379,7 @@ public final class VectorStructureService {
         if (held.stage != Stage.LIFTING) {
             return ProgramResult.rejected("not_movable:" + held.stage.name().toLowerCase(Locale.ROOT));
         }
-        if (!isFiniteVector(target)) return ProgramResult.rejected("invalid_target");
+        if (isInvalidVector(target)) return ProgramResult.rejected("invalid_target");
         var level = player.serverLevel();
         var block = BlockPos.containing(target);
         if (!level.hasChunkAt(block) || !level.getWorldBorder().isWithinBounds(block)) {
@@ -462,7 +462,7 @@ public final class VectorStructureService {
         if (held.stage != Stage.LIFTING) {
             return ProgramResult.rejected("not_launchable:" + held.stage.name().toLowerCase(Locale.ROOT));
         }
-        if (!isFiniteVector(direction) || direction.lengthSqr() <= 1.0e-8) {
+        if (isInvalidVector(direction) || direction.lengthSqr() <= 1.0e-8) {
             return ProgramResult.rejected("invalid_direction");
         }
         if (!Double.isFinite(speedScale) || speedScale < 0.1 || speedScale > 2.0) {
@@ -740,7 +740,7 @@ public final class VectorStructureService {
                     level.mayInteract(player, seed));
             return new PlanOutcome(null, "selection_blocked_or_seed_missing");
         }
-        var budget = cellBudget(level);
+        var budget = cellBudget();
 
         if (budgetOverride > 0) budget = Math.min(budget, budgetOverride);
         double liftHeight = KineticThrow.liftHeight(tier);
@@ -770,7 +770,7 @@ public final class VectorStructureService {
     private static StructureCaptureResult startCapture(ServerPlayer player, CapturePlan plan,
                                                        boolean report, boolean program) {
         var level = player.serverLevel();
-        var budget = cellBudget(level);
+        var budget = cellBudget();
         var request = new StructureCaptureRequest(
                 plan.positions(), budget, StructureCaptureRequest.MAXIMUM_SPAN, capturePermission(player), true)
                 .withSkillCreation(player.getUUID(), AcademyCraft.academy("kinetic_throw"));
@@ -811,11 +811,11 @@ public final class VectorStructureService {
         return handle != null && handle.runtimeId().equals(runtimeId);
     }
 
-    private static boolean isFiniteVector(Vec3 value) {
-        return value != null
-                && Double.isFinite(value.x)
-                && Double.isFinite(value.y)
-                && Double.isFinite(value.z);
+    private static boolean isInvalidVector(Vec3 value) {
+        return value == null
+                || !Double.isFinite(value.x)
+                || !Double.isFinite(value.y)
+                || !Double.isFinite(value.z);
     }
 
     private record PlanOutcome(@Nullable CapturePlan plan, String rejection) {
@@ -1123,7 +1123,7 @@ public final class VectorStructureService {
     private static boolean launchNative(ServerPlayer player, Session held, Vec3 direction, double speedScale) {
         var level = player.serverLevel();
         if (held.region == null) return false;
-        if (!isFiniteVector(direction) || direction.lengthSqr() <= 1.0e-8) return false;
+        if (isInvalidVector(direction) || direction.lengthSqr() <= 1.0e-8) return false;
         var motion = held.region.motion(held.reference).orElse(null);
         if (motion == null) return false;
         if (!StructureProjectileFlight.canObserveKinetic(player, held.reference)) return false;
@@ -1628,7 +1628,7 @@ public final class VectorStructureService {
         return (level, position) -> level.mayInteract(player, position);
     }
 
-    private static int cellBudget(ServerLevel level) {
+    private static int cellBudget() {
         return NATIVE_CELL_BUDGET;
     }
 

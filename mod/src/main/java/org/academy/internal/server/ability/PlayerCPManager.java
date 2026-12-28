@@ -366,7 +366,7 @@ public class PlayerCPManager implements AbilitySubsystem, AbilityCapacity {
             var recoveryRate = (float) (getCpIterationRate(debugMode)
                     * PlayerAttributeRuntime.neuralIterationMultiplier(player)
                     * getBonuses(player.getUUID()).iterationMultiplier());
-            var progress = cpIterationProgress.merge(player.getUUID(), recoveryRate, Float::sum);
+            float progress = cpIterationProgress.merge(player.getUUID(), recoveryRate, Float::sum);
             recoverySteps = Mth.floor(progress / TICKS_PER_ITERATION_POINT);
             if (recoverySteps > 0) {
                 cpIterationProgress.put(
@@ -822,7 +822,7 @@ public class PlayerCPManager implements AbilitySubsystem, AbilityCapacity {
         var replacementTotal = 0.0f;
         for (var entry : permanentAmounts.entrySet()) {
             var skill = entry.getKey();
-            var amount = entry.getValue();
+            float amount = entry.getValue();
             if (!Float.isFinite(amount) || amount < 0) return null;
             if (!replacementIds.add(skill.getKeyString())) return null;
             replacementTotal += amount;

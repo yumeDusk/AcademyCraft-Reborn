@@ -186,8 +186,7 @@ public final class CurveGenerator {
             generateBranchesRecursive(arc, 0, branchDepth, branchCount,
                     branchAngle, branchLengthScale, branchWidthScale,
                     branchBrightnessScale, segments,
-                    fromX, fromY, fromZ, toX, toY, toZ, nx, ny, nz,
-                    r, g, b, a, random, segmentCounter);
+                    fromX, fromY, fromZ, toX, toY, toZ, r, g, b, a, random, segmentCounter);
         }
     }
 
@@ -320,7 +319,6 @@ public final class CurveGenerator {
                                                   float brightnessScale, int segments,
                                                   float fromX, float fromY, float fromZ,
                                                   float toX, float toY, float toZ,
-                                                  float nx, float ny, float nz,
                                                   float r, float g, float b, float a,
                                                   Random random, int[] segmentCounter) {
         if (currentGen >= maxDepth) return;
@@ -382,8 +380,7 @@ public final class CurveGenerator {
             generateBranchesRecursive(arc, (int) childGen, maxDepth,
                     branchCount, branchAngle, lengthScale, widthScale,
                     brightnessScale, segments,
-                    bx, by, bz, eX, eY, eZ, branchNx, branchNy, branchNz,
-                    r, g, b, a, random, segmentCounter);
+                    bx, by, bz, eX, eY, eZ, r, g, b, a, random, segmentCounter);
         }
     }
 }

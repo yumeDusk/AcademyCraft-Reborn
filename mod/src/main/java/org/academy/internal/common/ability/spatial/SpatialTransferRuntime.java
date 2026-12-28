@@ -104,7 +104,6 @@ public final class SpatialTransferRuntime {
         private final Request request;
         private final Authority authority;
         private final AbilityResourceAccount.Debit fee;
-        private final long started;
         private Status status = Status.LOADING;
         private String detail = "loading";
         private CompletableFuture<Void> loaded;
@@ -138,7 +137,7 @@ public final class SpatialTransferRuntime {
             this.fee = fee;
             this.source = source;
             this.destination = destination;
-            started = server.overworld().getGameTime();
+            var started = server.overworld().getGameTime();
             deadline = started + 100;
         }
 
@@ -184,7 +183,7 @@ public final class SpatialTransferRuntime {
             if (status == Status.LOADING && loaded.isDone()) {
                 if (loaded.isCompletedExceptionally() || loaded.isCancelled()) { finish(Status.FAILED, "load_failed", true); return; }
                 if (!validAddress(destination, arrival().position())) { finish(Status.CANCELLED, "blocked", false); return; }
-                if (!sameChunks(destinationRegion, region(arrival().position(), 4))) {
+                if (differentChunks(destinationRegion, region(arrival().position(), 4))) {
                     destinationRegion = region(arrival().position(), 4);
                     loaded = load(destination, destinationRegion, "destination");
                     return;
@@ -206,7 +205,7 @@ public final class SpatialTransferRuntime {
                     refreshArrival();
                     notifyChange();
                 }
-                if (request.followCasterDestination() && (!sameChunks(destinationRegion, region(arrival().position(), 4))
+                if (request.followCasterDestination() && (differentChunks(destinationRegion, region(arrival().position(), 4))
                         || !resident(destination, region(arrival().position(), 4)))) {
                     if (!validAddress(destination, arrival().position())) { finish(Status.CANCELLED, "blocked", false); return; }
                     destinationRegion = region(arrival().position(), 4);
@@ -344,7 +343,7 @@ public final class SpatialTransferRuntime {
             if (terminal || committing) return false;
             if (status != Status.READY) { cancel(); return false; }
             if (!authorized() || entity != null && !targetValid()) { finish(Status.CANCELLED, "cast_interrupted", false); return false; }
-            if (!sameChunks(destinationRegion, region(arrival().position(), 4))
+            if (differentChunks(destinationRegion, region(arrival().position(), 4))
                     || !entitiesLoaded(destination, region(arrival().position(), 4))) {
                 finish(Status.CANCELLED, "cast_interrupted", false);
                 return false;
@@ -445,11 +444,11 @@ public final class SpatialTransferRuntime {
             return true;
         }
 
-        private static boolean sameChunks(List<BlockPos> first, List<BlockPos> second) {
-            return (first.getFirst().getX() >> 4) == (second.getFirst().getX() >> 4)
-                    && (first.getFirst().getZ() >> 4) == (second.getFirst().getZ() >> 4)
-                    && (first.getLast().getX() >> 4) == (second.getLast().getX() >> 4)
-                    && (first.getLast().getZ() >> 4) == (second.getLast().getZ() >> 4);
+        private static boolean differentChunks(List<BlockPos> first, List<BlockPos> second) {
+            return (first.getFirst().getX() >> 4) != (second.getFirst().getX() >> 4)
+                    || (first.getFirst().getZ() >> 4) != (second.getFirst().getZ() >> 4)
+                    || (first.getLast().getX() >> 4) != (second.getLast().getX() >> 4)
+                    || (first.getLast().getZ() >> 4) != (second.getLast().getZ() >> 4);
         }
 
         private static boolean entitiesLoaded(ServerLevel level, List<BlockPos> region) {

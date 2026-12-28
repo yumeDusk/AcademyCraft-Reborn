@@ -126,7 +126,7 @@ public final class DarkmatterEquipmentEvents {
                     : DarkmatterShaping.Server.enchantmentDamage(alpha))
                     * ABILITIES.system(player)
                     .getPlayerDamageMultiplier(player.getUUID());
-            hurtWithPenetration(level, target,
+            hurtWithPenetration(target,
                     SkillDamageSource.of(player, AddonSkills.DARKMATTER_SHAPING.get()),
                     damage, DarkmatterShaping.Server.penetration(shape, beta));
             if (nativeEffects && shape != DarkmatterShape.MACE) event.setCanceled(true);
@@ -134,7 +134,7 @@ public final class DarkmatterEquipmentEvents {
             if (held.is(AddonItems.DARKMATTER_SPEAR.get())) {
                 for (var other : DarkmatterSpearItem.targets(level, player)) {
                     if (other == target) continue;
-                    hurtWithPenetration(level, other,
+                    hurtWithPenetration(other,
                             SkillDamageSource.of(player, AddonSkills.DARKMATTER_SHAPING.get()),
                             damage, DarkmatterShaping.Server.penetration(shape, beta));
                     other.knockback(.38, player.getX() - other.getX(), player.getZ() - other.getZ());
@@ -159,7 +159,7 @@ public final class DarkmatterEquipmentEvents {
                                 candidate != target && candidate != player
                                         && candidate.isAlive() && !COMBAT.areAllied(player, candidate))) {
                     if (processed++ >= count) break;
-                    hurtWithPenetration(level, nearby, source,
+                    hurtWithPenetration(nearby, source,
                             pursuitDamage, phase.beta() * 0.10f);
                 }
             }
@@ -392,7 +392,6 @@ public final class DarkmatterEquipmentEvents {
         }
 
         private static boolean hurtWithPenetration(
-                ServerLevel level,
                 LivingEntity target,
                 DamageSource source,
                 float damage,

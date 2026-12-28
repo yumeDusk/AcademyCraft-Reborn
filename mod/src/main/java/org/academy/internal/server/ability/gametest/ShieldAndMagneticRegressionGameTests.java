@@ -71,7 +71,7 @@ public final class ShieldAndMagneticRegressionGameTests {
         }
     }
 
-    private static ServerPlayer player(GameTestHelper helper, int x, int y, int z) {
+    private static ServerPlayer player(GameTestHelper helper, int x) {
         var profile = new GameProfile(UUID.randomUUID(), "shield-" + UUID.randomUUID().toString().substring(0, 8));
         var cookie = CommonListenerCookie.createInitial(profile, false);
         var player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
@@ -81,7 +81,7 @@ public final class ShieldAndMagneticRegressionGameTests {
         helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         player.spawnInvulnerableTime = 0;
         player.setGameMode(GameType.SURVIVAL);
-        var position = helper.absoluteVec(new Vec3(x, y, z));
+        var position = helper.absoluteVec(new Vec3(x, 3, 5));
         player.moveTo(position.x, position.y, position.z, 0, 0);
         player.setNoGravity(true);
         return player;
@@ -205,8 +205,7 @@ public final class ShieldAndMagneticRegressionGameTests {
                 "Lethal damage must leave zero health and complete the death flow");
     }
 
-    private static void magneticFlight(GameTestHelper helper, ServerPlayer subject)
-            throws ReflectiveOperationException {
+    private static void magneticFlight(GameTestHelper helper, ServerPlayer subject) {
         for (var pos : BlockPos.betweenClosed(1, 2, 1, 14, 2, 14)) helper.setBlock(pos, Blocks.STONE);
         var feet = helper.absoluteVec(new Vec3(4.5, 6, 4.5));
         subject.moveTo(feet.x, feet.y, feet.z, 0, 0);
@@ -236,8 +235,8 @@ public final class ShieldAndMagneticRegressionGameTests {
 
         @Override
         public void run(GameTestHelper helper) {
-            var attacker = player(helper, 2, 3, 5);
-            var defender = player(helper, 8, 3, 5);
+            var attacker = player(helper, 2);
+            var defender = player(helper, 8);
             try {
                 switch (scenario) {
                     case "shield_paths" -> shieldPaths(helper, attacker, defender);

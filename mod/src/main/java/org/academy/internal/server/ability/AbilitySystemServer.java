@@ -181,7 +181,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
         if (developData.isDeveloping()) {
             return new StartSkillDevPacket.Response(false, "Already developing");
         }
-        if (!isPlayerReadyForDevelopment(player)) {
+        if (isPlayerUnavailableForDevelopment(player)) {
             return new StartSkillDevPacket.Response(false, "Player cannot develop abilities now");
         }
 
@@ -292,7 +292,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
         }
         var cost = plan.energyCost();
         if (!canDevelopLevel(
-                player, developer, source, currentCategory, currentLevel,
+                player, source, currentCategory, currentLevel,
                 plan.targetLevel(), initialDevelopment, cost
         )) {
             return new StartLevelDevPacket.Response(false, "Development conditions not met");
@@ -375,7 +375,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
             @Override
             public boolean validate(ServerPlayer sp, WirelessUser dev) {
                 return canDevelopLevel(
-                        sp, dev, source,
+                        sp, source,
                         currentCategory,
                         currentLevel,
                         plan.targetLevel(),
@@ -409,7 +409,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
             Skill skill,
             DevelopmentSource source
     ) {
-        if (!isPlayerReadyForDevelopment(player)) return false;
+        if (isPlayerUnavailableForDevelopment(player)) return false;
         if (skill.isHidden() || !skill.isAccessible(player)) return false;
         if (!AbilityDevelopmentAccess.canLearnSkill(
                 source, skill.getRecommendedLevel().getLevelCode())) return false;
@@ -431,7 +431,6 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
 
     private static boolean canDevelopLevel(
             ServerPlayer player,
-            WirelessUser developer,
             DevelopmentSource source,
             AbilityCategory expectedCategory,
             int expectedLevel,
@@ -439,7 +438,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
             boolean initialDevelopment,
             int expectedCost
     ) {
-        if (!isPlayerReadyForDevelopment(player)) return false;
+        if (isPlayerUnavailableForDevelopment(player)) return false;
         if (!AbilityDevelopmentAccess.canDevelopAbilityLevel(source, expectedTargetLevel)) {
             return false;
         }
@@ -459,8 +458,8 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
         return instance.canPlayerLevelUp(player.getUUID());
     }
 
-    private static boolean isPlayerReadyForDevelopment(ServerPlayer player) {
-        return player.isAlive() && !player.hasDisconnected() && !player.isSpectator();
+    private static boolean isPlayerUnavailableForDevelopment(ServerPlayer player) {
+        return !player.isAlive() || player.hasDisconnected() || player.isSpectator();
     }
 
     private static AbilityCategory chooseInitialAbilityCategory() {
@@ -1276,7 +1275,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
         var intensity = playerCPManager.getCalculationIntensity(uuid);
         var actual = new LinkedHashMap<Skill, Float>();
         for (var entry : amounts.entrySet()) {
-            var amount = entry.getValue();
+            float amount = entry.getValue();
             if (!Float.isFinite(amount) || amount < 0) return false;
             actual.put(entry.getKey(), Math.max(0, amount * intensity));
         }
@@ -1348,7 +1347,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
         var intensity = playerCPManager.getCalculationIntensity(uuid);
         var actualPermanent = new LinkedHashMap<Skill, Float>();
         for (var entry : permanentAmounts.entrySet()) {
-            var amount = entry.getValue();
+            float amount = entry.getValue();
             if (!Float.isFinite(amount) || amount < 0) return false;
             actualPermanent.put(entry.getKey(), Math.max(0, amount * intensity));
         }
@@ -1380,7 +1379,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
         var intensity = playerCPManager.getCalculationIntensity(uuid);
         var actualPermanent = new LinkedHashMap<Skill, Float>();
         for (var entry : permanentAmounts.entrySet()) {
-            var amount = entry.getValue();
+            float amount = entry.getValue();
             if (!Float.isFinite(amount) || amount < 0) return false;
             actualPermanent.put(entry.getKey(), Math.max(0, amount * intensity));
         }

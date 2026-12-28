@@ -114,7 +114,7 @@ public final class MusicServerGameTests {
                 var loaded = MusicRoomStore.load();
                 helper.assertTrue(!loaded.isEmpty(),
                         "Saving must produce a readable room snapshot");
-                var snapshot = loaded.get(0);
+                var snapshot = loaded.getFirst();
                 helper.assertTrue("PersistRoom".equals(snapshot.name()),
                         "The room name must survive a save/load round trip");
                 helper.assertTrue(snapshot.currentEntry() != null

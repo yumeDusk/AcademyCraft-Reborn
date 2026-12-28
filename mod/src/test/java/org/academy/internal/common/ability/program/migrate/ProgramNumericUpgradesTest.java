@@ -17,6 +17,7 @@ import org.academy.internal.common.ability.program.registry.AbilityProgramDefini
 import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
 import org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition;
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeCatalog;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -308,7 +309,7 @@ class ProgramNumericUpgradesTest {
         return type.configurationPorts(type.configurationCodec().parse(JsonOps.INSTANCE, json).getOrThrow());
     }
 
-    private static AbilityProgramDefinition customDefinition(ResourceLocation override, AtomicInteger executions) {
+    private static AbilityProgramDefinition customDefinition(@Nullable ResourceLocation override, AtomicInteger executions) {
         var extension = new UnrelatedExtension();
         var entryId = BaseAbilityProgramDefinition.entryId(AcademyCraft.academy("accelerator"));
         var entryType = DEFINITION.nodeLookup().find(entryId);
@@ -319,7 +320,7 @@ class ProgramNumericUpgradesTest {
                 .add(CUSTOM, extension, new JsonObject(), ProgramCatalogs.Group.VALUE,
                         "test.extension", "test.port.", null).build();
         return new AbilityProgramDefinition(DEFINITION.category(), Map.of(entryId, entryType, CUSTOM, extension),
-                id -> id.equals(CUSTOM) || id.equals(override) ? (unused, unused2, unused3) -> {
+                id -> id.equals(CUSTOM) || Objects.equals(id, override) ? (unused, unused2, unused3) -> {
                     executions.incrementAndGet();
                     return ProgramNodeStep.data(Map.of("value", new ProgramValue<>(ProgramValueTypes.INTEGER, 1)));
                 } : null, editor, ProgramLimits.DEFAULT);

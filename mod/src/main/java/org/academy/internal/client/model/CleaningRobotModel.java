@@ -13,21 +13,14 @@ import org.academy.api.client.render.state.EntityRenderState;
  * @author MapleBadd
  */
 public class CleaningRobotModel extends Model<EntityRenderState> {
-    private final ModelPart all;
-    private final ModelPart top;
-    private final ModelPart bottom;
-    private final ModelPart rleg;
-    private final ModelPart lleg;
-    private final ModelPart bleg;
-
     public CleaningRobotModel(ModelPart root) {
         super(root);
-        all = root.getChild("all");
-        top = all.getChild("top");
-        bottom = all.getChild("bottom");
-        rleg = bottom.getChild("rleg");
-        lleg = bottom.getChild("lleg");
-        bleg = bottom.getChild("bleg");
+        var all = root.getChild("all");
+        all.getChild("top");
+        var bottom = all.getChild("bottom");
+        bottom.getChild("rleg");
+        bottom.getChild("lleg");
+        bottom.getChild("bleg");
     }
 
     public static LayerDefinition createBodyLayer() {

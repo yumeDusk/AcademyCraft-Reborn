@@ -73,10 +73,8 @@ public final class MisakaPlayerDeviceAllocations extends SavedData {
             if (sum + value > 100) {
                 value = 100 - sum;
             }
-            if (value > 0) {
-                out.put(entry.getKey(), value);
-                sum += value;
-            }
+            out.put(entry.getKey(), value);
+            sum += value;
             if (sum >= 100) {
                 break;
             }

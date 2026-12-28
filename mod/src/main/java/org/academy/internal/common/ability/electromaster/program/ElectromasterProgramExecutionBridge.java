@@ -234,7 +234,7 @@ public final class ElectromasterProgramExecutionBridge {
         put(result, ElectromasterProgramNodeIds.STRUCTURE_CONTROL,
                 (context, unused, inputs) -> structureResult(
                         runtime(context).controlStructure(
-                                structureReference(inputs, "structure")),
+                                structureReference(inputs)),
                         false,
                         true));
         put(result, ElectromasterProgramNodeIds.STRUCTURE_MOVE,
@@ -243,7 +243,7 @@ public final class ElectromasterProgramExecutionBridge {
                  ProgramInputView inputs) -> ProgramStructureMovementExecutors.run(context, runtime(context),
                         () -> new ProgramStructureMovementExecutors.Request(structureControl(inputs),
                                 optionalWorldPosition(inputs, "target"), optionalStructureAnchor(inputs, "anchor"),
-                                optionalFloat(inputs, "seconds", configuration.durationSeconds())),
+                                optionalFloat(inputs, configuration.durationSeconds())),
                         request -> runtime(context).moveStructure(request.control(), request.target(),
                                 request.anchor(), request.seconds()).result()));
         put(result, ElectromasterProgramNodeIds.STRUCTURE_MOVE_GROUP,
@@ -278,7 +278,7 @@ public final class ElectromasterProgramExecutionBridge {
         put(result, ElectromasterProgramNodeIds.STRUCTURE_STATICIZE,
                 (context, unused, inputs) -> structureResult(
                         runtime(context).staticizeStructure(
-                                structureReference(inputs, "structure"),
+                                structureReference(inputs),
                                 optionalBlockPosition(inputs, "target")),
                         false,
                         false));
@@ -294,21 +294,18 @@ public final class ElectromasterProgramExecutionBridge {
         if (result.status() == ProgramStructureOperationResult.Status.PENDING) {
             return ProgramNodeStep.retry(1);
         }
-        if (result.status() != ProgramStructureOperationResult.Status.COMPLETED
-                && result.status() != ProgramStructureOperationResult.Status.PENDING) {
+        if (result.status() != ProgramStructureOperationResult.Status.COMPLETED) {
             throw new ProgramActionFailure(
                     ProgramVmDiagnostic.structureFailure(result),
                     statusDetail(result));
         }
-        if (result.status() == ProgramStructureOperationResult.Status.COMPLETED) {
-            if (includeStructure && operation.structure() == null) {
-                throw new ProgramActionFailure(ProgramVmDiagnostic.ACTION_REJECTED,
-                        statusDetail(result, "structure_missing"));
-            }
-            if (includeControl && operation.control() == null) {
-                throw new ProgramActionFailure(ProgramVmDiagnostic.ACTION_REJECTED,
-                        statusDetail(result, "control_missing"));
-            }
+        if (includeStructure && operation.structure() == null) {
+            throw new ProgramActionFailure(ProgramVmDiagnostic.ACTION_REJECTED,
+                    statusDetail(result, "structure_missing"));
+        }
+        if (includeControl && operation.control() == null) {
+            throw new ProgramActionFailure(ProgramVmDiagnostic.ACTION_REJECTED,
+                    statusDetail(result, "control_missing"));
         }
         var outputs = new HashMap<String, ProgramValue<?>>();
         outputs.put("result", new ProgramValue<>(
@@ -381,9 +378,9 @@ public final class ElectromasterProgramExecutionBridge {
                 "direction", ProgramValueTypes.DIRECTION).value();
     }
 
-    private static ProgramStructureReference structureReference(ProgramInputView inputs, String port) {
+    private static ProgramStructureReference structureReference(ProgramInputView inputs) {
         return (ProgramStructureReference) inputs.requireCompatible(
-                port, ProgramValueTypes.STRUCTURE_REFERENCE).value();
+                "structure", ProgramValueTypes.STRUCTURE_REFERENCE).value();
     }
 
     private static ProgramStructureControl structureControl(ProgramInputView inputs) {
@@ -423,8 +420,8 @@ public final class ElectromasterProgramExecutionBridge {
                 .orElse(null);
     }
 
-    private static double optionalFloat(ProgramInputView inputs, String port, double fallback) {
-        return inputs.first(port)
+    private static double optionalFloat(ProgramInputView inputs, double fallback) {
+        return inputs.first("seconds")
                 .filter(value -> ProgramValueTypes.canConnect(
                         value.type(), ProgramValueTypes.FLOAT))
                 .map(value -> ((Number) value.value()).doubleValue())

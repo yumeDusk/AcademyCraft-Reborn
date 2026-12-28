@@ -221,7 +221,7 @@ class PrecisionProgramExecutionBridgeTest {
                 (unused, unused2) -> () -> ProgramActionTransaction.Undo.NONE
         );
 
-        assertTrue(replay.valid(), () -> replay.toString());
+        assertTrue(replay.valid(), replay::toString);
         assertEquals(1, transaction.size());
     }
 
@@ -268,7 +268,7 @@ class PrecisionProgramExecutionBridgeTest {
                 }
         );
 
-        assertTrue(result.valid(), () -> result.toString());
+        assertTrue(result.valid(), result::toString);
         assertEquals(List.of(8), visited);
         assertEquals(1, transaction.size());
     }

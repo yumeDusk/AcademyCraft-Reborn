@@ -58,7 +58,7 @@ public final class AbilityDeveloperSources {
 
         @Override
         public int extractEnergy(int maxExtract, boolean simulate) {
-            var extracted = tablet().map(stack -> ((AbilityControlTabletItem) stack.getItem())
+            int extracted = tablet().map(stack -> ((AbilityControlTabletItem) stack.getItem())
                     .extractEnergy(stack, maxExtract, simulate)).orElse(0);
             if (!simulate && extracted > 0) player.getInventory().setChanged();
             return extracted;
@@ -66,7 +66,7 @@ public final class AbilityDeveloperSources {
 
         @Override
         public int receiveEnergy(int maxReceive, boolean simulate) {
-            var received = tablet().map(stack -> ((AbilityControlTabletItem) stack.getItem())
+            int received = tablet().map(stack -> ((AbilityControlTabletItem) stack.getItem())
                     .receiveEnergy(stack, maxReceive, simulate)).orElse(0);
             if (!simulate && received > 0) player.getInventory().setChanged();
             return received;

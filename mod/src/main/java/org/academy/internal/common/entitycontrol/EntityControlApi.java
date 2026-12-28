@@ -142,7 +142,7 @@ public final class EntityControlApi {
                     });
                 }
                 var accessor = reader.numeric();
-                var wrote = VectorDeviation.Server.runWithHealthWriteLimitBypassed(
+                boolean wrote = VectorDeviation.Server.runWithHealthWriteLimitBypassed(
                         () -> accessor.write(entity, writeTarget));
                 if (!wrote || Math.abs(getAuthoritativeHealth(entity) - writeTarget) > EPSILON) {
                     try {
@@ -159,7 +159,7 @@ public final class EntityControlApi {
                 if (Float.isFinite(observed) && Math.abs(observed - writeTarget) <= EPSILON) return true;
                 if (!accessor.description.equals("vanilla")) return false;
 
-                var stored = entity.getEntityData().get(
+                float stored = entity.getEntityData().get(
                         LivingEntity.DATA_HEALTH_ID);
                 return Float.isFinite(stored) && Math.abs(stored - writeTarget) <= EPSILON;
             }));

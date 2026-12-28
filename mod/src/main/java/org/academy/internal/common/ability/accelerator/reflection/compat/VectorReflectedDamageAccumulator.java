@@ -136,13 +136,13 @@ public final class VectorReflectedDamageAccumulator {
         pending.accumulated += amount;
     }
 
-    private static boolean applyPending(Pending pending) {
+    private static void applyPending(Pending pending) {
         var redirector = pending.redirector.get();
         var target = pending.target.get();
-        if (redirector == null || target == null) return false;
+        if (redirector == null || target == null) return;
         var amount = pending.accumulated;
         pending.accumulated = 0.0f;
-        return applyNow(
+        applyNow(
                 redirector,
                 target,
                 pending.originalSource,

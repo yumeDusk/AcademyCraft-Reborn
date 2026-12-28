@@ -101,7 +101,6 @@ public final class StructureTransactionGameTests {
         private final List<BlockState> resourceStates = new ArrayList<>();
         private StructureRef probeA;
         private StructureRef probeB;
-        private StructureRef probeC;
 
         private Scenario(GameTestHelper helper) {
             this.helper = helper;
@@ -438,7 +437,7 @@ public final class StructureTransactionGameTests {
                     "The container must not exceed its permanent slot budget");
             require(runtime.unload(probeA), "An activated empty probe must unload before release");
             require(runtime.discardEmpty(probeA), "An unloaded empty structure must release its slot");
-            probeC = orFail(runtime.createEmpty(host, StructurePose.identity(Vec3.ZERO)),
+            var probeC = orFail(runtime.createEmpty(host, StructurePose.identity(Vec3.ZERO)),
                     "A released slot must be reusable for a new structure").reference();
             require(backend.resolve(probeC).isPresent(), "The reused slot must hold a resolvable structure");
         }

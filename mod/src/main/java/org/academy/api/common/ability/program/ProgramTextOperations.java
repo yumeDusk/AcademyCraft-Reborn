@@ -11,18 +11,20 @@ public final class ProgramTextOperations {
     public static final int MAX_TEXT_LENGTH = 4096;
     public static final int MAX_DELIMITER_LENGTH = 64;
     private static final String NUMBER = "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
-    private static final String AXIS = "(?:[~^](?:" + NUMBER + ")?|" + NUMBER + ")";
+    private static final String AXIS = "[~^](?:" + NUMBER + ")?|" + NUMBER;
+    private static final String CAPTURED_AXIS = "(" + AXIS + ")";
+    private static final String CANDIDATE_AXIS = "(?:" + AXIS + ")";
     private static final String SEPARATOR = "(?:\\h*[,，]\\h*|\\h+)";
-    private static final String LABELLED = "[xX]\\h*[:=：]\\h*(" + AXIS + ")" + SEPARATOR
-            + "[yY]\\h*[:=：]\\h*(" + AXIS + ")" + SEPARATOR
-            + "[zZ]\\h*[:=：]\\h*(" + AXIS + ")";
-    private static final Pattern TRIPLE = Pattern.compile("(" + AXIS + ")" + SEPARATOR
-            + "(" + AXIS + ")" + SEPARATOR + "(" + AXIS + ")");
+    private static final String LABELLED = "[xX]\\h*[:=：]\\h*" + CAPTURED_AXIS + SEPARATOR
+            + "[yY]\\h*[:=：]\\h*" + CAPTURED_AXIS + SEPARATOR
+            + "[zZ]\\h*[:=：]\\h*" + CAPTURED_AXIS;
+    private static final Pattern TRIPLE = Pattern.compile(
+            CAPTURED_AXIS + SEPARATOR + CAPTURED_AXIS + SEPARATOR + CAPTURED_AXIS);
     private static final Pattern LABELLED_TRIPLE = Pattern.compile(LABELLED);
 
     private static final Pattern CANDIDATE = Pattern.compile(
-            "\\([^()\\r\\n]*\\)|\\[[^\\[\\]\\r\\n]*\\]|（[^（）\\r\\n]*）|"
-                    + LABELLED + "|" + AXIS + "(?:" + SEPARATOR + AXIS + "){2,}+");
+            "\\([^()\\r\\n]*\\)|\\[[^\\[\\]\\r\\n]*]|（[^（）\\r\\n]*）|"
+                    + LABELLED + "|" + CANDIDATE_AXIS + "(?:" + SEPARATOR + CANDIDATE_AXIS + "){2,}+");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern LINES = Pattern.compile("\\R");
     private static final Pattern SENTENCES = Pattern.compile("[。！？!?；;]+|(?<!\\d)\\.|\\.(?!\\d)|\\R");

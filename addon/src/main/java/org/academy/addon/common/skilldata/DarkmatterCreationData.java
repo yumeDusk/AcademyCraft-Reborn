@@ -35,18 +35,15 @@ public final class DarkmatterCreationData extends SkillData {
     }
 
     public List<DarkmatterCreatureBlueprint> getBlueprints(int level) {
-        normalizeBlueprints(level);
-        return blueprints.stream().map(DarkmatterCreatureBlueprint::copy).toList();
+        return normalizeBlueprints(level).stream().map(DarkmatterCreatureBlueprint::copy).toList();
     }
 
     public DarkmatterCreatureBlueprint getBlueprint(int slot, int level) {
-        normalizeBlueprints(level);
-        return blueprints.get(Math.clamp(slot, 0, BLUEPRINT_SLOTS - 1)).copy();
+        return normalizeBlueprints(level).get(Math.clamp(slot, 0, BLUEPRINT_SLOTS - 1)).copy();
     }
 
     public void setBlueprint(int slot, DarkmatterCreatureBlueprint blueprint, int level) {
-        normalizeBlueprints(level);
-        blueprints.set(Math.clamp(slot, 0, BLUEPRINT_SLOTS - 1), blueprint.copy());
+        normalizeBlueprints(level).set(Math.clamp(slot, 0, BLUEPRINT_SLOTS - 1), blueprint.copy());
         selectedSlot = Math.clamp(slot, 0, BLUEPRINT_SLOTS - 1);
         revision++;
     }
@@ -92,7 +89,7 @@ public final class DarkmatterCreationData extends SkillData {
     public void addSummon(UUID uuid, String name, int investment, int slot,
                           String dimension, double x, double y, double z) {
         if (summons == null) summons = new ArrayList<>();
-        removeSummonInternal(uuid);
+        if (uuid != null) summons.removeIf(record -> uuid.toString().equals(record.uuid));
         summons.add(new SummonRecord(uuid, name, investment, slot, dimension, x, y, z));
         revision++;
     }
@@ -186,7 +183,7 @@ public final class DarkmatterCreationData extends SkillData {
         revision++;
     }
 
-    private void normalizeBlueprints(int level) {
+    private List<DarkmatterCreatureBlueprint> normalizeBlueprints(int level) {
         if (blueprints == null) blueprints = new ArrayList<>();
         while (blueprints.size() < BLUEPRINT_SLOTS) {
             blueprints.add(DarkmatterCreatureBlueprint.defaultFor(blueprints.size(), level));
@@ -194,10 +191,7 @@ public final class DarkmatterCreationData extends SkillData {
         if (blueprints.size() > BLUEPRINT_SLOTS) {
             blueprints = new ArrayList<>(blueprints.subList(0, BLUEPRINT_SLOTS));
         }
-    }
-
-    private void removeSummonInternal(UUID uuid) {
-        if (uuid != null) summons.removeIf(record -> uuid.toString().equals(record.uuid));
+        return blueprints;
     }
 
     private static double finite(double value) {
@@ -265,7 +259,7 @@ public final class DarkmatterCreationData extends SkillData {
 
         public Optional<UUID> uuid() {
             try {
-                return Optional.of(UUID.fromString(uuid));
+                return Optional.ofNullable(uuid).map(UUID::fromString);
             } catch (RuntimeException ignored) {
                 return Optional.empty();
             }

@@ -475,8 +475,6 @@ class PrecisionProgramExecutionBridgeTest {
         private final Object caster;
         private List<?> nearby = List.of();
         private final Set<Object> alive = new HashSet<>();
-        private final Set<Object> allies = new HashSet<>();
-        private final Set<Object> targeted = new HashSet<>();
         private final Set<Object> status = new HashSet<>();
         private final Map<Object, Double> distance = new HashMap<>();
         private final Map<Object, Double> health = new HashMap<>();
@@ -528,7 +526,7 @@ class PrecisionProgramExecutionBridgeTest {
 
         @Override
         public boolean ally(Object value) {
-            return allies.contains(value);
+            return false;
         }
 
         @Override
@@ -548,7 +546,7 @@ class PrecisionProgramExecutionBridgeTest {
 
         @Override
         public boolean hasTarget(Object value) {
-            return targeted.contains(value);
+            return false;
         }
 
         @Override

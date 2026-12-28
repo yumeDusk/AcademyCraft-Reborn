@@ -76,7 +76,7 @@ public final class NativeStructureMiningSessions {
         if (client.session != null) end(client.session, Status.ABORTED);
         var runtime = NativeStructureRuntime.backend(server);
         var handle = runtime.resolve(proposed.block().structure()).orElse(null);
-        if (handle == null || !runtime.isPresented(handle.reference()) || !canMaintain(player)
+        if (handle == null || !runtime.isPresented(handle.reference()) || mustStopMining(player)
                 || !NativeStructureInteraction.canUseMenu(player)) {
             reject(player, client, requestId, proposed);
             return;
@@ -93,14 +93,14 @@ public final class NativeStructureMiningSessions {
             ran = runtime.runMenuInteraction(handle.reference(), () -> StructureContexts.run(handle, context -> {
                 var receipt = NativeStructurePlayerTarget.capture(player, proposed);
                 var hit = receipt == null ? null : receipt.hit();
-                if (hit == null || !canMaintain(player) || !NativeStructureInteraction.canUseMenu(player)
+                if (hit == null || mustStopMining(player) || !NativeStructureInteraction.canUseMenu(player)
                         || !handle.runtimeId().equals(hit.runtimeId())) return;
                 var pos = hit.block().localPosition();
                 if (localUnavailable(storage, pos)) return;
                 var before = handle.world().read(pos);
                 var blockEntity = storage.getBlockEntity(pos);
                 if (!NativeStructureMiningPolicy.canMine(before.state(), blockEntity)
-                        || !hostAllows(player, player.serverLevel(), handle, pos)) return;
+                        || hostDenies(player, player.serverLevel(), handle, pos)) return;
                 var session = new Session(client, player, requestId, handle, storage, hit, before, blockEntity);
                 session.observation = proposed;
                 session.receipt = receipt;
@@ -287,29 +287,29 @@ public final class NativeStructureMiningSessions {
         }
     }
 
-    private static boolean canMaintain(ServerPlayer player) {
+    private static boolean mustStopMining(ServerPlayer player) {
         if (!NativeStructureInteraction.canMaintainMenu(player) || player.isUsingItem()
                 || player.containerMenu != player.inventoryMenu || !player.connection.isAcceptingMessages()
                 || player.connection.getPlayer() != player || !NativeStructureMiningPolicy.canUseTool(player.getMainHandItem())
                 || !player.getMainHandItem().isItemEnabled(player.serverLevel().enabledFeatures())
-                || player.getCooldowns().isOnCooldown(player.getMainHandItem().getItem())) return false;
+                || player.getCooldowns().isOnCooldown(player.getMainHandItem().getItem())) return true;
         var gameMode = player.gameMode;
-        return !gameMode.isDestroyingBlock && !gameMode.hasDelayedDestroy;
+        return gameMode.isDestroyingBlock || gameMode.hasDelayedDestroy;
     }
 
-    private static boolean hostAllows(ServerPlayer player, ServerLevel host, StructureHandle handle, BlockPos position) {
+    private static boolean hostDenies(ServerPlayer player, ServerLevel host, StructureHandle handle, BlockPos position) {
         var bounds = BlockStructureOrientedBox.transform(new AABB(position), handle.pose()).bounds();
         if (bounds.minX < -30_000_000 || bounds.maxX > 30_000_000
-                || bounds.minZ < -30_000_000 || bounds.maxZ > 30_000_000) return false;
+                || bounds.minZ < -30_000_000 || bounds.maxZ > 30_000_000) return true;
         int minX = Mth.floor(bounds.minX), minY = Mth.floor(bounds.minY), minZ = Mth.floor(bounds.minZ);
         int maxX = Mth.floor(Math.nextDown(bounds.maxX)), maxY = Mth.floor(Math.nextDown(bounds.maxY));
         int maxZ = Mth.floor(Math.nextDown(bounds.maxZ));
-        if ((long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1) > 64) return false;
+        if ((long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1) > 64) return true;
         for (var cell : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
             if (host.isOutsideBuildHeight(cell) || !host.hasChunkAt(cell)
-                    || !host.getWorldBorder().isWithinBounds(cell) || !host.mayInteract(player, cell)) return false;
+                    || !host.getWorldBorder().isWithinBounds(cell) || !host.mayInteract(player, cell)) return true;
         }
-        return true;
+        return false;
     }
 
     private static boolean localUnavailable(ServerLevel storage, BlockPos position) {
@@ -453,7 +453,7 @@ public final class NativeStructureMiningSessions {
         }
 
         private boolean unchanged() {
-            if (cancelRequested || client.session != this || player.serverLevel() != host || !canMaintain(player)
+            if (cancelRequested || client.session != this || player.level() != host || mustStopMining(player)
                     || player.gameMode.getGameModeForPlayer() != gameType
                     || player.getInventory().selected != selectedSlot || player.getMainHandItem() != tool
                     || !ItemStack.matches(tool, expectedTool) || localUnavailable(storage, position)
@@ -472,7 +472,7 @@ public final class NativeStructureMiningSessions {
                 if (!unchanged()) return null;
                 var hit = receipt == null ? NativeStructurePlayerTarget.current(player, observation) : receipt.revalidate();
                 if (hit == null || !hit.block().equals(initialHit.block()) || !hit.runtimeId().equals(initialHit.runtimeId())
-                        || !hostAllows(player, host, handle, position) || !unchanged()) return null;
+                        || hostDenies(player, host, handle, position) || !unchanged()) return null;
                 lastWorldPoint = hit.worldPoint();
                 return hit;
             } catch (IllegalStateException unavailable) {

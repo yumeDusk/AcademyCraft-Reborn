@@ -74,7 +74,7 @@ public final class AeromanipDisplacementTracker {
             @Nullable CutPlane cutPlane
     ) {
         if (owner == null || target == null || target == owner || target.isRemoved()
-                || !(target instanceof LivingEntity living) || owner.serverLevel() != target.level()
+                || !(target instanceof LivingEntity living) || owner.level() != target.level()
                 || !finite(previousVelocity) || !finite(appliedVelocity)
                 || !Skills.TURBULENT_CAVITATION.get().isEnabled(owner)
                 || !AeromanipTargeting.canAffectNegatively(owner, target)) return;
@@ -166,7 +166,7 @@ public final class AeromanipDisplacementTracker {
         }
         var owner = level.getServer().getPlayerList().getPlayer(ticket.ownerId);
         var skill = Skills.TURBULENT_CAVITATION.get();
-        if (owner == null || owner.serverLevel() != level || !owner.isAlive() || !skill.isEnabled(owner)
+        if (owner == null || owner.level() != level || !owner.isAlive() || !skill.isEnabled(owner)
                 || !AeromanipTargeting.canAffectNegatively(owner, target)) {
             TICKETS.remove(target.getUUID(), ticket);
             return;
@@ -227,7 +227,7 @@ public final class AeromanipDisplacementTracker {
 
     private static boolean applyHit(ServerPlayer owner, LivingEntity target, float baseDamage,
                                     boolean collision, @Nullable CutPlane cutPlane, SkillSound sound) {
-        if (owner == null || target == null || owner.serverLevel() != target.level()
+        if (owner == null || target == null || owner.level() != target.level()
                 || !Float.isFinite(baseDamage) || baseDamage <= 0.0f
                 || !AeromanipTargeting.canAffectNegatively(owner, target)) return false;
         var skill = Skills.TURBULENT_CAVITATION.get();

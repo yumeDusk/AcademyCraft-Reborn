@@ -467,7 +467,7 @@ public final class VectorAccel extends Skill {
             var player = packet.getPacketListener().getPlayer();
             var charge = CHARGES.remove(player);
             if (charge == null) return;
-            if (charge.level != player.serverLevel() || !player.isAlive() || player.hasDisconnected()) {
+            if (charge.level != player.level() || !player.isAlive() || player.hasDisconnected()) {
                 endChargePose(player);
                 return;
             }
@@ -507,7 +507,7 @@ public final class VectorAccel extends Skill {
             var charge = CHARGES.get(player);
             if (charge == null) return;
             var skill = Skills.VECTOR_ACCEL.get();
-            if (charge.level != player.serverLevel() || !player.isAlive() || player.hasDisconnected()) {
+            if (charge.level != player.level() || !player.isAlive() || player.hasDisconnected()) {
                 clearCharge(player);
                 return;
             }
@@ -555,11 +555,11 @@ public final class VectorAccel extends Skill {
             if (!(event.getEntity() instanceof ServerPlayer player)) return;
             Server.tickCharge(player);
             var skill = Skills.VECTOR_ACCEL.get();
-            var now = player.serverLevel().getGameTime();
+            var now = player.level().getGameTime();
             var impact = TimedSkillEffectRuntime.get(
                     player.getUUID(), player.getUUID(), skill, "dash_impact", now).orElse(null);
             if (impact == null) return;
-            var target = player.serverLevel().getEntitiesOfClass(
+            var target = player.level().getEntitiesOfClass(
                     LivingEntity.class,
                     player.getBoundingBox().inflate(0.45),
                     entity -> entity != player && entity.isAlive()

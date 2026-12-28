@@ -127,7 +127,7 @@ public final class ProgramProjection implements ProgramRuntime.Projection {
     }
 
     static boolean remote(ServerPlayer actor, ProgramWorldPosition address, ProgramReach.Area area) {
-        return remote(actor.serverLevel().dimension().location(), address, area);
+        return remote(actor.level().dimension().location(), address, area);
     }
 
     static boolean remote(ResourceLocation dimension, ProgramWorldPosition address, ProgramReach.Area area) {

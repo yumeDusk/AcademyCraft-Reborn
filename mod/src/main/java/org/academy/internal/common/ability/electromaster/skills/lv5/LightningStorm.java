@@ -205,7 +205,7 @@ public class LightningStorm extends Skill {
             var skill = Skills.LIGHTNING_STORM.get();
             var milestone = skill.getEffectiveProficiencyMilestone(player);
             var center = WorldBlockTargets.aimedPoint(player, milestone >= 2 ? 60.0 : 50.0);
-            if (!player.serverLevel().isLoaded(BlockPos.containing(center))) return;
+            if (!player.level().isLoaded(BlockPos.containing(center))) return;
             skill.executeActive(player,
                     (context, unused) -> {
                         AbilitySystemServer.registerContext(new Context(player, center, context.milestone(), packet.ignite));

@@ -371,7 +371,7 @@ public final class BioelectricOperation extends Skill {
             var milestone = skill.getEffectiveProficiencyMilestone(player);
             var overload = false;
             if (enabled && milestone >= 3 && player.getHealth() < player.getMaxHealth() * 0.3f) {
-                var now = player.serverLevel().getGameTime();
+                var now = player.level().getGameTime();
                 if (player.tickCount % 20 == 0 && system.tryTimedOccupation(
                         player.getUUID(), 5.0f, skill, 10)) {
                     TimedSkillEffectRuntime.put(player, player.getUUID(), skill,

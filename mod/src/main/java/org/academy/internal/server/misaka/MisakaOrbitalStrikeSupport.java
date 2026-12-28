@@ -376,7 +376,7 @@ public final class MisakaOrbitalStrikeSupport {
         DamageSource source = damageSource(level, entry);
         var owner = designatorPlayer(level, entry);
         for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
-            if (owner == null || owner.serverLevel() != level || living == owner
+            if (owner == null || owner.level() != level || living == owner
                     || FriendlyFireSetting.shouldPrevent(owner, living)) continue;
             living.hurt(source, damage);
         }
@@ -449,7 +449,7 @@ public final class MisakaOrbitalStrikeSupport {
         }
         ServerPlayer breaker = designatorPlayer(level, entry);
 
-        if (breaker == null || breaker.serverLevel() != level
+        if (breaker == null || breaker.level() != level
                 || !DestroyBlocksSetting.canDestroyBlocks(breaker)
                 || !breaker.mayBuild() || !level.mayInteract(breaker, pos)) {
             return false;

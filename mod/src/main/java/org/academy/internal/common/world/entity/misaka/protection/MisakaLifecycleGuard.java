@@ -652,7 +652,7 @@ public final class MisakaLifecycleGuard {
     private static boolean visibleTo(MisakaTrackedEntityState tracker, Entity entity, ServerPlayer player, ServerLevel level) {
         var chunkMap = level.getChunkSource().chunkMap;
         double range = Math.min(tracker.academy$effectiveRange(), chunkMap.getPlayerViewDistance(player) * 16);
-        return player.serverLevel() == level && !player.hasDisconnected() && !player.isRemoved() && entity.broadcastToPlayer(player)
+        return player.level() == level && !player.hasDisconnected() && !player.isRemoved() && entity.broadcastToPlayer(player)
                 && chunkMap.isChunkTracked(player, entity.chunkPosition().x, entity.chunkPosition().z)
                 && entity.position().subtract(player.position()).horizontalDistanceSqr() <= range * range;
     }

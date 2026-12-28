@@ -662,7 +662,7 @@ public class PlasmaGeneration extends Skill {
             if (state == null) return;
             var skill = Skills.PLASMA_GENERATION.get();
             if (!player.isAlive() || player.hasDisconnected()
-                    || !state.dimension.equals(player.serverLevel().dimension())
+                    || !state.dimension.equals(player.level().dimension())
                     || !skill.isEnabled(player)) {
                 clearCharge(player);
                 return;

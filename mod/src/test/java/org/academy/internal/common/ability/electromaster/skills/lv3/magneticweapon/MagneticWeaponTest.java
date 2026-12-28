@@ -163,7 +163,7 @@ class MagneticWeaponTest {
         var previous = facingAt(path, timing, 0.0);
         for (var elapsed = 1.0 / 60.0; elapsed <= end; elapsed += 1.0 / 60.0) {
             var current = facingAt(path, timing, elapsed);
-            var dot = Math.max(-1.0, Math.min(1.0, previous.dot(current)));
+            var dot = Math.clamp(previous.dot(current), -1.0, 1.0);
             assertTrue(Math.acos(dot) < 0.6, "orientation jump at elapsed=" + elapsed);
             previous = current;
         }

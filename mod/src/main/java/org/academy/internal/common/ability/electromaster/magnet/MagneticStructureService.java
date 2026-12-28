@@ -495,7 +495,7 @@ public final class MagneticStructureService {
         var control = matchingProgram(player, reference, controlId);
         if (control == null) return ProgramResult.rejected("no_matching_control");
         control.moving = false;
-        control.moveExpiresAt = player.serverLevel().getGameTime() + MAXIMUM_PROGRAM_MOVE_TICKS;
+        control.moveExpiresAt = player.level().getGameTime() + MAXIMUM_PROGRAM_MOVE_TICKS;
         return ProgramResult.completed("movement_window_completed", reference);
     }
 
@@ -741,7 +741,7 @@ public final class MagneticStructureService {
 
     private static void registerProgram(ServerPlayer player, Session session, int magneticCells,
                                         boolean forceMagnetize) {
-        var gameTime = player.serverLevel().getGameTime();
+        var gameTime = player.level().getGameTime();
         releaseProgram(player.getUUID(), "replaced");
         var overlay = forceMagnetize && magneticCells < session.blockCount()
                 ? gameTime + MAGNETIZATION_TICKS : 0L;
@@ -980,7 +980,7 @@ public final class MagneticStructureService {
                 }
                 participation = 1.0;
             }
-            if (captureHost != null && (captureHost != player.serverLevel() || captureActor != player
+            if (captureHost != null && (captureHost != player.level() || captureActor != player
                     || !player.isAlive() || player.hasDisconnected())) {
                 close();
                 return false;

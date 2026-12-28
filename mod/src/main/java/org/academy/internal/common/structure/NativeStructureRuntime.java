@@ -1015,9 +1015,10 @@ public final class NativeStructureRuntime implements StructureBackend {
             var pending = entry.getValue();
 
             if (pending.attempts() >= 30 && server.getTickCount() % 200 != 0) continue;
-            var result = physics.recover(pending.host(), id);
+            var pendingHost = pending.host();
+            var result = physics.recover(pendingHost, id);
             if (result.status() == NativeStructurePhysics.RecoveryStatus.WAITING) {
-                pendingPhysicsRecovery.put(id, new PhysicsStartupRecovery(pending.host(), Math.min(30, pending.attempts() + 1)));
+                pendingPhysicsRecovery.put(id, new PhysicsStartupRecovery(pendingHost, Math.min(30, pending.attempts() + 1)));
                 if (pending.attempts() == 29) AcademyCraft.LOGGER.info(
                         "Physics region {} is still waiting for recovery readiness; retrying every 200 ticks: {}",
                         id, result.diagnostic());
@@ -1026,7 +1027,7 @@ public final class NativeStructureRuntime implements StructureBackend {
             pendingPhysicsRecovery.remove(id);
             if (result.status() == NativeStructurePhysics.RecoveryStatus.RECOVERED) {
                 AcademyCraft.LOGGER.info("Recovered failed physics region {} in {} with zero velocity",
-                        id, pending.host().dimension().location());
+                        id, pendingHost.dimension().location());
             } else {
                 AcademyCraft.LOGGER.warn("Failed physics region {} retained after startup recovery: {} ({})",
                         id, result.status(), result.diagnostic());

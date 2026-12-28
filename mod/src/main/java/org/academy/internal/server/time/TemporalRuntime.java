@@ -1269,7 +1269,7 @@ public final class TemporalRuntime implements TemporalService {
         var active = new HashSet<UUID>();
         for (var entityId : protectedEntityIds()) {
             var entity = resolveEntity(entityId);
-            if (!shouldTrack(entity, null)) continue;
+            if (shouldSkipTracking(entity, null)) continue;
             active.add(entityId);
 
             var state = wallClockDebtStates.computeIfAbsent(
@@ -1289,7 +1289,7 @@ public final class TemporalRuntime implements TemporalService {
                     break;
                 }
                 state.consumeForcedTick(entity.tickCount);
-                if (!shouldTrack(entity, level)) break;
+                if (shouldSkipTracking(entity, level)) break;
             }
         }
         wallClockDebtStates.keySet().removeIf(entityId -> !active.contains(entityId));
@@ -1841,7 +1841,7 @@ public final class TemporalRuntime implements TemporalService {
         destination.clear();
         for (var entityId : protectedEntityIds()) {
             var entity = resolveEntity(entityId);
-            if (!shouldTrack(entity, expectedLevel)) continue;
+            if (shouldSkipTracking(entity, expectedLevel)) continue;
             destination.put(entityId, new TickSnapshot(
                     entity.tickCount,
                     entity.level().dimension(),
@@ -1869,7 +1869,7 @@ public final class TemporalRuntime implements TemporalService {
             @Nullable ServerLevel expectedLevel,
             TickSnapshot snapshot
     ) {
-        if (snapshot.heartbeat != heartbeat || !shouldTrack(entity, expectedLevel)) {
+        if (snapshot.heartbeat != heartbeat || shouldSkipTracking(entity, expectedLevel)) {
             return false;
         }
         return entity.tickCount == snapshot.tickCount
@@ -1882,7 +1882,7 @@ public final class TemporalRuntime implements TemporalService {
             ForcedTickReason reason,
             boolean onePerHeartbeat
     ) {
-        if (!shouldTrack(entity, level)) return false;
+        if (shouldSkipTracking(entity, level)) return false;
         var entityId = entity.getUUID();
         if (onePerHeartbeat && lastFallbackHeartbeats.getOrDefault(entityId, Long.MIN_VALUE)
                 == heartbeat) {
@@ -1970,13 +1970,13 @@ public final class TemporalRuntime implements TemporalService {
         return null;
     }
 
-    private boolean shouldTrack(@Nullable Entity entity, @Nullable ServerLevel expectedLevel) {
-        if (entity == null || entity.isRemoved() || entity.isPassenger()) return false;
+    private boolean shouldSkipTracking(@Nullable Entity entity, @Nullable ServerLevel expectedLevel) {
+        if (entity == null || entity.isRemoved() || entity.isPassenger()) return true;
         if (!(entity.level() instanceof ServerLevel level) || level.getServer() != server) {
-            return false;
+            return true;
         }
-        if (expectedLevel != null && level != expectedLevel) return false;
-        return isTimeStopImmune(entity);
+        if (expectedLevel != null && level != expectedLevel) return true;
+        return !isTimeStopImmune(entity);
     }
 
     private void requireOwnedEntity(Entity entity) {

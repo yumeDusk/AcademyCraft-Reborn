@@ -38,19 +38,19 @@ public final class ProgramTextOperations {
         var matcher = CANDIDATE.matcher(text);
         var found = 0;
         while (matcher.find()) {
-            if (!boundary(text, matcher.start() - 1) || !boundary(text, matcher.end())) continue;
+            if (isTokenCharacter(text, matcher.start() - 1) || isTokenCharacter(text, matcher.end())) continue;
             var parsed = parseTriple(matcher.group().strip());
             if (parsed.isPresent() && found++ == index) return parsed;
         }
         return Optional.empty();
     }
 
-    private static boolean boundary(String text, int offset) {
-        if (offset < 0 || offset >= text.length()) return true;
+    private static boolean isTokenCharacter(String text, int offset) {
+        if (offset < 0 || offset >= text.length()) return false;
         var c = text.charAt(offset);
 
-        return !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || Character.isDigit(c)
-                || "_~^.+-=()[]（）".indexOf(c) >= 0);
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || Character.isDigit(c)
+                || "_~^.+-=()[]（）".indexOf(c) >= 0;
     }
 
     private static Optional<Coordinates> parseTriple(String text) {

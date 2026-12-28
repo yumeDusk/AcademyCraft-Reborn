@@ -72,7 +72,7 @@ public final class ContinuousBeam {
 
     private static boolean follow(ServerPlayer player, HighSpeedElectronBeam beam,
                                   float length, float forwardOffset) {
-        if (beam == null || beam.isRemoved() || beam.level() != player.serverLevel()) return false;
+        if (beam == null || beam.isRemoved() || beam.level() != player.level()) return false;
         beam.setPos(mainHandOrigin(player, forwardOffset));
         beam.setYRot(player.getYRot());
         beam.setXRot(player.getXRot());

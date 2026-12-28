@@ -337,7 +337,7 @@ public class HighSpeedElectronBeam extends InterpolatedRenderEntity {
         if (ownerId == null || sourceSkill == null) return null;
         var owner = level.getServer().getPlayerList().getPlayer(ownerId);
         if (owner == null
-                || owner.serverLevel() != level
+                || owner.level() != level
                 || !owner.isAlive()
                 || !sourceSkill.isEnabled(owner)) {
             return null;

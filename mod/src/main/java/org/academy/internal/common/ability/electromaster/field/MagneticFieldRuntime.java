@@ -111,7 +111,7 @@ public final class MagneticFieldRuntime {
 
         Flight(ServerPlayer player) {
             super(player);
-            dimension = player.serverLevel().dimension();
+            dimension = player.level().dimension();
         }
 
         public @Nullable SupportReference support() {
@@ -128,7 +128,7 @@ public final class MagneticFieldRuntime {
             if (ended) return;
             var skill = Skills.MAGNET_MANIPULATION.get();
             if (player.hasDisconnected() || !player.isAlive() || player.isSpectator() || player.isPassenger()
-                    || !dimension.equals(player.serverLevel().dimension()) || !skill.isEnabled(player)
+                    || !dimension.equals(level().dimension()) || !skill.isEnabled(player)
                     || !SkillAvailability.requestExecution(player, skill, true)) {
                 unregister();
                 return;

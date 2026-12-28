@@ -91,7 +91,7 @@ public final class MisakaEquipmentRuntime {
         }
         EquipmentEffects.setCpCapacities(player, cpBonuses);
         if (state.rates.getOrDefault(MisakaEquipmentItem.Kind.GOGGLES, 0f) <= 0
-                || state.target != null && (state.target.level() != player.serverLevel()
+                || state.target != null && (state.target.level() != player.level()
                 || !EquipmentTargeting.canLock(player, state.target, lockRange(state)))) state.target = null;
         if (player.serverLevel().getServer().getTickCount() % 5 == 0) sync(player);
     }

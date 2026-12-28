@@ -236,7 +236,7 @@ public final class ScatterBomb extends Skill {
         private static void release(ServerPlayer player) {
             var state = CHARGING.get(player.getUUID());
             if (state == null) return;
-            if (state.ticks < state.minimumChargeTicks() || state.level != player.serverLevel()) {
+            if (state.ticks < state.minimumChargeTicks() || state.level != player.level()) {
                 cancel(player);
                 return;
             }
@@ -286,7 +286,7 @@ public final class ScatterBomb extends Skill {
             if (state == null) return;
             if (!player.isAlive() || player.hasDisconnected()
                     || !Skills.SCATTER_BOMB.get().isEnabled(player)
-                    || state.level != player.serverLevel()) {
+                    || state.level != player.level()) {
                 cancel(player);
                 return;
             }

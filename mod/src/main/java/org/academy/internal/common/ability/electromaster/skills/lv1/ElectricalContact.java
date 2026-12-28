@@ -148,7 +148,7 @@ public class ElectricalContact extends Skill {
             }
             var milestone = skill.getEffectiveProficiencyMilestone(player);
             var interval = milestone >= 2 ? 15 : DAMAGE_INTERVAL;
-            if (player.serverLevel().getGameTime() % interval != 0) return;
+            if (player.level().getGameTime() % interval != 0) return;
 
             var level = player.serverLevel();
             var radius = skill.scaledRange(player, milestone >= 2 ? 3.0f : RADIUS);
@@ -212,7 +212,7 @@ public class ElectricalContact extends Skill {
                     || skillSource.getSkill().getCategory() != AbilityCategories.ELECTROMASTER.get()) return;
             var markSkill = Skills.ELECTRICAL_CONTACT.get();
             if (TimedSkillEffectRuntime.consume(attacker.getUUID(), target.getUUID(), markSkill,
-                    "conductive", attacker.serverLevel().getGameTime()).isEmpty()) return;
+                    "conductive", attacker.level().getGameTime()).isEmpty()) return;
             var level = attacker.serverLevel();
             var chained = level.getEntitiesOfClass(LivingEntity.class,
                             target.getBoundingBox().inflate(markSkill.scaledRange(attacker, 4.0f)),

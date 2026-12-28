@@ -111,12 +111,12 @@ public final class AirflowJet extends Skill {
 
     private static boolean isFullySubmerged(ServerPlayer player) {
         var eyePos = BlockPos.containing(player.getX(), player.getEyeY(), player.getZ());
-        var eyeFluid = player.serverLevel().getFluidState(eyePos);
+        var eyeFluid = player.level().getFluidState(eyePos);
         if (eyeFluid.isEmpty()
                 || player.getEyeY() >= eyePos.getY() + eyeFluid.getHeight(player.serverLevel(), eyePos)) {
             return false;
         }
-        return !player.serverLevel().getFluidState(player.blockPosition()).isEmpty();
+        return !player.level().getFluidState(player.blockPosition()).isEmpty();
     }
 
     @Override
@@ -376,7 +376,7 @@ public final class AirflowJet extends Skill {
         private static void castInstant(ServerPlayer player, AirflowJet skill) {
             var target = rayTarget(player);
             if (target instanceof PaperAirplane airplane && airplane.boost(player, player.getLookAngle())) {
-                player.serverLevel().playSound(null, airplane.blockPosition(), SoundEvents.AIRFLOW_JET.get(),
+                player.level().playSound(null, airplane.blockPosition(), SoundEvents.AIRFLOW_JET.get(),
                         SoundSource.PLAYERS, 0.75f, 1.55f);
                 AeromanipVfx.stream(player.serverLevel(), airplane.position(),
                         player.getLookAngle(), 2.0);
@@ -402,7 +402,7 @@ public final class AirflowJet extends Skill {
             var look = player.getLookAngle().normalize();
             AeromanipVfx.stream(player.serverLevel(), eye.add(look.scale(0.35)), look,
                     INSTANT_RANGE * AeromanipConfig.rangeMultiplier(player, SkillNames.AIRFLOW_JET));
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AIRFLOW_JET.get(),
+            player.level().playSound(null, player.blockPosition(), SoundEvents.AIRFLOW_JET.get(),
                     SoundSource.PLAYERS, 0.65f, 1.25f);
         }
 

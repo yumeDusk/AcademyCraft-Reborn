@@ -117,7 +117,7 @@ public final class NativeStructurePlayerTarget {
         }
 
         private boolean matches(ServerPlayer player) {
-            return player.serverLevel() == host && host.getServer().getLevel(host.dimension()) == host
+            return player.level() == host && host.getServer().getLevel(host.dimension()) == host
                     && position.equals(player.position()) && eye.equals(player.getEyePosition())
                     && look.equals(player.getLookAngle()) && range == player.blockInteractionRange();
         }

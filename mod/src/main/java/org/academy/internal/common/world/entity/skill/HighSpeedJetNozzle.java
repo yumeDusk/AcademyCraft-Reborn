@@ -260,7 +260,7 @@ public final class HighSpeedJetNozzle extends Entity {
             if (++missingSupportTicks > 100) discard();
             return;
         }
-        if (projection == null && owner != null && (owner.serverLevel() != serverLevel
+        if (projection == null && owner != null && (owner.level() != serverLevel
                 || HighSpeedJet.isOutsideNozzleRetentionRange(owner.position(), position()))) {
             discard();
             return;
@@ -317,7 +317,7 @@ public final class HighSpeedJetNozzle extends Entity {
     }
 
     public boolean jetIntersects(AABB bounds, ServerPlayer owner) {
-        if (bounds == null || owner == null || owner.serverLevel() != level() && !projectedFor(owner)) return false;
+        if (bounds == null || owner == null || owner.level() != level() && !projectedFor(owner)) return false;
         var direction = direction();
         var rangeScale = AeromanipConfig.rangeMultiplier(owner, SkillNames.HIGH_SPEED_JET);
         var origin = position().add(direction.scale(0.18));

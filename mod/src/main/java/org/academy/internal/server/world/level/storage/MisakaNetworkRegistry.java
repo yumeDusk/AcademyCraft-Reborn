@@ -27,12 +27,13 @@ public final class MisakaNetworkRegistry extends SavedData {
     public static final AtomicReference<@Nullable MisakaNetworkRegistry> TESTING_OVERRIDE = new AtomicReference<>();
 
     public record NetworkMeta(UUID networkId, String name) {
-        public NetworkMeta(UUID networkId) {
+        public NetworkMeta(@Nullable UUID networkId) {
             this(networkId, "");
         }
 
-        public NetworkMeta {
-            networkId = networkId == null ? new UUID(0L, 0L) : networkId;
+        public NetworkMeta(@Nullable UUID networkId, String name) {
+            this.networkId = networkId == null ? new UUID(0L, 0L) : networkId;
+            this.name = name;
         }
 
         public static final Codec<NetworkMeta> CODEC = RecordCodecBuilder.create(instance -> instance.group(

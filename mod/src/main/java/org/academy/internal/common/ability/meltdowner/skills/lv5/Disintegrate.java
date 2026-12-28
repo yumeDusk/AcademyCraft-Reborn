@@ -289,7 +289,7 @@ public class Disintegrate extends Skill {
             TimedSkillEffectRuntime.put(owner, target.getUUID(), skill, "armor_disintegration", 100, 1.0f);
             TimedSkillEffectRuntime.schedule(owner, 100, () -> {
                 if (TimedSkillEffectRuntime.get(owner.getUUID(), target.getUUID(), skill,
-                        "armor_disintegration", owner.serverLevel().getGameTime()).isEmpty()) {
+                        "armor_disintegration", owner.level().getGameTime()).isEmpty()) {
                     var currentArmor = target.getAttribute(Attributes.ARMOR);
                     if (currentArmor != null) currentArmor.removeModifier(DISINTEGRATION_ID);
                 }

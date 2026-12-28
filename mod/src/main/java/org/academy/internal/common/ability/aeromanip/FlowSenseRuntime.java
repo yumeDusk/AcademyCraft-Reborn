@@ -24,7 +24,7 @@ public final class FlowSenseRuntime {
     public static long recordsSent() { return records; }
     public static void tick(ServerPlayer player, int milestone, double range, int interval, int maximum) {
         var observation = ACTIVE.get(player);
-        if (observation != null && (observation.query.isClosed() || observation.dimension != player.serverLevel())) {
+        if (observation != null && (observation.query.isClosed() || observation.dimension != player.level())) {
             stop(player); observation = null;
         }
         if (observation == null) { observation = new Observation(player); ACTIVE.put(player, observation); }

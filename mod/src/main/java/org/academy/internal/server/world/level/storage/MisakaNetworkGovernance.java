@@ -34,9 +34,9 @@ public final class MisakaNetworkGovernance extends SavedData {
     );
 
     public record AdminEntry(UUID playerUuid, String nameCache) {
-        public AdminEntry {
-            playerUuid = playerUuid == null ? new UUID(0L, 0L) : playerUuid;
-            nameCache = nameCache == null ? "" : nameCache;
+        public AdminEntry(@Nullable UUID playerUuid, @Nullable String nameCache) {
+            this.playerUuid = playerUuid == null ? new UUID(0L, 0L) : playerUuid;
+            this.nameCache = nameCache == null ? "" : nameCache;
         }
 
         public static final Codec<AdminEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -51,9 +51,13 @@ public final class MisakaNetworkGovernance extends SavedData {
             Map<UUID, Set<MisakaNetworkPermission>> memberPermissions,
             @Nullable UUID reconstructionUuid
     ) {
-        public NetworkGov {
-            admins = admins == null ? Map.of() : Map.copyOf(admins);
-            memberPermissions = memberPermissions == null ? Map.of() : copyPermMap(memberPermissions);
+        public NetworkGov(boolean hasEverIntegrated, @Nullable Map<UUID, AdminEntry> admins,
+                          @Nullable Map<UUID, Set<MisakaNetworkPermission>> memberPermissions,
+                          @Nullable UUID reconstructionUuid) {
+            this.hasEverIntegrated = hasEverIntegrated;
+            this.admins = admins == null ? Map.of() : Map.copyOf(admins);
+            this.memberPermissions = memberPermissions == null ? Map.of() : copyPermMap(memberPermissions);
+            this.reconstructionUuid = reconstructionUuid;
         }
 
         private static Map<UUID, Set<MisakaNetworkPermission>> copyPermMap(

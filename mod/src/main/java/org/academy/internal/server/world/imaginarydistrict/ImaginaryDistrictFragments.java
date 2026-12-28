@@ -24,7 +24,7 @@ final class ImaginaryDistrictFragments {
     }
 
     static @Nullable BlockPos findLoaded(ServerPlayer player, double radius) {
-        if (!player.serverLevel().dimension().equals(Level.OVERWORLD)) return null;
+        if (!player.level().dimension().equals(Level.OVERWORLD)) return null;
         var center = player.chunkPosition();
         int chunkRadius = (int) Math.ceil(radius / 16);
         double nearestDistance = radius * radius;

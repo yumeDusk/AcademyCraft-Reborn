@@ -402,7 +402,7 @@ public final class LaminarBuffer extends Skill {
             @SubscribeEvent
             public void onTick(ServerTickEvent.Pre ignored) {
                 if (ended || ticks >= durationTicks || player.hasDisconnected() || !player.isAlive()
-                        || player.serverLevel() != initialLevel || !skill.isEnabled(player)
+                        || level() != initialLevel || !skill.isEnabled(player)
                         || AirMobility.hasMovementPriority(player)) {
                     stop();
                     return;

@@ -414,7 +414,7 @@ public final class ProgramFactorSpatialNodes {
                     .orElse(ProgramFactor.Empty.INSTANCE);
             case "structure" -> {
                 var start = new Vec3(origin.x(), origin.y(), origin.z());
-                if (!origin.dimension().equals(player.serverLevel().dimension().location())) {
+                if (!origin.dimension().equals(player.level().dimension().location())) {
                     yield ProgramFactor.Empty.INSTANCE;
                 }
                 if (ProgramSpacePolicy.canProject(player)) {
@@ -745,7 +745,7 @@ public final class ProgramFactorSpatialNodes {
         var entity = player.serverLevel().getEntity(entityId);
         if (entity == null && ProgramSpacePolicy.canProject(player)) {
             for (var other : player.serverLevel().getServer().getAllLevels()) {
-                if (other == player.serverLevel()) continue;
+                if (other == player.level()) continue;
                 entity = other.getEntity(entityId);
                 if (entity != null) break;
             }

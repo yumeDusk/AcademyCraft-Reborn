@@ -148,7 +148,7 @@ public final class SubLevelTerrainBreaker {
             return null;
         }
         var player = host.getServer().getPlayerList().getPlayer(grant.actor());
-        if (player != null && player.serverLevel() == host) return player;
+        if (player != null && player.level() == host) return player;
         return host.getEntity(grant.actor());
     }
 

@@ -1,11 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="EntryPointsManager">
-    <list size="4">
-      <item index="0" class="java.lang.String" itemvalue="mezz.jei.api.JeiPlugin" />
-      <item index="1" class="java.lang.String" itemvalue="net.neoforged.fml.common.EventBusSubscriber" />
-      <item index="2" class="java.lang.String" itemvalue="org.misaka.api.common.network.annotation.SubscribePacket" />
-      <item index="3" class="java.lang.String" itemvalue="org.misaka.api.common.network.future.annotation.HandleFuture" />
+    <list size="20">
+      <item index="0" class="java.lang.String" itemvalue="com.llamalad7.mixinextras.injector.ModifyExpressionValue" />
+      <item index="1" class="java.lang.String" itemvalue="com.llamalad7.mixinextras.injector.ModifyReturnValue" />
+      <item index="2" class="java.lang.String" itemvalue="com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod" />
+      <item index="3" class="java.lang.String" itemvalue="com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation" />
+      <item index="4" class="java.lang.String" itemvalue="mezz.jei.api.JeiPlugin" />
+      <item index="5" class="java.lang.String" itemvalue="net.minecraft.gametest.framework.GameTest" />
+      <item index="6" class="java.lang.String" itemvalue="net.minecraft.gametest.framework.GameTestGenerator" />
+      <item index="7" class="java.lang.String" itemvalue="net.neoforged.bus.api.SubscribeEvent" />
+      <item index="8" class="java.lang.String" itemvalue="net.neoforged.fml.common.EventBusSubscriber" />
+      <item index="9" class="java.lang.String" itemvalue="net.neoforged.fml.common.Mod" />
+      <item index="10" class="java.lang.String" itemvalue="net.neoforged.neoforge.gametest.GameTestHolder" />
+      <item index="11" class="java.lang.String" itemvalue="org.misaka.api.common.network.annotation.SubscribePacket" />
+      <item index="12" class="java.lang.String" itemvalue="org.misaka.api.common.network.future.annotation.HandleFuture" />
+      <item index="13" class="java.lang.String" itemvalue="org.spongepowered.asm.mixin.Mixin" />
+      <item index="14" class="java.lang.String" itemvalue="org.spongepowered.asm.mixin.injection.Inject" />
+      <item index="15" class="java.lang.String" itemvalue="org.spongepowered.asm.mixin.injection.ModifyArg" />
+      <item index="16" class="java.lang.String" itemvalue="org.spongepowered.asm.mixin.injection.ModifyArgs" />
+      <item index="17" class="java.lang.String" itemvalue="org.spongepowered.asm.mixin.injection.ModifyVariable" />
+      <item index="18" class="java.lang.String" itemvalue="org.spongepowered.asm.mixin.injection.Redirect" />
+      <item index="19" class="java.lang.String" itemvalue="snownee.jade.api.WailaPlugin" />
     </list>
   </component>
   <component name="ExternalStorageConfigurationManager" enabled="true" />

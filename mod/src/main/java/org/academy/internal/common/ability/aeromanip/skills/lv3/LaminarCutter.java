@@ -719,7 +719,7 @@ public final class LaminarCutter extends Skill {
             TimedSkillEffectRuntime.put(owner, target.getUUID(), skill, "fracture", 100, (float) -amount);
             TimedSkillEffectRuntime.schedule(owner, 100, () -> {
                 if (TimedSkillEffectRuntime.get(owner.getUUID(), target.getUUID(), skill,
-                        "fracture", owner.serverLevel().getGameTime()).isEmpty()) {
+                        "fracture", owner.level().getGameTime()).isEmpty()) {
                     var targetArmor = target.getAttribute(Attributes.ARMOR);
                     if (targetArmor != null) targetArmor.removeModifier(LAMINAR_FRACTURE_ID);
                 }

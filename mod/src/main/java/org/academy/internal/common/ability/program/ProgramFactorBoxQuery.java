@@ -46,7 +46,7 @@ final class ProgramFactorBoxQuery {
         var from = new Vec3(first.x(), first.y(), first.z());
         var to = new Vec3(second.x(), second.y(), second.z());
         var area = ProgramReach.query(player).resolve();
-        var local = player.serverLevel().dimension().location();
+        var local = player.level().dimension().location();
         var startAddress = first.position(local);
         var endAddress = second.position(local);
         if (!startAddress.dimension().equals(endAddress.dimension())) {

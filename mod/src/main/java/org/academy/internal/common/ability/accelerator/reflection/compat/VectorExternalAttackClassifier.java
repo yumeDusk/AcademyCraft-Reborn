@@ -104,7 +104,7 @@ public final class VectorExternalAttackClassifier {
                 ? VectorExecutionPolicy.safeDefault()
                 : profile.executionPolicy();
         var fingerprint = VectorAttackFingerprint.compute(
-                defender.serverLevel().getGameTime(),
+                defender.level().getGameTime(),
                 defender.getId(),
                 source,
                 inference.origin(),

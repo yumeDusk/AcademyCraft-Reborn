@@ -434,7 +434,7 @@ public final class StructureCaptureCoordinator {
             return;
         }
         if (!capture.backend.ready(capture.target)) {
-            if (!sourceMatches(capture)) {
+            if (sourceChanged(capture)) {
                 abort(capture, StructureCaptureResult.Status.SOURCE_CHANGED, "source_changed_before_copy");
                 return;
             }
@@ -467,7 +467,7 @@ public final class StructureCaptureCoordinator {
     }
 
     private boolean copyPreconditions(PendingCapture capture) {
-        if (!sourceMatches(capture)) {
+        if (sourceChanged(capture)) {
             abort(capture, StructureCaptureResult.Status.SOURCE_CHANGED, "source_changed_before_copy");
             return false;
         }
@@ -702,7 +702,7 @@ public final class StructureCaptureCoordinator {
     private void stepClearTarget(PendingCapture capture) {
 
         releasePhysics(capture);
-        if (capture.recovery && !sourceMatches(capture)) {
+        if (capture.recovery && sourceChanged(capture)) {
             retain(capture, "source_changed_before_recovery_rollback", null);
             return;
         }
@@ -1014,13 +1014,13 @@ public final class StructureCaptureCoordinator {
         return true;
     }
 
-    private static boolean sourceMatches(PendingCapture capture) {
+    private static boolean sourceChanged(PendingCapture capture) {
         for (int index = 0; index < capture.positions.size(); index++) {
             var position = capture.positions.get(index);
-            if (!capture.host.isLoaded(position)) return false;
-            if (!StructureCellPayload.read(capture.host, position).equals(capture.data.get(index))) return false;
+            if (!capture.host.isLoaded(position)) return true;
+            if (!StructureCellPayload.read(capture.host, position).equals(capture.data.get(index))) return true;
         }
-        return true;
+        return false;
     }
 
     private @Nullable StructureTransactionJournal journal() {

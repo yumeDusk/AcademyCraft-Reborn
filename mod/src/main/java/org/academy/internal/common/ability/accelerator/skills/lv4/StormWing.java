@@ -245,7 +245,7 @@ public final class StormWing extends Skill {
             sync(player);
             if (!isActive(player)) return;
             WingFlightRuntime.tick(player, skill);
-            var now = player.serverLevel().getGameTime();
+            var now = player.level().getGameTime();
             var boosting = player.getData(AttachmentTypes.WING_FLIGHT_POSE.get()) == WingPose.FAST;
             (boosting ? SkillSounds.STORM_WING_FLY : SkillSounds.STORM_WING_BOOST).stop(player);
                 (boosting ? SkillSounds.STORM_WING_BOOST : SkillSounds.STORM_WING_FLY).loop(player);
@@ -267,7 +267,7 @@ public final class StormWing extends Skill {
             var turbulenceRadius = skill.scaledRange(player, 1.5f);
             for (var point : trails) {
                 var area = new AABB(point.position(), point.position()).inflate(turbulenceRadius);
-                for (var ally : player.serverLevel().getEntitiesOfClass(
+                for (var ally : player.level().getEntitiesOfClass(
                         LivingEntity.class,
                         area,
                         entity -> entity != player && entity.isAlive()
@@ -281,7 +281,7 @@ public final class StormWing extends Skill {
                         ally.hurtMarked = true;
                     }
                 }
-                for (var projectile : player.serverLevel().getEntitiesOfClass(
+                for (var projectile : player.level().getEntitiesOfClass(
                         Projectile.class,
                         area,
                         entity -> entity.isAlive() && entity.getOwner() != player)) {

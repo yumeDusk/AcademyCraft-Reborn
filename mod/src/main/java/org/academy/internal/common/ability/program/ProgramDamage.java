@@ -85,7 +85,7 @@ public final class ProgramDamage {
         if (!(original.getEntity() instanceof ServerPlayer actor)) return projection == null && ordinary.getAsBoolean();
         if (projection != null) {
             if (origin == null || origin.actor != actor || !projection.permits(actor, target, true)) return false;
-        } else if (actor.serverLevel() != target.level()) return false;
+        } else if (actor.level() != target.level()) return false;
         if (origin == null || origin.actor != actor || !stillEnabled(actor, origin.mode)) return ordinary.getAsBoolean();
         return DamageComposition.withMaximumHealthPart(target, original, percentage,
                 () -> reduce(actor, origin.mode, target, original, amount, projection));
@@ -176,7 +176,7 @@ public final class ProgramDamage {
                                   SkillDamageSource original, float amount, @Nullable ProgramProjection projection) {
         if (!(amount > 0) || !Float.isFinite(amount) || original.getDirectEntity() == target
                 || !(target.level() instanceof ServerLevel level) || !level.getServer().isSameThread()
-                || projection == null && actor.serverLevel() != level
+                || projection == null && actor.level() != level
                 || !ProgramProjection.accepts(actor, level, target, true)
                 || FriendlyFireSetting.shouldPrevent(actor, target)) return false;
         amount = OutputControl.adjustDamage(original, amount);

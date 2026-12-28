@@ -69,10 +69,11 @@ public final class SubLevelRuntime {
         this.universe = Objects.requireNonNull(universe, "universe");
         this.manifest = manifest;
         this.terrain = terrain;
-        if (host.getServer() != storage.level().getServer()) {
+        var storageLevel = storage.level();
+        if (host.getServer() != storageLevel.getServer()) {
             throw new IllegalArgumentException("Host and plot storage belong to different servers");
         }
-        if (host == storage.level()) {
+        if (host == storageLevel) {
             throw new IllegalArgumentException("A SubLevel host cannot be the plot dimension");
         }
         SubLevelCollisionRuntime.register(host, collision);
@@ -178,8 +179,9 @@ public final class SubLevelRuntime {
     }
 
     public void flushStorage() {
-        storage.level().save(null, true, false);
-        if (NativeStructureStorageErrors.failed(storage.level())) {
+        var storageLevel = storage.level();
+        storageLevel.save(null, true, false);
+        if (NativeStructureStorageErrors.failed(storageLevel)) {
             throw new IllegalStateException("SubLevel plot save failed");
         }
     }
@@ -309,11 +311,13 @@ public final class SubLevelRuntime {
         if (!host.getServer().isSameThread()) throw new IllegalStateException("SubLevel edits require the server thread");
         if (padding < 0 || padding > 1 || additions < 0 || additions > 2) return false;
         var managed = subLevels.get(id);
+        var storageLevel = storage.level();
         if (managed == null || !SubLevelServer.published(managed.subLevel) || restorationIsolation.containsKey(id)
                 || StructureCaptureCoordinator.isPending(host.getServer(), budgetReference(managed.subLevel))
-                || target.getY() < storage.level().getMinBuildHeight() || target.getY() >= (storage.level().getMaxBuildHeight() - 1)) return false;
-        var bounds = SubLevelGrowth.include(managed.subLevel.localBounds(), target, padding, storage.level().getMinBuildHeight(), (storage.level().getMaxBuildHeight() - 1));
-        if (!SubLevelGrowth.valid(bounds, storage.level().getMinBuildHeight(), (storage.level().getMaxBuildHeight() - 1))) return false;
+                || target.getY() < storageLevel.getMinBuildHeight() || target.getY() >= (storageLevel.getMaxBuildHeight() - 1)) return false;
+        var bounds = SubLevelGrowth.include(managed.subLevel.localBounds(), target, padding,
+                storageLevel.getMinBuildHeight(), storageLevel.getMaxBuildHeight() - 1);
+        if (!SubLevelGrowth.valid(bounds, storageLevel.getMinBuildHeight(), (storageLevel.getMaxBuildHeight() - 1))) return false;
         int count = 0;
         int limit = LiveStructureProvenance.metadata(host.getServer(), budgetReference(managed.subLevel)).isPresent()
                 ? StructureCaptureRequest.MAXIMUM_BLOCKS

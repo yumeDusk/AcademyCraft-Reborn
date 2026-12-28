@@ -132,9 +132,6 @@ public final class PerceptionService {
         int loss = 1 + (record.perception / 20);
         int floor = record.isReconstruction || record.highTierUnlocked ? 101 : 1;
         record.perception = Math.max(floor, record.perception - loss);
-        if (record.perception < 101) {
-            record.isReconstruction = false;
-        }
     }
 
     private static boolean hasOtherReconstructionWork(MinecraftServer server, MisakaSisterRecord record) {

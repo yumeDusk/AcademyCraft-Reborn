@@ -127,9 +127,9 @@ public final class EntityMotionGuard {
         };
     }
 
-    private static boolean isCooperativeMotion(Entity source, Entity target) {
+    private static boolean lacksCooperativeMotion(Entity source, Entity target) {
         var motions = COOPERATIVE_MOTION.get();
-        return motions != null && motions.stream().anyMatch(motion -> motion.source == source && motion.target.equals(target.getUUID()));
+        return motions == null || motions.stream().noneMatch(motion -> motion.source == source && motion.target.equals(target.getUUID()));
     }
 
     private record CooperativeMotion(Entity source, UUID target) {}
@@ -140,8 +140,8 @@ public final class EntityMotionGuard {
         return SpatialInterference.blocksTeleport(target)
                 || target instanceof LivingEntity living && isImprisoned(living)
                 || source instanceof ServerPlayer player && target instanceof LivingEntity living
-                && !isCooperativeMotion(source, target)
-                && !isCooperativeMotion(player, living) && PvpSetting.shouldPrevent(player, living)
+                && lacksCooperativeMotion(source, target)
+                && lacksCooperativeMotion(player, living) && PvpSetting.shouldPrevent(player, living)
                 || source != target && hasForcedMovementProtection(target);
     }
 
@@ -169,7 +169,7 @@ public final class EntityMotionGuard {
         if (target.level().isClientSide()) return true;
         if (source instanceof ServerPlayer player
                 && target instanceof LivingEntity living
-                && !isCooperativeMotion(player, living) && PvpSetting.shouldPrevent(player, living)) return false;
+                && lacksCooperativeMotion(player, living) && PvpSetting.shouldPrevent(player, living)) return false;
         var imprisoned = target instanceof LivingEntity living && isImprisoned(living);
         if (imprisoned) return false;
         var protectedPlayer = hasForcedMovementProtection(target);
@@ -396,7 +396,7 @@ public final class EntityMotionGuard {
         var source = currentMotionSourceEntity();
         if (source instanceof ServerPlayer player
                 && entity instanceof LivingEntity living
-                && !isCooperativeMotion(player, living) && PvpSetting.shouldPrevent(player, living)) return true;
+                && lacksCooperativeMotion(player, living) && PvpSetting.shouldPrevent(player, living)) return true;
         var protectedPlayer = hasForcedMovementProtection(entity);
         if (!protectedPlayer) return false;
         var fallbackSelfSource = source == null && isPlayerSelfSourced((LivingEntity) entity);

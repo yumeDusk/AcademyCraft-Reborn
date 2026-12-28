@@ -280,7 +280,7 @@ public final class LightShield extends Skill {
         @SubscribeEvent
         public void onTick(ServerTickEvent.Pre ignored) {
             var skill = Skills.LIGHT_SHIELD.get();
-            if (player.serverLevel() != initialLevel
+            if (level() != initialLevel
                     || !skill.isEnabled(player)
                     || !player.isAlive()
                     || player.hasDisconnected()) {

@@ -54,7 +54,7 @@ public final class SubLevelInteractionController implements StructureInteraction
         for (var entry : state.menus.entrySet()) {
             var actor = entry.getKey();
             var menu = entry.getValue();
-            if (actor.serverLevel() == host && actor.containerMenu == menu.menu()
+            if (actor.level() == host && actor.containerMenu == menu.menu()
                     && menu.id().value().equals(reference.id())) return true;
         }
         return false;
@@ -159,7 +159,7 @@ public final class SubLevelInteractionController implements StructureInteraction
         for (var session : new ArrayList<>(state.active.values())) {
             var actor = session.actor;
             if (actor.hasDisconnected() || actor.isRemoved() || !actor.isAlive()
-                    || actor.serverLevel() != session.host || actor.containerMenu != actor.inventoryMenu
+                    || actor.level() != session.host || actor.containerMenu != actor.inventoryMenu
                     || actor.isUsingItem() || !actor.connection.isAcceptingMessages()) {
                 end(session, MiningStatus.ABORTED, feedback);
                 continue;
@@ -237,7 +237,7 @@ public final class SubLevelInteractionController implements StructureInteraction
                     detail[0] = "outside_bounds";
                     return;
                 }
-                if (!hostAllows(actor, hit.pose(), targetLocal) || entityBlocksPlacement(actor, hit.pose(), targetLocal)) {
+                if (hostDenies(actor, hit.pose(), targetLocal) || entityBlocksPlacement(actor, hit.pose(), targetLocal)) {
                     detail[0] = "host_obstructed";
                     return;
                 }
@@ -262,7 +262,7 @@ public final class SubLevelInteractionController implements StructureInteraction
                     detail[0] = "unsupported";
                     return;
                 }
-                if (!hostAllows(actor, hit.pose(), targetLocal)) {
+                if (hostDenies(actor, hit.pose(), targetLocal)) {
                     detail[0] = "host_protected";
                     return;
                 }
@@ -474,11 +474,11 @@ public final class SubLevelInteractionController implements StructureInteraction
 
             if (expectedWear.isDamageableItem()) expectedWear.setDamageValue(tool.getDamageValue());
             if (level.getBlockState(position) != state || level.getBlockEntity(position) != blockEntity
-                    || actor.serverLevel() != session.host || actor.isRemoved() || !actor.isAlive()
+                    || actor.level() != session.host || actor.isRemoved() || !actor.isAlive()
                     || actor.gameMode.getGameModeForPlayer() != session.gameType
                     || actor.getInventory().selected != session.slot
                     || actor.getMainHandItem() != tool || !tool.isEmpty() && !ItemStack.matches(tool, expectedWear)
-                    || !hostAllows(actor, hit.pose(), session.local)
+                    || hostDenies(actor, hit.pose(), session.local)
                     || validateTarget(actor, session.observation) == null) {
                 throw new IllegalStateException("SubLevel mining target changed during tool callbacks");
             }
@@ -544,7 +544,7 @@ public final class SubLevelInteractionController implements StructureInteraction
                 ClipContext.Fluid.NONE, actor));
         if (clip.getType() == HitResult.Type.BLOCK
                 && eye.distanceToSqr(clip.getLocation()) < eye.distanceToSqr(center) - 0.05) return null;
-        if (!hostAllows(actor, pose, local)) return null;
+        if (hostDenies(actor, pose, local)) return null;
 
         var localEye = pose.worldToLocalPoint(eye);
         var structureClip = runtime.view(id).clip(new ClipContext(localEye, Vec3.atCenterOf(local),
@@ -560,28 +560,28 @@ public final class SubLevelInteractionController implements StructureInteraction
                 subLevel.geometryRevision(), pose, observation.localFace(), localPoint, worldPoint, observation.inside());
     }
 
-    private boolean hostAllows(ServerPlayer actor, StructurePose pose, BlockPos local) {
+    private boolean hostDenies(ServerPlayer actor, StructurePose pose, BlockPos local) {
         var bounds = BlockStructureOrientedBox.transform(
                 new AABB(local), pose).bounds();
         if (bounds.minX < -30_000_000 || bounds.maxX > 30_000_000
-                || bounds.minZ < -30_000_000 || bounds.maxZ > 30_000_000) return false;
+                || bounds.minZ < -30_000_000 || bounds.maxZ > 30_000_000) return true;
         var host = actor.serverLevel();
         int minX = (int) Math.floor(bounds.minX), minY = (int) Math.floor(bounds.minY), minZ = (int) Math.floor(bounds.minZ);
         int maxX = (int) Math.floor(Math.nextDown(bounds.maxX));
         int maxY = (int) Math.floor(Math.nextDown(bounds.maxY));
         int maxZ = (int) Math.floor(Math.nextDown(bounds.maxZ));
-        if ((long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1) > MAX_HOST_CELLS) return false;
+        if ((long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1) > MAX_HOST_CELLS) return true;
         for (var cell : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
             if (host.isOutsideBuildHeight(cell) || !host.hasChunkAt(cell)
-                    || !host.getWorldBorder().isWithinBounds(cell) || !host.mayInteract(actor, cell)) return false;
+                    || !host.getWorldBorder().isWithinBounds(cell) || !host.mayInteract(actor, cell)) return true;
         }
-        return true;
+        return false;
     }
 
     private boolean entityBlocksPlacement(ServerPlayer actor, StructurePose pose, BlockPos local) {
         var bounds = BlockStructureOrientedBox.transform(
                 new AABB(local), pose).bounds().inflate(1.0E-4);
-        for (var entity : actor.serverLevel().getEntities(actor, bounds)) {
+        for (var entity : actor.level().getEntities(actor, bounds)) {
             if (entity.isSpectator() || entity.isRemoved()) continue;
             if (entity.getBoundingBox().intersects(bounds)) return true;
         }
@@ -616,7 +616,7 @@ public final class SubLevelInteractionController implements StructureInteraction
         for (var observer : session.observers) {
             if (result.size() > MAX_OBSERVERS) break;
             if (observer.connection != null && observer.connection.isAcceptingMessages()
-                    && observer.serverLevel() == session.host) {
+                    && observer.level() == session.host) {
                 result.add(observer);
             }
         }
@@ -764,7 +764,7 @@ public final class SubLevelInteractionController implements StructureInteraction
         }
 
         private boolean maintainable(ServerPlayer actor) {
-            if (finished || actor != this.actor || actor.serverLevel() != host || actor.isRemoved() || actor.hasDisconnected()
+            if (finished || actor != this.actor || actor.level() != host || actor.isRemoved() || actor.hasDisconnected()
                     || actor.containerMenu != actor.inventoryMenu || actor.isUsingItem()
                     || actor.gameMode.getGameModeForPlayer() != gameType
                     || actor.getInventory().selected != slot
@@ -775,11 +775,12 @@ public final class SubLevelInteractionController implements StructureInteraction
             if (entry == null) return false;
             var storage = entry.storage();
             var plotPosition = storage.worldPosition(subLevel.plot(), local);
-            if (!storage.level().hasChunkAt(plotPosition)) return false;
+            var plotLevel = storage.level();
+            if (!plotLevel.hasChunkAt(plotPosition)) return false;
             var state = storage.blockState(subLevel.plot(), local);
             var entity = storage.blockEntity(subLevel.plot(), local);
             return entity == blockEntity
-                    && SubLevelMiningRules.canMine(actor, storage.level(), plotPosition, state, entity)
+                    && SubLevelMiningRules.canMine(actor, plotLevel, plotPosition, state, entity)
                     && SubLevelMiningRules.sameTool(actor.getMainHandItem(), tool);
         }
 

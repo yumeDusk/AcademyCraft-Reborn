@@ -529,20 +529,20 @@ public class MagnetManipulation extends Skill {
 
         private MoveContext(ServerPlayer player) {
             super(player);
-            dimension = player.serverLevel().dimension();
+            dimension = player.level().dimension();
             heartbeat = player.serverLevel().getServer().getTickCount();
         }
 
         @SubscribeEvent
         public void onTick(ServerTickEvent.Pre ignored) {
             if (ended) return;
-            if (player.serverLevel().getServer().getTickCount() - heartbeat > 40) { end(); return; }
+            if (level().getServer().getTickCount() - heartbeat > 40) { end(); return; }
             var skill = Skills.MAGNET_MANIPULATION.get();
             if (player.hasDisconnected()
                     || !player.isAlive()
                     || player.isSpectator()
                     || player.isPassenger()
-                    || !player.serverLevel().dimension().equals(dimension)
+                    || !level().dimension().equals(dimension)
                     || !skill.isEnabled(player)
                     || !SkillAvailability.requestExecution(player, skill, true)) {
                 end();

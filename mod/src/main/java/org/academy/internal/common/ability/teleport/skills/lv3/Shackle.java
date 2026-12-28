@@ -153,7 +153,7 @@ public class Shackle extends Skill {
                     || player.distanceToSqr(target) > range * range) return;
 
             Skills.SHACKLE.get().executeActive(player, (ctx, actualCost) -> {
-                if (!target.isAlive() || target.level() != player.serverLevel()
+                if (!target.isAlive() || target.level() != player.level()
                         || isShackleBlocked(player, target)
                         || player.distanceToSqr(target) > range * range) return;
                 target.stopRiding();
@@ -162,7 +162,7 @@ public class Shackle extends Skill {
                 if (ctx.milestone() >= 3) {
                     EntityMotionGuard.imprison(target, sourceId, duration, 2.0, displaced -> {
                         if (displaced.isAlive() && player.isAlive()
-                                && displaced.level() == player.serverLevel()) {
+                                && displaced.level() == player.level()) {
                             displaced.hurt(SkillDamageSource.of(player, Skills.SHACKLE.get()),
                                     1.2f
                             );

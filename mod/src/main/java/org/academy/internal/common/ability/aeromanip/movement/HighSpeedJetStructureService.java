@@ -91,7 +91,7 @@ public final class HighSpeedJetStructureService {
 
     public static int countOwnedNozzles(ServerPlayer player, Vec3 center, double radius, @Nullable Vec3 desiredDirection,
                                         ProgramReach.Area area) {
-        return candidateNozzles(player.serverLevel().getEntitiesOfClass(HighSpeedJetNozzle.class,
+        return candidateNozzles(player.level().getEntitiesOfClass(HighSpeedJetNozzle.class,
                         new AABB(center, center).inflate(radius),
                         nozzle -> nozzle.isOwnedBy(player) && area.contains(nozzle.position())),
                 center, radius, desiredDirection).size();
@@ -813,8 +813,8 @@ public final class HighSpeedJetStructureService {
         tickCapture(player);
         var direct = SUB_LEVEL_SESSIONS.get(playerId);
         if (direct != null) {
-            if (player.serverLevel() != direct.level()
-                    || player.serverLevel().getGameTime() >= direct.expiresAt()
+            if (player.level() != direct.level()
+                    || player.level().getGameTime() >= direct.expiresAt()
                     || !player.isAlive() || player.hasDisconnected()
                     || !Skills.HIGH_SPEED_JET.get().isEnabled(player)
                     || !tickSubLevelDirect(player, direct)) {
@@ -828,7 +828,7 @@ public final class HighSpeedJetStructureService {
             return;
         }
         var programAngular = session.program && session.directControl;
-        var angularControl = session.angularHandoff.retain(player.serverLevel().getGameTime(), session.controllerId,
+        var angularControl = session.angularHandoff.retain(player.level().getGameTime(), session.controllerId,
                 programAngular, programAngular && StructureDirectControl.validate(player.serverLevel(), session.reference,
                         player, session.controllerId) == StructureDirectControl.Status.ACTIVE,
                 programAngular && StructureOrientations.controls(player.serverLevel(), session.reference, session.controllerId));
@@ -2078,7 +2078,7 @@ public final class HighSpeedJetStructureService {
         }
 
         private boolean usable(ServerPlayer player) {
-            if (!dimension.equals(player.serverLevel().dimension())
+            if (!dimension.equals(player.level().dimension())
                     || !player.isAlive() || player.hasDisconnected()
                     || !Skills.HIGH_SPEED_JET.get().isEnabled(player)) {
                 return false;

@@ -266,7 +266,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
                 if (activeProjection == null && targetType == AeromanipProgramNodeCatalog.NozzleTargetType.ENTITY
                         && targetReference instanceof Entity raw && raw.isAlive() && !raw.isRemoved()
                         && !(raw instanceof HighSpeedJetNozzle)
-                        && (raw.level() != targets.level() || !actionReach.contains(raw.position()))
+                        && (raw.level() != player.level() || !actionReach.contains(raw.position()))
                         && ProgramSpacePolicy.canProject(player)
                         && raw.level() instanceof ServerLevel rawLevel) {
                     activeProjection = ProgramProjection.targetAny(player, rawLevel, raw.position(), raw);
@@ -768,7 +768,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
         if (projection != null) {
             value = projection.requireEntity(player);
         } else if (value instanceof Entity raw && raw.isAlive() && !raw.isRemoved()
-                && (raw.level() != targets.level() || !actionReach.contains(raw.position()))
+                && (raw.level() != player.level() || !actionReach.contains(raw.position()))
                 && ProgramSpacePolicy.canProject(player)
                 && raw.level() instanceof ServerLevel rawLevel) {
             projection = ProgramProjection.targetAny(player, rawLevel, raw.position(), raw);
@@ -914,7 +914,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             throw new IllegalArgumentException("Temporary nozzle block is outside program range");
         }
         var pos = new BlockPos(x, y, z);
-        if (!targets.level().hasChunkAt(pos)) {
+        if (!player.level().hasChunkAt(pos)) {
             throw new IllegalArgumentException("Temporary nozzle block is not loaded");
         }
         return pos;
@@ -930,8 +930,8 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             throw new IllegalArgumentException("Block structure seed is outside program range");
         }
         var position = new BlockPos(block.x(), block.y(), block.z());
-        if (!targets.level().hasChunkAt(position)
-                || !targets.level().isInWorldBounds(position)) {
+        if (!player.level().hasChunkAt(position)
+                || !player.level().isInWorldBounds(position)) {
             throw new IllegalArgumentException("Block structure seed is unavailable");
         }
         return position;

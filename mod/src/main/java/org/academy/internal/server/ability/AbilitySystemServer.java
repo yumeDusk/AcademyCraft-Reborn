@@ -241,7 +241,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
             public void onComplete(ServerPlayer sp, WirelessUser dev) {
                 instance.addPlayerSkill(sp, skillKey);
             }
-        }, source, player.serverLevel().dimension());
+        }, source, player.level().dimension());
 
         return new StartSkillDevPacket.Response(started, started ? "Started" : "Already developing");
     }
@@ -319,9 +319,9 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
                     instance.initialAbilityRecommendations.put(
                             player.getUUID(),
                             recommendation,
-                            player.serverLevel().dimension().location(),
+                            player.level().dimension().location(),
                             source.cacheKey(),
-                            player.serverLevel().getGameTime()
+                            player.level().getGameTime()
                     );
                     return new StartLevelDevPacket.Response(
                             StartLevelDevPacket.Response.Status.CONFIRMATION_REQUIRED,
@@ -336,9 +336,9 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
                     || mode == StartLevelDevPacket.Mode.RANDOM) {
                 var recommendation = instance.initialAbilityRecommendations.consume(
                         player.getUUID(),
-                        player.serverLevel().dimension().location(),
+                        player.level().dimension().location(),
                         source.cacheKey(),
-                        player.serverLevel().getGameTime()
+                        player.level().getGameTime()
                 );
                 if (recommendation == null || !propsData.isStarted()) {
                     return new StartLevelDevPacket.Response(false, "P.R.O.P.S recommendation expired");
@@ -398,7 +398,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
                     }
                 }
             }
-        }, source, player.serverLevel().dimension());
+        }, source, player.level().dimension());
 
         return new StartLevelDevPacket.Response(started, started ? "Started" : "Already developing");
     }

@@ -199,7 +199,7 @@ public final class NativeStructureMining {
     }
 
     private static boolean allowedActor(ServerPlayer player, ServerLevel host) {
-        return player.serverLevel() == host && NativeStructureInteraction.canUseMenu(player)
+        return player.level() == host && NativeStructureInteraction.canUseMenu(player)
                 && player.connection.getPlayer() == player && !player.isUsingItem() && player.containerMenu == player.inventoryMenu;
     }
 

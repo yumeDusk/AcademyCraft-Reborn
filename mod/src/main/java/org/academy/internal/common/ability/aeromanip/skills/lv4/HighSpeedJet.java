@@ -484,7 +484,7 @@ public final class HighSpeedJet extends Skill {
                 float costMultiplier
         ) {
             if (support == null || !support.isAlive() || support.isRemoved()
-                    || support.level() != player.serverLevel()
+                    || support.level() != player.level()
                     || support instanceof HighSpeedJetNozzle) {
                 throw new IllegalArgumentException("Entity cannot support a temporary jet nozzle");
             }

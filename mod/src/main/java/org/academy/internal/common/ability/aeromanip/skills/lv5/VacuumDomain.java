@@ -199,7 +199,7 @@ public final class VacuumDomain extends Skill {
 
         private static boolean start(ServerPlayer player) {
             var current = ACTIVE.get(player);
-            if (current != null && (current.level != player.serverLevel() || current.query.isClosed())) stop(player);
+            if (current != null && (current.level != player.level() || current.query.isClosed())) stop(player);
             if (ACTIVE.containsKey(player)) return false;
             ACTIVE.put(player, new Domain(player));
             return true;

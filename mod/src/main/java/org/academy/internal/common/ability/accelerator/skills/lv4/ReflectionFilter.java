@@ -393,7 +393,7 @@ public final class ReflectionFilter extends Skill {
             var player = packet.getPacketListener().getPlayer();
             var skill = Skills.REFLECTION_FILTER.get();
             if (!skill.isEnabled(player) || !isRestorableExternalField(packet.fieldId)) return;
-            long now = player.serverLevel().getGameTime();
+            long now = player.level().getGameTime();
             var last = LAST_RESTORE_TICK.get(player);
             if (!canRestore(now, last)) return;
             LAST_RESTORE_TICK.put(player, now);

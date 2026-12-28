@@ -223,7 +223,7 @@ public final class MiningBeam extends Skill {
         @SubscribeEvent
         public void onTick(ServerTickEvent.Pre ignored) {
             var skill = Skills.MINING_BEAM.get();
-            if (player.serverLevel() != initialLevel
+            if (level() != initialLevel
                     || !skill.isEnabled(player)
                     || !player.isAlive()
                     || player.hasDisconnected()) {

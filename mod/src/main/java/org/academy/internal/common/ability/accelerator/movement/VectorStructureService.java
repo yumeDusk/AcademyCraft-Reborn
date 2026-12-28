@@ -825,9 +825,9 @@ public final class VectorStructureService {
         tickCapture(player);
         var held = SESSIONS.get(player.getUUID());
         if (held == null) return;
-        var expired = player.serverLevel().getGameTime() > held.expiresAt;
+        var expired = player.level().getGameTime() > held.expiresAt;
         var programAngular = !held.manualHover && held.directControl && held.stage == Stage.LIFTING;
-        var angularControl = held.angularHandoff.retain(player.serverLevel().getGameTime(), held.controllerId,
+        var angularControl = held.angularHandoff.retain(player.level().getGameTime(), held.controllerId,
                 programAngular, programAngular && directControlActive(player, held),
                 programAngular && StructureOrientations.controls(player.serverLevel(), held.reference, held.controllerId));
         if (!held.usableBy(player) || expired && !angularControl) {
@@ -853,11 +853,7 @@ public final class VectorStructureService {
     }
 
     public static long hoverDeadline(long liftedAt) {
-        return liftProfile().hoverDeadline(liftedAt);
-    }
-
-    private static KineticLiftProfile liftProfile() {
-        return SubLevelEnhancementBootstrap.KINETIC_LIFT;
+        return SubLevelEnhancementBootstrap.KINETIC_LIFT.hoverDeadline(liftedAt);
     }
 
     private static StructureMotionState motionState(StructureDynamics.State state) {
@@ -869,7 +865,7 @@ public final class VectorStructureService {
         requireThread(player);
         var held = SESSIONS.get(player.getUUID());
         if (held == null || held.stage != Stage.LIFTING || !held.usableBy(player)
-                || player.serverLevel().getGameTime() > held.expiresAt) {
+                || player.level().getGameTime() > held.expiresAt) {
             return false;
         }
         return launchHeld(player, held);
@@ -1085,7 +1081,7 @@ public final class VectorStructureService {
                 positions.stream().mapToInt(BlockPos::getY).min().orElseThrow(),
                 positions.stream().mapToInt(BlockPos::getZ).min().orElseThrow());
 
-        var plan = liftProfile().planTarget(Mth.clamp(tier, 0, 2),
+        var plan = SubLevelEnhancementBootstrap.KINETIC_LIFT.planTarget(Mth.clamp(tier, 0, 2),
                 new KineticLiftProfile.SourceBaseline(StructurePose.identity(sourceOrigin),
                         motion.localCenterOfMass()));
         traceLiftProbeBaseline(player, reference, motion, sourceOrigin, plan.sourceWorldCenterOfMass());
@@ -1228,7 +1224,7 @@ public final class VectorStructureService {
             held.stage = Stage.FLYING;
             held.lifted = true;
             held.velocity = direction.scale(speed);
-            held.expiresAt = player.serverLevel().getGameTime() + KineticThrow.MAXIMUM_FLIGHT_TICKS;
+            held.expiresAt = player.level().getGameTime() + KineticThrow.MAXIMUM_FLIGHT_TICKS;
             observeLaunched(player, held);
             return;
         }
@@ -1237,7 +1233,7 @@ public final class VectorStructureService {
         var settings = KineticStructureControl.settings(motion.mass(), held.tier,
                 skill.getEffectiveProficiencyMilestone(player), range);
         var local = motion.localCenterOfMass();
-        var plan = liftProfile().planTarget(Mth.clamp(held.tier, 0, 2),
+        var plan = SubLevelEnhancementBootstrap.KINETIC_LIFT.planTarget(Mth.clamp(held.tier, 0, 2),
                 new KineticLiftProfile.SourceBaseline(motion.pose(), motion.localCenterOfMass()));
         held.liftPlan = plan;
         held.liftStartY = plan.sourceWorldCenterOfMass().y;
@@ -1395,7 +1391,7 @@ public final class VectorStructureService {
         var measured = StructureDynamics.motion(player.serverLevel(), held.reference).orElse(null);
         if (!held.lifted && measured != null && settledAtLiftTarget(held, motionState(measured))) {
             held.lifted = true;
-            held.expiresAt = hoverDeadline(player.serverLevel().getGameTime());
+            held.expiresAt = hoverDeadline(player.level().getGameTime());
         }
     }
 
@@ -1941,7 +1937,7 @@ public final class VectorStructureService {
         }
 
         private boolean usableBy(ServerPlayer player) {
-            return dimension.equals(player.serverLevel().dimension())
+            return dimension.equals(player.level().dimension())
                     && StructureSpaces.resolve(player.serverLevel().getServer(), reference)
                     .map(handle -> handle.lifecycle() == StructureLifecycle.ACTIVE)
                     .orElse(false);

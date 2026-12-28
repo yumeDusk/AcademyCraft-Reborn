@@ -229,7 +229,7 @@ public final class ServerStructureGroupControl implements ProgramStructureGroupR
             this.level = level; this.command = command; this.movement = movement;
         }
         @Override public @Nullable String rejection(ProgramStructureGroupControl.Member member, boolean acquired) {
-            if (player.serverLevel() != level || player.hasDisconnected() || !player.isAlive() || player.isRemoved() || player.isSpectator()) {
+            if (player.level() != level || player.hasDisconnected() || !player.isAlive() || player.isRemoved() || player.isSpectator()) {
                 return "group_actor_unavailable";
             }
             try { requireReady.run(); } catch (RuntimeException unavailable) { return "group_skill_unavailable"; }

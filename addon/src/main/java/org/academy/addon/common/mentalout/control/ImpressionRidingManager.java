@@ -43,7 +43,7 @@ public final class ImpressionRidingManager {
             return;
         }
         var target = MultipartTargets.resolveLiving(event.getTarget());
-        if (target == null || !hasControllerImpression(player, target)) return;
+        if (target == null || lacksControllerImpression(player, target)) return;
         var result = requestMount(player, target);
         feedback(player, result.feedbackKey);
         event.setCanceled(true);
@@ -55,7 +55,7 @@ public final class ImpressionRidingManager {
                 || !rider.isAlive() || rider.hasDisconnected()
                 || !target.isAlive() || target.isRemoved()
                 || rider.level() != target.level()
-                || !hasControllerImpression(rider, target)) {
+                || lacksControllerImpression(rider, target)) {
             return MountResult.NO_IMPRESSION;
         }
 
@@ -193,7 +193,7 @@ public final class ImpressionRidingManager {
         if (!rider.isAlive() || rider.hasDisconnected()
                 || !mount.isAlive() || mount.isRemoved()
                 || rider.level() != mount.level()
-                || !hasControllerImpression(rider, mount)
+                || lacksControllerImpression(rider, mount)
                 || controlLost) {
             return false;
         }
@@ -298,12 +298,12 @@ public final class ImpressionRidingManager {
         };
     }
 
-    private static boolean hasControllerImpression(ServerPlayer controller, LivingEntity target) {
+    private static boolean lacksControllerImpression(ServerPlayer controller, LivingEntity target) {
         return MentalControlApi.inspect(target, ControlCapability.RELATION_CONTROL)
                 .filter(inspection -> inspection.controllerId().equals(controller.getUUID()))
                 .filter(inspection -> inspection.directive()
                         instanceof ControlDirective.ImpressionAlliance)
-                .isPresent();
+                .isEmpty();
     }
 
     private static void stop(RideSession session, boolean notify) {

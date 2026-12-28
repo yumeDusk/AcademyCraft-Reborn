@@ -495,7 +495,7 @@ public final class EntityExecutionRuntime {
             }
             waitingClients.removeIf(id -> {
                 var observer = level.getServer().getPlayerList().getPlayer(id);
-                return observer == null || observer.serverLevel() != level;
+                return observer == null || observer.level() != level;
             });
             if (!(target instanceof ServerPlayer)) broadcast(EntityExecutionStatePacket.REMOVED, 0);
             var residual = target instanceof ServerPlayer

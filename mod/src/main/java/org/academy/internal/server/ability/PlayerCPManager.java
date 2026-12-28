@@ -996,7 +996,7 @@ public class PlayerCPManager implements AbilitySubsystem, AbilityCapacity {
 
     @SubscribeEvent
     public void onPlayerEat(LivingEntityUseItemEvent.Finish event) {
-        if (event.getEntity() instanceof ServerPlayer player && !player.serverLevel().isClientSide()) {
+        if (event.getEntity() instanceof ServerPlayer player && !player.level().isClientSide()) {
             var itemStack = event.getItem();
             if (itemStack.has(DataComponents.FOOD)) {
                 var food = itemStack.get(DataComponents.FOOD);

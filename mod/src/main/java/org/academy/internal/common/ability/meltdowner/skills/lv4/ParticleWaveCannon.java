@@ -203,7 +203,7 @@ public final class ParticleWaveCannon extends Skill {
         @SubscribeEvent
         public void onTick(ServerTickEvent.Pre ignored) {
             var skill = Skills.PARTICLE_WAVE_CANNON.get();
-            if (player.serverLevel() != initialLevel
+            if (level() != initialLevel
                     || !skill.isEnabled(player)
                     || !player.isAlive()
                     || player.hasDisconnected()) {

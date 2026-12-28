@@ -96,7 +96,7 @@ public final class MentaloutControlContext extends ServerContext {
             var entry = entries.get(id);
             if (entry == null || !(entry.subject instanceof Mob mob) || !mob.isAlive()) continue;
             if (MentalControlMemory.role(player, mob) == role) { assigned++; continue; }
-            var hasWork = WorkOrderData.get(player.serverLevel().getServer()).selected(player.getUUID(), List.of(id)).stream()
+            var hasWork = WorkOrderData.get(level().getServer()).selected(player.getUUID(), List.of(id)).stream()
                     .anyMatch(order -> !order.returning());
             var hasGuard = MentalControlRuntime.inspect(mob, ControlCapability.GUARD_CONTROL).isPresent();
             var hasCombat = MentalControlRuntime.inspect(mob, ControlCapability.FORCE_TARGET).isPresent();
@@ -963,7 +963,7 @@ public final class MentaloutControlContext extends ServerContext {
 
     private boolean isMisidentificationTargetRetained() {
         if (misidentificationTargetUuid == null) return false;
-        var target = player.serverLevel().getEntity(misidentificationTargetUuid);
+        var target = level().getEntity(misidentificationTargetUuid);
         return target instanceof LivingEntity living && living.isAlive() && !living.isRemoved()
                 && !COMBAT.preventsPvp(player, living);
     }
@@ -1078,7 +1078,7 @@ public final class MentaloutControlContext extends ServerContext {
         misidentificationTargetUuid = null;
     }
 
-    private boolean clearTargetMisidentification() {
+    private void clearTargetMisidentification() {
         var changed = misidentificationTargetUuid != null;
         for (var entry : entries.values()) {
             if (!entry.globalMisidentification || entry.misidentification == null) continue;
@@ -1090,7 +1090,6 @@ public final class MentaloutControlContext extends ServerContext {
         detachMisidentificationTarget();
         misidentificationAutoTransferred = false;
         if (changed && !ended && BY_CONTROLLER.get(player.getUUID()) == this) sendFullUpdate();
-        return changed;
     }
 
     private void sendUpsertIfChanged(Entry entry) {

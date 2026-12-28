@@ -149,7 +149,7 @@ public final class AeromanipFieldManager {
             if (ended
                     || player.hasDisconnected()
                     || !player.isAlive()
-                    || !player.serverLevel().dimension().equals(field.dimension())
+                    || !level().dimension().equals(field.dimension())
                     || !skill.isEnabled(player)
                     || ageTicks >= field.durationTicks()) {
                 end();

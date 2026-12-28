@@ -359,7 +359,7 @@ public final class CurrentRecharge extends Skill {
 
         private Context(ServerPlayer player) {
             super(player);
-            dimension = player.serverLevel().dimension();
+            dimension = player.level().dimension();
             startedLevel = player.serverLevel();
         }
 
@@ -368,7 +368,7 @@ public final class CurrentRecharge extends Skill {
             var skill = Skills.CURRENT_RECHARGE.get();
             if (player.hasDisconnected()
                     || !player.isAlive()
-                    || !player.serverLevel().dimension().equals(dimension)
+                    || !level().dimension().equals(dimension)
                     || !skill.isEnabled(player)) {
                 end();
                 return;
@@ -465,7 +465,7 @@ public final class CurrentRecharge extends Skill {
         public void tick(ServerTickEvent.Pre ignored) {
             SkillSounds.CURRENT_RECHARGE_POWER.loop(player);
             if (level.getGameTime() >= expires || player.hasDisconnected() || !player.isAlive()
-                    || (projections.isEmpty() ? player.serverLevel() != level
+                    || (projections.isEmpty() ? level() != level
                     : projections.stream().anyMatch(handle -> !handle.blockAvailable(player, true))
                     || blocks.stream().anyMatch(block -> !Server.signalAreaLoaded(level, block)))
                     || !Skills.CURRENT_RECHARGE.get().isEnabled(player)) unregister();
@@ -506,7 +506,7 @@ public final class CurrentRecharge extends Skill {
         public void onTick(ServerTickEvent.Pre ignored) {
             if (player.hasDisconnected()
                     || !player.isAlive()
-                    || (projection == null ? player.serverLevel() != startedLevel
+                    || (projection == null ? level() != startedLevel
                     : entity == null ? !projection.blockAvailable(player, true) || !Server.signalAreaLoaded(startedLevel, block)
                     : !projection.permitsEntity(player, entity, true))
                     || !Skills.CURRENT_RECHARGE.get().isEnabled(player)

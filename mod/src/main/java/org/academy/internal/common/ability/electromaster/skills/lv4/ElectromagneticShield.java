@@ -278,7 +278,7 @@ public final class ElectromagneticShield extends Skill {
                 return;
             }
 
-            if (player.serverLevel().getGameTime() % COOLING_INTERVAL_TICKS != 0) return;
+            if (player.level().getGameTime() % COOLING_INTERVAL_TICKS != 0) return;
             var data = skill.<ElectromagneticShieldData>getRuntimeData(player).orElse(null);
             if (data == null || data.getAbsorbedDamage() <= 0) return;
 
@@ -292,14 +292,14 @@ public final class ElectromagneticShield extends Skill {
 
         private static void triggerOverloadPulse(ServerPlayer player, @Nullable Entity attacker) {
             var skill = Skills.ELECTROMAGNETIC_SHIELD.get();
-            var now = player.serverLevel().getGameTime();
+            var now = player.level().getGameTime();
             if (TimedSkillEffectRuntime.get(player.getUUID(), player.getUUID(), skill,
                     "overload_pulse", now).isPresent()) return;
             TimedSkillEffectRuntime.put(player, player.getUUID(), skill, "overload_pulse", 200, 1.0f);
             var handled = 0;
             var cap = ProficiencyPolicy.server(player).maxBonusEntitiesPerTick();
             var pulseRadius = skill.scaledRange(player, 4.0f);
-            for (var target : player.serverLevel().getEntitiesOfClass(LivingEntity.class,
+            for (var target : player.level().getEntitiesOfClass(LivingEntity.class,
                     player.getBoundingBox().inflate(pulseRadius),
                     target -> target != player && target.isAlive() && !TeamRelations.areAllied(player, target)
                             && !PvpSetting.shouldPrevent(player, target))) {

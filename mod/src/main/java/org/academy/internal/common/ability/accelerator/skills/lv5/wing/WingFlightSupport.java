@@ -214,7 +214,7 @@ public final class WingFlightSupport {
         if (!skill.hasProficiencyMilestone(player, 2) || player.tickCount % 20 != 0) return;
         var look = player.getLookAngle();
         var center = player.getBoundingBox().getCenter();
-        var projectile = player.serverLevel().getEntitiesOfClass(
+        var projectile = player.level().getEntitiesOfClass(
                 Projectile.class,
                 player.getBoundingBox().inflate(6.0),
                 candidate -> candidate.isAlive()

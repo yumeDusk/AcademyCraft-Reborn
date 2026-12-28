@@ -297,7 +297,7 @@ public final class AdiabaticCompression extends Skill {
                             Predicate<Vec3> reachable, @Nullable ProgramProjection projection) {
                 super(player);
                 this.projection = projection;
-                dimension = player.serverLevel().dimension();
+                dimension = player.level().dimension();
                 this.durationTicks = durationTicks;
                 this.reachable = reachable;
                 var eye = player.getEyePosition();
@@ -321,14 +321,14 @@ public final class AdiabaticCompression extends Skill {
             public void onTick(ServerTickEvent.Pre ignored) {
                 var skill = Skills.ADIABATIC_COMPRESSION.get();
                 if (ended || player.hasDisconnected() || !player.isAlive()
-                        || !player.serverLevel().dimension().equals(dimension) || !skill.isEnabled(player)) {
+                        || !level().dimension().equals(dimension) || !skill.isEnabled(player)) {
                     end();
                     return;
                 }
                 var center = lockedTarget == null ? lockedPoint : lockedTarget.getBoundingBox().getCenter();
                 if (!reachable.test(center)
                         || projection == null && durationTicks != Integer.MAX_VALUE && !pointVisible(player, center)
-                        || (lockedTarget != null && (lockedTarget.level() != player.serverLevel()
+                        || (lockedTarget != null && (lockedTarget.level() != level()
                         || !canAffect(lockedTarget) || !player.hasLineOfSight(lockedTarget)))) {
                     end();
                     return;

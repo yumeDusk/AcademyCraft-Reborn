@@ -128,7 +128,7 @@ public final class AeromanipResourceManager implements AbilitySubsystem, Aeroman
     }
 
     public void markUsed(ServerPlayer player) {
-        lastUseTicks.put(player.getUUID(), player.serverLevel().getGameTime());
+        lastUseTicks.put(player.getUUID(), player.level().getGameTime());
     }
 
     public boolean isInUse(ServerPlayer player) {
@@ -157,7 +157,7 @@ public final class AeromanipResourceManager implements AbilitySubsystem, Aeroman
             changed = true;
         }
 
-        var gameTime = player.serverLevel().getGameTime();
+        var gameTime = player.level().getGameTime();
         var canRecover = allowRecovery
                 && !isInUse(player)
                 && lastUseTicks.getOrDefault(player.getUUID(), Long.MIN_VALUE) < gameTime

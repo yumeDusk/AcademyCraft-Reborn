@@ -259,7 +259,7 @@ public final class TailwindField extends Skill {
                     * AeromanipConfig.durationMultiplier(player, SkillNames.TAILWIND_FIELD)));
             var facing = player.getLookAngle().normalize();
             var field = new AirflowField(
-                    UUID.randomUUID(), player.getUUID(), player.serverLevel().dimension(),
+                    UUID.randomUUID(), player.getUUID(), player.level().dimension(),
                     AirflowField.Type.TAILWIND, AirflowField.Shape.SPHERE,
                     player.getBoundingBox().getCenter(), facing,
                     radius, 0.0, milestone >= 3 ? 0.26f : 0.22f,
@@ -289,7 +289,7 @@ public final class TailwindField extends Skill {
             var cap = ProficiencyPolicy.server(owner).maxBonusEntitiesPerTick();
             EntityMotionGuard.runWithMotionSource(owner, () -> {
                 var localHandled = 0;
-                for (var target : owner.serverLevel().getEntities(owner, box, Entity::isAlive)) {
+                for (var target : owner.level().getEntities(owner, box, Entity::isAlive)) {
                     if (localHandled++ >= cap) break;
                     if (target.getBoundingBox().getCenter().distanceToSqr(center)
                             > Math.pow(field.radius() + target.getBbWidth() * 0.5, 2.0)) continue;

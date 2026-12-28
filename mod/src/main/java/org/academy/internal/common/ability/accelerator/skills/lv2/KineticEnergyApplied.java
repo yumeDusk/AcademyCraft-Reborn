@@ -667,7 +667,7 @@ public class KineticEnergyApplied extends Skill {
         }
 
         public static boolean canStrikeTarget(ServerPlayer player, LivingEntity target) {
-            return target != player && target.level() == player.serverLevel() && target.isAlive()
+            return target != player && target.level() == player.level() && target.isAlive()
                     && !target.isSpectator() && !CtaFriendlyFireWhitelist.shouldProtect(player, target);
         }
 

@@ -272,10 +272,10 @@ public final class CrossingTheAbyss extends Skill {
             if (precision) {
                 var binding = PrecisionTarget.current(player);
                 if (binding != null) return binding.entity() == target && binding.valid();
-                return target.level() == player.serverLevel()
+                return target.level() == player.level()
                         && ProgramReach.action(player).contains(target.position());
             }
-            if (target.level() != player.serverLevel()) return false;
+            if (target.level() != player.level()) return false;
             var range = Skills.CROSSING_THE_ABYSS.get().scaledRange(player, SEPARATION_RANGE);
             return player.distanceToSqr(target) <= range * range
                     && StructureQueries.clearSightline(player.serverLevel(), player.getEyePosition(),
@@ -410,7 +410,7 @@ public final class CrossingTheAbyss extends Skill {
             if (previous == null && SUPPRESSIONS.size() >= MAX_SUPPRESSIONS) return;
             var lease = VitalSuppressionService.suppressDamageIntent(event,
                     ResourceLocation.fromNamespaceAndPath("academy", "crossing_the_abyss/" + attacker.getUUID()),
-                    duration, attacker, () -> isActive(attacker) && target.level() == attacker.serverLevel()
+                    duration, attacker, () -> isActive(attacker) && target.level() == attacker.level()
                             && !CtaFriendlyFireWhitelist.shouldProtect(attacker, target)
                             && !PvpSetting.shouldPrevent(attacker, target));
             if (lease == null) return;

@@ -34,6 +34,7 @@ import org.jspecify.annotations.Nullable;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @EventBusSubscriber
@@ -103,7 +104,7 @@ public final class MisakaTransferGameTests {
         helper.assertTrue(sister.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.DIAMOND_SWORD)
                 && sister.getItemBySlot(EquipmentSlot.MAINHAND).getCount() == 1,
                 "failed transfer restores equipment cleared by vanilla Mob handoff");
-        helper.assertTrue(MisakaLoadedSisterIndex.get(sister.getMisakaUuid(), sister.getSerial()) == sister,
+        helper.assertTrue(MisakaLoadedSisterIndex.get(Objects.requireNonNull(sister.getMisakaUuid()), sister.getSerial()) == sister,
                 "roster identity remains attached to the unique source instance");
     }
 
@@ -129,7 +130,9 @@ public final class MisakaTransferGameTests {
 
         @Override public void run(GameTestHelper helper) {
             var destination = helper.getLevel().getServer().getLevel(Level.NETHER);
-            helper.assertTrue(destination != null, "destination dimension exists");
+            if (destination == null) {
+                throw helper.assertionException(Component.literal("destination dimension exists"));
+            }
             var sister = helper.spawn(EntityTypes.MISAKA_SISTER.get(), 2, 2, 2);
             sister.setNoAi(true);
             sister.setNoGravity(true);

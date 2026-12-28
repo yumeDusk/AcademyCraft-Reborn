@@ -107,11 +107,10 @@ public final class NativeStructureInteraction {
 
     public static boolean canMaintainMenu(ServerPlayer player) {
 
-        if (!player.isAlive() || player.isRemoved() || player.isSpectator() || player.isPassenger() || !player.getAbilities().mayBuild
-                || player.connection == null || !player.connection.hasClientLoaded()
-                || player.connection.awaitingPositionFromClient != null
-                || ServerAddonHooks.blocksPlayerWorldAction(player) || AbilityHitEffects.isParalyzed(player)) return false;
-        return true;
+        return player.isAlive() && !player.isRemoved() && !player.isSpectator() && !player.isPassenger()
+                && player.getAbilities().mayBuild && player.connection != null && player.connection.hasClientLoaded()
+                && player.connection.awaitingPositionFromClient == null
+                && !ServerAddonHooks.blocksPlayerWorldAction(player) && !AbilityHitEffects.isParalyzed(player);
     }
 
     public static boolean canUseMenu(ServerPlayer player) {

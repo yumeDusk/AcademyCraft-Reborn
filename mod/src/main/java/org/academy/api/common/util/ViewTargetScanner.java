@@ -528,7 +528,7 @@ public final class ViewTargetScanner {
             AABB bounds
     ) {
         if (excludedEntity == null) return level.getEntitiesOfClass(entityType, bounds);
-        return (List<T>) (List<?>) level.getEntities(
+        return (List<T>) level.getEntities(
                 excludedEntity, bounds, entityType::isInstance);
     }
 

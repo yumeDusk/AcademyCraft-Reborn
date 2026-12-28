@@ -452,10 +452,9 @@ public final class DarkmatterModifierRuntime {
                                    InteractionHand hand, BlockPos center,
                                    int level, BlockHitResult originalHit) {
         var changed = false;
-        var radius = level;
         var world = player.level();
-        for (var x = -radius; x <= radius; x++)
-            for (var z = -radius; z <= radius; z++) {
+        for (var x = -level; x <= level; x++)
+            for (var z = -level; z <= level; z++) {
                 var pos = center.offset(x, 0, z);
                 var state = world.getBlockState(pos);
                 if (state.is(INTERACT_HARVESTABLES)) {

@@ -30,11 +30,11 @@ public abstract class MixinItemStackRenderState {
     @Inject(method = "submit", at = @At("HEAD"))
     private void academy$captureItem(
             PoseStack poseStack,
-            SubmitNodeCollector submitNodeCollector,
-            int lightCoords,
-            int overlayCoords,
-            int outlineColor,
-            CallbackInfo ci
+            SubmitNodeCollector ignoredSubmitNodeCollector,
+            int ignoredLightCoords,
+            int ignoredOverlayCoords,
+            int ignoredOutlineColor,
+            CallbackInfo ignoredCi
     ) {
         if (displayContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
                 || displayContext == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) {

@@ -125,7 +125,7 @@ public final class StormWing extends Skill {
         private static final WingControlIntent.Sender CONTROL_SENDER = new WingControlIntent.Sender();
 
         @SubscribeEvent
-        public static void tick(ClientTickEvent.Post event) {
+        public static void tick(ClientTickEvent.Post ignored) {
             var mc = Minecraft.getInstance();
             var player = mc.player;
             if (player == null || !player.getData(AttachmentTypes.ACTIVATED_STORM_WING.get()) || mc.isPaused()) {

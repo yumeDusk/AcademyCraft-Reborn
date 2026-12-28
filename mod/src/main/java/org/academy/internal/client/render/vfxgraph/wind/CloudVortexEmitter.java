@@ -37,7 +37,7 @@ public final class CloudVortexEmitter {
                 number("first_person_opacity", 1f));
     }
 
-    public static SimNode create(VfxBlock block, PortValueSource ports) {
+    public static SimNode create(VfxBlock block, PortValueSource ignoredPorts) {
         var count = Math.clamp((int) property(block, "count", 1024), 32, 1536);
         // Stable buffer seeds keep ownership valid when another block swap-removes particles.
         var owned = new HashMap<Float, Integer>();

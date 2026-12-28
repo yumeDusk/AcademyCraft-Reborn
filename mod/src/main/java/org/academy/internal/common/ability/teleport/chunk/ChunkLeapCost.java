@@ -25,6 +25,6 @@ public final class ChunkLeapCost {
     private static long saturatingMultiply(long value, long factor) {
         if (value != 0 && Long.MAX_VALUE / value < factor) return Integer.MAX_VALUE;
         var product = value * factor;
-        return Math.min(Integer.MAX_VALUE, product == 0L ? 0L : product);
+        return Math.min(Integer.MAX_VALUE, product);
     }
 }

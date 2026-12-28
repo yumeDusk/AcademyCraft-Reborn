@@ -48,7 +48,11 @@ class TemporalAnimationHistoryTest {
         assertEquals(10, camera.hurtDuration);
         assertEquals(60, camera.hurtDir);
         assertTrue(camera.preventFlinch);
-        history.sample(5.25, 0).camera().apply(camera);
+        var earlierSample = history.sample(5.25, 0);
+        assertNotNull(earlierSample);
+        var earlierCamera = earlierSample.camera();
+        assertNotNull(earlierCamera);
+        earlierCamera.apply(camera);
         assertTrue(camera.hurtTime < 0);
         assertFalse(camera.preventFlinch);
     }
@@ -96,7 +100,9 @@ class TemporalAnimationHistoryTest {
         assertEquals(9, output.walkAnimationPos);
         assertEquals(0.625F, output.walkAnimationSpeed);
         assertEquals(0.3F, output.swingAnimation, 1.0E-6F);
-        assertEquals(HumanoidArm.LEFT, output.currentSwing.hand().asArm(output.mainArm));
+        var swing = output.currentSwing;
+        assertNotNull(swing);
+        assertEquals(HumanoidArm.LEFT, swing.hand().asArm(output.mainArm));
         assertEquals(Pose.CROUCHING, output.pose);
         assertTrue(output.isCrouching);
         assertTrue(output.hasRedOverlay);
@@ -113,8 +119,12 @@ class TemporalAnimationHistoryTest {
         frame.attack = 0.8F;
         history.store(frame);
         history.store(new Frame(11));
-        assertEquals(0, history.sample(11, 0).swing());
-        assertEquals(0.9F, history.sample(10.5, 0).swing(), 1.0E-6F);
+        var end = history.sample(11, 0);
+        assertNotNull(end);
+        assertEquals(0, end.swing());
+        var middle = history.sample(10.5, 0);
+        assertNotNull(middle);
+        assertEquals(0.9F, middle.swing(), 1.0E-6F);
     }
 
     @Test

@@ -189,13 +189,13 @@ object RoomSessionController {
     }
 
     @SubscribeEvent
-    fun onLoggingOut(@Suppress("unused") event: ClientPlayerNetworkEvent.LoggingOut) {
+    fun onLoggingOut(event: ClientPlayerNetworkEvent.LoggingOut) {
         leavingRoomCode = null
         releaseSharedControl()
     }
 
     @SubscribeEvent
-    fun onMainLoop(@Suppress("unused") event: MainLoopEvent) {
+    fun onMainLoop(event: MainLoopEvent) {
         if (roomState != null) follower.correctDrift()
     }
 

@@ -47,6 +47,7 @@ import org.jspecify.annotations.Nullable;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @EventBusSubscriber
 public final class MisakaProtectionGameTests {
@@ -86,9 +87,9 @@ public final class MisakaProtectionGameTests {
             near(helper, 20, sister.getHealth(), "unauthorized setter/data write " + value);
             helper.assertFalse(sister.isIncapacitated(), "unauthorized 1 HP must not trigger incap");
         }
-        sister.getAttribute(Attributes.MAX_HEALTH).setBaseValue(0);
+        Objects.requireNonNull(sister.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(0);
         near(helper, 20, sister.getMaxHealth(), "unauthorized maximum reduction");
-        sister.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        Objects.requireNonNull(sister.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(100);
         near(helper, 20, sister.getMaxHealth(), "unauthorized maximum increase");
         sister.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 200, 0));
         near(helper, 24, sister.getMaxHealth(), "legitimate maximum-health effect");
@@ -135,8 +136,8 @@ public final class MisakaProtectionGameTests {
         var sister = spawn(helper, 9);
         var modifier = new AttributeModifier(AcademyCraft.academy("misaka_attribute_regression"),
                 0.05, AttributeModifier.Operation.ADD_VALUE);
-        for (var attribute : List.of(cow.getAttribute(Attributes.MOVEMENT_SPEED),
-                cow.getAttribute(Attributes.MAX_HEALTH), sister.getAttribute(Attributes.MOVEMENT_SPEED),
+        for (var attribute : List.of(Objects.requireNonNull(cow.getAttribute(Attributes.MOVEMENT_SPEED)),
+                Objects.requireNonNull(cow.getAttribute(Attributes.MAX_HEALTH)), Objects.requireNonNull(sister.getAttribute(Attributes.MOVEMENT_SPEED)),
                 new AttributeInstance(Attributes.MAX_HEALTH, ignored -> {}))) {
             helper.assertTrue(MisakaVitalState.beforeAttributeMutation(attribute),
                     "Unprotected attributes need no authenticated caller");
@@ -148,7 +149,7 @@ public final class MisakaProtectionGameTests {
             }
             helper.assertTrue(attribute.getValue() == initial, "Repeated modifiers preserve the initial value");
         }
-        helper.assertFalse(MisakaVitalState.beforeAttributeMutation(sister.getAttribute(Attributes.MAX_HEALTH)),
+        helper.assertFalse(MisakaVitalState.beforeAttributeMutation(Objects.requireNonNull(sister.getAttribute(Attributes.MAX_HEALTH))),
                 "Protected maximum health still requires the attribute hook");
     }
 
@@ -157,7 +158,7 @@ public final class MisakaProtectionGameTests {
         if (attackedDuringEvent == null || event.getEntity() != attackedDuringEvent) return;
         var sister = attackedDuringEvent;
         sister.setHealth(1);
-        sister.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1);
+        Objects.requireNonNull(sister.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(1);
         sister.dead = true;
         sister.deathTime = 100;
         sister.setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
@@ -166,8 +167,8 @@ public final class MisakaProtectionGameTests {
     private static void trueDamage(GameTestHelper helper, MisakaSisterEntity sister) {
         helper.assertFalse(MisakaVitalState.trueDamage(sister, sister.damageSources().generic(), 1),
                 "direct vital true-damage submission has no engine permit");
-        helper.assertFalse(HealthLossGuards.maintenance(sister,
-                        () -> EntityControlApi.forceSetTrueHealth(sister, 1)),
+        helper.assertFalse(Objects.requireNonNull(HealthLossGuards.maintenance(sister,
+                        () -> EntityControlApi.forceSetTrueHealth(sister, 1))),
                 "resource maintenance is not health authorization");
         try {
             var writer = CTAEntityActuallyHurt.class.getDeclaredMethod("apply", ServerLevel.class,
@@ -184,21 +185,23 @@ public final class MisakaProtectionGameTests {
         near(helper, 1, sister.getHealth(), "true damage floor");
         helper.assertTrue(sister.isIncapacitated(), "true damage incap");
         var server = helper.getLevel().getServer();
-        server.getCommands().performPrefixedCommand(server.createCommandSourceStack()
+        server.getCommands().performPrefixedCommand(Objects.requireNonNull(server.createCommandSourceStack())
                         .withLevel(helper.getLevel()).withSuppressedOutput(),
                 "academy misaka recover " + sister.getSerial());
         near(helper, 10, sister.getHealth(), "command recovery commits half maximum");
         helper.assertFalse(sister.isIncapacitated(), "committed recovery leaves incap");
         helper.assertFalse(sister.rosterRecord().orElseThrow().incapacitated, "recovery syncs the roster");
         var restored = EntityTypes.MISAKA_SISTER.get().create(helper.getLevel(), EntitySpawnReason.DIMENSION_TRAVEL);
-        helper.assertTrue(restored != null, "dimension replacement factory");
+        if (restored == null) {
+            throw helper.assertionException(Component.literal("dimension replacement factory"));
+        }
         restored.restoreFrom(sister);
         near(helper, 10, restored.getHealth(), "save and restore preserve accepted health without an implicit heal");
         helper.assertFalse(restored.isIncapacitated(), "saved recovered state remains recovered");
     }
 
     private static void identityAndState(GameTestHelper helper, MisakaSisterEntity sister) {
-        var identity = sister.getMisakaUuid();
+        var identity = Objects.requireNonNull(sister.getMisakaUuid(), "Admitted sister lacks roster identity");
         int serial = sister.getSerial();
         var record = sister.rosterRecord().orElseThrow();
         var roster = MisakaSisterRoster.get(helper.getLevel().getServer());
@@ -267,10 +270,11 @@ public final class MisakaProtectionGameTests {
         helper.assertTrue(field(sister, "levelCallback") == callback, "foreign callback replacement rejected");
 
         var manager = helper.getLevel().entityManager;
-        @SuppressWarnings("unchecked")
         var sections = manager.sectionStorage;
         var section = sections.getSection(SectionPos.asLong(sister.blockPosition()));
-        helper.assertTrue(section != null, "registered section");
+        if (section == null) {
+            throw helper.assertionException(Component.literal("registered section"));
+        }
         section.remove(sister);
         helper.assertTrue(section.getEntities().anyMatch(entity -> entity == sister), "section deletion rejected");
         @SuppressWarnings("unchecked")

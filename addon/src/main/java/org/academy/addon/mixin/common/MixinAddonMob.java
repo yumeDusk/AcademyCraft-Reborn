@@ -80,7 +80,7 @@ public abstract class MixinAddonMob implements MentalControlMobAccess {
     }
 
     @Inject(method = "serverAiStep", at = @At("TAIL"))
-    private void academy$applyMentalControlAfterAi(CallbackInfo ci) {
+    private void academy$applyMentalControlAfterAi(CallbackInfo ignoredCi) {
         var mob = (Mob) (Object) this;
         MentalControlRuntime.enforceTargetWhitelist(mob);
         academy$clearSuppressedCombatPose(mob);
@@ -209,7 +209,7 @@ public abstract class MixinAddonMob implements MentalControlMobAccess {
                     shift = At.Shift.BEFORE
             )
     )
-    private void academy$reassertMentalNavigation(CallbackInfo ci) {
+    private void academy$reassertMentalNavigation(CallbackInfo ignoredCi) {
         MentalControlRuntime.beforeNavigationTick((Mob) (Object) this);
     }
 
@@ -221,7 +221,7 @@ public abstract class MixinAddonMob implements MentalControlMobAccess {
                     shift = At.Shift.BEFORE
             )
     )
-    private void academy$reassertMentalMovementAfterSpecialBrain(CallbackInfo ci) {
+    private void academy$reassertMentalMovementAfterSpecialBrain(CallbackInfo ignoredCi) {
         MentalControlRuntime.beforeMoveControlTick((Mob) (Object) this);
     }
 
@@ -233,7 +233,7 @@ public abstract class MixinAddonMob implements MentalControlMobAccess {
                     shift = At.Shift.BEFORE
             )
     )
-    private void academy$reassertMentalViewAfterSpecialBrain(CallbackInfo ci) {
+    private void academy$reassertMentalViewAfterSpecialBrain(CallbackInfo ignoredCi) {
         MentalControlRuntime.beforeLookControlTick((Mob) (Object) this);
     }
 }

@@ -209,7 +209,7 @@ public final class HighSpeedJetNozzle extends Entity {
         if (isRemoved() || !(level() instanceof ServerLevel host)
                 || childOffset == null || childFace == null
                 || !Objects.equals(expectedOwner, ownerUuid())
-                || !structureMount().filter(expected::equals).isPresent()
+                || structureMount().filter(expected::equals).isEmpty()
                 || expected.reference().id().equals(child.id())
                 || !expected.reference().backend().equals(child.backend())
                 || !expected.reference().dimension().equals(child.dimension())

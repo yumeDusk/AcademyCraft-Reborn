@@ -48,7 +48,7 @@ public abstract class MixinAddonCamera implements CameraSmoothingBridge, ClientA
                     shift = At.Shift.AFTER
             )
     )
-    private void academy$applyControlledPlayerView(DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void academy$applyControlledPlayerView(DeltaTracker ignoredDeltaTracker, CallbackInfo ignoredCi) {
         academy$applyAddonView();
     }
 
@@ -88,8 +88,8 @@ public abstract class MixinAddonCamera implements CameraSmoothingBridge, ClientA
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void academy$disableInterferenceViewOcclusion(
             CameraRenderState cameraState,
-            DeltaTracker deltaTracker,
-            CallbackInfo ci
+            DeltaTracker ignoredDeltaTracker,
+            CallbackInfo ignoredCi
     ) {
         if (WideAreaInterferenceClientState.hasCameraOverride()) {
             cameraState.smartCull = false;

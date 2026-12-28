@@ -741,7 +741,7 @@ public class MagneticWeapon extends Skill {
 
 
             @SubscribeEvent
-            public void onTick(ServerTickEvent.Pre event) {
+            public void onTick(ServerTickEvent.Pre ignored) {
                 var skill = Skills.MAGNETIC_WEAPON.get();
                 if (!skill.isEnabled(player)
                         || !player.isAlive()

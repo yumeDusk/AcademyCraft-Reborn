@@ -25,6 +25,7 @@ import org.academy.api.common.ability.AbilityLevel;
 import org.academy.api.common.ability.DevCondition;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.ability.SkillCastPoseId;
+import org.academy.api.common.ability.data.SkillData;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.server.ability.AbilityCastPresentation;
@@ -130,7 +131,7 @@ public final class VacuumDomain extends Skill {
         ToggleStatusHud.Companion.registerStateProvider(
                 Skills.VACUUM_DOMAIN.get(),
                 () -> AbilitySystemClient.getSkillData(Skills.VACUUM_DOMAIN.get())
-                        .map(data -> data.isEnabled())
+                        .map(SkillData::isEnabled)
                         .orElse(false));
     }
 
@@ -331,7 +332,7 @@ public final class VacuumDomain extends Skill {
         @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
             Server.stop(event.getEntity());
         }
-        @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
+        @SubscribeEvent public static void stopped(ServerStoppedEvent ignored) {
             Server.ACTIVE.values().forEach(domain -> domain.query.close()); Server.ACTIVE.clear();
         }
     }

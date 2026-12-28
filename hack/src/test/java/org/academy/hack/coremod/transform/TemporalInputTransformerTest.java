@@ -1,5 +1,6 @@
 package org.academy.hack.coremod.transform;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
@@ -305,7 +306,10 @@ public class TemporalInputTransformerTest {
         }.define();
     }
 
-    public static final class InputBox { public Object keyPresses; public Object moveVector; }
+    public static final class InputBox {
+        public @Nullable Object keyPresses;
+        public @Nullable Object moveVector;
+    }
     public static final class CameraBox { public boolean detached; }
     public static final class Scope {
         public boolean consumed() { return Hooks.block; }
@@ -318,8 +322,8 @@ public class TemporalInputTransformerTest {
         static final RuntimeException FAILURE = new IllegalArgumentException("original failure");
         public static Scope beginKeyboardInput(long handle, int action, Object event) { opened++; return new Scope(); }
         public static Scope beginMouseInput(long handle, Object event, int action) { opened++; return new Scope(); }
-        public static Object guardInputWrite(InputBox input, Object value) { return block ? input.keyPresses : value; }
-        public static Object guardMoveVectorWrite(InputBox input, Object value) { return block ? input.moveVector : value; }
+        public static @Nullable Object guardInputWrite(InputBox input, Object value) { return block ? input.keyPresses : value; }
+        public static @Nullable Object guardMoveVectorWrite(InputBox input, Object value) { return block ? input.moveVector : value; }
         public static boolean guardCameraDetached(CameraBox camera, boolean value) { return block ? camera.detached : value; }
         public static boolean shouldBlockCameraMutation(Object camera) { return block; }
         public static boolean protectsCamera(Object camera) { return block; }

@@ -96,17 +96,16 @@ public final class SatelliteLaunchPadRenderer
         float z0 = WATER_INSET;
         float z1 = 1.0f - WATER_INSET;
         float y0 = 0.01f;
-        float y1 = height;
 
         var effects = WorldLineOverlayPass.blockEffects(renderTasks);
         effects.submitCustomGeometry(poseStack, Render.RenderTypes.POS_COLOR_QUADS_NO_DEPTH_WRITE, (pose, consumer) -> {
             Matrix4f matrix = pose.pose();
-            quad(consumer, matrix, r, g, b, x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1);
+            quad(consumer, matrix, r, g, b, x0, height, z0, x1, height, z0, x1, height, z1, x0, height, z1);
             quad(consumer, matrix, r, g, b, x0, y0, z1, x1, y0, z1, x1, y0, z0, x0, y0, z0);
-            quad(consumer, matrix, r, g, b, x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0);
-            quad(consumer, matrix, r, g, b, x1, y0, z0, x1, y0, z1, x1, y1, z1, x1, y1, z0);
-            quad(consumer, matrix, r, g, b, x1, y0, z1, x0, y0, z1, x0, y1, z1, x1, y1, z1);
-            quad(consumer, matrix, r, g, b, x0, y0, z1, x0, y0, z0, x0, y1, z0, x0, y1, z1);
+            quad(consumer, matrix, r, g, b, x0, y0, z0, x1, y0, z0, x1, height, z0, x0, height, z0);
+            quad(consumer, matrix, r, g, b, x1, y0, z0, x1, y0, z1, x1, height, z1, x1, height, z0);
+            quad(consumer, matrix, r, g, b, x1, y0, z1, x0, y0, z1, x0, height, z1, x1, height, z1);
+            quad(consumer, matrix, r, g, b, x0, y0, z1, x0, y0, z0, x0, height, z0, x0, height, z1);
         });
     }
 

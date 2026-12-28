@@ -23,7 +23,7 @@ public abstract class MixinAddonLocalPlayer extends AbstractClientPlayer {
                     shift = At.Shift.AFTER
             )
     )
-    private void academy$applyAuthorizedPlayerControlInputBeforeActions(CallbackInfo ci) {
+    private void academy$applyAuthorizedPlayerControlInputBeforeActions(CallbackInfo ignoredCi) {
         var player = (LocalPlayer) (Object) this;
         PlayerControlClientState.applyAuthorizedInput(player);
         if (PlayerControlClientState.prepareAuthorizedFlight(player)) {
@@ -32,7 +32,7 @@ public abstract class MixinAddonLocalPlayer extends AbstractClientPlayer {
     }
 
     @Inject(method = "applyInput", at = @At("HEAD"))
-    private void academy$applyAuthorizedPlayerControlInput(CallbackInfo ci) {
+    private void academy$applyAuthorizedPlayerControlInput(CallbackInfo ignoredCi) {
         PlayerControlClientState.applyAuthorizedInput((LocalPlayer) (Object) this);
     }
 }

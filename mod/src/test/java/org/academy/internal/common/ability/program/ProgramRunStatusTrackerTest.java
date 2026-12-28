@@ -34,7 +34,9 @@ class ProgramRunStatusTrackerTest {
         var first = tracker.begin(owner, TARGET, 0, 100);
         assertNotNull(first);
         tracker.finish(first, ProgramRunStatus.Phase.COMPLETED, 5, "NONE", "", "committed", false, 100, 0);
-        var finished = tracker.poll(owner, 0); assertEquals(ProgramRunStatus.Phase.COMPLETED, finished.phase());
+        var finished = tracker.poll(owner, 0);
+        assertNotNull(finished);
+        assertEquals(ProgramRunStatus.Phase.COMPLETED, finished.phase());
         var second = tracker.begin(owner, TARGET, 1, 101); assertNotNull(second);
         assertTrue(second.runSequence() > first.runSequence());
         tracker.finish(first, ProgramRunStatus.Phase.CANCELLED, 5, "NONE", "", "stale", false, 102, 2);
@@ -98,6 +100,7 @@ class ProgramRunStatusTrackerTest {
         var tracker = new ProgramRunStatusTracker(); var owner = UUID.randomUUID();
         tracker.subscribe(owner, UUID.randomUUID(), TARGET, 0, 0);
         var handle = tracker.begin(owner, TARGET, 0, 0);
+        assertNotNull(handle);
         var transaction = new ProgramActionTransaction(); var calls = new AtomicInteger();
         transaction.stage(7, () -> { calls.incrementAndGet(); throw new IllegalStateException("commit rejected"); });
         tracker.update(handle, new ProgramRunStatusTracker.Progress(ProgramRunStatus.Phase.RUNNING, ProgramRunStatus.WaitKind.NONE,

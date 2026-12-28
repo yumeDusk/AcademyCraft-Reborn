@@ -38,7 +38,7 @@ public abstract class MixinVectorSpaceArrow {
     }
 
     @Inject(method = "tick", at = @At("RETURN"))
-    private void academy$afterSpaceArrow(CallbackInfo ci,
+    private void academy$afterSpaceArrow(CallbackInfo ignoredCi,
                                         @Share("spaceFlight") LocalRef<VectorFlightGate.Flight> shared) {
         if (shared.get() != null) shared.get().finish();
     }

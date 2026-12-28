@@ -33,7 +33,7 @@ class SubLevelTerrainCoveragePhysicsTest {
             for (int tick = 0; tick < 100; tick++) assertFalse(universe.stepCovered(0.05, 2, true, false));
             assertEquals(held, universe.motion(id).orElseThrow());
             assertEquals(revision, universe.revision());
-            try (var floor = world.createBody(BodyType.FIXED,
+            try (var _ = world.createBody(BodyType.FIXED,
                     new PhysicsPose(new PhysicsVector(0, -0.5, 0), PhysicsQuaternion.IDENTITY),
                     List.of(new PhysicsBox(PhysicsVector.ZERO, PhysicsQuaternion.IDENTITY,
                             new PhysicsVector(8, 0.5, 8))), 0, 0.6, 0, false)) {
@@ -59,7 +59,7 @@ class SubLevelTerrainCoveragePhysicsTest {
             universe.setVelocity(distant, new PhysicsVector(4, -3, 0), new PhysicsVector(0, 1, 0));
             universe.setVelocity(local, PhysicsVector.ZERO, new PhysicsVector(0, 2, 0));
             var held = universe.motion(distant).orElseThrow();
-            try (var floor = world.createBody(BodyType.FIXED,
+            try (var _ = world.createBody(BodyType.FIXED,
                     new PhysicsPose(new PhysicsVector(0, -0.5, 0), PhysicsQuaternion.IDENTITY),
                     List.of(new PhysicsBox(PhysicsVector.ZERO, PhysicsQuaternion.IDENTITY, new PhysicsVector(8, 0.5, 8))),
                     0, 0.6, 0, false)) {

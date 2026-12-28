@@ -85,7 +85,7 @@ public final class MisakaNetworkGovernance extends SavedData {
                                             return (Set<MisakaNetworkPermission>) set;
                                         },
                                         set -> set == null
-                                                ? List.<MisakaNetworkPermission>of()
+                                                ? List.of()
                                                 : set.stream().sorted().toList()
                                 )
                         )

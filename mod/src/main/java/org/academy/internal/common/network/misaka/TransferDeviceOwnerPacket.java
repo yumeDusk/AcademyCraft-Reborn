@@ -8,6 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.server.misaka.MisakaDeviceOwnership;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
 import org.misaka.api.common.network.annotation.PacketTarget;
@@ -30,7 +31,7 @@ public final class TransferDeviceOwnerPacket
     private final BlockPos devicePos;
     private final String targetPlayerName;
 
-    public TransferDeviceOwnerPacket(BlockPos devicePos, String targetPlayerName) {
+    public TransferDeviceOwnerPacket(@Nullable BlockPos devicePos, String targetPlayerName) {
         this.devicePos = devicePos == null ? BlockPos.ZERO : devicePos.immutable();
         this.targetPlayerName = targetPlayerName == null ? "" : targetPlayerName;
     }

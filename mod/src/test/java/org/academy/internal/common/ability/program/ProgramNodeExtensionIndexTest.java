@@ -102,14 +102,16 @@ class ProgramNodeExtensionIndexTest {
         assertEquals(graph, document.program().graph());
         assertFalse(assertEntry(catalog, FIRST).visible());
         assertEquals(ProgramCatalogs.PresentationStatus.RETIRED, assertEntry(catalog, FIRST).presentationStatus());
-        assertEquals(ProgramDiagnosticCode.MIGRATION_REQUIRED, document.addNode(FIRST, 0, 0).diagnostic().code());
+        var diagnostic = document.addNode(FIRST, 0, 0).diagnostic();
+        assertNotNull(diagnostic);
+        assertEquals(ProgramDiagnosticCode.MIGRATION_REQUIRED, diagnostic.code());
         var compiled = ProgramCompiler.compile(graph,
                 new ProgramCompileContext(CATEGORY, Set.of(), ProgramLimits.DEFAULT), catalog);
         assertNull(compiled.program());
         assertEquals(List.of(ProgramDiagnostic.node(ProgramDiagnosticCode.MIGRATION_REQUIRED, 7)),
                 compiled.diagnostics());
         assertEquals(compiled.diagnostics(), document.validation().diagnostics());
-        assertTrue(document.removeNode(7).document().validation().valid());
+        assertTrue(document.removeNode(7).orElseThrow().validation().valid());
         assertNotEquals(ProgramNodeExtensionIndex.build(CATEGORY, Map.of(FIRST, old)).fingerprint(),
                 ProgramNodeExtensionIndex.build(CATEGORY, Map.of(FIRST, new FixtureExtension("sample"))).fingerprint());
     }

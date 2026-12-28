@@ -13,7 +13,7 @@ import java.util.function.BooleanSupplier;
 @Mixin(value = ServerLevel.class, priority = 2100)
 public abstract class MixinServerLevelNativeStructureTick {
     @Inject(method = "tick(Ljava/util/function/BooleanSupplier;)V", at = @At("HEAD"), cancellable = true)
-    private void academy$freezeInactiveStructureSpace(BooleanSupplier haveTime, CallbackInfo callback) {
+    private void academy$freezeInactiveStructureSpace(BooleanSupplier ignoredHaveTime, CallbackInfo callback) {
         var level = (ServerLevel) (Object) this;
         if (NativeStructureDimensions.isStorageLevel(level.dimension())
                 && !NativeStructureRuntime.canTickStorageLevel(level)) callback.cancel();

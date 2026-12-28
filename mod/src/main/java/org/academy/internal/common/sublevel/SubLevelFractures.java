@@ -14,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import org.academy.AcademyCraft;
 import org.academy.api.common.structure.StructureBlockData;
 import org.academy.api.common.structure.StructureRef;
+import org.academy.internal.common.structure.space.NativeStructureView;
 import org.academy.nativebridge.physics.PhysicsVector;
 import org.academy.internal.common.structure.transaction.StructureCellPayload;
 import org.academy.internal.common.structure.transaction.StructureTransactionJournal;
@@ -77,7 +78,7 @@ public final class SubLevelFractures {
                 || pending(runtime.host(), id)) return false;
         if (!LiveStructureProvenance.healthy(runtime.host().getServer())) return false;
         var view = runtime.view(id);
-        var components = SubLevelConnectedComponents.find(view.cells().stream().map(cell -> cell.position()).toList());
+        var components = SubLevelConnectedComponents.find(view.cells().stream().map(NativeStructureView.Cell::position).toList());
         if (components.size() < 2) return false;
         var storage = runtime.storage();
         var entities = storage.loadedEntities(source.plot());

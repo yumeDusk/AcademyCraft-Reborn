@@ -9,6 +9,7 @@ import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.world.entity.misaka.MisakaSisterEntity;
 import org.academy.internal.common.world.entity.misaka.MisakaSisterRosterSync;
 import org.academy.internal.server.misaka.MisakaPanelSupport;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
 import org.misaka.api.common.network.annotation.PacketTarget;
@@ -38,7 +39,7 @@ public final class MisakaSisterHandInteractPacket
     private final UUID entityUuid;
     private final InteractionHand hand;
 
-    public MisakaSisterHandInteractPacket(UUID entityUuid, InteractionHand hand) {
+    public MisakaSisterHandInteractPacket(UUID entityUuid, @Nullable InteractionHand hand) {
         this.entityUuid = entityUuid;
         this.hand = hand == null ? InteractionHand.MAIN_HAND : hand;
     }

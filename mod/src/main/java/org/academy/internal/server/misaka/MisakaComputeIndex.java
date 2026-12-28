@@ -173,11 +173,11 @@ public final class MisakaComputeIndex extends SavedData {
         return Map.copyOf(groupMskPerSecond);
     }
 
-    public @Nullable String reconstructionPrivilege(UUID networkId) {
+    public @Nullable String reconstructionPrivilege(@Nullable UUID networkId) {
         return networkId == null ? null : networkReconstructionPrivilege.get(networkId);
     }
 
-    public @Nullable UUID reconstructionSisterUuid(UUID networkId) {
+    public @Nullable UUID reconstructionSisterUuid(@Nullable UUID networkId) {
         return networkId == null ? null : networkReconstructionSister.get(networkId);
     }
 
@@ -207,7 +207,7 @@ public final class MisakaComputeIndex extends SavedData {
         return List.copyOf(list.subList(from, to));
     }
 
-    public @Nullable Boolean lastCoverageContributing(UUID misakaUuid) {
+    public @Nullable Boolean lastCoverageContributing(@Nullable UUID misakaUuid) {
         return misakaUuid == null ? null : coverageContributing.get(misakaUuid);
     }
 

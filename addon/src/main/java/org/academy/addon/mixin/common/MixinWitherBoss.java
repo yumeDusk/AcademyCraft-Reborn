@@ -48,18 +48,18 @@ public abstract class MixinWitherBoss implements DirectMobMovementAccess {
     }
 
     @Inject(method = "customServerAiStep", at = @At("HEAD"))
-    private void academy$filterMentalControlHeadsBeforeAttack(ServerLevel level, CallbackInfo ci) {
+    private void academy$filterMentalControlHeadsBeforeAttack(ServerLevel level, CallbackInfo ignoredCi) {
         clearDeniedHeads((WitherBoss) (Object) this, level);
     }
 
     @Inject(method = "aiStep", at = @At("HEAD"))
-    private void academy$prepareMentalStupor(CallbackInfo ci) {
+    private void academy$prepareMentalStupor(CallbackInfo ignoredCi) {
         var wither = (WitherBoss) (Object) this;
         if (MentalControlRuntime.isFrozen(wither)) clearHeads(wither);
     }
 
     @Inject(method = "aiStep", at = @At("TAIL"))
-    private void academy$finishMentalStupor(CallbackInfo ci) {
+    private void academy$finishMentalStupor(CallbackInfo ignoredCi) {
         var wither = (WitherBoss) (Object) this;
         if (MentalControlRuntime.isFrozen(wither)) {
             clearHeads(wither);
@@ -68,7 +68,7 @@ public abstract class MixinWitherBoss implements DirectMobMovementAccess {
     }
 
     @Inject(method = "customServerAiStep", at = @At("TAIL"))
-    private void academy$maintainMentalControlHeads(ServerLevel level, CallbackInfo ci) {
+    private void academy$maintainMentalControlHeads(ServerLevel level, CallbackInfo ignoredCi) {
         var wither = (WitherBoss) (Object) this;
         if (MentalControlRuntime.isFrozen(wither)) {
             clearHeads(wither);

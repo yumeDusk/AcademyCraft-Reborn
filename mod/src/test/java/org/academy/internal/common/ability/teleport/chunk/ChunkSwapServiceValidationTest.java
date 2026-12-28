@@ -66,6 +66,7 @@ class ChunkSwapServiceValidationTest {
     @Test
     void checksIndividualPairsInsteadOfIntersectingBoundingRectangles() {
         var source = ChunkLeapSelection.of(OVERWORLD, List.of(new ChunkPos(0, 0), new ChunkPos(5, 5)));
+        assertNotNull(source);
         assertNull(ChunkSwapService.validateSelections(source, source.anchoredAt(OVERWORLD, new ChunkPos(1, 1))));
         assertEquals("chunk_leap.reason.overlap",
                 ChunkSwapService.validateSelections(source, source.anchoredAt(OVERWORLD, new ChunkPos(5, 5))));
@@ -120,6 +121,6 @@ class ChunkSwapServiceValidationTest {
         assertNotNull(lShape);
         assertEquals(5, lShape.count());
         assertEquals(9, lShape.bounds().chunkCount());
-        assertFalse(lShape.bounds().chunkCount() == lShape.count());
+        assertNotEquals(lShape.bounds().chunkCount(), lShape.count());
     }
 }

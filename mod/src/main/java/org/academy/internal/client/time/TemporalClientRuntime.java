@@ -327,7 +327,7 @@ public final class TemporalClientRuntime {
         return compensatingRemote;
     }
 
-    public static double effectivePlayerScale(UUID playerId) {
+    public static double effectivePlayerScale(@Nullable UUID playerId) {
         return playerId == null ? 1.0D : playerScales.getOrDefault(playerId, 1.0F);
     }
 

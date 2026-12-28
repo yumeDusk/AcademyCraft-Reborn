@@ -34,7 +34,7 @@ class ProgramEditorDocumentTest {
         List.copyOf(expected).stream().map(PROGRAM_CATALOGS::variant)
                 .filter(Objects::nonNull).forEach(expected::add);
         assertEquals(expected, catalog.entries().stream()
-                .map(entry -> entry.id()).collect(Collectors.toSet()));
+                .map(ProgramCatalogs.Entry::id).collect(Collectors.toSet()));
         for (var entry : catalog.entries()) {
             assertNotNull(catalog.schema(entry.id(), entry.defaultConfiguration()), entry.id().toString());
             assertFalse(entry.displayName().isBlank());
@@ -148,14 +148,16 @@ class ProgramEditorDocumentTest {
 
         var mismatch = document.connect(endpoint(0, "value"), endpoint(3, "left"));
         assertFalse(mismatch.successful());
-        assertNotNull(mismatch.diagnostic());
-        assertEquals(ProgramDiagnosticCode.TYPE_MISMATCH, mismatch.diagnostic().code());
+        var mismatchDiagnostic = mismatch.diagnostic();
+        assertNotNull(mismatchDiagnostic);
+        assertEquals(ProgramDiagnosticCode.TYPE_MISMATCH, mismatchDiagnostic.code());
 
         document = document.connect(endpoint(0, "value"), endpoint(2, "value")).orElseThrow();
         var occupied = document.connect(endpoint(1, "value"), endpoint(2, "value"));
         assertFalse(occupied.successful());
-        assertNotNull(occupied.diagnostic());
-        assertEquals(ProgramDiagnosticCode.TOO_MANY_CONNECTIONS, occupied.diagnostic().code());
+        var occupiedDiagnostic = occupied.diagnostic();
+        assertNotNull(occupiedDiagnostic);
+        assertEquals(ProgramDiagnosticCode.TOO_MANY_CONNECTIONS, occupiedDiagnostic.code());
         assertEquals(1, document.program().graph().edges().size());
     }
 
@@ -168,8 +170,9 @@ class ProgramEditorDocumentTest {
 
         var cycle = data.connect(endpoint(1, "result"), endpoint(0, "value"));
         assertFalse(cycle.successful());
-        assertNotNull(cycle.diagnostic());
-        assertEquals(ProgramDiagnosticCode.DATA_CYCLE, cycle.diagnostic().code());
+        var cycleDiagnostic = cycle.diagnostic();
+        assertNotNull(cycleDiagnostic);
+        assertEquals(ProgramDiagnosticCode.DATA_CYCLE, cycleDiagnostic.code());
 
         var flow = emptyDocument();
         flow = flow.addNode(CommonProgramNodeIds.BRANCH, 0, 0).orElseThrow();
@@ -222,8 +225,9 @@ class ProgramEditorDocumentTest {
         var overflow = document.addNode(CommonProgramNodeIds.BOOLEAN_CONSTANT, 0.0, 16.0);
 
         assertFalse(overflow.successful());
-        assertNotNull(overflow.diagnostic());
-        assertEquals(ProgramDiagnosticCode.TOO_MANY_NODES, overflow.diagnostic().code());
+        var overflowDiagnostic = overflow.diagnostic();
+        assertNotNull(overflowDiagnostic);
+        assertEquals(ProgramDiagnosticCode.TOO_MANY_NODES, overflowDiagnostic.code());
     }
 
     private static ProgramCatalogs.Document emptyDocument() {

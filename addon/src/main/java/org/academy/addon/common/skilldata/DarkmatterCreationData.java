@@ -82,7 +82,7 @@ public final class DarkmatterCreationData extends SkillData {
                 .map(SummonRecord::copy);
     }
 
-    public boolean containsSummon(UUID uuid) {
+    public boolean containsSummon(@Nullable UUID uuid) {
         if (summons == null || uuid == null) return false;
         var key = uuid.toString();
         for (var record : summons) if (key.equals(record.uuid)) return true;

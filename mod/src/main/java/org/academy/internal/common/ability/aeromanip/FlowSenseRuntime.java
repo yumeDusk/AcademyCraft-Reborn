@@ -42,7 +42,7 @@ public final class FlowSenseRuntime {
     @SubscribeEvent public static void changedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         stop(event.getEntity());
     }
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { ACTIVE.clear(); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent ignored) { ACTIVE.clear(); }
     private record Sent(FlowSensePacket.Sample sample, long tick) { }
     private static final class Observation implements AreaQueryService.Effect {
         final ServerPlayer owner;

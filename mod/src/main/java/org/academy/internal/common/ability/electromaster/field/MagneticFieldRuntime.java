@@ -124,7 +124,7 @@ public final class MagneticFieldRuntime {
         }
 
         @SubscribeEvent
-        public void tick(ServerTickEvent.Pre event) {
+        public void tick(ServerTickEvent.Pre ignored) {
             if (ended) return;
             var skill = Skills.MAGNET_MANIPULATION.get();
             if (player.hasDisconnected() || !player.isAlive() || player.isSpectator() || player.isPassenger()

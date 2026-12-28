@@ -54,7 +54,7 @@ class MisakaNetworkRegistryTest {
         assertEquals(shared, left);
         assertEquals("主基地", registry.name(left));
         assertEquals("", registry.name(right));
-        assertFalse(shared.equals(right));
+        assertNotEquals(shared, right);
         assertEquals(shared, registry.get(a).orElseThrow());
         assertEquals(right, registry.get(c).orElseThrow());
     }
@@ -87,6 +87,6 @@ class MisakaNetworkRegistryTest {
         var registry = new MisakaNetworkRegistry();
         UUID first = registry.assignComponent(Set.of(new BlockPos(5, 5, 5)));
         UUID second = registry.assignComponent(Set.of(new BlockPos(9, 9, 9)));
-        assertFalse(first.equals(second));
+        assertNotEquals(first, second);
     }
 }

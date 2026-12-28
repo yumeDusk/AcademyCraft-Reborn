@@ -49,7 +49,7 @@ public abstract class MixinCamera {
     }
 
     @Inject(method = "getCameraEntityPartialTicks", at = @At("RETURN"), cancellable = true)
-    private void academy$sampleTemporalCamera(DeltaTracker deltaTracker, CallbackInfoReturnable<Float> cir) {
+    private void academy$sampleTemporalCamera(DeltaTracker ignoredDeltaTracker, CallbackInfoReturnable<Float> cir) {
         cir.setReturnValue(TemporalClientRuntime.cameraPhase(cir.getReturnValueF(), (Camera) (Object) this));
     }
 
@@ -98,7 +98,7 @@ public abstract class MixinCamera {
 
     @Inject(method = "alignWithEntity", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/Camera;setPosition(DDD)V", shift = At.Shift.AFTER))
-    private void academy$alignReplayCamera(float partialTick, CallbackInfo ci) {
+    private void academy$alignReplayCamera(float partialTick, CallbackInfo ignoredCi) {
         academy$applyReplay(partialTick);
     }
 
@@ -118,7 +118,7 @@ public abstract class MixinCamera {
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void academy$sampleReplayCamera(CameraRenderState renderState, DeltaTracker tracker, CallbackInfo ci) {
+    private void academy$sampleReplayCamera(CameraRenderState renderState, DeltaTracker tracker, CallbackInfo ignoredCi) {
         academy$finishProtected(renderState, tracker);
     }
 
@@ -139,7 +139,7 @@ public abstract class MixinCamera {
     @Shadow
     private float depthFar;
     @Inject(method = "update", at = @At("TAIL"))
-    private void academy$applySkyStrikeShake(DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void academy$applySkyStrikeShake(DeltaTracker ignoredDeltaTracker, CallbackInfo ignoredCi) {
         academy$shake();
     }
 
@@ -154,7 +154,7 @@ public abstract class MixinCamera {
     }
 
     @Inject(method = "update", at = @At("TAIL"))
-    private void academy$alignWithAbilityDeveloperPod(DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void academy$alignWithAbilityDeveloperPod(DeltaTracker deltaTracker, CallbackInfo ignoredCi) {
         academy$applyPod(deltaTracker);
     }
 
@@ -173,7 +173,7 @@ public abstract class MixinCamera {
 
     @Inject(method = "update", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/Camera;alignWithEntity(F)V", shift = At.Shift.AFTER))
-    private void academy$applyChunkLeapGodView(DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void academy$applyChunkLeapGodView(DeltaTracker ignoredDeltaTracker, CallbackInfo ignoredCi) {
         academy$applyGodView();
     }
 

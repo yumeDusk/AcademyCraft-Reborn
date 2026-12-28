@@ -31,6 +31,7 @@ import org.academy.api.common.ability.AbilityLevel;
 import org.academy.api.common.ability.DevCondition;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.ability.SkillCastPoseId;
+import org.academy.api.common.ability.data.SkillData;
 import org.academy.api.common.ability.effect.TimedSkillEffectRuntime;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.common.gson.TypeHandler;
@@ -313,7 +314,7 @@ public final class CrossingTheAbyss extends Skill {
                 active = AbilitySystemServer.getSystem(player).ensurePermanentOccupation(
                         player.getUUID(), skill.getMaintenanceCost(player), skill);
                 if (!active) forceDeactivate(player);
-            } else if (skill.getRuntimeData(player).map(data -> data.isEnabled()).orElse(false)) {
+            } else if (skill.getRuntimeData(player).map(SkillData::isEnabled).orElse(false)) {
                 forceDeactivate(player);
             }
             sync(player, active);
@@ -560,10 +561,10 @@ public final class CrossingTheAbyss extends Skill {
         public static void onDeath(LivingDeathEvent event) { Server.spreadHealingReduction(event); }
 
         @SubscribeEvent
-        public static void onServerTick(ServerTickEvent.Post event) { Server.cleanup(); }
+        public static void onServerTick(ServerTickEvent.Post ignored) { Server.cleanup(); }
 
         @SubscribeEvent
-        public static void onServerStopped(ServerStoppedEvent event) { Server.clearAll(); }
+        public static void onServerStopped(ServerStoppedEvent ignored) { Server.clearAll(); }
     }
 
     @PacketTarget(ThreadType.SERVER)

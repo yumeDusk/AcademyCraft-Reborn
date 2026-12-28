@@ -6,6 +6,7 @@ import org.academy.api.common.ability.program.ProgramBlockPosition;
 import org.academy.api.common.ability.program.ProgramDirection;
 import org.academy.api.common.ability.program.ProgramGraph;
 import org.academy.api.common.ability.program.ProgramInputView;
+import org.academy.api.common.ability.program.ProgramPortDefinition;
 import org.academy.api.common.ability.program.ProgramValueTypes;
 import org.academy.api.common.ability.program.ProgramWorldPosition;
 import org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture;
@@ -68,7 +69,7 @@ class MeltdownerProgramExecutionBridgeTest {
         var targetSchema = catalog.schema(MeltdownerProgramNodeIds.ELECTRON_BEAM, targetAim);
         assertNotNull(targetSchema);
         assertEquals(List.of("flow", "origin", "target_position", "power"),
-                targetSchema.inputs().stream().map(port -> port.name()).toList());
+                targetSchema.inputs().stream().map(ProgramPortDefinition::name).toList());
         assertFalse(targetSchema.input("power").orElseThrow().required());
 
         var jet = new JsonObject();
@@ -77,7 +78,7 @@ class MeltdownerProgramExecutionBridgeTest {
         var jetSchema = catalog.schema(MeltdownerProgramNodeIds.ATOMIC_JET, jet);
         assertNotNull(jetSchema);
         assertEquals(List.of("flow", "entity", "direction", "power"),
-                jetSchema.inputs().stream().map(port -> port.name()).toList());
+                jetSchema.inputs().stream().map(ProgramPortDefinition::name).toList());
 
         var invalid = new JsonObject();
         invalid.addProperty("power", 3);
@@ -146,8 +147,8 @@ class MeltdownerProgramExecutionBridgeTest {
     void miningBeamReceivesTypedBlockPosition() {
         var graph = new ProgramGraph(
                 List.of(
-                        blockPositionNode(1, 8, 70, 3),
-                        powerNode(2, MeltdownerProgramNodeIds.MINING_BEAM, 0)
+                        blockPositionNode(1),
+                        powerNode(2, MeltdownerProgramNodeIds.MINING_BEAM)
                 ),
                 List.of(edge(1, "position", 2, "block"))
         );
@@ -211,13 +212,9 @@ class MeltdownerProgramExecutionBridgeTest {
         return new ProgramGraph.Node(id, type, nodeType.schemaVersion(), configuration);
     }
 
-    private static ProgramGraph.Node powerNode(
-            int id,
-            Identifier type,
-            int power
-    ) {
+    private static ProgramGraph.Node powerNode(int id, Identifier type) {
         var configuration = new JsonObject();
-        configuration.addProperty("power", power);
+        configuration.addProperty("power", 0);
         return node(id, type, configuration);
     }
 
@@ -234,17 +231,12 @@ class MeltdownerProgramExecutionBridgeTest {
         return node(id, CommonProgramNodeIds.DIRECTION_CONSTANT, configuration);
     }
 
-    private static ProgramGraph.Node blockPositionNode(
-            int id,
-            int x,
-            int y,
-            int z
-    ) {
+    private static ProgramGraph.Node blockPositionNode(int id) {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
-        configuration.addProperty("x", x);
-        configuration.addProperty("y", y);
-        configuration.addProperty("z", z);
+        configuration.addProperty("x", 8);
+        configuration.addProperty("y", 70);
+        configuration.addProperty("z", 3);
         return node(id, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, configuration);
     }
 

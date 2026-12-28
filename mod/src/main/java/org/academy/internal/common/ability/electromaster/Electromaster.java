@@ -399,7 +399,7 @@ public final class Electromaster extends AbilityCategory {
             }
 
             @SubscribeEvent
-            public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+            public static void onLogout(ClientPlayerNetworkEvent.LoggingOut ignored) {
                 clear();
             }
 

@@ -27,7 +27,6 @@ public abstract class MixinAddonServerGamePacketListenerImpl {
         var player = listener.player;
         if (PlayerControlSessionManager.validateMovePlayer(player, packet)) {
             ci.cancel();
-            return;
         }
     }
 }

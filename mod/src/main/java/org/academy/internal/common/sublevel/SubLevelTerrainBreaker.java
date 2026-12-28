@@ -59,7 +59,7 @@ public final class SubLevelTerrainBreaker {
         HOSTS.clear();
     }
 
-    static boolean actorAllowed(ServerLevel host, Entity actor) {
+    static boolean actorAllowed(ServerLevel host, @Nullable Entity actor) {
         if (actor == null || actor.isRemoved() || actor.level() != host || !actor.isAlive()) return false;
         if (actor instanceof ServerPlayer player) {
             return player.connection != null && DestroyBlocksSetting.canDestroyBlocks(player);
@@ -118,7 +118,7 @@ public final class SubLevelTerrainBreaker {
         if (now < next) return;
         NEXT_SCAN.put(subLevel.id(), now + SCAN_INTERVAL_TICKS);
         var actor = resolveActor(host, subLevel.id(), now);
-        if (actor == null || !actorAllowed(host, actor)) return;
+        if (!actorAllowed(host, actor)) return;
         var reference = SubLevelStructureRefs.of(subLevel, host.dimension().identifier(),
                 SubLevelActivationRegistry.find(subLevel.id())
                         .map(SubLevelActivationRegistry.Activation::generation).orElse(0L));

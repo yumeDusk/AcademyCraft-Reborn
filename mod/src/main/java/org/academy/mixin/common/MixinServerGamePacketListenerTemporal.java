@@ -106,7 +106,7 @@ public abstract class MixinServerGamePacketListenerTemporal {
             cancellable = true
     )
     private void academy$rejectInputDuringTemporalPause(
-            ServerboundPlayerInputPacket packet,
+            ServerboundPlayerInputPacket ignoredPacket,
             CallbackInfo ci
     ) {
         var player = ((ServerGamePacketListenerImpl) (Object) this).player;

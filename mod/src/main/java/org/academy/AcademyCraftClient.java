@@ -242,7 +242,7 @@ public final class AcademyCraftClient {
     }
 
     @SubscribeEvent
-    public static void onClientStarted(ClientStartedEvent event) {
+    public static void onClientStarted(ClientStartedEvent ignored) {
         ImGuiUtilInternal.INSTANCE.bootstrap();
         ImGuiUtilApi.INSTANCE.init();
         initMain();
@@ -250,7 +250,7 @@ public final class AcademyCraftClient {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(ClientTickEvent.Post ignored) {
         InputSystem.tickMaintainedKeyBindings();
         AbilityControlTabletSpecialRenderer.tickHeldItems();
         ImagPhaseDowsingRodClient.tick();
@@ -495,7 +495,7 @@ public final class AcademyCraftClient {
     }
 
     @SubscribeEvent
-    public static void onClientPauseChange(ClientPauseChangeEvent.Post event) {
+    public static void onClientPauseChange(ClientPauseChangeEvent.Post ignored) {
         Config.INSTANCE.save();
     }
 
@@ -515,7 +515,7 @@ public final class AcademyCraftClient {
     }
 
     @SubscribeEvent
-    public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+    public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut ignored) {
         InputSystem.cancelPendingTaps();
         TemporalClientRuntime.reset();
     }

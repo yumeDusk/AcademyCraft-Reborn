@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntity.class)
 abstract class MixinSovereignTick {
     @Inject(method = "baseTick", at = @At("RETURN"))
-    private void academy$baseTick(CallbackInfo ci) {
+    private void academy$baseTick(CallbackInfo ignoredCi) {
         if ((Object) this instanceof LocalPlayer player) InputSovereignty.baseTick(player);
     }
 
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;aiStep()V"))
-    private void academy$beforeStep(CallbackInfo ci) {
+    private void academy$beforeStep(CallbackInfo ignoredCi) {
         if ((Object) this instanceof LocalPlayer player) InputSovereignty.beforeStep(player);
     }
 }

@@ -1024,11 +1024,6 @@ public final class InputSystem {
         return config;
     }
 
-    private static void markConfigDirty(boolean saveNow) {
-        AcademyCraftClient.Config.INSTANCE.setConfig(CONFIG_KEY, config());
-        if (saveNow) AcademyCraftClient.Config.INSTANCE.save();
-    }
-
     private static boolean screenBlocksBindings() {
         var raw = RAW_INPUT.get();
         return raw != null ? raw.screenBlocksBindings : ClientUtil.hasScreen();

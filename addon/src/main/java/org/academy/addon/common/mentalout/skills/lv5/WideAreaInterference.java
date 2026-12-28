@@ -660,7 +660,7 @@ public final class WideAreaInterference extends Skill {
         }
 
         @SubscribeEvent
-        public static void onServerStopped(ServerStoppedEvent event) {
+        public static void onServerStopped(ServerStoppedEvent ignored) {
             Server.clearPositioning();
         }
     }
@@ -760,7 +760,7 @@ public final class WideAreaInterference extends Skill {
         }
 
         public CommandPacket(long sequence, Action action, List<UUID> targets, BlockPos first,
-                             BlockPos second, @Nullable UUID entityTarget, String workData) {
+                             BlockPos second, @Nullable UUID entityTarget, @Nullable String workData) {
             this.workData = workData == null ? "" : workData;
             if (this.workData.length() > 8192) throw new IllegalArgumentException("Work configuration too large");
             this.sequence = sequence;
@@ -801,7 +801,7 @@ public final class WideAreaInterference extends Skill {
         private final int failed;
         private final String detail;
 
-        public FeedbackPacket(FeedbackCode code, int applied, int skipped, int failed, String detail) {
+        public FeedbackPacket(FeedbackCode code, int applied, int skipped, int failed, @Nullable String detail) {
             this.code = Objects.requireNonNull(code, "code");
             this.applied = Math.max(0, applied);
             this.skipped = Math.max(0, skipped);

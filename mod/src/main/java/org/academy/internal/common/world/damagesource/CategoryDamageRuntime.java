@@ -173,7 +173,7 @@ public final class CategoryDamageRuntime {
     }
 
     @SubscribeEvent
-    public static void stop(ServerStoppedEvent event) {
+    public static void stop(ServerStoppedEvent ignored) {
         WEAR.clear();
     }
 

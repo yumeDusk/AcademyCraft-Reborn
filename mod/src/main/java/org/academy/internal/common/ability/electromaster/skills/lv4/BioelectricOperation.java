@@ -202,7 +202,7 @@ public final class BioelectricOperation extends Skill {
             }
 
             @SubscribeEvent
-            public static void tick(ClientTickEvent.Post event) {
+            public static void tick(ClientTickEvent.Post ignored) {
                 resetWorld();
                 if (world == null) {
                     VISUALS.values().forEach(visual -> visual.effect.stop());

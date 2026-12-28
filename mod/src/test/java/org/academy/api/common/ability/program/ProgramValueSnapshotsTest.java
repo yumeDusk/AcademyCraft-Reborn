@@ -21,7 +21,7 @@ class ProgramValueSnapshotsTest {
         var position = new ProgramWorldPosition(OVERWORLD, 1.5, 64, 2.5);
         var block = new ProgramBlockPosition(OVERWORLD, 1, 64, 2);
         var direction = new ProgramDirection(0, 1, 0);
-        var values = Map.<ProgramValueType, Object>ofEntries(
+        Map<ProgramValueType, Object> values = Map.ofEntries(
                 Map.entry(ProgramValueTypes.BOOLEAN, true),
                 Map.entry(ProgramValueTypes.INTEGER, 4),
                 Map.entry(ProgramValueTypes.BIG_INTEGER, BigInteger.TEN),

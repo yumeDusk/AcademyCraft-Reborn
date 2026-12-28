@@ -118,7 +118,7 @@ public final class SubLevelMotionController {
 
     static int durationTicks(double seconds) {
         if (!Double.isFinite(seconds) || seconds <= 0.0) return 0;
-        return (int) Math.max(1.0, Math.min(MAX_TICKS, Math.ceil(seconds * 20.0)));
+        return (int) Math.clamp(Math.ceil(seconds * 20.0), 1.0, MAX_TICKS);
     }
 
     static boolean finite(Vec3 value) {

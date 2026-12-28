@@ -6,6 +6,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.academy.AcademyCraft;
+import org.academy.api.common.structure.StructureHandle;
 import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.upgrade.StructureOperation;
 import org.academy.api.common.structure.upgrade.StructureProvenance;
@@ -46,7 +47,7 @@ public final class LiveStructureProvenance implements StructureProvenance {
             if (activation == null) return Optional.empty();
             reference = new StructureRef(reference.id(), reference.dimension(), reference.backend(), activation.generation());
         }
-        return StructureBackendRouter.resolve(server, reference).map(value -> value.reference());
+        return StructureBackendRouter.resolve(server, reference).map(StructureHandle::reference);
     }
 
     public static boolean commitCapture(MinecraftServer server, StructureRef reference, Metadata metadata) {

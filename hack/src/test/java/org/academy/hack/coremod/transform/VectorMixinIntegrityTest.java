@@ -136,7 +136,10 @@ class VectorMixinIntegrityTest {
 
     private static ClassNode sample() throws Exception {
         var node = new ClassNode();
-        try (var stream = Sample.class.getResourceAsStream("VectorMixinIntegrityTest$Sample.class")) { new ClassReader(stream).accept(node, 0); }
+        try (var stream = Sample.class.getResourceAsStream("VectorMixinIntegrityTest$Sample.class")) {
+            assertNotNull(stream);
+            new ClassReader(stream).accept(node, 0);
+        }
         return node;
     }
     private static MethodNode method(ClassNode node, String name) { return node.methods.stream().filter(method -> method.name.equals(name)).findFirst().orElseThrow(); }

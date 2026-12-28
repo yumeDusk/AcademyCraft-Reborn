@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Mob.class)
 public abstract class MixinMob implements MobGoalAccess {
     @Inject(method = "doHurtTarget", at = @At("HEAD"), cancellable = true)
-    private void academy$blockElectricalAttack(ServerLevel level, Entity target,
+    private void academy$blockElectricalAttack(ServerLevel ignoredLevel, Entity ignoredTarget,
                                                CallbackInfoReturnable<Boolean> cir) {
         if (AbilityCategories.ELECTROMASTER.get().blocksMobAttack((Mob) (Object) this)) {
             cir.setReturnValue(false);

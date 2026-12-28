@@ -26,9 +26,9 @@ public abstract class MixinAddonLivingEntity {
             cancellable = true
     )
     private void academy$checkControlledDamage(
-            ServerLevel level,
+            ServerLevel ignoredLevel,
             DamageSource source,
-            float damage,
+            float ignoredDamage,
             CallbackInfoReturnable<Boolean> cir
     ) {
         var victim = (LivingEntity) (Object) this;
@@ -37,7 +37,6 @@ public abstract class MixinAddonLivingEntity {
                 && attacker != victim
                 && MentalControlRuntime.damageDecision(attacker, victim) == AttackDecision.DENY) {
             cir.setReturnValue(false);
-            return;
         }
     }
 
@@ -68,8 +67,8 @@ public abstract class MixinAddonLivingEntity {
 
     @Inject(method = "travelRidden", at = @At("HEAD"), cancellable = true)
     private void academy$blockRiderInputDuringMentalStupor(
-            Player controller,
-            Vec3 selfInput,
+            Player ignoredController,
+            Vec3 ignoredSelfInput,
             CallbackInfo ci
     ) {
         if ((Object) this instanceof Mob mob && MentalControlRuntime.isFrozen(mob)) {

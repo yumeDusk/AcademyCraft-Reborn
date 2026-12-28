@@ -55,7 +55,7 @@ final class MisakaRelayPowerTicker {
         }
     }
 
-    void endTick(MinecraftServer server) {
+    void endTick(@Nullable MinecraftServer server) {
         int crashTicks = crashTimeout(server);
         var toCrash = new ArrayList<UUID>();
         var forceDue = new ArrayList<UUID>();
@@ -149,7 +149,7 @@ final class MisakaRelayPowerTicker {
         return !level.getChunkSource().isPositionTicking(ChunkPos.pack(pos));
     }
 
-    boolean scheduleForceCrash(MinecraftServer server, UUID satelliteId, int ticks, @Nullable UUID initiator) {
+    boolean scheduleForceCrash(@Nullable MinecraftServer server, UUID satelliteId, int ticks, @Nullable UUID initiator) {
         var entry = registry.get(satelliteId);
         if (entry == null || !entry.phase.isActive() || entry.forceCrashCountdownTicks > 0) {
             return false;
@@ -159,7 +159,7 @@ final class MisakaRelayPowerTicker {
         return true;
     }
 
-    boolean cancelForceCrash(MinecraftServer server, UUID satelliteId) {
+    boolean cancelForceCrash(@Nullable MinecraftServer server, UUID satelliteId) {
         var entry = registry.get(satelliteId);
         if (entry == null || entry.phase == MisakaRelayEntry.Phase.CRASHING || entry.forceCrashCountdownTicks <= 0) {
             return false;
@@ -169,7 +169,7 @@ final class MisakaRelayPowerTicker {
         return true;
     }
 
-    private static int crashTimeout(MinecraftServer server) {
+    private static int crashTimeout(@Nullable MinecraftServer server) {
         if (server == null) {
             return 6000;
         }

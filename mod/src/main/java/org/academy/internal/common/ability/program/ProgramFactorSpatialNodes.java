@@ -123,7 +123,7 @@ public final class ProgramFactorSpatialNodes {
                         var canProject = ProgramSpacePolicy.canProject(player);
                         var entityRadius = canProject ? requestedRadius(inputs, Double.MAX_VALUE) : queryRadius(inputs, queryLimit(player));
                         var blockRadius = queryRadius(inputs, queryLimit(player));
-                        var targets = new ArrayList<ProgramFactor>(nearbyEntities(context, center, entityRadius, true));
+                        var targets = new ArrayList<>(nearbyEntities(context, center, entityRadius, true));
                         targets.addAll(nearbyBlocks(context, center, blockRadius, ProgramFactor.Collection.MAX_MEMBERS,
                                 target -> ProgramCategoryHooks.generated(target.state().getBlock())));
                         return collection(targets.stream().limit(ProgramFactor.Collection.MAX_MEMBERS).toList());
@@ -207,7 +207,7 @@ public final class ProgramFactorSpatialNodes {
                         if (inputs.first("descending").map(value -> (boolean) value.value()).orElse(false)) {
                             comparator = comparator.reversed();
                         }
-                        return collection(metrics.stream().sorted(comparator).map(match -> match.reference()).toList());
+                        return collection(metrics.stream().sorted(comparator).map(MeasuredEntity::reference).toList());
                     }),
             query("logic/key_down", UNIT, false, List.of(requiredInput("text", TEXT)), output("value", BOOLEAN),
                     ProgramNodeScope.COMMON, (context, config, inputs) -> {

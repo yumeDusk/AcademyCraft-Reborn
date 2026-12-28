@@ -812,8 +812,8 @@ public final class BlockStructureManager {
         }
         var sorted = new ArrayList<>(unique);
         sorted.sort(Comparator.comparingInt((BlockPos position) -> position.getY())
-                .thenComparingInt(position -> position.getX())
-                .thenComparingInt(position -> position.getZ()));
+                .thenComparingInt(BlockPos::getX)
+                .thenComparingInt(BlockPos::getZ));
         return sorted;
     }
 

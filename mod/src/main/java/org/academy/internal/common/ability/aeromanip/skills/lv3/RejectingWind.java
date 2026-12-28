@@ -327,7 +327,7 @@ public final class RejectingWind extends Skill {
             }
 
             @SubscribeEvent
-            public void onTick(ServerTickEvent.Pre event) {
+            public void onTick(ServerTickEvent.Pre ignored) {
                 if (ended || ++age >= duration || !target.isAlive()
                         || target.level() != player.level() || player.hasDisconnected()) {
                     end();

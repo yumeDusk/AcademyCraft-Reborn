@@ -14,7 +14,7 @@ public final class ChunkLeapCost {
         var entities = Math.max(0L, entityCount);
         var chunkCost = saturatingMultiply(chunks, PER_CHUNK);
         var entityCost = saturatingMultiply(entities, PER_ENTITY);
-        var total = (long) chunkCost + entityCost;
+        var total = chunkCost + entityCost;
         return (int) Math.min(Integer.MAX_VALUE, BASE + total);
     }
 

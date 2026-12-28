@@ -164,7 +164,7 @@ public final class EntityMotionGuard {
         return shouldBlockMotion(entity);
     }
 
-    public static boolean canApplyMotionFrom(Entity source, Entity target) {
+    public static boolean canApplyMotionFrom(Entity source, @Nullable Entity target) {
         if (target == null) return false;
         if (target.level().isClientSide()) return true;
         if (source instanceof ServerPlayer player
@@ -271,7 +271,7 @@ public final class EntityMotionGuard {
     }
 
     static int visibleEffectDuration(long durationTicks) {
-        return (int) Math.clamp(durationTicks, MIN_VISIBLE_EFFECT_DURATION_TICKS,
+        return Math.clamp(durationTicks, MIN_VISIBLE_EFFECT_DURATION_TICKS,
                 Integer.MAX_VALUE);
     }
 

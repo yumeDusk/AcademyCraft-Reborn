@@ -465,7 +465,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
                     .map(state -> state.reference()).orElse(null);
             pendingCaptureOperation = MagneticStructureService.pendingProgramCapture(player).orElse(null);
             captureMonitor.track(Optional.ofNullable(pendingCaptureOperation));
-            extractionHost = (ServerLevel) player.serverLevel();
+            extractionHost = player.serverLevel();
             pendingForceMagnetize = forceMagnetize;
             extractionDeadline = player.serverLevel().getGameTime() + (StructureCaptureExtractions.enabled() ? 800 : 400);
             if (pendingExtraction == null && pendingCaptureOperation == null) {
@@ -498,7 +498,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
         if (state.stage() == MagneticStructureService.Stage.CAPTURING
                 || state.stage() == MagneticStructureService.Stage.AWAITING_PHYSICS
                 || StructureDynamics.motion(
-                        (ServerLevel) player.serverLevel(), reference).isEmpty()) {
+                        player.serverLevel(), reference).isEmpty()) {
             return StructureOperation.result(ProgramStructureOperationResult.pending("capture_pending"));
         }
         var extraction = ProgramStructureExtraction.poll(player, reference);

@@ -1,91 +1,94 @@
 package org.academy.internal.server.ability.gametest;
 
-import org.academy.api.common.data.TagWriter;
-import java.util.Collection;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.minecraft.gametest.framework.TestFunction;
-import net.minecraft.gametest.framework.GameTestGenerator;
 import com.mojang.authlib.GameProfile;
-import io.netty.channel.embedded.EmbeddedChannel;
+import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.ReferenceCountUtil;
-import net.minecraft.network.VarInt;
-import org.academy.internal.common.ability.meltdowner.skills.lv1.SingleHighSpeedElectronBeam;
-import org.academy.internal.common.erosion.ErosionFragment;
-import org.academy.internal.common.network.SkillVfxPacket;
-import org.academy.internal.common.network.SkillVfxState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestGenerator;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.network.Connection;
+import net.minecraft.network.VarInt;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.AABB;
-import org.academy.internal.common.ability.meltdowner.beam.ProgramBeamRuntime;
-import org.academy.internal.common.ability.meltdowner.program.ServerMeltdownerProgramRuntime;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import org.academy.AcademyCraft;
+import org.academy.api.common.ability.Skill;
+import org.academy.api.common.ability.program.ProgramBlockPosition;
 import org.academy.api.common.ability.program.ProgramDirection;
 import org.academy.api.common.ability.program.ProgramWorldPosition;
-import org.academy.internal.common.erosion.BeamErosion;
-import org.academy.internal.common.erosion.ErodedBlocks;
-import org.academy.internal.common.world.damagesource.DestroyBlocksSetting;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import org.academy.api.common.ability.Skill;
+import org.academy.api.common.damage.SkillDamageSource;
+import org.academy.api.common.data.AbilityData;
+import org.academy.api.common.data.TagWriter;
+import org.academy.api.common.gametest.GameTestData;
+import org.academy.api.common.geometry.MaterialGrid;
+import org.academy.api.common.structure.upgrade.StructureCutDamage;
+import org.academy.api.common.structure.upgrade.StructureDamage;
+import org.academy.api.common.structure.upgrade.StructureDamages;
+import org.academy.api.common.structure.upgrade.StructureOperation;
+import org.academy.internal.common.ability.AbilityCategories;
+import org.academy.internal.common.ability.Skills;
+import org.academy.internal.common.ability.electromaster.skills.lv3.magneticweapon.MagneticWeapon;
+import org.academy.internal.common.ability.electromaster.skills.lv3.magneticweapon.MagneticWeaponAttackContext;
+import org.academy.internal.common.ability.meltdowner.beam.MeltdownerBeamActions;
+import org.academy.internal.common.ability.meltdowner.beam.ProgramBeamRuntime;
+import org.academy.internal.common.ability.meltdowner.program.ServerMeltdownerProgramRuntime;
+import org.academy.internal.common.ability.meltdowner.skills.lv1.SingleHighSpeedElectronBeam;
+import org.academy.internal.common.ability.meltdowner.skills.lv5.AutoCruiseBeamCannon;
 import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTransferData.State;
 import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTransferPackets.Action;
 import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTransferPackets.Command;
 import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTransferPackets.Request;
 import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTransferPackets.Response;
 import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTransferServer;
-import org.misaka.api.common.network.packet.S2CPacket;
-import org.misaka.api.common.network.NetworkSystem;
-import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import org.academy.AcademyCraft;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
-import org.academy.api.common.ability.program.ProgramBlockPosition;
-import org.academy.api.common.data.AbilityData;
-import org.academy.internal.server.ability.AbilitySystemServer;
-import org.academy.internal.common.ability.AbilityCategories;
+import org.academy.internal.common.ability.program.CommonProgramExecutors;
 import org.academy.internal.common.ability.program.ServerProgramTargetResolver;
+import org.academy.internal.common.ability.shared.linear.LinearSegment;
 import org.academy.internal.common.ability.teleport.program.ServerTeleportProgramRuntime;
 import org.academy.internal.common.ability.teleport.program.TeleportProgramNodeCatalog;
 import org.academy.internal.common.ability.teleport.targeting.TeleportSync;
-import org.academy.internal.common.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
-import org.academy.api.common.geometry.MaterialGrid;
-import org.academy.api.common.structure.upgrade.StructureCutDamage;
-import org.academy.api.common.structure.upgrade.StructureDamage;
-import org.academy.api.common.structure.upgrade.StructureDamages;
-import org.academy.api.common.structure.upgrade.StructureOperation;
-import org.academy.internal.common.ability.meltdowner.beam.MeltdownerBeamActions;
-import org.academy.internal.common.ability.shared.linear.LinearSegment;
-import org.academy.internal.common.erosion.LivingErosion;
-import org.academy.api.common.damage.SkillDamageSource;
-import org.academy.internal.common.ability.Skills;
-import org.academy.internal.common.ability.electromaster.skills.lv3.magneticweapon.MagneticWeapon;
-import org.academy.internal.common.ability.electromaster.skills.lv3.magneticweapon.MagneticWeaponAttackContext;
-import org.academy.internal.common.ability.meltdowner.skills.lv5.AutoCruiseBeamCannon;
-import org.academy.internal.common.ability.program.CommonProgramExecutors;
 import org.academy.internal.common.attachment.AttachmentTypes;
-import org.academy.api.common.gametest.GameTestData;
+import org.academy.internal.common.erosion.BeamErosion;
+import org.academy.internal.common.erosion.ErodedBlocks;
+import org.academy.internal.common.erosion.ErosionFragment;
+import org.academy.internal.common.erosion.LivingErosion;
+import org.academy.internal.common.network.SkillVfxPacket;
+import org.academy.internal.common.network.SkillVfxState;
 import org.academy.internal.common.world.damagesource.CtaFriendlyFireWhitelist;
+import org.academy.internal.common.world.damagesource.DestroyBlocksSetting;
 import org.academy.internal.common.world.damagesource.ReflectedSkillDamageSource;
+import org.academy.internal.common.world.entity.EntityTypes;
+import org.academy.internal.common.world.item.Items;
+import org.academy.internal.server.ability.AbilitySystemServer;
 import org.academy.internal.server.ability.HostileTargets;
+import org.joml.Quaternionf;
+import org.misaka.api.common.network.NetworkSystem;
+import org.misaka.api.common.network.packet.S2CPacket;
 
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.function.Consumer;
 
 @GameTestHolder("academy")
 public final class HostileTargetGameTests {
@@ -207,7 +210,7 @@ public final class HostileTargetGameTests {
         var leaves = pos.east();
         level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
         level.setBlockAndUpdate(leaves, Blocks.OAK_LEAVES.defaultBlockState());
-        var inventory = (net.minecraft.world.Container) level.getBlockEntity(pos);
+        var inventory = (Container) level.getBlockEntity(pos);
         inventory.setItem(0, new ItemStack(Items.NEEDLE.get(), 3));
         var pulse = new MeltdownerBeamActions.Pulse(Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get(),
                 1, 0, 1, 1, false, false, true, false, 0, null);
@@ -230,7 +233,7 @@ public final class HostileTargetGameTests {
         }
 
         var target = helper.spawn(EntityType.SKELETON, 5, 3, 5);
-        target.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,
+        target.setItemSlot(EquipmentSlot.CHEST,
                 new ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE));
         target.setData(AttachmentTypes.LIVING_EROSION, MaterialGrid.box(0, 0, 0, 16, 4, 16));
         var aim = LivingErosion.aimPoint(target);
@@ -254,7 +257,7 @@ public final class HostileTargetGameTests {
 
     private static void beamBurst(GameTestHelper helper, ServerPlayer first, ServerPlayer second, Runnable finish) {
         var level = first.serverLevel();
-        var expected = new java.util.LinkedHashMap<BlockPos, Integer>();
+        var expected = new LinkedHashMap<BlockPos, Integer>();
         for (var owner : List.of(first, second)) {
             enableMeltdowner(owner, Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get());
             DestroyBlocksSetting.setDestroyBlocksEnabled(owner, true);
@@ -305,7 +308,7 @@ public final class HostileTargetGameTests {
             for (int i = 0; i < skills.length; i++) {
                 var pos = base.south(3 * i);
                 var leaves = pos.east(2);
-                check(helper, level.getBlockEntity(pos) instanceof net.minecraft.world.Container inventory
+                check(helper, level.getBlockEntity(pos) instanceof Container inventory
                                 && inventory.getItem(0).is(Items.NEEDLE.get()) && inventory.getItem(0).getCount() == 3
                                 && ErodedBlocks.at(level, pos) == null,
                         "Protected chest changed: " + skills[i].getKey());
@@ -324,7 +327,7 @@ public final class HostileTargetGameTests {
                 var pos = base.south(3 * i);
                 var leaves = pos.east(2);
                 level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
-                var inventory = (net.minecraft.world.Container) level.getBlockEntity(pos);
+                var inventory = (Container) level.getBlockEntity(pos);
                 inventory.setItem(0, new ItemStack(Items.NEEDLE.get(), 3));
                 level.setBlockAndUpdate(leaves.below(), Blocks.OAK_LOG.defaultBlockState());
                 level.setBlockAndUpdate(leaves, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1));
@@ -360,7 +363,7 @@ public final class HostileTargetGameTests {
         var packet = new Request(command);
         packet.setPacketListener(player.connection);
         ZeroDimensionTransferServer.handle(packet);
-        var replies = new java.util.ArrayList<State>();
+        var replies = new ArrayList<State>();
         readReplies(player, buffer -> {
             if (NetworkSystem.getPacketTypeById(VarInt.read(buffer)).packetClass() == Response.class) {
                 replies.add(Response.CODEC.decode(buffer).state);
@@ -370,7 +373,7 @@ public final class HostileTargetGameTests {
         return replies.getFirst();
     }
 
-    private static void readReplies(ServerPlayer player, java.util.function.Consumer<io.netty.buffer.ByteBuf> reader) {
+    private static void readReplies(ServerPlayer player, Consumer<ByteBuf> reader) {
         var connection = player.connection.getConnection();
         var channel = (EmbeddedChannel) connection.channel();
         connection.flushChannel();
@@ -432,7 +435,7 @@ public final class HostileTargetGameTests {
 
     private static ErosionFragment fragment(GameTestHelper helper, Vec3 origin) {
         var level = helper.getLevel();
-        var piece = new ErosionFragment.Piece(Vec3.ZERO, new Vec3(1, 1, 1), new org.joml.Quaternionf(),
+        var piece = new ErosionFragment.Piece(Vec3.ZERO, new Vec3(1, 1, 1), new Quaternionf(),
                 Blocks.AIR.defaultBlockState(), 0, MaterialGrid.FULL);
         check(helper, ErosionFragment.spawn(level, origin, List.of(piece), Vec3.ZERO, 0), "Fragment spawn failed");
         return level.getEntitiesOfClass(ErosionFragment.class, new AABB(origin, origin.add(1, 1, 1))).getFirst();
@@ -532,7 +535,7 @@ public final class HostileTargetGameTests {
     }
 
     private static List<SkillVfxState.Beam> flashes(ServerPlayer player) {
-        var beams = new java.util.ArrayList<SkillVfxState.Beam>();
+        var beams = new ArrayList<SkillVfxState.Beam>();
         readReplies(player, buffer -> {
             if (NetworkSystem.getPacketTypeById(VarInt.read(buffer)).packetClass() == SkillVfxPacket.class
                     && SkillVfxPacket.CODEC.decode(buffer).state instanceof SkillVfxState.Beam beam) {
@@ -600,7 +603,7 @@ public final class HostileTargetGameTests {
                 health[i] = target.getHealth();
             }
             check(helper, hits[0] >= 2 && hits[1] >= 2,
-                    "Cruise hits: armored=" + hits[0] + ", bare=" + hits[1] + ", health=" + java.util.Arrays.toString(health));
+                    "Cruise hits: armored=" + hits[0] + ", bare=" + hits[1] + ", health=" + Arrays.toString(health));
         }).thenExecute(() -> {
             targets.forEach(Entity::discard);
             finish.run();
@@ -664,12 +667,12 @@ public final class HostileTargetGameTests {
         } catch (Exception failure) {
             throw new IllegalStateException("Repeated needle transfer failed", failure);
         }
-        var drops = owner.serverLevel().getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(pos));
+        var drops = owner.serverLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos));
         int count = drops.stream().map(ItemEntity::getItem).filter(stack -> stack.is(Items.NEEDLE.get()))
                 .mapToInt(ItemStack::getCount).sum();
         check(helper, owner.getInventory().getItem(8).isEmpty() && count == 6, "Expected six needles, found " + count);
 
-        var fragment = helper.spawn(org.academy.internal.common.world.entity.EntityTypes.EROSION_FRAGMENT.get(), 5, 3, 5);
+        var fragment = helper.spawn(EntityTypes.EROSION_FRAGMENT.get(), 5, 3, 5);
         var orb = helper.spawn(EntityType.EXPERIENCE_ORB, 5, 3, 5);
         var query = new ServerProgramTargetResolver(owner, 16, 16);
         var all = query.entitiesAround(point.center(), 2);
@@ -682,14 +685,14 @@ public final class HostileTargetGameTests {
     }
 
     private static void endPrecision(GameTestHelper helper, ServerPlayer owner, Runnable finish) {
-        var end = java.util.Objects.requireNonNull(owner.serverLevel().getServer().getLevel(Level.END));
+        var end = Objects.requireNonNull(owner.serverLevel().getServer().getLevel(Level.END));
         var chunk = new ChunkPos(2, 2);
         boolean added = GameTestData.forceTickingChunk(end, chunk);
         helper.startSequence().thenWaitUntil(() -> check(helper,
-                end.isPositionEntityTicking(new net.minecraft.core.BlockPos(40, 160, 40))
+                end.isPositionEntityTicking(new BlockPos(40, 160, 40))
                         && end.areEntitiesLoaded(chunk.toLong()),
                 "Waiting for End entities")).thenExecute(() -> {
-            var spawned = new java.util.ArrayList<Entity>();
+            var spawned = new ArrayList<Entity>();
             try {
                 owner.setYRot(-72.0f);
                 owner.setXRot(31.0f);
@@ -700,7 +703,7 @@ public final class HostileTargetGameTests {
                 enableTeleport(owner);
                 var origin = new ProgramBlockPosition(end.dimension().location(), 40, 160, 40);
                 var destination = new ProgramBlockPosition(end.dimension().location(), 39, 160, 43);
-                var fragment = org.academy.internal.common.world.entity.EntityTypes.EROSION_FRAGMENT.get()
+                var fragment = EntityTypes.EROSION_FRAGMENT.get()
                         .create(end);
                 var orb = EntityType.EXPERIENCE_ORB.create(end);
                 var drop = new ItemEntity(end, 40.5, 160, 40.5, new ItemStack(Items.NEEDLE.get(), 3));

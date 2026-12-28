@@ -484,7 +484,7 @@ public final class DefaultPlayerNavigationAdapter implements PlayerNavigationAda
                 case ControlDestination.Position position -> position.value();
                 case ControlDestination.Entity entity -> {
                     var target = MentalControlRuntime.findLivingEntity(
-                            Objects.requireNonNull(subject.level().getServer()), entity.uuid());
+                            subject.serverLevel().getServer(), entity.uuid());
                     yield target == null || target.level() != subject.level() ? null : target.position();
                 }
             };

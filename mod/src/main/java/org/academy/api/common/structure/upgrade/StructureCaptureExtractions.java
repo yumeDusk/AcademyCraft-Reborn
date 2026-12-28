@@ -268,7 +268,7 @@ public final class StructureCaptureExtractions {
         stop(session);
     }
 
-    static boolean owns(Object expectedHost, UUID expectedActor, UUID expectedControl,
+    static boolean owns(@Nullable Object expectedHost, UUID expectedActor, UUID expectedControl,
                         Object host, UUID actor, UUID control) {
         return expectedHost != null && expectedHost == host && expectedActor.equals(actor) && expectedControl.equals(control);
     }

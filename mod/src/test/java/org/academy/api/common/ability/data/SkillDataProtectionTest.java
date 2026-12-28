@@ -3,7 +3,6 @@ package org.academy.api.common.ability.data;
 import org.academy.AcademyCraft;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 

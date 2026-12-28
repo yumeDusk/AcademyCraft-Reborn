@@ -94,6 +94,7 @@ class ChunkSwapServiceValidationTest {
     void targetShapeAndSizeAlwaysMatchTheSource() {
         var source = ChunkLeapSelection.of(OVERWORLD, List.of(
                 new ChunkPos(5, 5), new ChunkPos(6, 5), new ChunkPos(9, 9)));
+        assertNotNull(source);
         var target = source.anchoredAt(NETHER, new ChunkPos(-40, 200));
         assertEquals(source.count(), target.count());
         assertEquals(source.offsets(), target.offsets());
@@ -103,6 +104,7 @@ class ChunkSwapServiceValidationTest {
     void ctrlClickStyleSelectionKeepsDisconnectedChunks() {
         var selection = ChunkLeapSelection.of(OVERWORLD, List.of(
                 new ChunkPos(0, 0), new ChunkPos(5, 0), new ChunkPos(0, 7)));
+        assertNotNull(selection);
         assertEquals(3, selection.count());
         assertTrue(selection.offsets().contains(new ChunkLeapSelection.Offset(5, 0)));
         assertTrue(selection.offsets().contains(new ChunkLeapSelection.Offset(0, 7)));
@@ -115,6 +117,7 @@ class ChunkSwapServiceValidationTest {
         var lShape = ChunkLeapSelection.of(OVERWORLD, List.of(
                 new ChunkPos(0, 0), new ChunkPos(0, 1), new ChunkPos(0, 2), new ChunkPos(1, 2),
                 new ChunkPos(2, 2)));
+        assertNotNull(lShape);
         assertEquals(5, lShape.count());
         assertEquals(9, lShape.bounds().chunkCount());
         assertFalse(lShape.bounds().chunkCount() == lShape.count());

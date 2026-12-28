@@ -175,7 +175,7 @@ public final class VectorBlast extends Skill {
         }
 
         public static boolean tryAutomatedAttack(ServerPlayer player) {
-            if (!(player.serverLevel() instanceof ServerLevel level)) return false;
+            var level = player.serverLevel();
             return Skills.VECTOR_BLAST.get().executeActive(
                     player, BLAST_STACK_GROUP, BLAST_STACK_LIMIT,
                     (context, actualCost) -> fire(player, level));

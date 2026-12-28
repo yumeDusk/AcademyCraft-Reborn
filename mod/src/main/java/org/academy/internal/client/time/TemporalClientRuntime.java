@@ -129,21 +129,21 @@ public final class TemporalClientRuntime {
                         & (1 << TemporalPauseSource.EXTERNAL_COMPATIBILITY.ordinal())) != 0;
     }
 
-    public static CallbackInfo protectTickCallback(
-            CallbackInfo callback, Entity entity) {
+    public static @Nullable CallbackInfo protectTickCallback(
+            @Nullable CallbackInfo callback, Entity entity) {
         return TemporalBoundaryProtection.protectCallback(
                 callback, isExternallyImmune(entity));
     }
 
-    public static CallbackInfo protectInputCallback(
-            CallbackInfo callback) {
+    public static @Nullable CallbackInfo protectInputCallback(
+            @Nullable CallbackInfo callback) {
         var minecraft = Minecraft.getInstance();
         return TemporalBoundaryProtection.protectCallback(
                 callback, minecraft != null && minecraft.screen == null && isExternallyImmune(minecraft.player),
                 UiInputContext::isActive);
     }
 
-    public static CallbackInfo protectInputFallback(CallbackInfo callback) {
+    public static @Nullable CallbackInfo protectInputFallback(@Nullable CallbackInfo callback) {
         return TemporalBoundaryProtection.useMixinBoundary() ? protectInputCallback(callback) : callback;
     }
 
@@ -169,9 +169,8 @@ public final class TemporalClientRuntime {
         }
     }
 
-    public static boolean worldInputFrozen(Minecraft minecraft) {
-        return minecraft != null && minecraft.player != null && minecraft.level != null
-                && isPlayerSimulationPaused(minecraft.player);
+    public static boolean worldInputFrozen(@Nullable Minecraft minecraft) {
+        return minecraft != null && minecraft.level != null && isPlayerSimulationPaused(minecraft.player);
     }
 
     public static void guardMovementUpdate(Input input, boolean immune, Runnable update) {
@@ -371,7 +370,7 @@ public final class TemporalClientRuntime {
         return compensatingRemote;
     }
 
-    public static double effectivePlayerScale(UUID playerId) {
+    public static double effectivePlayerScale(@Nullable UUID playerId) {
         return playerId == null ? 1.0D : playerScales.getOrDefault(playerId, 1.0F);
     }
 
@@ -379,7 +378,7 @@ public final class TemporalClientRuntime {
         return TemporalPlayerImmunity.isAutomatic(player) ? 1.0D : effectivePlayerScale(player.getUUID());
     }
 
-    public static boolean isPlayerSimulationPaused(Player player) {
+    public static boolean isPlayerSimulationPaused(@Nullable Player player) {
         return player != null && effectiveScale(player) == 0.0D;
     }
 

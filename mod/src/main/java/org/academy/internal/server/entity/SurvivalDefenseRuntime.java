@@ -278,7 +278,7 @@ public final class SurvivalDefenseRuntime {
         return entity != null && !entity.level().isClientSide();
     }
 
-    private static Entity.@Nullable RemovalReason rawRemovalReason(Entity entity) {
+    private static Entity.@Nullable RemovalReason rawRemovalReason(@Nullable Entity entity) {
         return entity == null ? null : entity.removalReason;
     }
 

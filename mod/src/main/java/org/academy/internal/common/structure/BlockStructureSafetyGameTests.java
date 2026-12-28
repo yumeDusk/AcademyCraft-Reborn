@@ -1,17 +1,10 @@
 package org.academy.internal.common.structure;
 
-import org.academy.api.common.util.BlockUpdateFlags;
-import org.academy.api.common.data.TagValues;
-import org.academy.api.common.data.TagWriter;
-import org.academy.api.common.data.TagReader;
-import java.util.Collection;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.minecraft.gametest.framework.TestFunction;
-import net.minecraft.gametest.framework.GameTestGenerator;
-import org.academy.api.common.gametest.GameTestData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.SnowGolem;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -31,18 +25,18 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.academy.AcademyCraft;
-import org.academy.api.common.structure.BlockStructure;
+import org.academy.api.common.data.TagReader;
+import org.academy.api.common.data.TagValues;
+import org.academy.api.common.data.TagWriter;
+import org.academy.api.common.gametest.GameTestData;
+import org.academy.api.common.structure.*;
 import org.academy.api.common.structure.BlockStructureApi;
-import org.academy.api.common.structure.BlockStructureCaptureOptions;
-import org.academy.api.common.structure.BlockStructureCaptureResult;
-import org.academy.api.common.structure.BlockStructureRestoreResult;
-import org.academy.api.common.structure.BlockStructureSettlementMode;
-import org.academy.api.common.structure.BlockStructureSettlementResult;
-import org.academy.api.common.structure.BlockStructureSnapshot;
-import org.academy.api.common.structure.SavedBlockState;
+import org.academy.api.common.util.BlockUpdateFlags;
 import org.academy.internal.common.world.entity.structure.BlockStructureEntity;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -587,7 +581,7 @@ public final class BlockStructureSafetyGameTests {
     }
 
     private static void assertChestInventory(
-            GameTestHelper helper, BlockPos position, net.minecraft.world.item.Item item, int count
+            GameTestHelper helper, BlockPos position, Item item, int count
     ) {
         var blockEntity = helper.getLevel().getBlockEntity(position);
         helper.assertTrue(blockEntity instanceof ChestBlockEntity,

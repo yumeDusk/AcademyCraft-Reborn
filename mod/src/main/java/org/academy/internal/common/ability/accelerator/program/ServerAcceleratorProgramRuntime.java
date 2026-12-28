@@ -778,7 +778,7 @@ public final class ServerAcceleratorProgramRuntime implements AcceleratorProgram
             pendingExtraction = VectorStructureService.diagnostic(player)
                     .map(state -> state.reference()).orElse(null);
             pendingExtractionTransaction = VectorStructureService.pendingProgramCapture(player).orElse(null);
-            pendingExtractionHost = (ServerLevel) player.serverLevel();
+            pendingExtractionHost = player.serverLevel();
             captureMonitor.track(Optional.ofNullable(pendingExtractionTransaction));
             pendingExtractionTier = tier;
             extractionDeadline = player.serverLevel().getGameTime() + (StructureCaptureExtractions.enabled() ? 800 : 400);
@@ -809,7 +809,7 @@ public final class ServerAcceleratorProgramRuntime implements AcceleratorProgram
         if (reference == null || state.stage() == VectorStructureService.Stage.CAPTURING
                 || state.stage() == VectorStructureService.Stage.AWAITING_PHYSICS
                 || StructureDynamics.motion(
-                        (ServerLevel) player.serverLevel(), reference).isEmpty()) {
+                        player.serverLevel(), reference).isEmpty()) {
             return StructureOperation.result(ProgramStructureOperationResult.pending("capture_pending"));
         }
         var extraction = ProgramStructureExtraction.poll(player, reference);

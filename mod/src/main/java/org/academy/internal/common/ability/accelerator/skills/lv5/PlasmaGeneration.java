@@ -160,7 +160,7 @@ public class PlasmaGeneration extends Skill {
                 public void accept(long id, SkillVfxState state, long tick) {
                     if (state instanceof SkillVfxState.Plasma plasma) {
                         acceptPlasma(id, plasma, tick);
-                    } else if (state instanceof SkillVfxState.End end) {
+                    } else if (state instanceof SkillVfxState.End) {
                         var replica = PLASMA_REPLICAS.remove(id);
                         if (replica != null) replica.release();
                     }
@@ -567,8 +567,8 @@ public class PlasmaGeneration extends Skill {
         public static boolean startCharge(ServerPlayer player) {
             var skill = Skills.PLASMA_GENERATION.get();
             if (!player.isAlive() || player.hasDisconnected() || !skill.isEnabled(player)
-                    || TemporalApi.get(player).effectiveScale(player, TemporalChannel.ENTITY) <= 0.0
-                    || !(player.serverLevel() instanceof ServerLevel level)) return false;
+                    || TemporalApi.get(player).effectiveScale(player, TemporalChannel.ENTITY) <= 0.0) return false;
+            var level = player.serverLevel();
             clearCharge(player);
             var plasma = new Plasma(EntityTypes.PLASMA.get(), level);
             var focus = chargeFocus(player, level);
@@ -667,8 +667,7 @@ public class PlasmaGeneration extends Skill {
                 clearCharge(player);
                 return;
             }
-            if (!(player.serverLevel() instanceof ServerLevel level)
-                    || !(level.getEntity(state.plasmaEntityId) instanceof Plasma plasma)) {
+            if (!(player.serverLevel().getEntity(state.plasmaEntityId) instanceof Plasma plasma)) {
                 clearCharge(player);
                 return;
             }

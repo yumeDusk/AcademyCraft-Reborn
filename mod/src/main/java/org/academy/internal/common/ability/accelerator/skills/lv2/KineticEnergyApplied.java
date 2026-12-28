@@ -450,7 +450,7 @@ public class KineticEnergyApplied extends Skill {
         }
 
         private static void attackAir(ServerPlayer player) {
-            if (!(player.serverLevel() instanceof ServerLevel level)) return;
+            var level = player.serverLevel();
             if (!serverSeesAir(player, level)) return;
             if (!claimImpactTrigger(player)) return;
 
@@ -627,7 +627,7 @@ public class KineticEnergyApplied extends Skill {
         }
 
         private static boolean validProgramImpact(ServerPlayer player, Vec3 center, Vec3 direction) {
-            return canCreateShockwave(player) && validProgramImpactGeometry(player, center, direction);
+            return canCreateShockwave(player) && validProgramImpactGeometry(center, direction);
         }
 
         private static boolean validConfiguredProgramImpact(
@@ -636,17 +636,11 @@ public class KineticEnergyApplied extends Skill {
                 Vec3 direction
         ) {
             return canCreateProgramShockwave(player)
-                    && validProgramImpactGeometry(player, center, direction);
+                    && validProgramImpactGeometry(center, direction);
         }
 
-        private static boolean validProgramImpactGeometry(
-                ServerPlayer player,
-                Vec3 center,
-                Vec3 direction
-        ) {
-            return player != null
-                    && player.serverLevel() instanceof ServerLevel
-                    && center != null
+        private static boolean validProgramImpactGeometry(@Nullable Vec3 center, @Nullable Vec3 direction) {
+            return center != null
                     && direction != null
                     && Double.isFinite(center.x)
                     && Double.isFinite(center.y)
@@ -818,10 +812,7 @@ public class KineticEnergyApplied extends Skill {
         private static void tickBreakTasks(ServerPlayer player) {
             var tasks = BREAK_TASKS.get(player.getUUID());
             if (tasks == null || tasks.isEmpty()) return;
-            if (!(player.serverLevel() instanceof ServerLevel level)) {
-                tasks.clear();
-                return;
-            }
+            var level = player.serverLevel();
 
             var task = tasks.peekFirst();
             if (task == null) return;

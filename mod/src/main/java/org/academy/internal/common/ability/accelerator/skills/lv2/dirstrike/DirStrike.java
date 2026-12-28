@@ -334,7 +334,7 @@ public class DirStrike extends Skill {
                 var requiredBytes = (long) requiredVertices * VERTEX_STRIDE;
                 if (vertexData.capacity() >= requiredBytes) return;
                 var newCapacity = Math.max(requiredVertices,
-                        (int) (vertexData.capacity() / VERTEX_STRIDE) * 2);
+                        (vertexData.capacity() / VERTEX_STRIDE) * 2);
                 vertexData = BufferUtils.createByteBuffer(Math.toIntExact((long) newCapacity * VERTEX_STRIDE));
             }
 

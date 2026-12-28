@@ -56,7 +56,7 @@ public final class BlockTransferState {
         if (rollbackBlocked || imageVersion != IMAGE_VERSION) return false;
         try {
             for (var cell : attempted) {
-                if (!cell.writeCompleted || cell.rolledBack || cell.after == null
+                if (!cell.writeCompleted || cell.rolledBack
                         || !matches(level, cell.position, cell.after)) return false;
             }
             return true;

@@ -1,24 +1,27 @@
 package org.academy.internal.common.ability.accelerator.program;
 
-import org.academy.api.common.ability.accelerator.program.AcceleratorProgramNodeIds;
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import org.academy.api.common.ability.accelerator.KineticStructureControl;
+import org.academy.api.common.ability.accelerator.program.AcceleratorProgramNodeIds;
 import org.academy.api.common.ability.program.*;
+import org.academy.api.common.ability.program.compile.CompiledProgram;
+import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
 import org.academy.api.common.structure.StructureRef;
 import org.academy.internal.common.ability.accelerator.skills.lv3.KineticThrow;
-import org.academy.api.common.ability.program.ProgramActionTransaction;
-import org.academy.api.common.ability.program.ProgramVmDiagnostic;
-import org.academy.api.common.ability.program.ProgramVmResult;
-import org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture;
+import org.academy.internal.common.ability.program.ProgramExecutionFrame;
+import org.academy.internal.common.ability.program.ProgramVm;
 import org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition;
-import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
+import org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
+import static org.academy.internal.common.ability.program.editor.DeclaredProgramCatalogFixture.assertEntry;
+import static org.academy.internal.common.ability.program.editor.DeclaredProgramCatalogFixture.assertNode;
+import static org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture.assertCompiled;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AcceleratorProgramStructureNodesTest {
@@ -46,25 +49,25 @@ class AcceleratorProgramStructureNodesTest {
             assertNotNull(definition.executors().find(id), id.toString());
             assertNotNull(catalog.entry(id), id.toString());
             assertEquals(Set.of(AcceleratorProgramCapabilities.STRUCTURE),
-                    AcceleratorProgramNodeCatalog.INSTANCE.find(id).scope().requiredCapabilities(),
+                    assertNode(AcceleratorProgramNodeCatalog.INSTANCE, id).scope().requiredCapabilities(),
                     id.toString());
         }
-        var extract = catalog.entry(AcceleratorProgramNodeIds.STRUCTURE_EXTRACT)
+        var extract = assertEntry(catalog, AcceleratorProgramNodeIds.STRUCTURE_EXTRACT)
                 .defaultConfiguration().getAsJsonObject();
         assertEquals(1, extract.get("tier").getAsInt());
         assertEquals(0, extract.get("budget").getAsInt());
-        var move = catalog.entry(AcceleratorProgramNodeIds.STRUCTURE_MOVE)
+        var move = assertEntry(catalog, AcceleratorProgramNodeIds.STRUCTURE_MOVE)
                 .defaultConfiguration().getAsJsonObject();
         assertEquals(1.0f, move.get("duration_seconds").getAsFloat());
-        var launch = catalog.entry(AcceleratorProgramNodeIds.STRUCTURE_LAUNCH)
+        var launch = assertEntry(catalog, AcceleratorProgramNodeIds.STRUCTURE_LAUNCH)
                 .defaultConfiguration().getAsJsonObject();
         assertEquals(AcceleratorProgramStrength.STANDARD.wireId(), launch.get("strength").getAsInt());
         var invalidExtract = extract.deepCopy();
         invalidExtract.addProperty("tier", 3);
         assertNull(catalog.schema(AcceleratorProgramNodeIds.STRUCTURE_EXTRACT, invalidExtract));
-        var rotate = catalog.entry(AcceleratorProgramNodeIds.STRUCTURE_ROTATE);
+        var rotate = assertEntry(catalog, AcceleratorProgramNodeIds.STRUCTURE_ROTATE);
         assertTrue(rotate.visible());
-        assertTrue(catalog.entry(AcceleratorProgramNodeIds.STRUCTURE_STATICIZE).visible());
+        assertTrue(assertEntry(catalog, AcceleratorProgramNodeIds.STRUCTURE_STATICIZE).visible());
     }
 
     @Test
@@ -96,14 +99,13 @@ class AcceleratorProgramStructureNodesTest {
                         edge(3, "control", 7, "control")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
         var transaction = new ProgramActionTransaction();
 
         var result = executeToCompletion(
-                compiled.program(), 400L, runtime, transaction);
+                compiled, 400L, runtime, transaction);
 
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status(),
                 () -> String.valueOf(result.diagnostic()));
@@ -146,13 +148,12 @@ class AcceleratorProgramStructureNodesTest {
                         edge(3, "control", 8, "control")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
 
         var result = executeToCompletion(
-                compiled.program(), 410L, runtime, new ProgramActionTransaction());
+                compiled, 410L, runtime, new ProgramActionTransaction());
 
         assertEquals(ProgramVmResult.Status.FAILED, result.status());
         assertEquals(5, result.nodeId());
@@ -279,13 +280,12 @@ class AcceleratorProgramStructureNodesTest {
                         edge(6, "direction", 4, "direction")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
 
         var result = executeToCompletion(
-                compiled.program(), 420L, runtime, new ProgramActionTransaction());
+                compiled, 420L, runtime, new ProgramActionTransaction());
 
         assertEquals(ProgramVmResult.Status.FAILED, result.status());
         assertEquals(3, result.nodeId(),
@@ -329,13 +329,12 @@ class AcceleratorProgramStructureNodesTest {
                         edge(3, "control", 6, "control")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
 
         var result = executeToCompletion(
-                compiled.program(), 430L, runtime, new ProgramActionTransaction());
+                compiled, 430L, runtime, new ProgramActionTransaction());
 
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status(),
                 () -> String.valueOf(result.diagnostic()));
@@ -380,13 +379,12 @@ class AcceleratorProgramStructureNodesTest {
                         edge(2, "structure", 5, "structure")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
 
         var result = executeToCompletion(
-                compiled.program(), 500L, runtime, new ProgramActionTransaction());
+                compiled, 500L, runtime, new ProgramActionTransaction());
 
         assertEquals(ProgramVmResult.Status.FAILED, result.status());
         assertEquals(5, result.nodeId());
@@ -427,13 +425,12 @@ class AcceleratorProgramStructureNodesTest {
                         edge(2, "structure", 5, "structure")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
 
         var result = executeToCompletion(
-                compiled.program(), 520L, runtime, new ProgramActionTransaction());
+                compiled, 520L, runtime, new ProgramActionTransaction());
 
         assertEquals(ProgramVmResult.Status.FAILED, result.status());
         assertEquals(5, result.nodeId());
@@ -466,13 +463,12 @@ class AcceleratorProgramStructureNodesTest {
                         edge(1, "position", 2, "host")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
 
-        var session = new org.academy.internal.common.ability.program.ProgramVm.Session(compiled.program());
-        var frame = new org.academy.internal.common.ability.program.ProgramExecutionFrame(
+        var session = new ProgramVm.Session(compiled);
+        var frame = new ProgramExecutionFrame(
                 new ProgramActionTransaction(), runtime);
         var executors = DeclaredProgramDefinitionFixture.require(AcceleratorProgramNodeCatalog.ACCELERATOR).executors();
         var result = session.run(600L, 1000, executors, frame);
@@ -490,10 +486,10 @@ class AcceleratorProgramStructureNodesTest {
     }
 
     private static ProgramVmResult executeToCompletion(
-            org.academy.api.common.ability.program.compile.CompiledProgram program, long start,
+            CompiledProgram program, long start,
             AcceleratorProgramRuntime runtime, ProgramActionTransaction transaction) {
-        var session = new org.academy.internal.common.ability.program.ProgramVm.Session(program);
-        var frame = new org.academy.internal.common.ability.program.ProgramExecutionFrame(transaction, runtime);
+        var session = new ProgramVm.Session(program);
+        var frame = new ProgramExecutionFrame(transaction, runtime);
         var definition = DeclaredProgramDefinitionFixture.require(AcceleratorProgramNodeCatalog.ACCELERATOR);
         for (long tick = start; tick <= start + 2400; tick++) {
             var result = session.run(tick, 10000, definition.executors(), frame);
@@ -730,12 +726,12 @@ class AcceleratorProgramStructureNodesTest {
         }
 
         @Override
-        public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
+        public Optional<ProgramWorldPosition> positionOf(@Nullable Object entityReference) {
             return Optional.empty();
         }
 
         @Override
-        public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+        public Optional<ProgramDirection> lookDirectionOf(@Nullable Object entityReference) {
             return Optional.empty();
         }
 

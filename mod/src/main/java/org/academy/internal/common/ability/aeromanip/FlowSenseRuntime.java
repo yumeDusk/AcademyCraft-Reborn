@@ -80,7 +80,7 @@ public final class FlowSenseRuntime {
             var removed = new ArrayList<Integer>();
             var cursor = removals.iterator();
             while (cursor.hasNext() && removed.size() < FlowSensePacket.MAX_BATCH) { removed.add(cursor.next()); cursor.remove(); }
-            int lease = (int) Math.clamp(Math.max(60, query.maximumDelayTicks() * 2 + 40
+            int lease = Math.clamp(Math.max(60, query.maximumDelayTicks() * 2 + 40
                     + (long) query.trackedCount() * interval * 2 / maximum), 60, 600);
             new FlowSensePacket(dimension.dimension().location(), session, tick, lease, (float) range,
                     false, updates, removed).sendTo(owner);

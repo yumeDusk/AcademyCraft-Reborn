@@ -3,18 +3,22 @@ package org.academy.internal.common.ability.electromaster.skills.lv3.magneticwea
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.client.ParticleStatus;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
@@ -76,7 +80,7 @@ import java.util.*;
 
 public class MagneticWeapon extends Skill {
     private static final TagKey<Item> SPEARS = TagKey.create(
-            net.minecraft.core.registries.Registries.ITEM, ResourceLocation.withDefaultNamespace("spears"));
+            Registries.ITEM, ResourceLocation.withDefaultNamespace("spears"));
     private static final float RADIUS = 16.0f;
     private static final int ATTACK_COOLDOWN = 10;
 
@@ -130,7 +134,7 @@ public class MagneticWeapon extends Skill {
         public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
             if (!event.getLevel().isClientSide()) return;
             if (event.getEntity() instanceof MagneticWeaponBlade blade) {
-                MagneticWeapon.Client.MagneticWeaponBladeArcVfx.spawn(blade);
+                Client.MagneticWeaponBladeArcVfx.spawn(blade);
             }
         }
     }
@@ -764,7 +768,8 @@ public class MagneticWeapon extends Skill {
                 }
 
                 if (attackCooldown > 0) attackCooldown--;
-                if (pendingAttack != null && player.serverLevel() instanceof ServerLevel level) {
+                if (pendingAttack != null) {
+                    var level = player.serverLevel();
                     advanceAttack(level, system);
                 }
 
@@ -783,8 +788,8 @@ public class MagneticWeapon extends Skill {
 
                 var stack = player.getInventory().getItem(weaponSlot);
 
-                if (pendingAttack == null && attackCooldown <= 0
-                        && player.serverLevel() instanceof ServerLevel level) {
+                if (pendingAttack == null && attackCooldown <= 0) {
+                    var level = player.serverLevel();
                     var milestone = skill.getEffectiveProficiencyMilestone(player);
                     if (milestone >= 3 && player.tickCount % 20 == 0 && interceptProjectile(level, stack)) {
                         syncData();

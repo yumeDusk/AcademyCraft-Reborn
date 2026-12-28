@@ -22,9 +22,9 @@ import java.util.stream.Collectors;
 public final class ProgramTaskTemplates {
     private static final ResourceLocation LOOK_FACTOR = AcademyCraft.academy("program/core/query/factor_look_target");
     private static final ResourceLocation VECTOR_OPERATION = AcademyCraft.academy("program/core/spatial/factor_vector_operation");
-    private static final ResourceLocation CASTER = ProgramFactorCatalog.variant(CommonProgramNodeIds.CASTER);
-    private static final ResourceLocation ENTITY_POSITION = ProgramFactorCatalog.variant(CommonProgramNodeIds.ENTITY_POSITION);
-    private static final ResourceLocation LOOK_DIRECTION = ProgramFactorCatalog.variant(CommonProgramNodeIds.ENTITY_LOOK_DIRECTION);
+    private static final ResourceLocation CASTER = ProgramFactorCatalog.requireVariant(CommonProgramNodeIds.CASTER);
+    private static final ResourceLocation ENTITY_POSITION = ProgramFactorCatalog.requireVariant(CommonProgramNodeIds.ENTITY_POSITION);
+    private static final ResourceLocation LOOK_DIRECTION = ProgramFactorCatalog.requireVariant(CommonProgramNodeIds.ENTITY_LOOK_DIRECTION);
     private static final ResourceLocation TEMPLATE_FACTOR = AcademyCraft.academy("program/core/compat/template_factor");
     private static final ResourceLocation SINGLE_FACTOR = AcademyCraft.academy("program/core/collection/factor_single");
     private static final ResourceLocation SAMPLE_FACTOR = AcademyCraft.academy("program/core/state/factor_sample");
@@ -317,7 +317,7 @@ public final class ProgramTaskTemplates {
     private static void filteredBlockTask(Builder b, int entry, Kind kind) {
         int target = b.add(LOOK_FACTOR, 24, 250, config -> config.addProperty("kind", "block"));
         int singleton = b.add(SINGLE_FACTOR, 280, 250);
-        int filter = b.add(ProgramFactorCatalog.variant(CommonProgramNodeIds.FILTER_BLOCK_EXACT), 540, 250,
+        int filter = b.add(ProgramFactorCatalog.requireVariant(CommonProgramNodeIds.FILTER_BLOCK_EXACT), 540, 250,
                 config -> config.addProperty("selectors", "minecraft:stone"));
         int sample = b.add(SAMPLE_FACTOR, 800, 48);
         int empty = b.add(EMPTY_COLLECTION, 800, 440);
@@ -419,7 +419,7 @@ public final class ProgramTaskTemplates {
                     CommonProgramNodeIds.WORLD_POSITION_DISTANCE, CommonProgramNodeIds.SCALAR_CONSTANT,
                     CommonProgramNodeIds.NUMERIC_COMPARE, CommonProgramNodeIds.BRANCH, CommonProgramNodeIds.STOP);
             case FILTERED_BLOCK -> List.of(kind.action(), LOOK_FACTOR, SINGLE_FACTOR,
-                    ProgramFactorCatalog.variant(CommonProgramNodeIds.FILTER_BLOCK_EXACT),
+                    ProgramFactorCatalog.requireVariant(CommonProgramNodeIds.FILTER_BLOCK_EXACT),
                     SAMPLE_FACTOR, EMPTY_COLLECTION, COMPARE_SIZE, CommonProgramNodeIds.BRANCH);
             case ROSTER_GUARD -> List.of(kind.action(), PrecisionProgramNodeIds.id(PrecisionGraph.NodeKind.ROSTER),
                     PrecisionProgramNodeIds.id(PrecisionGraph.NodeKind.ABILITY_SUPPORTED), CommonProgramNodeIds.FILTER_ENTITY_ALIVE,
@@ -467,7 +467,8 @@ public final class ProgramTaskTemplates {
 
         private void connect(int from, String output, int to, String input) {
             var result = document.connect(new ProgramGraph.Endpoint(from, output), new ProgramGraph.Endpoint(to, input));
-            if (!result.successful()) {
+            var updated = result.document();
+            if (updated == null) {
                 var nodes = document.program().graph().nodes();
                 var source = nodes.stream().filter(node -> node.id() == from).findFirst().orElse(null);
                 var target = nodes.stream().filter(node -> node.id() == to).findFirst().orElse(null);
@@ -476,7 +477,7 @@ public final class ProgramTaskTemplates {
                         + " -> #" + to + " (" + (target == null ? "?" : target.type()) + ")." + input
                         + " / " + result.diagnostic());
             }
-            document = result.document();
+            document = updated;
         }
 
         private void connectLegacySample(int source, int action, String port, String kind, double x, double y) {

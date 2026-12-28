@@ -668,7 +668,7 @@ public final class ReflectionFilter extends Skill {
                 List<String> blacklist,
                 boolean forcedMovementProtection,
                 List<String> externalFields,
-                String restoredField
+                @Nullable String restoredField
         ) {
             this.mode = mode;
             this.whitelist = List.copyOf(whitelist);

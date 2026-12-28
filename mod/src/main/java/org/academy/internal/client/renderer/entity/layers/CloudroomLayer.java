@@ -1,21 +1,20 @@
 package org.academy.internal.client.renderer.entity.layers;
 
-import net.minecraft.client.renderer.MultiBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
-import org.academy.api.client.render.state.SubmitNodeCollector;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import org.academy.api.client.render.gpu.RenderSetup;
-import net.minecraft.client.renderer.RenderType;
-import org.academy.internal.client.render.overlay.WorldLineOverlayPass;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.Util;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import org.academy.api.client.ability.AbilitySystemClient;
 import org.academy.api.client.render.Render;
+import org.academy.api.client.render.gpu.RenderSetup;
+import org.academy.internal.client.render.overlay.WorldLineOverlayPass;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.meltdowner.skills.lv3.Cloudroom;
 

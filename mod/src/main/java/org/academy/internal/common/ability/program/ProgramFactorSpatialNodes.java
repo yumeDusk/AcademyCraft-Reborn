@@ -208,7 +208,7 @@ public final class ProgramFactorSpatialNodes {
                         if (inputs.first("descending").map(value -> (boolean) value.value()).orElse(false)) {
                             comparator = comparator.reversed();
                         }
-                        return collection(metrics.stream().sorted(comparator).map(match -> (ProgramFactor) match.reference()).toList());
+                        return collection(metrics.stream().sorted(comparator).map(MeasuredEntity::reference).toList());
                     }),
             query("logic/key_down", UNIT, false, List.of(requiredInput("text", TEXT)), output("value", BOOLEAN),
                     ProgramNodeScope.COMMON, (context, config, inputs) -> {

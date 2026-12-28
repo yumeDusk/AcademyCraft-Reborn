@@ -282,7 +282,7 @@ public final class PlayerControlSessionManager {
         if (token != null) CLOSED_PATH_REASONS.remove(token.sessionId);
     }
 
-    public static Optional<EndReason> consumePathEndReason(PathSessionToken token) {
+    public static Optional<EndReason> consumePathEndReason(@Nullable PathSessionToken token) {
         return token == null ? Optional.empty()
                 : Optional.ofNullable(CLOSED_PATH_REASONS.remove(token.sessionId));
     }
@@ -373,7 +373,7 @@ public final class PlayerControlSessionManager {
 
     public static void grantResistance(ServerPlayer subject) {
         if (subject == null) return;
-        MentalControlRuntime.releasePlayerInputLeases(subject.level().getServer(), subject.getUUID());
+        MentalControlRuntime.releasePlayerInputLeases(subject.serverLevel().getServer(), subject.getUUID());
     }
 
     public static void breakFree(ServerPlayer subject) {
@@ -933,7 +933,7 @@ public final class PlayerControlSessionManager {
         if (wasActive && session.kind == Kind.DIRECT) MentalIntrusionManager.stopAny(session.controller);
     }
 
-    private static void stop(MobSession session, EndReason reason, boolean notify) {
+    private static void stop(@Nullable MobSession session, EndReason reason, boolean notify) {
         if (session == null || session.state == State.CLOSED) return;
         var wasActive = session.state == State.ACTIVE;
         session.state = State.CLOSED;
@@ -1944,7 +1944,7 @@ public final class PlayerControlSessionManager {
             attackStrength = Float.isFinite(attackStrength)
                     ? Mth.clamp(attackStrength, 0.0f, 1.0f)
                     : 0.0f;
-            useHand = Objects.requireNonNull(useHand, "useHand");
+            Objects.requireNonNull(useHand, "useHand");
             useRemainingTicks = Math.max(0, useRemainingTicks);
         }
 

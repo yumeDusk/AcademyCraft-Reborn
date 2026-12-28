@@ -89,11 +89,11 @@ public final class AreaTeleportStart {
                     && policy.allowAreaTeleportSwap();
             var designedAxis = milestone >= 3 ? 40 : milestone >= 2 ? 36 : 32;
             var maxAxis = Math.min(designedAxis, policy.maxAreaTeleportAxis());
+            var level = player.serverLevel();
             if (source == null || destination == null || !source.withinLimit(maxAxis) || !destination.withinLimit(maxAxis)
                     || source.volume() != destination.volume()
                     || !source.dimension().equals(destination.dimension())
-                    || !source.dimension().equals(player.serverLevel().dimension())
-                    || !(player.serverLevel() instanceof ServerLevel level)
+                    || !source.dimension().equals(level.dimension())
                     || !validate(level, player, source, destination, transform, swap)) return;
 
             var devices = prepareDevices(level, player, source, destination, transform, swap);

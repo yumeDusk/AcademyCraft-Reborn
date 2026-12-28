@@ -60,7 +60,7 @@ public final class MentalResistanceManager {
     public static void markTaggedAffected(ServerPlayer controller, LivingEntity subject) {
         if (controller == null || subject == null || controller == subject
                 || !controller.isAlive() || !subject.isAlive() || subject.isRemoved()
-                || controller.level().getServer() != subject.level().getServer()
+                || controller.serverLevel().getServer() != subject.level().getServer()
                 || MentalImmunity.isSuppressed(subject) || isResistant(subject)
                 || !subject.getType().builtInRegistryHolder().is(MentalControlTags.RESISTANCE)) return;
         AUTOMATIC.mark(subject.getUUID(), subject.level().getGameTime());
@@ -162,12 +162,12 @@ public final class MentalResistanceManager {
         return clicks * (takeover ? 2 : 1);
     }
 
-    public static int progress(ServerPlayer subject) {
+    public static int progress(@Nullable ServerPlayer subject) {
         var challenge = subject == null ? null : CHALLENGES.get(subject.getUUID());
         return challenge == null ? 0 : challenge.points;
     }
 
-    public static int threshold(ServerPlayer subject) {
+    public static int threshold(@Nullable ServerPlayer subject) {
         var challenge = subject == null ? null : CHALLENGES.get(subject.getUUID());
         return challenge == null ? 1 : challenge.threshold;
     }
@@ -225,9 +225,9 @@ public final class MentalResistanceManager {
         PlayerControlSessionManager.breakFree(subject);
         MentaloutControlContext.releaseEffects(subject.getUUID());
         MentalIntrusionManager.releaseTarget(subject.getUUID());
-        PrecisionOperationRuntime.releaseEntity(subject.level().getServer(), subject.getUUID());
+        PrecisionOperationRuntime.releaseEntity(subject.serverLevel().getServer(), subject.getUUID());
         MentalPerceptionRuntime.releaseEntity(subject.getUUID());
-        MentalControlRuntime.releaseBySubject(subject.level().getServer(), subject.getUUID());
+        MentalControlRuntime.releaseBySubject(subject.serverLevel().getServer(), subject.getUUID());
 
         sendInactive(subject);
         subject.displayClientMessage(Component.translatable(
@@ -235,7 +235,7 @@ public final class MentalResistanceManager {
                 resistanceTicks / 20
         ), true);
         for (var controllerId : controllerIds) {
-            var controller = subject.level().getServer().getPlayerList().getPlayer(controllerId);
+            var controller = subject.serverLevel().getServer().getPlayerList().getPlayer(controllerId);
             if (controller != null) controller.displayClientMessage(Component.translatable(
                     "message.academy.mentalout.break_free.controller",
                     subject.getDisplayName()

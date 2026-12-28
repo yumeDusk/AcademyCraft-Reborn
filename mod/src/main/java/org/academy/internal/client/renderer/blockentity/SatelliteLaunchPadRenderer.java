@@ -1,21 +1,19 @@
 package org.academy.internal.client.renderer.blockentity;
 
-import net.minecraft.client.renderer.MultiBufferSource;
-import software.bernie.geckolib.renderer.GeoBlockRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import org.academy.api.client.render.state.SubmitNodeCollector;
-import org.academy.internal.client.render.overlay.WorldLineOverlayPass;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import org.academy.AcademyCraft;
 import org.academy.api.client.render.Render;
+import org.academy.api.client.render.state.SubmitNodeCollector;
+import org.academy.internal.client.render.overlay.WorldLineOverlayPass;
 import org.academy.internal.client.renderer.RelayPlatformGeo;
 import org.academy.internal.common.world.level.block.entity.SatelliteLaunchPadBlockEntity;
 import org.joml.Matrix4f;
-import org.jspecify.annotations.Nullable;
+import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
 public final class SatelliteLaunchPadRenderer
         extends GeoBlockRenderer<SatelliteLaunchPadBlockEntity> {

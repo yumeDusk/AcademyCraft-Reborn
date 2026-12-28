@@ -102,7 +102,7 @@ public class AbilityConfig implements AbilitySettings {
         return null;
     }
 
-    public Map<String, SkillSettings> group(String category) {
+    public Map<String, SkillSettings> group(@Nullable String category) {
         return skills.computeIfAbsent(category == null ? UNCATEGORIZED : category, unused -> new TreeMap<>());
     }
 

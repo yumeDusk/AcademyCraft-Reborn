@@ -314,7 +314,7 @@ public final class DarkmatterBeetle extends Monster {
         return ownerUUID != null && ownerUUID.equals(player.getUUID());
     }
 
-    public boolean isOwnerAlly(Entity entity) {
+    public boolean isOwnerAlly(@Nullable Entity entity) {
         var owner = getOwnerPlayer();
         if (owner == null || entity == null) return false;
         if (entity == owner || COMBAT.areAllied(owner, entity)) return true;

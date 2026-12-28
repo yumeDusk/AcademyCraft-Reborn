@@ -35,7 +35,10 @@ class TemporalAnimationHistoryTest {
         later.camera = CameraPose.capture(camera, 1.2F);
         history.store(later);
 
-        var sample = history.sample(5.75, 0).camera();
+        var laterSample = history.sample(5.75, 0);
+        assertNotNull(laterSample);
+        var sample = laterSample.camera();
+        assertNotNull(sample);
         sample.apply(camera);
         assertEquals(1.3F, sample.eyeHeight(), 1.0E-6F);
         assertEquals(5.5F, camera.backwardsInterpolatedWalkDistance);
@@ -79,10 +82,14 @@ class TemporalAnimationHistoryTest {
         history.store(later);
 
         var output = new HumanoidRenderState();
-        history.sample(5.75, 0).apply(output);
+        var late = history.sample(5.75, 0);
+        assertNotNull(late);
+        late.apply(output);
         assertEquals(41.5F, output.ageInTicks);
         assertFalse(output.hasRedOverlay);
-        history.sample(5.25, 0).apply(output);
+        var early = history.sample(5.25, 0);
+        assertNotNull(early);
+        early.apply(output);
         assertEquals(40.5F, output.ageInTicks);
         assertEquals(9, output.walkAnimationPos);
         assertEquals(0.625F, output.walkAnimationSpeed);
@@ -91,7 +98,9 @@ class TemporalAnimationHistoryTest {
         assertEquals(Pose.CROUCHING, output.pose);
         assertTrue(output.isCrouching);
         assertTrue(output.hasRedOverlay);
-        history.sample(5.25, 0).apply(output);
+        var repeated = history.sample(5.25, 0);
+        assertNotNull(repeated);
+        repeated.apply(output);
         assertEquals(9, output.walkAnimationPos);
     }
 
@@ -132,7 +141,9 @@ class TemporalAnimationHistoryTest {
         var later = new Frame(5);
         later.age = 34;
         history.store(later);
-        assertEquals(32, history.sample(4, 3).age());
+        var bridged = history.sample(4, 3);
+        assertNotNull(bridged);
+        assertEquals(32, bridged.age());
         assertNull(history.sample(3, 4));
         assertNull(history.sample(20, 3));
     }

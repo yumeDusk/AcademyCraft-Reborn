@@ -41,12 +41,12 @@ public final class MentalControlRuntime {
         Objects.requireNonNull(request, "request");
         var controller = request.controller();
         var subject = request.subject();
-        var server = controller.level().getServer();
+        var server = controller.serverLevel().getServer();
         var projection = controller.level() != subject.level() && subject.level() instanceof ServerLevel level
                 && (request.source().equals(AcademyCraft.academy("precision_operation"))
                 || MentaloutEffects.inProgram(controller))
                 ? PROGRAM_RUNTIME.target(controller, level, subject.position(), subject) : null;
-        if (server == null || subject.level().getServer() != server || controller.level() != subject.level() && projection == null
+        if (subject.level().getServer() != server || controller.level() != subject.level() && projection == null
                 && !GroupControlRuntime.ownsWorkScope(controller.getUUID(), subject.getUUID(), request.scopeId())) {
             throw new IllegalArgumentException("Controller and subject must be in the same server level");
         }
@@ -488,7 +488,7 @@ public final class MentalControlRuntime {
     private static boolean isControlledBy(ServerPlayer controller, LivingEntity target) {
         var context = MentaloutControlContext.get(controller);
         if (context != null && context.contains(target.getUUID())) return true;
-        var state = stateIfPresent(controller.level().getServer());
+        var state = stateIfPresent(controller.serverLevel().getServer());
         return state != null && state.leases.hasActiveControl(
                 controller.getUUID(), target.getUUID(), target.level().getGameTime());
     }
@@ -640,9 +640,9 @@ public final class MentalControlRuntime {
         Objects.requireNonNull(aggressor, "aggressor");
         if (controller == aggressor || controller.level() != aggressor.level()
                 || !controller.isAlive() || !aggressor.isAlive() || aggressor.isRemoved()) return;
-        var server = controller.level().getServer();
+        var server = controller.serverLevel().getServer();
         var state = stateIfPresent(server);
-        if (server == null || state == null) return;
+        if (state == null) return;
 
         var now = controller.level().getGameTime();
         List<ImpressionSubject> candidates;

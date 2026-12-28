@@ -48,7 +48,7 @@ public final class AddonFactorNodes {
                     ignored -> List.of(requiredInput("entity", FACTOR), requiredInput("position", VECTOR)),
                     (context, ignored, inputs) -> stage(context, () -> {
                         var actor = caster(context);
-                        var address = (ProgramBlockPosition) PROGRAM_RUNTIME.block(context, factor(inputs, "position"));
+                        var address = PROGRAM_RUNTIME.block(context, factor(inputs, "position"));
                         var handle = PROGRAM_RUNTIME.action(actor, AcademyCraft.academy("darkmatter")).projection(address.center());
                         var pos = handle == null ? new BlockPos(address.x(), address.y(), address.z()) : handle.requireBlock(actor);
                         var undo = DarkmatterBlocks.thrustFromOwnedBlock(actor, pos, living(context, inputs, "entity"), true, handle);
@@ -68,7 +68,7 @@ public final class AddonFactorNodes {
                             optionalInput("jade_disguise", BOOLEAN), optionalInput("real_shaping", BOOLEAN),
                             optionalInput("placement_face", TEXT)),
                     (context, config, inputs) -> {
-                        var position = (ProgramBlockPosition) PROGRAM_RUNTIME.block(context, factor(inputs, "position"));
+                        var position = PROGRAM_RUNTIME.block(context, factor(inputs, "position"));
                         var runtime = frame(context).environment(DarkmatterProgramRuntime.class)
                                 .orElseThrow();
                         if (config.mode().equals("liquid")) {
@@ -441,13 +441,13 @@ public final class AddonFactorNodes {
     }
 
     private static ServerLevel workWorld(NodeContext context, ProgramFactor value) {
-        var position = (ProgramBlockPosition) PROGRAM_RUNTIME.block(context, value);
+        var position = PROGRAM_RUNTIME.block(context, value);
         var projection = PROGRAM_RUNTIME.action(caster(context)).projection(position.center());
         return projection == null ? caster(context).serverLevel() : projection.level();
     }
 
     private static BlockPos workPosition(NodeContext context, ServerLevel world, ProgramFactor value) {
-        var position = (ProgramBlockPosition) PROGRAM_RUNTIME.block(context, value);
+        var position = PROGRAM_RUNTIME.block(context, value);
         if (!position.dimension().equals(world.dimension().location()))
             throw new ProgramActionFailure(ProgramVmDiagnostic.VOLUME_CROSS_DIMENSION, "work_positions", null);
         return new BlockPos(position.x(), position.y(), position.z());
@@ -480,7 +480,7 @@ public final class AddonFactorNodes {
         var target = factor(inputs, port);
         return target instanceof ProgramFactor.Projection phase
                 ? PROGRAM_RUNTIME.resolve(context, phase).requireLiving(caster(context))
-                : (LivingEntity) PROGRAM_RUNTIME.living(context, target);
+                : PROGRAM_RUNTIME.living(context, target);
     }
 
     private static List<LivingEntity> subjects(NodeContext context, ProgramInputView inputs) {
@@ -515,7 +515,7 @@ public final class AddonFactorNodes {
             return ProgramBlockPosition.containing(phase.address());
         }
         if (target instanceof ProgramFactor.Vector) {
-            var position = (ProgramBlockPosition) PROGRAM_RUNTIME.block(context, target);
+            var position = PROGRAM_RUNTIME.block(context, target);
             return text(inputs, "dimension").map(ResourceLocation::parse)
                     .map(dimension -> new ProgramBlockPosition(dimension, position.x(), position.y(), position.z()))
                     .orElse(position);

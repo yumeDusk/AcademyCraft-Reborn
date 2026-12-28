@@ -179,9 +179,9 @@ public final class MentaloutEffects {
     }
 
     public static void release(ServerPlayer caster, Set<UUID> subjects) {
-        GroupControlApi.cancelWork(caster.level().getServer(), caster.getUUID(), subjects);
+        GroupControlApi.cancelWork(caster.serverLevel().getServer(), caster.getUUID(), subjects);
         for (var subject : subjects) {
-            MentalControlApi.releaseByControllerSourceAndSubject(caster.level().getServer(),
+            MentalControlApi.releaseByControllerSourceAndSubject(caster.serverLevel().getServer(),
                     caster.getUUID(), AREA_SOURCE, subject);
         }
         PrecisionOperationRuntime.releaseSubjects(caster, subjects);
@@ -218,7 +218,7 @@ public final class MentaloutEffects {
         if (mode != WorkSettings.Mode.MINING && mode != WorkSettings.Mode.FARMING && !mode.supplyOrder()
                 || mode.supplyOrder() && supply.isEmpty()
                 || !skill.isEnabled(caster) || positions.isEmpty() || positions.size() > WorkSettings.MAX_POSITIONS
-                || level.getServer() != caster.level().getServer() || projected && !ProgramSpacePolicy.canProject(caster)
+                || level.getServer() != caster.serverLevel().getServer() || projected && !ProgramSpacePolicy.canProject(caster)
                 || subjects.stream().anyMatch(subject -> subject.level() != level)
                 || !validWorkPosition(caster, level, destination)
                 || supply.filter(pos -> !validWorkPosition(caster, level, pos)).isPresent()
@@ -251,7 +251,7 @@ public final class MentaloutEffects {
         var settings = new WorkSettings(mode, farming, true, farming, false, crop.stream().toList(),
                 supply, Optional.of(destination), WorkSettings.MiningReach.NEARBY, positions);
         var ids = workers.stream().map(LivingEntity::getUUID).collect(Collectors.toUnmodifiableSet());
-        GroupControlApi.cancelWork(caster.level().getServer(), caster.getUUID(), ids);
+        GroupControlApi.cancelWork(caster.serverLevel().getServer(), caster.getUUID(), ids);
         var result = GroupControlApi.dispatch(new GroupControlRequest(caster,
                 projected ? GroupControlRuntime.PROJECTED_WORK : skill.getKey(), workers,
                 new GroupControlCommand.Work(region, settings, Optional.of(orderId)), WideAreaInterference.FARMING_PRIORITY));
@@ -272,7 +272,7 @@ public final class MentaloutEffects {
     }
 
     public static List<String> workOrderStatuses(ServerPlayer caster, UUID orderId) {
-        return GroupControlRuntime.orderStatuses(caster.level().getServer(), caster.getUUID(), orderId);
+        return GroupControlRuntime.orderStatuses(caster.serverLevel().getServer(), caster.getUUID(), orderId);
     }
 
     public static List<ControlHandle> orderAreaAttack(ServerPlayer caster, List<LivingEntity> subjects, AABB bounds,
@@ -323,7 +323,7 @@ public final class MentaloutEffects {
                 ? level == caster.level() && PROGRAM_RUNTIME.action(caster).contains(point)
                     || ProgramSpacePolicy.canProject(caster)
                 : level == caster.level() && caster.position().distanceToSqr(point) <= COMBAT_RANGE * COMBAT_RANGE;
-        return reachable && level.getServer() == caster.level().getServer() && level.mayInteract(caster, block)
+        return reachable && level.getServer() == caster.serverLevel().getServer() && level.mayInteract(caster, block)
                 && !level.isOutsideBuildHeight(block) && level.getWorldBorder().isWithinBounds(block)
                 && level.hasChunkAt(block);
     }

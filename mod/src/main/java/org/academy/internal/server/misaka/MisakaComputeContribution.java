@@ -1,7 +1,6 @@
 package org.academy.internal.server.misaka;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.academy.AcademyCraft;
 import org.academy.api.common.misaka.MisakaComputeAccess;
@@ -519,7 +518,7 @@ public final class MisakaComputeContribution {
                 reachable.put(name, false);
                 continue;
             }
-            var level = (ServerLevel) player.serverLevel();
+            var level = player.serverLevel();
             boolean ok = MisakaNAT.get().canUseMisakaService(level, networkId, player.blockPosition());
             reachable.put(name, ok);
         }

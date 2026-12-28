@@ -222,7 +222,7 @@ public final class MindDestruction extends Skill {
 
     private static void start(ServerPlayer controller, LivingEntity target, boolean applyStupor) {
         if (MentalResistanceManager.isAutomaticallyResistant(target)) return;
-        var now = (long) controller.level().getServer().getTickCount();
+        var now = (long) controller.serverLevel().getServer().getTickCount();
         var key = new EffectKey(controller.getUUID(), target.getUUID());
         var previous = ACTIVE.remove(key);
         int stacks = 1;

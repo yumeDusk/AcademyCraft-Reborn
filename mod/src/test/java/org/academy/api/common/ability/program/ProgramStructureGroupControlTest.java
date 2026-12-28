@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 
 import static org.academy.api.common.ability.program.ProgramStructureOrientationRuntime.Operation;
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,7 +22,7 @@ class ProgramStructureGroupControlTest {
         values.clear();
         assertEquals(List.of(A, B), group.members().stream().map(ProgramStructureGroupControl.Member::target).toList());
         assertThrows(UnsupportedOperationException.class, () -> group.members().clear());
-        assertThrows(IllegalArgumentException.class, () -> new ProgramStructureGroupControl(java.util.stream.IntStream.rangeClosed(1, 9).mapToObj(ProgramStructureGroupControlTest::target).toList(), backend));
+        assertThrows(IllegalArgumentException.class, () -> new ProgramStructureGroupControl(IntStream.rangeClosed(1, 9).mapToObj(ProgramStructureGroupControlTest::target).toList(), backend));
         assertThrows(IllegalArgumentException.class, () -> new ProgramStructureGroupControl(List.of(A, new ProgramStructureReference(A.reference(), UUID.randomUUID())), backend));
         assertThrows(IllegalArgumentException.class, () -> new ProgramStructureGroupControl(Collections.nCopies(129, A), backend));
         assertTrue(backend.events.isEmpty());

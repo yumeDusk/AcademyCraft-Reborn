@@ -524,8 +524,8 @@ public final class DarkmatterCreation extends Skill {
         }
 
         private static boolean discardOne(ServerPlayer player, UUID uuid) {
-            var server = player.level().getServer();
-            if (server != null) for (var level : server.getAllLevels()) {
+            var server = player.serverLevel().getServer();
+            for (var level : server.getAllLevels()) {
                 if (level.getEntity(uuid) instanceof DarkmatterBeetle creature
                         && creature.isOwnedBy(player)) {
                     creature.discard();
@@ -578,8 +578,7 @@ public final class DarkmatterCreation extends Skill {
                 discardAll(player);
                 return;
             }
-            var server = player.level().getServer();
-            if (server == null) return;
+            var server = player.serverLevel().getServer();
             for (var record : records)
                 record.uuid().ifPresent(uuid -> {
                     DarkmatterBeetle loaded = null;
@@ -996,7 +995,7 @@ public final class DarkmatterCreation extends Skill {
                 });
         public final SummonResult result;
 
-        public SummonResultPacket(SummonResult result) {
+        public SummonResultPacket(@Nullable SummonResult result) {
             this.result = result == null ? SummonResult.SPAWN_FAILED : result;
         }
 

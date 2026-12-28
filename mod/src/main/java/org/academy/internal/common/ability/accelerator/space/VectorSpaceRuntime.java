@@ -287,7 +287,7 @@ public final class VectorSpaceRuntime {
         }
     }
 
-    static TranslationReason checkPlacement(ServerLevel level, LivingEntity actor, Vec3 point) {
+    static TranslationReason checkPlacement(ServerLevel level, LivingEntity actor, @Nullable Vec3 point) {
         if (point == null || !Double.isFinite(point.lengthSqr())) return TranslationReason.INVALID_OFFSET;
         var eye = actor.getEyePosition();
         if (eye.distanceToSqr(point) > 24 * 24) return TranslationReason.OUT_OF_RANGE;

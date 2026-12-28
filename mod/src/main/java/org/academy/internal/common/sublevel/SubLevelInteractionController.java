@@ -181,10 +181,6 @@ public final class SubLevelInteractionController implements StructureInteraction
                 continue;
             }
             session.observation = validated;
-            if (runtime == null) {
-                end(session, MiningStatus.ABORTED, feedback);
-                continue;
-            }
             var plotPosition = runtime.storage().worldPosition(session.subLevel.plot(), session.local);
             var blockState = runtime.storage().blockState(session.subLevel.plot(), session.local);
             float hardness = blockState.getDestroySpeed(runtime.storage().level(), plotPosition);
@@ -786,13 +782,12 @@ public final class SubLevelInteractionController implements StructureInteraction
             if (!storage.level().hasChunkAt(plotPosition)) return false;
             var state = storage.blockState(subLevel.plot(), local);
             var entity = storage.blockEntity(subLevel.plot(), local);
-            return (entity == null) == (blockEntity == null) && entity == blockEntity
+            return entity == blockEntity
                     && SubLevelMiningRules.canMine(actor, storage.level(), plotPosition, state, entity)
                     && SubLevelMiningRules.sameTool(actor.getMainHandItem(), tool);
         }
 
-        private boolean matches(ServerPlayer actor, StructureHit validated, @Nullable SubLevelRuntime current) {
-            if (current == null || validated == null) return false;
+        private boolean matches(ServerPlayer actor, StructureHit validated, SubLevelRuntime current) {
             if (!validated.block().equals(observation.block())
                     || !validated.runtimeId().equals(observation.runtimeId())
                     || !validated.block().structure().equals(reference)) return false;

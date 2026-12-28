@@ -1,28 +1,33 @@
 package org.academy.internal.server.ability.gametest;
 
-import java.util.Collection;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.minecraft.gametest.framework.TestFunction;
-import net.minecraft.gametest.framework.GameTestGenerator;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.academy.AcademyCraft;
 import org.academy.api.common.ability.Skill;
+import org.academy.api.common.ability.sovereignty.ControlSovereignty;
 import org.academy.api.common.attribute.PlayerAttributes;
 import org.academy.api.common.damage.SkillDamageSource;
+import org.academy.api.common.gametest.GameTestData;
 import org.academy.api.server.ability.GravityControl;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.electromaster.arc.ElectromasterArcActions;
@@ -34,18 +39,15 @@ import org.academy.internal.common.ability.shared.linear.LinearAttackPayload;
 import org.academy.internal.common.ability.shared.linear.LinearReflectionResolver;
 import org.academy.internal.common.ability.shared.linear.LinearSegment;
 import org.academy.internal.common.attachment.AttachmentTypes;
-import org.academy.api.common.gametest.GameTestData;
+import org.academy.internal.common.world.entity.EntityTypes;
 import org.academy.internal.common.world.entity.skill.HighSpeedElectronBeam;
-import org.academy.internal.server.ability.electromaster.MagneticLevitation;
-import org.academy.api.common.ability.sovereignty.ControlSovereignty;
 import org.academy.internal.server.ability.SovereigntyRecheck;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import org.academy.internal.server.ability.electromaster.MagneticLevitation;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * Exercises the live damage mixins, beam resolver and server magnetic movement.
@@ -93,7 +95,7 @@ public final class ShieldAndMagneticRegressionGameTests {
         var hand = InteractionHand.MAIN_HAND;
         player.setItemInHand(hand, stack);
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ARROW));
-        java.util.function.Supplier<InteractionResult> replay = () -> SovereigntyRecheck.use(player, hand, stack);
+        Supplier<InteractionResult> replay = () -> SovereigntyRecheck.use(player, hand, stack);
         check(helper, SovereigntyRecheck.check(player, () -> InteractionResult.FAIL, replay) == InteractionResult.FAIL
                 && !player.isUsingItem(), "Ordinary failure is preserved");
         try (var lease = ControlSovereignty.grant(player, TYPE)) {
@@ -147,7 +149,7 @@ public final class ShieldAndMagneticRegressionGameTests {
         pig.setNoAi(true);
         var before = pig.getHealth();
         var beam = new HighSpeedElectronBeam(
-                org.academy.internal.common.world.entity.EntityTypes.HIGH_SPEED_ELECTRON_BEAM.get(),
+                EntityTypes.HIGH_SPEED_ELECTRON_BEAM.get(),
                 helper.getLevel());
         var origin = ContinuousBeam.mainHandOrigin(attacker, 0.2f);
         var target = origin.add(attacker.getLookAngle().scale(12));

@@ -231,8 +231,6 @@ public final class VectorOperationRuntime {
             projectile.getPersistentData().putBoolean(PROVIDER_CONTROLLED, true);
             projectile.setOwner(actor.subject());
             projectile.hasImpulse = true;
-            projectile.hasImpulse = true;
-            projectile.hasImpulse = true;
             var delegate = Objects.requireNonNull(pending.provider.start(actor, projectile, pending.request), "Provider returned no handle");
             claim.lease = new VectorControlLease(server.getTickCount(), pending.request.durationTicks(),
                     () -> { requireThread(server); return server.getTickCount(); },

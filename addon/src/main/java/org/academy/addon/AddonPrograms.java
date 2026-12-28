@@ -94,7 +94,7 @@ final class AddonPrograms {
                 player, slot, program, false, costMultiplier, invocation);
         if (execution.state() != PrecisionOperationRuntime.ExecutionState.FAILED) {
             return ExecutionOutcome.success(PROGRAM_RUNTIME.contains(
-                    player.level().getServer(),
+                    player.serverLevel().getServer(),
                     new SessionKey(
                             player.getUUID(),
                             PrecisionProgramNodeCatalog.CONTROL,

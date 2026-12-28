@@ -331,7 +331,8 @@ public final class HighSpeedJet extends Skill {
         public static void handlePlace(PlacePacket packet) {
             var player = packet.getPacketListener().getPlayer();
             var skill = Skills.HIGH_SPEED_JET.get();
-            if (!(player.serverLevel() instanceof ServerLevel level) || !skill.isEnabled(player)) return;
+            var level = player.serverLevel();
+            if (!skill.isEnabled(player)) return;
             var target = resolvePlacementTarget(player, 0.0f);
             if (target == null) return;
             var loaded = ownedNozzles(level, player);
@@ -356,7 +357,8 @@ public final class HighSpeedJet extends Skill {
         public static void handleActivate(ActivatePacket packet) {
             var player = packet.getPacketListener().getPlayer();
             var skill = Skills.HIGH_SPEED_JET.get();
-            if (!(player.serverLevel() instanceof ServerLevel level) || !skill.isEnabled(player)) return;
+            var level = player.serverLevel();
+            if (!skill.isEnabled(player)) return;
             if (packet.launchStructure()) {
                 var target = resolvePlacementTarget(player, 0.0f);
                 if (target instanceof EntityPlacement entity
@@ -509,8 +511,8 @@ public final class HighSpeedJet extends Skill {
         public static List<HighSpeedJetNozzle> activateOwnedNozzles(
                 ServerPlayer player, int durationTicks, float costMultiplier, List<HighSpeedJetNozzle> candidates
         ) {
-            if (!(player.serverLevel() instanceof ServerLevel level)
-                    || !Skills.HIGH_SPEED_JET.get().isEnabled(player)) {
+            var level = player.serverLevel();
+            if (!Skills.HIGH_SPEED_JET.get().isEnabled(player)) {
                 throw new IllegalStateException("High-Speed Jet is unavailable");
             }
             if (durationTicks < 1 || durationTicks > 60 * 20) {

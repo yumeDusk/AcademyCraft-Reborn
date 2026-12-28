@@ -17,6 +17,9 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
+import static org.academy.internal.common.ability.program.editor.DeclaredProgramCatalogFixture.assertEntry;
+import static org.academy.internal.common.ability.program.editor.DeclaredProgramCatalogFixture.assertNode;
+import static org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture.assertCompiled;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramStructureOrientationNodesTest {
@@ -38,7 +41,7 @@ class ProgramStructureOrientationNodesTest {
             for (var action : List.of("reset_orientation", "spin")) {
                 var nodeId = id(category, action);
                 var node = type(definition, nodeId);
-                var defaults = definition.editorCatalog().entry(nodeId).defaultConfiguration();
+                var defaults = assertEntry(definition.editorCatalog(), nodeId).defaultConfiguration();
                 var decoded = node.configurationCodec().parse(JsonOps.INSTANCE, defaults).getOrThrow();
                 assertEquals(1, node.schemaVersion());
                 assertNotNull(definition.executors().find(nodeId));
@@ -149,11 +152,10 @@ class ProgramStructureOrientationNodesTest {
     void vmSuspendsAtTheActionWithoutBusyPollingOrPublishingDownstreamFlow() {
         for (var category : CATEGORIES) {
             var definition = definition(category);
-            var compiled = definition.compile(graph(category, true), Set.of(capability(category)));
-            assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+            var compiled = assertCompiled(definition.compile(graph(category, true), Set.of(capability(category))));
             var runtime = new ScriptedRuntime();
             var frame = new ProgramExecutionFrame(new ProgramActionTransaction(), runtime);
-            var session = new ProgramVm.Session(compiled.program());
+            var session = new ProgramVm.Session(compiled);
             ProgramExecutorLookup lookup = nodeId -> {
                 if (nodeId.equals(id(category, "extract"))) return (unused, unused2, unused3) -> ProgramNodeStep.next("flow", Map.of(
                         "structure", new ProgramValue<>(ProgramValueTypes.STRUCTURE_REFERENCE,
@@ -313,17 +315,17 @@ class ProgramStructureOrientationNodesTest {
     private static Object configuration(String category, ResourceLocation nodeId) {
         var definition = definition(category);
         return type(definition, nodeId).configurationCodec().parse(JsonOps.INSTANCE,
-                definition.editorCatalog().entry(nodeId).defaultConfiguration()).getOrThrow();
+                assertEntry(definition.editorCatalog(), nodeId).defaultConfiguration()).getOrThrow();
     }
 
     @SuppressWarnings("unchecked")
     private static ProgramNodeType<Object> type(AbilityProgramDefinition definition, ResourceLocation nodeId) {
-        return (ProgramNodeType<Object>) definition.nodeLookup().find(nodeId);
+        return (ProgramNodeType<Object>) assertNode(definition.nodeLookup(), nodeId);
     }
 
     @SuppressWarnings("unchecked")
     private static ProgramNodeExecutor<Object> executor(AbilityProgramDefinition definition, ResourceLocation nodeId) {
-        return (ProgramNodeExecutor<Object>) definition.executors().find(nodeId);
+        return (ProgramNodeExecutor<Object>) Objects.requireNonNull(definition.executors().find(nodeId));
     }
 
     private static final class ScriptedRuntime implements ProgramStructureOrientationRuntime {
@@ -354,6 +356,7 @@ class ProgramStructureOrientationNodesTest {
 
         @Override public Operation orientationStatus(ProgramStructureControl control, UUID receipt) {
             assertEquals(CONTROL, control);
+            assertNotNull(operationId);
             assertEquals(operationId, receipt);
             polls++;
             if (throwsFailure) throw new IllegalStateException("backend unavailable");

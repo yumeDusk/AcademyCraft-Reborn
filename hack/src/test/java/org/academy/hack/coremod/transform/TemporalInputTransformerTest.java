@@ -2,12 +2,16 @@ package org.academy.hack.coremod.transform;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.objectweb.asm.*;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.Remapper;
 import org.objectweb.asm.tree.*;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -73,7 +77,7 @@ public class TemporalInputTransformerTest {
     }
 
     @Test void gameClassesHaveAllProtectedRenderBoundaries() throws Exception {
-        for (var name : java.util.List.of(CAMERA, "net/minecraft/client/renderer/entity/EntityRenderDispatcher",
+        for (var name : List.of(CAMERA, "net/minecraft/client/renderer/entity/EntityRenderDispatcher",
                 "net/minecraft/client/renderer/GameRenderer", "net/minecraft/client/renderer/LevelRenderer")) {
             var baseline = new ClassNode();
             try (var stream = getClass().getResourceAsStream("/" + name + ".class")) {

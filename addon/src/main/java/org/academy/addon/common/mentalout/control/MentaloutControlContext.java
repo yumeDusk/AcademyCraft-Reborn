@@ -96,7 +96,7 @@ public final class MentaloutControlContext extends ServerContext {
             var entry = entries.get(id);
             if (entry == null || !(entry.subject instanceof Mob mob) || !mob.isAlive()) continue;
             if (MentalControlMemory.role(player, mob) == role) { assigned++; continue; }
-            var hasWork = WorkOrderData.get(player.level().getServer()).selected(player.getUUID(), List.of(id)).stream()
+            var hasWork = WorkOrderData.get(player.serverLevel().getServer()).selected(player.getUUID(), List.of(id)).stream()
                     .anyMatch(order -> !order.returning());
             var hasGuard = MentalControlRuntime.inspect(mob, ControlCapability.GUARD_CONTROL).isPresent();
             var hasCombat = MentalControlRuntime.inspect(mob, ControlCapability.FORCE_TARGET).isPresent();

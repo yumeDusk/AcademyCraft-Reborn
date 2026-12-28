@@ -1,15 +1,8 @@
 package org.academy.api.client.render.post;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
-import org.academy.api.client.render.gpu.Std140Builder;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import org.academy.api.client.render.gpu.GpuFormat;
-import org.academy.api.client.render.gpu.GpuBuffer;
-import org.academy.api.client.render.gpu.*;
-import org.academy.api.client.render.gpu.FilterMode;
-import org.academy.api.client.render.gpu.GpuTextureView;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -18,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import org.academy.AcademyCraft;
 import org.academy.api.client.render.Render;
 import org.academy.api.client.render.TextureBinding;
+import org.academy.api.client.render.gpu.*;
 import org.academy.api.common.util.DirectionalArea;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;

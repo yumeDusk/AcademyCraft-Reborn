@@ -39,6 +39,7 @@ import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.server.ability.AbilityCastPresentation;
 import org.academy.api.server.vanilla.MinecraftServerContext;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -647,7 +648,7 @@ public final class DarkmatterShaping extends Skill {
 
         private CastPacket(Usage usage, DarkmatterShape shape, int alphaPercent,
                            Map<String, Integer> modifiers,
-                           DarkmatterBlockProfile blockProfile, int slotOrBatches, DarkmatterLiquid liquid) {
+                           @Nullable DarkmatterBlockProfile blockProfile, int slotOrBatches, DarkmatterLiquid liquid) {
             this.usage = usage;
             this.shape = shape;
             this.alphaPercent = alphaPercent;

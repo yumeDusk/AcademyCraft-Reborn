@@ -120,7 +120,7 @@ public final class PrecisionOperationRuntime {
                 return ExecutionResult.failed(PrecisionGraph.Diagnostic.ADAPTER_ERROR);
             }
             var scheduled = PROGRAM_RUNTIME.resume(
-                    player.level().getServer(),
+                    player.serverLevel().getServer(),
                     new SessionKey(
                             player.getUUID(),
                             PrecisionProgramNodeCatalog.CONTROL,
@@ -1616,7 +1616,7 @@ public final class PrecisionOperationRuntime {
         }
         if (value instanceof ControlDestination.Entity(var uuid)) {
             Entity target = null;
-            for (var level : player.level().getServer().getAllLevels()) {
+            for (var level : player.serverLevel().getServer().getAllLevels()) {
                 target = level.getEntity(uuid);
                 if (target != null) break;
             }

@@ -75,7 +75,7 @@ public final class AbilityDescriptionFormatter {
         }
     }
 
-    public static String format(@Nullable String template, Context context) {
+    public static String format(@Nullable String template, @Nullable Context context) {
         if (template == null || template.isEmpty() || template.indexOf('{') < 0) {
             return template == null ? "" : template;
         }

@@ -581,7 +581,7 @@ public final class MarkedGridRestoration implements StructureGridRestoration {
     }
 
     private static <T> StructureOperation.Result<T> result(StructureOperation.Status status, String detail, @Nullable UUID id, @Nullable T value) {
-        return new StructureOperation.Result<>(status, detail, Optional.ofNullable(id), Optional.ofNullable(value));
+        return new StructureOperation.Result<>(status, detail, Optional.ofNullable(id), Optional.<T>ofNullable(value));
     }
     private static <T> StructureOperation.Result<T> failure(StructureOperation.Status status, String detail) { return result(status, detail, null, null); }
 

@@ -1,15 +1,12 @@
 package org.academy.internal.common.world.entity.misaka.gametest;
 
-import java.util.Collection;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.gametest.framework.GameTestGenerator;
-import org.academy.api.common.gametest.GameTestData;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -20,12 +17,17 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.academy.AcademyCraft;
+import org.academy.api.common.gametest.GameTestData;
 import org.academy.internal.common.world.entity.EntityTypes;
 import org.academy.internal.common.world.entity.misaka.MisakaSisterEntity;
 import org.academy.internal.server.misaka.MisakaLoadedSisterIndex;
 import org.jspecify.annotations.Nullable;
 
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.util.Collection;
 import java.util.UUID;
 
 @EventBusSubscriber
@@ -103,9 +105,9 @@ public final class MisakaTransferGameTests {
             helperMethod.invoke(sister);
             verify(helper, sister, destination);
 
-            var lookup = java.lang.invoke.MethodHandles.privateLookupIn(Entity.class, java.lang.invoke.MethodHandles.lookup());
+            var lookup = MethodHandles.privateLookupIn(Entity.class, MethodHandles.lookup());
             lookup.findSpecial(Entity.class, "removeAfterChangingDimensions",
-                    java.lang.invoke.MethodType.methodType(void.class), Entity.class).invoke(sister);
+                    MethodType.methodType(void.class), Entity.class).invoke(sister);
             verify(helper, sister, destination);
         } catch (Throwable exception) {
             throw new AssertionError("Direct dimension-exit helper probe failed", exception);

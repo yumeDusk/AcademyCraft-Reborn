@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
@@ -263,8 +262,8 @@ public final class KineticThrow extends Skill {
 
         public static boolean startCharge(ServerPlayer player) {
             requireThread(player);
-            if (!Skills.KINETIC_THROW.get().isEnabled(player)
-                    || !(player.serverLevel() instanceof ServerLevel level)) return false;
+            if (!Skills.KINETIC_THROW.get().isEnabled(player)) return false;
+            var level = player.serverLevel();
             var hit = lookedAtBlock(player);
             if (hit == null) {
                 player.displayClientMessage(Component.translatable(

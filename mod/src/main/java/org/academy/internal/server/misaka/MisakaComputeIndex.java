@@ -120,7 +120,7 @@ public final class MisakaComputeIndex extends SavedData {
         topologyDirty = false;
     }
 
-    public UUID resolveNetworkIdCached(ServerLevel level, @Nullable BlockPos nodePos) {
+    public UUID resolveNetworkIdCached(@Nullable ServerLevel level, @Nullable BlockPos nodePos) {
         if (nodePos == null) {
             return new UUID(0L, 0L);
         }
@@ -180,20 +180,17 @@ public final class MisakaComputeIndex extends SavedData {
         return Map.copyOf(groupMskPerSecond);
     }
 
-    public @Nullable String reconstructionPrivilege(UUID networkId) {
+    public @Nullable String reconstructionPrivilege(@Nullable UUID networkId) {
         return networkId == null ? null : networkReconstructionPrivilege.get(networkId);
     }
 
-    public @Nullable UUID reconstructionSisterUuid(UUID networkId) {
+    public @Nullable UUID reconstructionSisterUuid(@Nullable UUID networkId) {
         return networkId == null ? null : networkReconstructionSister.get(networkId);
     }
 
     public boolean hasOtherReconstruction(UUID networkId, @Nullable UUID except) {
         UUID holder = reconstructionSisterUuid(networkId);
-        if (holder == null) {
-            return false;
-        }
-        return except == null || !holder.equals(except);
+        return holder != null && !holder.equals(except);
     }
 
     public int networkSisterCount(UUID networkId) {
@@ -217,7 +214,7 @@ public final class MisakaComputeIndex extends SavedData {
         return List.copyOf(list.subList(from, to));
     }
 
-    public @Nullable Boolean lastCoverageContributing(UUID misakaUuid) {
+    public @Nullable Boolean lastCoverageContributing(@Nullable UUID misakaUuid) {
         return misakaUuid == null ? null : coverageContributing.get(misakaUuid);
     }
 

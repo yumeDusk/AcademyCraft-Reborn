@@ -531,7 +531,8 @@ public final class PneumaticGrasp extends Skill {
             }
 
             private void spawnEffect(Entity target, Vec3 eye, Vec3 destination) {
-                if (!(player.serverLevel() instanceof ServerLevel level) || activeTicks % 6 != 0) return;
+                var level = player.serverLevel();
+                if (activeTicks % 6 != 0) return;
                 spawnControlEffects(level, eye, target.getBoundingBox().getCenter(),
                         destination, Math.max(0.4, target.getBbWidth() * 0.7));
             }

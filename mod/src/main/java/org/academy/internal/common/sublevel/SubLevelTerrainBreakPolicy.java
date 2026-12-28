@@ -108,7 +108,6 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
             var position = candidate.position();
             var state = host.getBlockState(position);
             if (!state.equals(candidate.observedState()) || !eligible(host, position, state)) continue;
-            var player = playerOrNull(actor);
             if (!mayBreak(host, actor, position)) continue;
             permitted.add(new Candidate(position, state));
         }

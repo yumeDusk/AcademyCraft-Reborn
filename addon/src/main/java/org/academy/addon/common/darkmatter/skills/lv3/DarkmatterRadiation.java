@@ -298,8 +298,9 @@ public final class DarkmatterRadiation extends Skill {
             }
         }
 
-        public static void endChannel(ServerPlayer player) {
-            var state = player == null ? null : ACTIVE.get(player.getUUID());
+        public static void endChannel(@Nullable ServerPlayer player) {
+            if (player == null) return;
+            var state = ACTIVE.get(player.getUUID());
             if (state != null) endChannel(player, state);
         }
 

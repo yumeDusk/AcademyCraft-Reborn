@@ -3,6 +3,7 @@ package org.academy.internal.common.sublevel;
 import net.minecraft.server.level.ServerLevel;
 import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.StructureSimulationBudget;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -107,7 +108,7 @@ public final class SubLevelSimulationBudget implements StructureSimulationBudget
         if (host != null) HOSTS.remove(host);
     }
 
-    public synchronized void forget(ServerLevel host, StructureRef reference) {
+    public synchronized void forget(@Nullable ServerLevel host, StructureRef reference) {
         var state = host == null ? null : HOSTS.get(host);
         if (state != null) state.forget(reference);
     }

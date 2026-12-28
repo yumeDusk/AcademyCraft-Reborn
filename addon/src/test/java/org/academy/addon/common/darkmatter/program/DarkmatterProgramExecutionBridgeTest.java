@@ -16,6 +16,7 @@ import org.academy.api.common.ability.program.ProgramVector;
 import org.academy.api.common.ability.program.ProgramVmResult;
 import org.academy.api.common.ability.program.ProgramWorldPosition;
 import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -26,6 +27,8 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.academy.AcademyServices.PROGRAM_RUNTIME;
+import static org.academy.addon.program.AddonProgramFixture.assertCompiled;
+import static org.academy.addon.program.AddonProgramFixture.assertNode;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DarkmatterProgramExecutionBridgeTest {
@@ -46,16 +49,13 @@ class DarkmatterProgramExecutionBridgeTest {
                     entry.exclusiveCategory().orElseThrow());
         }
         assertEquals(Set.of(DarkmatterProgramCapabilities.DISASSEMBLE),
-                DarkmatterProgramNodeCatalog.INSTANCE
-                        .find(DarkmatterProgramNodeIds.DISASSEMBLE)
+                assertNode(DarkmatterProgramNodeCatalog.INSTANCE, DarkmatterProgramNodeIds.DISASSEMBLE)
                         .scope().requiredCapabilities());
         assertEquals(Set.of(DarkmatterProgramCapabilities.DARKMATTER_CUT),
-                DarkmatterProgramNodeCatalog.INSTANCE
-                        .find(DarkmatterProgramNodeIds.DARKMATTER_CUT)
+                assertNode(DarkmatterProgramNodeCatalog.INSTANCE, DarkmatterProgramNodeIds.DARKMATTER_CUT)
                         .scope().requiredCapabilities());
         assertEquals(Set.of(DarkmatterProgramCapabilities.CREATE_BEETLE),
-                DarkmatterProgramNodeCatalog.INSTANCE
-                        .find(DarkmatterProgramNodeIds.CREATE_BEETLE)
+                assertNode(DarkmatterProgramNodeCatalog.INSTANCE, DarkmatterProgramNodeIds.CREATE_BEETLE)
                         .scope().requiredCapabilities());
 
         var invalid = new JsonObject();
@@ -72,15 +72,14 @@ class DarkmatterProgramExecutionBridgeTest {
                 ),
                 List.of(edge(1, "direction", 2, "direction"))
         );
-        var compiled = AddonProgramFixture.require(
+        var compiled = assertCompiled(AddonProgramFixture.require(
                         DarkmatterProgramNodeCatalog.DARKMATTER)
-                .compile(graph, Set.of(DarkmatterProgramCapabilities.DARKMATTER_CUT));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(DarkmatterProgramCapabilities.DARKMATTER_CUT)));
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
 
         var result = AddonProgramFixture.execute(DarkmatterProgramNodeCatalog.DARKMATTER,
-                compiled.program(), 40L, runtime, transaction);
+                compiled, 40L, runtime, transaction);
 
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status());
         assertTrue(transaction.commit().successful());
@@ -97,15 +96,14 @@ class DarkmatterProgramExecutionBridgeTest {
                 ),
                 List.of(edge(1, "position", 2, "position"))
         );
-        var compiled = AddonProgramFixture.require(
+        var compiled = assertCompiled(AddonProgramFixture.require(
                         DarkmatterProgramNodeCatalog.DARKMATTER)
-                .compile(graph, Set.of(DarkmatterProgramCapabilities.CREATE_BEETLE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(DarkmatterProgramCapabilities.CREATE_BEETLE)));
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
 
         var result = AddonProgramFixture.execute(DarkmatterProgramNodeCatalog.DARKMATTER,
-                compiled.program(), 80L, runtime, transaction);
+                compiled, 80L, runtime, transaction);
 
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status());
         assertTrue(transaction.commit().successful());
@@ -130,12 +128,11 @@ class DarkmatterProgramExecutionBridgeTest {
                 )
         );
         var definition = AddonProgramFixture.require(DarkmatterProgramNodeCatalog.DARKMATTER);
-        var compiled = definition.compile(graph, Set.of(DarkmatterProgramCapabilities.DISASSEMBLE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+        var compiled = assertCompiled(definition.compile(graph, Set.of(DarkmatterProgramCapabilities.DISASSEMBLE)));
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
 
-        var result = PROGRAM_RUNTIME.session(compiled.program()).run(100L, 64,
+        var result = PROGRAM_RUNTIME.session(compiled).run(100L, 64,
                 id -> id.equals(collection) ? (unused, unused2, unused3) -> ProgramNodeStep.data(
                         Map.of("value", new ProgramValue<>(ProgramValueTypes.FACTOR_COLLECTION, targets)))
                         : definition.executors().find(id), PROGRAM_RUNTIME.frame(transaction, runtime));
@@ -254,12 +251,12 @@ class DarkmatterProgramExecutionBridgeTest {
         }
 
         @Override
-        public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
+        public Optional<ProgramWorldPosition> positionOf(@Nullable Object entityReference) {
             return Optional.empty();
         }
 
         @Override
-        public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+        public Optional<ProgramDirection> lookDirectionOf(@Nullable Object entityReference) {
             return Optional.empty();
         }
 

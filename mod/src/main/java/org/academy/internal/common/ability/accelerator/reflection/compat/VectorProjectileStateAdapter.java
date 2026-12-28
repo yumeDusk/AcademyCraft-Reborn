@@ -40,7 +40,6 @@ public final class VectorProjectileStateAdapter {
         projectile.setDeltaMovement(velocity);
         projectile.setOnGround(false);
         projectile.hasImpulse = true;
-        projectile.hasImpulse = true;
         projectile.hurtMarked = true;
 
         if (projectile instanceof AbstractArrow arrow) {

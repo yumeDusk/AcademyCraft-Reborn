@@ -183,7 +183,7 @@ public final class DarkmatterDisassemble extends Skill {
         public static boolean tryDestroyBlock(
                 ServerPlayer player,
                 BlockPos position,
-                Direction hitFace
+                @Nullable Direction hitFace
         ) {
             if (player == null || position == null
                     || !(player.level() instanceof ServerLevel level)) {
@@ -516,7 +516,7 @@ public final class DarkmatterDisassemble extends Skill {
                 ServerPlayer player,
                 Vec3 impact,
                 @Nullable BlockPos requestedSeed,
-                Direction hitFace
+                @Nullable Direction hitFace
         ) {
             if (player == null || impact == null
                     || !(player.level() instanceof ServerLevel level)) {
@@ -749,7 +749,7 @@ public final class DarkmatterDisassemble extends Skill {
             return List.copyOf(result);
         }
 
-        static List<Direction> prioritizedDirections(Direction hitFace) {
+        static List<Direction> prioritizedDirections(@Nullable Direction hitFace) {
             var face = hitFace == null ? Direction.UP : hitFace;
             var result = new ArrayList<Direction>(Direction.values().length);
             for (var direction : Direction.values()) {

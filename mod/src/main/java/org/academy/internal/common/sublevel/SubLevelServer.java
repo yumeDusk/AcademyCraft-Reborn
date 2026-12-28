@@ -352,7 +352,7 @@ public final class SubLevelServer {
                 var previousBounds = NativeStructureCollisionBoxes.transformBox(subLevel.localBounds(), previous);
                 var sweep = previousBounds.minmax(subLevel.worldBounds()).inflate(1.0);
 
-                var entities = host.getEntities((Entity) null, sweep);
+                var entities = host.getEntities(null, sweep);
                 for (var entity : entities) {
                     SubLevelContactResolver.carry(host, entity, previous, current, boxes, applied, null);
                 }

@@ -5,6 +5,7 @@ import org.academy.nativebridge.physics.PhysicsQuaternion;
 import org.academy.nativebridge.physics.PhysicsVector;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,7 +57,7 @@ class TerrainSectionGeometryTest {
         for (int x = 0; x < 16; x++) for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) {
             boxes.add(cube(x, y, z, 1));
         }
-        assertTimeout(java.time.Duration.ofSeconds(5), () -> TerrainSectionGeometry.merge(boxes),
+        assertTimeout(Duration.ofSeconds(5), () -> TerrainSectionGeometry.merge(boxes),
                 "4096 cells must not require the former pairwise merge");
     }
 

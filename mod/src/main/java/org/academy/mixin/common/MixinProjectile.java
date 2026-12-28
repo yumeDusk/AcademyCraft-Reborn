@@ -36,14 +36,12 @@ public abstract class MixinProjectile {
                 .inflate(1.5);
         var owner = projectile.getOwner();
         var closest = projectile.level().getEntitiesOfClass(Player.class, path, candidate ->
-                        candidate instanceof LivingEntity player
-                                && candidate != owner
-                                && VectorProjectileInterceptionService.canIntercept(player, projectile))
+                        candidate != owner && VectorProjectileInterceptionService.canIntercept(candidate, projectile))
                 .stream()
                 .min(Comparator.comparingDouble(projectile::distanceToSqr))
                 .orElse(null);
-        if (closest instanceof LivingEntity player) {
-            VectorProjectileInterceptionService.intercept(player, projectile);
+        if (closest != null) {
+            VectorProjectileInterceptionService.intercept(closest, projectile);
         }
     }
 

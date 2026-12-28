@@ -240,7 +240,6 @@ public final class StormWing extends Skill {
                 if (active && player.tickCount % UPKEEP_INTERVAL_TICKS == 0
                         && !system.tryTimedOccupation(player.getUUID(), UPKEEP_CP, skill, 5)) {
                     forceDeactivate(player);
-                    active = false;
                 }
             }
             sync(player);

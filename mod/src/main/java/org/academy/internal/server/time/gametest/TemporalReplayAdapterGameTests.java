@@ -1,20 +1,23 @@
 package org.academy.internal.server.time.gametest;
 
-import java.util.Collection;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import org.academy.api.common.gametest.GameTestData;
-import net.minecraft.gametest.framework.*;
+import net.minecraft.gametest.framework.GameTestGenerator;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Rotation;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.academy.AcademyCraft;
+import org.academy.api.common.gametest.GameTestData;
 import org.academy.api.server.time.*;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 @GameTestHolder("academy")
 public final class TemporalReplayAdapterGameTests {
@@ -116,7 +119,7 @@ public final class TemporalReplayAdapterGameTests {
 
     private static void verifyOwnership(GameTestHelper helper, TemporalReplayAdapter.Registration registration) {
         try {
-            java.util.stream.Stream.empty().onClose(registration::close).close();
+            Stream.empty().onClose(registration::close).close();
         } catch (SecurityException expected) {
             return;
         }

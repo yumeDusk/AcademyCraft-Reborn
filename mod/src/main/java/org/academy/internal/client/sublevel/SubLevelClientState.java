@@ -203,7 +203,7 @@ public final class SubLevelClientState {
         }
     }
 
-    public static synchronized @Nullable SubLevelId subLevelOf(NativeStructureProjectionEntity entity) {
+    public static synchronized @Nullable SubLevelId subLevelOf(@Nullable NativeStructureProjectionEntity entity) {
         return entity == null ? null : PROJECTION_IDS.get(entity.getId());
     }
 

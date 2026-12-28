@@ -53,7 +53,7 @@ public final class MisakaRelayRegistry {
     }
 
     private void bindPersistentDirty(Runnable callback) {
-        persistentDirty = callback == null ? () -> {} : callback;
+        persistentDirty = callback;
     }
 
     void markPersistentDirty() {
@@ -159,12 +159,12 @@ public final class MisakaRelayRegistry {
         }
     }
 
-    public static long laserKey(ResourceKey<Level> dimension, BlockPos pos) {
+    public static long laserKey(ResourceKey<Level> dimension, @Nullable BlockPos pos) {
         long dimHash = dimension == null ? 0L : dimension.location().hashCode();
         return (dimHash << 32) ^ (pos == null ? 0L : pos.asLong());
     }
 
-    static long netDimKey(UUID networkId, ResourceKey<Level> dimension) {
+    static long netDimKey(@Nullable UUID networkId, ResourceKey<Level> dimension) {
         long dimHash = dimension == null ? 0L : (long) dimension.location().hashCode();
         long netHash = networkId == null
                 ? 0L

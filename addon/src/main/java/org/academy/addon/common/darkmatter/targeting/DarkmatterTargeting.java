@@ -63,8 +63,7 @@ public final class DarkmatterTargeting {
         if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return false;
         var ownerRef = attacker instanceof OwnableEntity owned ? owned.getOwnerUUID() : null;
         var targetRef = target instanceof OwnableEntity owned ? owned.getOwnerUUID() : null;
-        if (ownerRef != null && (ownerRef.equals(target.getUUID())
-                || targetRef != null && ownerRef.equals(targetRef))) return false;
+        if (ownerRef != null && (ownerRef.equals(target.getUUID()) || ownerRef.equals(targetRef))) return false;
         var owner = friendlyFireOwner(attacker);
         var targetOwner = friendlyFireOwner(target);
         if (areAllied(owner, target) || areAllied(attacker, targetOwner)

@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture.assertCompiled;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramSamplingVmTest {
@@ -206,8 +207,8 @@ class ProgramSamplingVmTest {
                 validations.incrementAndGet();
                 return valid.get() == 1;
             }
-            @Override public Optional<ProgramWorldPosition> positionOf(Object reference) { return Optional.empty(); }
-            @Override public Optional<ProgramDirection> lookDirectionOf(Object reference) { return Optional.empty(); }
+            @Override public Optional<ProgramWorldPosition> positionOf(@Nullable Object reference) { return Optional.empty(); }
+            @Override public Optional<ProgramDirection> lookDirectionOf(@Nullable Object reference) { return Optional.empty(); }
             @Override public List<?> entitiesAround(ProgramWorldPosition center, double radius) { return List.of(); }
             @Override public Optional<ProgramBlockPosition> raycastBlock(ProgramWorldPosition origin,
                     ProgramDirection direction, double maximumDistance) { return Optional.empty(); }
@@ -301,13 +302,11 @@ class ProgramSamplingVmTest {
         }
 
         private CompiledProgram compile(ProgramGraph graph) {
-            var compiled = ProgramCompiler.compile(graph,
+            return assertCompiled(ProgramCompiler.compile(graph,
                     new ProgramCompileContext(CATEGORY, Set.of(), ProgramLimits.DEFAULT), id -> {
                         var testType = types.get(id);
                         return testType == null ? CommonProgramNodeCatalog.INSTANCE.find(id) : testType;
-                    });
-            assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-            return compiled.program();
+                    }));
         }
 
         private @Nullable ProgramNodeExecutor<?> executor(ResourceLocation id) {

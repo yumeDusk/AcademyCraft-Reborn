@@ -275,7 +275,7 @@ public final class MisakaComputeSettle {
 
     public static Map<String, Float> applyCpDeltas(
             Map<String, PlayerCpState> before,
-            Result result
+            @Nullable Result result
     ) {
         var after = new HashMap<String, Float>();
         if (before != null) {
@@ -332,7 +332,6 @@ public final class MisakaComputeSettle {
                     allocated.merge(nj, fair, Float::sum);
                     remainingDemand.put(nj, remainingDemand.getOrDefault(nj, 0.0f) - fair);
                 }
-                remaining = 0.0f;
                 break;
             }
         }
@@ -375,7 +374,6 @@ public final class MisakaComputeSettle {
                         remainingDemand.put(name, remainingDemand.getOrDefault(name, 0.0f) - take);
                     }
                 }
-                remaining = 0.0f;
                 break;
             }
             saturated.sort(String::compareTo);

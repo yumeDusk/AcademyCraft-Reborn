@@ -1519,7 +1519,7 @@ public final class AbilityProgramManager {
             this(Objects.requireNonNull(category, "category").toString());
         }
 
-        private RequestPacket(String category) {
+        private RequestPacket(@Nullable String category) {
             this.category = category == null ? "" : category;
         }
 
@@ -1556,7 +1556,7 @@ public final class AbilityProgramManager {
             this(Objects.requireNonNull(category, "category").toString(), expectedRevision, book);
         }
 
-        private ImportPacket(String category, long expectedRevision, byte[] book) {
+        private ImportPacket(@Nullable String category, long expectedRevision, byte[] book) {
             this.category = category == null ? "" : category;
             this.expectedRevision = expectedRevision;
             this.book = book == null ? new byte[0] : book.clone();
@@ -1623,7 +1623,7 @@ public final class AbilityProgramManager {
                     slot, expectedRevision, program);
         }
 
-        private SavePacket(String category, int slot, long expectedRevision, byte[] program) {
+        private SavePacket(@Nullable String category, int slot, long expectedRevision, byte[] program) {
             this.category = category == null ? "" : category;
             this.slot = slot;
             this.expectedRevision = expectedRevision;
@@ -1675,7 +1675,7 @@ public final class AbilityProgramManager {
             this(Objects.requireNonNull(category, "category").toString(), slot, sequence);
         }
 
-        private ExecutePacket(String category, int slot, long sequence) {
+        private ExecutePacket(@Nullable String category, int slot, long sequence) {
             this.category = category == null ? "" : category;
             this.slot = slot;
             this.sequence = sequence;
@@ -1729,7 +1729,7 @@ public final class AbilityProgramManager {
             this(category, fingerprintFor(category), book, starterDismissed);
         }
 
-        private SyncPacket(String category, String extensionFingerprint, byte[] book, boolean starterDismissed) {
+        private SyncPacket(@Nullable String category, @Nullable String extensionFingerprint, byte[] book, boolean starterDismissed) {
             this.category = category == null ? "" : category;
             this.extensionFingerprint = extensionFingerprint == null
                     ? "" : extensionFingerprint;
@@ -1858,9 +1858,9 @@ public final class AbilityProgramManager {
         }
 
         public ResultPacket(
-                String category, int slot, FeedbackType type, long revision, ResultCode code,
+                @Nullable String category, int slot, @Nullable FeedbackType type, long revision, @Nullable ResultCode code,
                 @Nullable ProgramDiagnosticCode diagnostic, int nodeId,
-                ProgramVmDiagnostic vmDiagnostic, @Nullable String port, @Nullable String detail,
+                @Nullable ProgramVmDiagnostic vmDiagnostic, @Nullable String port, @Nullable String detail,
                 List<ProgramRunTrace.Step> trace, boolean traceTruncated
         ) {
             this.port = port == null ? "" : port;

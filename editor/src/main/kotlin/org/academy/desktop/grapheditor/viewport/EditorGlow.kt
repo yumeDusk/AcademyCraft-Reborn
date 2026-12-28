@@ -22,6 +22,7 @@ import org.academy.api.client.render.vfxgraph.render.WorldTransform
 import org.academy.api.client.render.vfxgraph.sim.ParticleBuffer
 import org.joml.Vector4f
 import org.lwjgl.system.MemoryStack
+import java.nio.ByteBuffer
 
 /**
  * 编辑器视口 glow 复用（M21）：把 glow 混合效果的发光主体（GLOW 输出规格）渲进离屏输入，
@@ -111,7 +112,7 @@ class EditorGlow(
             GpuFormat.RGBA8_UNORM, 1, 1, 1, 1,
         )
         val bytes =
-            java.nio.ByteBuffer.allocateDirect(4).put(0.toByte()).put(0.toByte()).put(0.toByte()).put(0.toByte())
+            ByteBuffer.allocateDirect(4).put(0.toByte()).put(0.toByte()).put(0.toByte()).put(0.toByte())
         bytes.flip()
         device.createCommandEncoder().writeToTexture(texture, bytes, 0, 0, 0, 0, 1, 1)
         blackTexture = texture

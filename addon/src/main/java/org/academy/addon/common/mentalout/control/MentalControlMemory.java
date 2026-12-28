@@ -4,6 +4,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import org.academy.api.common.entitycontrol.MentalRosterRole;
+import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -20,7 +21,7 @@ public final class MentalControlMemory {
         subject.addTag(tag(controller.getUUID()));
     }
 
-    public static void forget(ServerPlayer controller, LivingEntity subject) {
+    public static void forget(ServerPlayer controller, @Nullable LivingEntity subject) {
         if (controller == null || subject == null) return;
         subject.removeTag(tag(controller.getUUID()));
         setRole(controller, subject, MentalRosterRole.GENERAL);

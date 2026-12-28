@@ -123,7 +123,7 @@ public record ChunkLeapRegion(ResourceKey<Level> dimension, int minChunkX, int m
         return new ChunkLeapRegion(dimension, newMinX, newMinZ, width, height);
     }
 
-    public @Nullable ServerLevel resolve(MinecraftServer server) {
+    public @Nullable ServerLevel resolve(@Nullable MinecraftServer server) {
         return server == null ? null : server.getLevel(dimension);
     }
 

@@ -3,6 +3,7 @@ package org.academy.internal.common.music;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 在线音乐曲目的通用描述，客户端与服务端共用，是共享播放（音乐室/全服点播）的最小元数据单位喵。
@@ -57,7 +58,7 @@ public record SharedTrackEntry(
         return provider.equals(otherProvider) && trackId.equals(otherTrackId);
     }
 
-    private static String safe(String value) {
+    private static String safe(@Nullable String value) {
         return value == null ? "" : value;
     }
 }

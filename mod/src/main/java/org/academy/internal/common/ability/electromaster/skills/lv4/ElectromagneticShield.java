@@ -3,7 +3,6 @@ package org.academy.internal.common.ability.electromaster.skills.lv4;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
@@ -266,7 +265,8 @@ public final class ElectromagneticShield extends Skill {
             );
             if (!active) return;
 
-            if (player.tickCount % 5 == 0 && player.serverLevel() instanceof ServerLevel level) {
+            if (player.tickCount % 5 == 0) {
+                var level = player.serverLevel();
                 ElectromasterGraphEffects.spawnShield(level, player.position(), player.getId(), player.tickCount);
             }
 

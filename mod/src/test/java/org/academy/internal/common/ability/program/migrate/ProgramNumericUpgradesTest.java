@@ -1,7 +1,6 @@
 package org.academy.internal.common.ability.program.migrate;
 
-import org.academy.api.common.ability.program.ProgramCatalogs;
-import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
@@ -10,24 +9,24 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.resources.ResourceLocation;
 import org.academy.AcademyCraft;
 import org.academy.api.common.ability.program.*;
-import org.academy.internal.common.ability.program.CommonProgramExecutors;
 import org.academy.api.common.ability.program.compile.ProgramBookCodec;
+import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
+import org.academy.internal.common.ability.program.CommonProgramExecutors;
 import org.academy.internal.common.ability.program.editor.ProgramEditorNodeCatalog;
-import org.academy.internal.common.ability.program.registry.*;
+import org.academy.internal.common.ability.program.registry.AbilityProgramDefinition;
+import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
+import org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition;
+import org.academy.internal.common.ability.program.registry.CommonProgramNodeCatalog;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.academy.internal.common.ability.program.editor.DeclaredProgramCatalogFixture.assertEntry;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramNumericUpgradesTest {
-    private static final AbilityProgramDefinition DEFINITION = AbilityProgramDefinitions.require(org.academy.AcademyCraft.academy("accelerator"));
+    private static final AbilityProgramDefinition DEFINITION = AbilityProgramDefinitions.require(AcademyCraft.academy("accelerator"));
     private static final ResourceLocation CUSTOM = ResourceLocation.parse("example:logic/integer/add");
 
     @Test
@@ -117,7 +116,7 @@ class ProgramNumericUpgradesTest {
         assertArrayEquals(ProgramBookCodec.encodeProgram(source), ProgramBookCodec.encodeProgram(plan.candidate()));
         for (var id : List.of(CommonProgramNodeIds.BOOLEAN_CONSTANT, CommonProgramNodeIds.INTEGER_CONSTANT,
                 CommonProgramNodeIds.BIG_INTEGER_CONSTANT, CommonProgramNodeIds.FLOAT_CONSTANT)) {
-            var entry = DEFINITION.editorCatalog().entry(id);
+            var entry = assertEntry(DEFINITION.editorCatalog(), id);
             var graph = new ProgramGraph(List.of(entry(), stop(), new ProgramGraph.Node(7, id, 1, entry.defaultConfiguration())),
                     List.of(edge(1, "flow", 2, "flow")));
             var constantProgram = program(graph);
@@ -251,7 +250,7 @@ class ProgramNumericUpgradesTest {
         return program(new ProgramGraph(nodes, edges));
     }
 
-    private static AbilityProgram singleOperation(ResourceLocation id, com.google.gson.JsonElement raw, int version) {
+    private static AbilityProgram singleOperation(ResourceLocation id, JsonElement raw, int version) {
         var nodes = List.of(entry(), stop(), scalar(3, "integer", "7"), scalar(4, "integer", "3"),
                 new ProgramGraph.Node(5, id, version, raw));
         return program(new ProgramGraph(nodes, List.of(edge(1, "flow", 2, "flow"),
@@ -259,7 +258,7 @@ class ProgramNumericUpgradesTest {
     }
 
     private static ProgramGraph.Node entry() {
-        return new ProgramGraph.Node(1, org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition.entryId(org.academy.AcademyCraft.academy("accelerator")), 1, new JsonObject());
+        return new ProgramGraph.Node(1, BaseAbilityProgramDefinition.entryId(AcademyCraft.academy("accelerator")), 1, new JsonObject());
     }
 
     private static ProgramGraph.Node stop() {
@@ -298,26 +297,26 @@ class ProgramNumericUpgradesTest {
     }
 
     private static ProgramNodeType<?> typed(ResourceLocation id) {
-        return CommonProgramNodeCatalog.INSTANCE.find(id);
+        return Objects.requireNonNull(CommonProgramNodeCatalog.INSTANCE.find(id));
     }
 
-    private static <C> ProgramNodeSchema resolved(ProgramNodeType<C> type, com.google.gson.JsonElement json) {
+    private static <C> ProgramNodeSchema resolved(ProgramNodeType<C> type, JsonElement json) {
         return type.resolvedSchema(type.configurationCodec().parse(JsonOps.INSTANCE, json).getOrThrow());
     }
 
-    private static <C> List<ProgramConfigurationPort> configurationPorts(ProgramNodeType<C> type, com.google.gson.JsonElement json) {
+    private static <C> List<ProgramConfigurationPort> configurationPorts(ProgramNodeType<C> type, JsonElement json) {
         return type.configurationPorts(type.configurationCodec().parse(JsonOps.INSTANCE, json).getOrThrow());
     }
 
     private static AbilityProgramDefinition customDefinition(ResourceLocation override, AtomicInteger executions) {
         var extension = new UnrelatedExtension();
-        var entryType = DEFINITION.nodeLookup().find(org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition.entryId(org.academy.AcademyCraft.academy("accelerator")));
+        var entryType = DEFINITION.nodeLookup().find(BaseAbilityProgramDefinition.entryId(AcademyCraft.academy("accelerator")));
         var editor = ProgramEditorNodeCatalog.builder(DEFINITION.category()).includeCommonNodes()
-                .add(org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition.entryId(org.academy.AcademyCraft.academy("accelerator")), entryType, new JsonObject(), ProgramCatalogs.Group.FLOW,
+                .add(BaseAbilityProgramDefinition.entryId(AcademyCraft.academy("accelerator")), entryType, new JsonObject(), ProgramCatalogs.Group.FLOW,
                         "test.entry", "test.port.", null)
                 .add(CUSTOM, extension, new JsonObject(), ProgramCatalogs.Group.VALUE,
                         "test.extension", "test.port.", null).build();
-        return new AbilityProgramDefinition(DEFINITION.category(), Map.of(org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition.entryId(org.academy.AcademyCraft.academy("accelerator")), entryType, CUSTOM, extension),
+        return new AbilityProgramDefinition(DEFINITION.category(), Map.of(BaseAbilityProgramDefinition.entryId(AcademyCraft.academy("accelerator")), entryType, CUSTOM, extension),
                 id -> id.equals(CUSTOM) || id.equals(override) ? (unused, unused2, unused3) -> {
                     executions.incrementAndGet();
                     return ProgramNodeStep.data(Map.of("value", new ProgramValue<>(ProgramValueTypes.INTEGER, 1)));

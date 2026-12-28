@@ -243,7 +243,7 @@ public final class LaminarBuffer extends Skill {
                         }
                         skill.executeActiveWithResource(
                                 player,
-                                _ -> cpCost(player, HOVER_CP_COST),
+                                _ -> HOVER_CP_COST,
                                 _ -> HOVER_AIR_COST,
                                 (_, _) -> beginHover(player, skill));
                     }
@@ -255,7 +255,7 @@ public final class LaminarBuffer extends Skill {
                         }
                         skill.executeActiveWithResource(
                                 player,
-                                _ -> cpCost(player, PLATFORM_CP_COST),
+                                _ -> PLATFORM_CP_COST,
                                 _ -> PLATFORM_AIR_COST,
                                 (_, _) -> placePlatform(player, skill, platformPos));
                     }
@@ -277,10 +277,6 @@ public final class LaminarBuffer extends Skill {
             }
         }
 
-        private static float cpCost(ServerPlayer player, float baseCost) {
-            return baseCost;
-        }
-
         private static void toggleBuffer(ServerPlayer player, LaminarBuffer skill) {
             var system = AbilitySystemServer.getSystem(player);
             if (isBufferActive(player)) {
@@ -290,7 +286,7 @@ public final class LaminarBuffer extends Skill {
                 return;
             }
             if (system.ensurePermanentOccupation(
-                    player.getUUID(), cpCost(player, TOGGLE_CP_OCCUPATION), skill)) {
+                    player.getUUID(), TOGGLE_CP_OCCUPATION, skill)) {
                 skill.reportTrigger(player);
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.AERO_DOME_HOLD, 10);
                 SkillSounds.LAMINAR_BUFFER_FIELD.play(player);
@@ -350,7 +346,7 @@ public final class LaminarBuffer extends Skill {
                     || isPlatformObstructed(level, pos)) return false;
             var skill = Skills.LAMINAR_BUFFER.get();
             return skill.executeActiveWithResource(
-                    player, _ -> cpCost(player, PLATFORM_CP_COST), _ -> PLATFORM_AIR_COST,
+                    player, _ -> PLATFORM_CP_COST, _ -> PLATFORM_AIR_COST,
                     (_, _) -> placePlatform(player, skill, level, pos));
         }
 

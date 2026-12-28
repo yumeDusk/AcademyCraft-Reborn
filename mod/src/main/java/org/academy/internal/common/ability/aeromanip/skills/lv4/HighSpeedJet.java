@@ -108,7 +108,7 @@ public final class HighSpeedJet extends Skill {
         return Math.max(0, nozzleCount) * 8.0f;
     }
 
-    static Vec3 towardPlayerDirection(Vec3 playerEye, AABB targetBounds, Vec3 fallback) {
+    static Vec3 towardPlayerDirection(@Nullable Vec3 playerEye, @Nullable AABB targetBounds, @Nullable Vec3 fallback) {
         var direction = playerEye == null || targetBounds == null
                 ? Vec3.ZERO
                 : playerEye.subtract(targetBounds.getCenter());
@@ -118,7 +118,7 @@ public final class HighSpeedJet extends Skill {
                 : direction.normalize();
     }
 
-    public static Vec3 entityThrustDirection(Vec3 nozzleDirection) {
+    public static Vec3 entityThrustDirection(@Nullable Vec3 nozzleDirection) {
         return nozzleDirection == null || nozzleDirection.lengthSqr() <= 1.0e-8
                 ? Vec3.ZERO
                 : nozzleDirection.normalize().scale(-1.0);

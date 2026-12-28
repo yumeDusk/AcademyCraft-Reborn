@@ -505,7 +505,7 @@ public final class SpacialExcision extends Skill {
                     List<ClipPoint> input, int boundary, float nearW
             ) {
                 var output = new ArrayList<ClipPoint>(input.size() + 1);
-                var previous = input.get(input.size() - 1);
+                var previous = input.getLast();
                 var previousDistance = clipDistance(previous, boundary, nearW);
                 if (!Float.isFinite(previousDistance)) return List.of();
                 var previousInside = previousDistance >= 0.0f;
@@ -1653,7 +1653,7 @@ public final class SpacialExcision extends Skill {
                     var original = footprintPoints(
                             visible.segment(), visible.basis(), Vec3.ZERO, visible.falloffWidth());
                     if (visible.clipOriginalToCameraFront()) {
-                        original = clipWorldPolygonToFront(original, camera, 0.0f);
+                        original = clipWorldPolygonToFront(original, camera);
                     }
                     if (original.isEmpty()) return List.of();
                     return original.stream()
@@ -1771,10 +1771,9 @@ public final class SpacialExcision extends Skill {
 
                 private static List<Vec3> clipWorldPolygonToFront(
                         List<Vec3> input,
-                        CutCamera camera,
-                        float minimumW
+                        CutCamera camera
                 ) {
-                    if (input.size() < 3 || !Float.isFinite(minimumW) || minimumW < 0.0f) {
+                    if (input.size() < 3) {
                         return List.of();
                     }
                     var vertices = new ArrayList<WorldClipVertex>(input.size());
@@ -1784,16 +1783,16 @@ public final class SpacialExcision extends Skill {
                         vertices.add(new WorldClipVertex(point, clip.w));
                     }
                     var output = new ArrayList<WorldClipVertex>(vertices.size() + 1);
-                    var previous = vertices.get(vertices.size() - 1);
-                    var previousInside = previous.clipW() >= minimumW;
+                    var previous = vertices.getLast();
+                    var previousInside = previous.clipW() >= 0.0f;
                     for (var current : vertices) {
-                        var currentInside = current.clipW() >= minimumW;
+                        var currentInside = current.clipW() >= 0.0f;
                         if (currentInside != previousInside) {
                             var t = SpacialExcisionMath.frontClipInterpolation(
-                                    previous.clipW(), current.clipW(), minimumW);
+                                    previous.clipW(), current.clipW(), 0.0f);
                             if (!Float.isFinite(t)) return List.of();
                             output.add(new WorldClipVertex(
-                                    previous.point().lerp(current.point(), t), minimumW));
+                                    previous.point().lerp(current.point(), t), 0.0f));
                         }
                         if (currentInside) output.add(current);
                         previous = current;

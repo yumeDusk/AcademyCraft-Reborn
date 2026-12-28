@@ -90,8 +90,8 @@ public class IronSandArsenal extends Skill {
         MisakaNetworkServer.NETWORK_MANAGER.register(Server.class);
     }
 
-    private boolean whip(ServerPlayer player) {
-        return executeActiveWithResource(player, _ -> 0, ctx -> (float) IronSandTuning.massCost(5, ctx.milestone()),
+    private void whip(ServerPlayer player) {
+        executeActiveWithResource(player, _ -> 0, ctx -> (float) IronSandTuning.massCost(5, ctx.milestone()),
                 (_, _) -> {
                     IronSandActions.whip(Server.actor(player), scaledRange(player,
                             IronSandTuning.whipRange(getEffectiveProficiencyMilestone(player))));

@@ -333,7 +333,7 @@ public final class QqProvider implements MusicProviderApi {
         return module.getAsJsonObject("data");
     }
 
-    private static List<String> resolveStreamUrls(JsonObject data) {
+    private static List<String> resolveStreamUrls(@Nullable JsonObject data) {
         if (data == null || !data.has("midurlinfo")) return Collections.emptyList();
         var baseUrls = resolveBaseUrls(data);
         var result = new LinkedHashSet<String>();
@@ -347,7 +347,7 @@ public final class QqProvider implements MusicProviderApi {
         return List.copyOf(result);
     }
 
-    private static List<String> resolveBaseUrls(JsonObject data) {
+    private static List<String> resolveBaseUrls(@Nullable JsonObject data) {
         var result = new LinkedHashSet<String>();
         if (data != null && data.has("sip")) {
             var sip = data.getAsJsonArray("sip");
@@ -368,7 +368,7 @@ public final class QqProvider implements MusicProviderApi {
     }
 
     public static List<String> buildSupportedFilenames(
-            String mediaMid,
+            @Nullable String mediaMid,
             long size128Mp3,
             long size320Mp3,
             long sizeFlac
@@ -427,7 +427,7 @@ public final class QqProvider implements MusicProviderApi {
         return String.join("/", singers);
     }
 
-    private static long getLong(JsonObject object, String key) {
+    private static long getLong(@Nullable JsonObject object, String key) {
         if (object == null || !object.has(key) || object.get(key).isJsonNull()) return 0L;
         try {
             return object.get(key).getAsLong();
@@ -436,7 +436,7 @@ public final class QqProvider implements MusicProviderApi {
         }
     }
 
-    private static int getInt(JsonObject object, String key) {
+    private static int getInt(@Nullable JsonObject object, String key) {
         if (object == null || !object.has(key) || object.get(key).isJsonNull()) return 0;
         try {
             return object.get(key).getAsInt();
@@ -445,7 +445,7 @@ public final class QqProvider implements MusicProviderApi {
         }
     }
 
-    private static String getString(JsonObject object, String key) {
+    private static String getString(@Nullable JsonObject object, String key) {
         return object != null && object.has(key) && !object.get(key).isJsonNull()
                 ? object.get(key).getAsString()
                 : "";

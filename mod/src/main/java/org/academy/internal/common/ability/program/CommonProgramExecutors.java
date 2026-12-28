@@ -117,9 +117,7 @@ public final class CommonProgramExecutors implements ProgramExecutorLookup {
                             "count", value(ProgramValueTypes.INTEGER, parts.size()),
                             "exists", value(ProgramValueTypes.BOOLEAN, exists)));
                 });
-        put(result, CommonProgramNodeIds.TEXT_TO_VEC3,
-                (ProgramVmContext context, CommonProgramNodeCatalog.TextToVec3Configuration configuration,
-                 ProgramInputView inputs) -> textToVec3(context, configuration, inputs));
+        put(result, CommonProgramNodeIds.TEXT_TO_VEC3, CommonProgramExecutors::textToVec3);
     }
 
     private static ProgramNodeStep textToVec3(ProgramVmContext context,

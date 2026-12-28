@@ -142,7 +142,7 @@ public final class MisakaNetworkGovernance extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(SAVED_DATA_TYPE);
     }
 
-    public boolean hasEverIntegrated(UUID networkId) {
+    public boolean hasEverIntegrated(@Nullable UUID networkId) {
         if (networkId == null) {
             return false;
         }
@@ -150,7 +150,7 @@ public final class MisakaNetworkGovernance extends SavedData {
         return gov != null && gov.hasEverIntegrated;
     }
 
-    public Optional<UUID> reconstructionUuid(UUID networkId) {
+    public Optional<UUID> reconstructionUuid(@Nullable UUID networkId) {
         if (networkId == null) {
             return Optional.empty();
         }
@@ -386,7 +386,7 @@ public final class MisakaNetworkGovernance extends SavedData {
         final Map<UUID, Set<MisakaNetworkPermission>> memberPermissions = new HashMap<>();
         @Nullable UUID reconstructionUuid;
 
-        static MutableGov from(NetworkGov snap) {
+        static MutableGov from(@Nullable NetworkGov snap) {
             var m = new MutableGov();
             if (snap == null) {
                 return m;

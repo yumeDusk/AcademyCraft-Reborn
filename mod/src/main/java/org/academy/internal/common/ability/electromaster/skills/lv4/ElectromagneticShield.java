@@ -40,7 +40,6 @@ import org.academy.internal.server.ability.AbilitySystemServer;
 import org.academy.internal.server.ability.ElectromasterGraphEffects;
 import org.academy.internal.server.team.TeamRelations;
 import org.jspecify.annotations.Nullable;
-import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
 import org.misaka.api.common.network.annotation.PacketTarget;
@@ -122,11 +121,6 @@ public final class ElectromagneticShield extends Skill {
         public static Config CONFIG = new Config();
 
         private Client() {
-        }
-
-        private static void toggle() {
-            if (!AbilitySystemClient.beginToggleRequest(Skills.ELECTROMAGNETIC_SHIELD.get())) return;
-            MisakaNetworkClient.send(TogglePacket.INSTANCE);
         }
 
         public static final class Config extends KeyBindingConfig {

@@ -1,5 +1,6 @@
 package org.academy.internal.server.misaka;
 
+import org.jspecify.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -48,21 +49,21 @@ public final class MisakaComputeUsageTracker {
         NETWORK_USAGE_MSK.merge(networkId, msk, Float::sum);
     }
 
-    public static float usedThisTick(UUID playerUuid) {
+    public static float usedThisTick(@Nullable UUID playerUuid) {
         if (playerUuid == null) {
             return 0.0f;
         }
         return USAGE_MSK.getOrDefault(playerUuid, 0.0f);
     }
 
-    public static float chargeUsed(UUID playerUuid) {
+    public static float chargeUsed(@Nullable UUID playerUuid) {
         if (playerUuid == null) {
             return 0.0f;
         }
         return CHARGE_USAGE_MSK.getOrDefault(playerUuid, 0.0f);
     }
 
-    public static float networkUsed(UUID networkId) {
+    public static float networkUsed(@Nullable UUID networkId) {
         if (networkId == null) {
             return 0.0f;
         }

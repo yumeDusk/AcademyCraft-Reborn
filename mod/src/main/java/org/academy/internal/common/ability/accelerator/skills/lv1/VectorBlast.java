@@ -133,10 +133,11 @@ public final class VectorBlast extends Skill {
         }
 
         private static void use(InputSystem.BindingContext ignored) {
-            sendControl(UsePacket.Action.BLAST);
+            sendControl();
         }
 
-        private static void sendControl(UsePacket.Action action) {
+        private static void sendControl() {
+            var action = UsePacket.Action.BLAST;
             var player = Minecraft.getInstance().player;
             if (player == null || ClientUtil.hasScreen()
                     || !AbilitySystemClient.canUseSkill(Skills.VECTOR_BLAST.get())) return;

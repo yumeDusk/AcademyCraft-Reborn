@@ -52,7 +52,7 @@ public final class PrecisionGraphCodec {
         }
     }
 
-    public static DecodeResult decode(byte[] bytes) {
+    public static DecodeResult decode(byte @Nullable [] bytes) {
         if (bytes == null || bytes.length == 0) {
             return new DecodeResult(PrecisionGraph.EMPTY, PrecisionGraph.Diagnostic.OK);
         }

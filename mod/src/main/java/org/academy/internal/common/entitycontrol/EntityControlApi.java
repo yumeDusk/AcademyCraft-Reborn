@@ -51,7 +51,7 @@ public final class EntityControlApi {
     private EntityControlApi() {
     }
 
-    public static boolean supports(LivingEntity entity) {
+    public static boolean supports(@Nullable LivingEntity entity) {
         return entity != null;
     }
 
@@ -87,7 +87,7 @@ public final class EntityControlApi {
         });
     }
 
-    public static String describeTrueHealthLocator(LivingEntity entity) {
+    public static String describeTrueHealthLocator(@Nullable LivingEntity entity) {
         var adapter = entity == null ? null : CombatHealthAdapters.resolve(entity);
         if (adapter != null) return "adapter:" + adapter.id();
         if (entity == null) return "none";
@@ -186,7 +186,7 @@ public final class EntityControlApi {
         return Math.max(0.0f, value);
     }
 
-    public static String describeTrueMaxHealthLocator(LivingEntity entity) {
+    public static String describeTrueMaxHealthLocator(@Nullable LivingEntity entity) {
         return entity == null ? "none" : MAX_HEALTH_ACCESSORS.get(entity.getClass()).description;
     }
 

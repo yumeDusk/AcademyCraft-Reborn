@@ -282,7 +282,7 @@ public final class PlayerControlSessionManager {
         if (token != null) CLOSED_PATH_REASONS.remove(token.sessionId);
     }
 
-    public static Optional<EndReason> consumePathEndReason(PathSessionToken token) {
+    public static Optional<EndReason> consumePathEndReason(@Nullable PathSessionToken token) {
         return token == null ? Optional.empty()
                 : Optional.ofNullable(CLOSED_PATH_REASONS.remove(token.sessionId));
     }
@@ -1049,7 +1049,7 @@ public final class PlayerControlSessionManager {
         return session != null ? session : BY_SUBJECT.get(player.getUUID());
     }
 
-    private static @Nullable Session pathSession(PathSessionToken token) {
+    private static @Nullable Session pathSession(@Nullable PathSessionToken token) {
         if (token == null) return null;
         var session = BY_SUBJECT.get(token.subjectId);
         return session != null && session.kind == Kind.PATH

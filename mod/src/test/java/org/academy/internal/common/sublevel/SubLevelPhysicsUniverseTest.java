@@ -1,6 +1,7 @@
 package org.academy.internal.common.sublevel;
 
 import org.academy.nativebridge.physics.*;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,13 +10,14 @@ import org.junit.jupiter.api.Timeout;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @Timeout(30)
 final class SubLevelPhysicsUniverseTest {
-    private NativePhysicsLibrary library;
+    private @Nullable NativePhysicsLibrary library;
 
     @BeforeEach
     void loadRealEngine() throws IOException {
@@ -29,7 +31,7 @@ final class SubLevelPhysicsUniverseTest {
 
     @Test
     void sixtyFourBodiesStepInOneSharedWorld() {
-        try (var world = library.createWorld(PhysicsVector.ZERO, new PhysicsVector(0, -9.81, 0))) {
+        try (var world = Objects.requireNonNull(library).createWorld(PhysicsVector.ZERO, new PhysicsVector(0, -9.81, 0))) {
             var universe = new SubLevelPhysicsUniverse(world);
             var box = new PhysicsBox(PhysicsVector.ZERO, PhysicsQuaternion.IDENTITY,
                     new PhysicsVector(0.5, 0.5, 0.5));
@@ -62,7 +64,7 @@ final class SubLevelPhysicsUniverseTest {
 
     @Test
     void sixtyFourActiveBodiesWithTerrainSectionsStayWithinBudget() {
-        try (var world = library.createWorld(PhysicsVector.ZERO, new PhysicsVector(0, -9.81, 0))) {
+        try (var world = Objects.requireNonNull(library).createWorld(PhysicsVector.ZERO, new PhysicsVector(0, -9.81, 0))) {
             var terrainBoxes = new ArrayList<PhysicsBox>(256);
             for (int index = 0; index < 256; index++) {
                 terrainBoxes.add(new PhysicsBox(new PhysicsVector((index % 16) + 0.5, 40.5, Math.floorDiv(index, 16) + 0.5),
@@ -95,7 +97,7 @@ final class SubLevelPhysicsUniverseTest {
 
     @Test
     void largeStructureIsSplitIntoFixedJointedBodies() {
-        try (var world = library.createWorld(PhysicsVector.ZERO, PhysicsVector.ZERO)) {
+        try (var world = Objects.requireNonNull(library).createWorld(PhysicsVector.ZERO, PhysicsVector.ZERO)) {
             var universe = new SubLevelPhysicsUniverse(world);
             var boxes = new ArrayList<PhysicsBox>(300);
             for (int index = 0; index < 300; index++) {
@@ -113,7 +115,7 @@ final class SubLevelPhysicsUniverseTest {
 
     @Test
     void velocityAndPoseCommandsMoveEveryWeldedBodyWithoutLosingSpeed() {
-        try (var world = library.createWorld(PhysicsVector.ZERO, PhysicsVector.ZERO)) {
+        try (var world = Objects.requireNonNull(library).createWorld(PhysicsVector.ZERO, PhysicsVector.ZERO)) {
             var universe = new SubLevelPhysicsUniverse(world);
             var boxes = new ArrayList<PhysicsBox>(300);
             for (int index = 0; index < 300; index++) {
@@ -141,7 +143,7 @@ final class SubLevelPhysicsUniverseTest {
 
     @Test
     void angularCorrectionPreservesWeldedComTranslationAndDoesNotFightItsJoints() {
-        try (var world = library.createWorld(PhysicsVector.ZERO, PhysicsVector.ZERO)) {
+        try (var world = Objects.requireNonNull(library).createWorld(PhysicsVector.ZERO, PhysicsVector.ZERO)) {
             var universe = new SubLevelPhysicsUniverse(world);
             var boxes = new ArrayList<PhysicsBox>(300);
             for (int index = 0; index < 300; index++) {
@@ -176,7 +178,7 @@ final class SubLevelPhysicsUniverseTest {
 
     @Test
     void substepHookSeesFreshSolverMotionAndCannotWriteTerrainPausedAssemblies() {
-        try (var world = library.createWorld(PhysicsVector.ZERO, PhysicsVector.ZERO)) {
+        try (var world = Objects.requireNonNull(library).createWorld(PhysicsVector.ZERO, PhysicsVector.ZERO)) {
             var universe = new SubLevelPhysicsUniverse(world);
             var box = new PhysicsBox(PhysicsVector.ZERO, PhysicsQuaternion.IDENTITY, new PhysicsVector(0.5, 0.5, 0.5));
             var moving = SubLevelId.random();
@@ -208,7 +210,7 @@ final class SubLevelPhysicsUniverseTest {
 
     @Test
     void sleepingAssemblyCanBeWokenByItsFirstAngularSubstep() {
-        try (var world = library.createWorld(PhysicsVector.ZERO, PhysicsVector.ZERO)) {
+        try (var world = Objects.requireNonNull(library).createWorld(PhysicsVector.ZERO, PhysicsVector.ZERO)) {
             var universe = new SubLevelPhysicsUniverse(world);
             var id = SubLevelId.random();
             universe.add(id, new PhysicsPose(PhysicsVector.ZERO, PhysicsQuaternion.IDENTITY), List.of(

@@ -18,6 +18,7 @@ import org.academy.api.client.animation.WingFlightAnimationTimeline;
 import org.academy.internal.common.ability.accelerator.Accelerator;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -31,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WingFlightAnimationsTest {
     private static final float EPSILON = 0.0001f;
-    private static BakedGeoModel rig;
-    private static BakedAnimations clips;
+    private static @Nullable BakedGeoModel rig;
+    private static @Nullable BakedAnimations clips;
 
     @BeforeAll
     static void loadAuthoredGeckoResources() throws IOException {
@@ -45,32 +46,34 @@ class WingFlightAnimationsTest {
 
     @Test
     void loadsTheCompleteAuthoredRigAndEveryFlightPhase() {
-        assertEquals(9, rig.boneLookup().get().size());
-        var armParent = rig.getBone("rightArm").orElseThrow().parent();
+        var model = Objects.requireNonNull(rig);
+        assertEquals(9, model.boneLookup().get().size());
+        var armParent = model.getBone("rightArm").orElseThrow().parent();
         assertNotNull(armParent);
         assertEquals("body", armParent.name());
-        var bodyParent = rig.getBone("body").orElseThrow().parent();
+        var bodyParent = model.getBone("body").orElseThrow().parent();
         assertNotNull(bodyParent);
         assertEquals("torso", bodyParent.name());
-        var legParent = rig.getBone("ringhtLeg").orElseThrow().parent();
+        var legParent = model.getBone("ringhtLeg").orElseThrow().parent();
         assertNotNull(legParent);
         assertEquals("legs", legParent.name());
-        assertEquals(5, clips.animations().size());
+        var animations = Objects.requireNonNull(clips);
+        assertEquals(5, animations.animations().size());
         for (var phase : WingFlightAnimationTimeline.Phase.values()) {
             var name = WingFlightAnimations.clipName(phase);
             if (phase == WingFlightAnimationTimeline.Phase.IDLE) assertNull(name);
             else {
                 assertNotNull(name, phase.name());
-                assertNotNull(clips.getAnimation(name), phase.name());
+                assertNotNull(animations.getAnimation(name), phase.name());
             }
         }
-        var slow = clips.getAnimation("startFlyingSlow");
+        var slow = animations.getAnimation("startFlyingSlow");
         assertNotNull(slow);
         assertEquals(0.5, slow.length(), EPSILON);
-        var fast = clips.getAnimation("startFlyingFast");
+        var fast = animations.getAnimation("startFlyingFast");
         assertNotNull(fast);
         assertEquals(1.0, fast.length(), EPSILON);
-        var quit = clips.getAnimation("quitFlingFast");
+        var quit = animations.getAnimation("quitFlingFast");
         assertNotNull(quit);
         assertEquals(0.5, quit.length(), EPSILON);
     }
@@ -162,7 +165,9 @@ class WingFlightAnimationsTest {
     }
 
     private static Map<String, BoneSnapshot> sample(String name, double seconds) {
-        return WingFlightAnimations.sample(rig, Objects.requireNonNull(clips.getAnimation(name)), seconds, new GeoRenderState.Impl());
+        var animations = Objects.requireNonNull(clips);
+        return WingFlightAnimations.sample(Objects.requireNonNull(rig),
+                Objects.requireNonNull(animations.getAnimation(name)), seconds, new GeoRenderState.Impl());
     }
 
     private static JsonObject resource(String path) throws IOException {

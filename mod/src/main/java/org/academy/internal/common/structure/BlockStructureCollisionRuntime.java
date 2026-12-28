@@ -22,7 +22,7 @@ public final class BlockStructureCollisionRuntime {
     private BlockStructureCollisionRuntime() {
     }
 
-    public static boolean isIgnored(BlockStructureCollision collision) {
+    public static boolean isIgnored(@Nullable BlockStructureCollision collision) {
         return collision != null && IGNORED.get() == collision;
     }
 

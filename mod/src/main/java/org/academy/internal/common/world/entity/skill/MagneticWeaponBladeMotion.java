@@ -386,7 +386,7 @@ public final class MagneticWeaponBladeMotion {
                             * smootherstep(progress / OVERSHOOT_RETURN_FRACTION);
                 }
                 yield OVERSHOOT_SWING
-                        * (1.0 - smootherstep(segment(progress, OVERSHOOT_RETURN_FRACTION, 1.0)));
+                        * (1.0 - smootherstep(segment(progress)));
             }
         };
     }
@@ -397,8 +397,8 @@ public final class MagneticWeaponBladeMotion {
         return 16.0 * product * product;
     }
 
-    private static double segment(double value, double from, double to) {
-        return Mth.clamp((value - from) / (to - from), 0.0, 1.0);
+    private static double segment(double value) {
+        return Mth.clamp((value - OVERSHOOT_RETURN_FRACTION) / (1.0 - OVERSHOOT_RETURN_FRACTION), 0.0, 1.0);
     }
 
     private static double smootherstep(double t) {

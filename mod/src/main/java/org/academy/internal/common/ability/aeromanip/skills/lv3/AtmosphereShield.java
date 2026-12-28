@@ -325,7 +325,6 @@ public final class AtmosphereShield extends Skill {
                     .getPlayerAbilityPowerMultiplier(player.getUUID());
             syncModifier(
                     player.getAttribute(Attributes.ATTACK_KNOCKBACK),
-                    ATTACK_KNOCKBACK_MODIFIER_ID,
                     0.5 * power,
                     true
             );
@@ -419,7 +418,6 @@ public final class AtmosphereShield extends Skill {
             BOOSTED_ATTACKERS.remove(player);
             syncModifier(
                     player.getAttribute(Attributes.ATTACK_KNOCKBACK),
-                    ATTACK_KNOCKBACK_MODIFIER_ID,
                     0.0,
                     false
             );
@@ -447,10 +445,10 @@ public final class AtmosphereShield extends Skill {
 
         private static void syncModifier(
                 @Nullable AttributeInstance attribute,
-                Identifier id,
                 double amount,
                 boolean enabled
         ) {
+            var id = ATTACK_KNOCKBACK_MODIFIER_ID;
             if (attribute == null) return;
             var current = attribute.getModifier(id);
             if (!enabled) {

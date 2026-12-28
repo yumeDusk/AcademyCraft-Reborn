@@ -258,14 +258,13 @@ public final class DarkmatterModifierRuntime {
         return ItemStack.EMPTY;
     }
 
-    private static boolean randomTeleport(LivingEntity entity, int maximumRange) {
+    private static void randomTeleport(LivingEntity entity, int maximumRange) {
         for (var attempt = 0; attempt < 16; attempt++) {
             var x = entity.getX() + (entity.getRandom().nextDouble() - 0.5) * maximumRange * 2.0;
             var y = entity.getY() + entity.getRandom().nextIntBetweenInclusive(-8, 8);
             var z = entity.getZ() + (entity.getRandom().nextDouble() - 0.5) * maximumRange * 2.0;
-            if (entity.randomTeleport(x, y, z, true, state -> false)) return true;
+            if (entity.randomTeleport(x, y, z, true, state -> false)) return;
         }
-        return false;
     }
 
     @EventBusSubscriber

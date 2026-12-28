@@ -94,7 +94,7 @@ public final class MentalResistanceManager {
                     && subject.getType().builtInRegistryHolder().is(MentalControlTags.RESISTANCE);
         })) {
             var subject = findSubject(server, subjectId);
-            if (subject != null) breakFreeAutomatically(subject);
+            if (subject != null) breakFreeAutomatically(server, subject);
         }
         for (var challenge : List.copyOf(CHALLENGES.values())) {
             challenge.exposures.entrySet().removeIf(entry -> entry.getValue().lastSeenTick < now);
@@ -163,12 +163,12 @@ public final class MentalResistanceManager {
         return clicks * (takeover ? 2 : 1);
     }
 
-    public static int progress(ServerPlayer subject) {
+    public static int progress(@Nullable ServerPlayer subject) {
         var challenge = subject == null ? null : CHALLENGES.get(subject.getUUID());
         return challenge == null ? 0 : challenge.points;
     }
 
-    public static int threshold(ServerPlayer subject) {
+    public static int threshold(@Nullable ServerPlayer subject) {
         var challenge = subject == null ? null : CHALLENGES.get(subject.getUUID());
         return challenge == null ? 1 : challenge.threshold;
     }
@@ -251,9 +251,8 @@ public final class MentalResistanceManager {
         return null;
     }
 
-    private static void breakFreeAutomatically(LivingEntity subject) {
+    private static void breakFreeAutomatically(MinecraftServer server, LivingEntity subject) {
         var id = subject.getUUID();
-        var server = subject.level().getServer();
         if (subject instanceof ServerPlayer player) {
             CHALLENGES.remove(id);
             PlayerControlSessionManager.breakFree(player);

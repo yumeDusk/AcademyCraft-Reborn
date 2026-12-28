@@ -331,7 +331,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                 var yaw = target.getYRot();
                 var pitch = target.getXRot();
                 var arrived = paidTeleport(skill, entityCost(power, start.distanceTo(point)), target, level, point, direction);
-                setMotion(arrived, Vec3.ZERO);
+                setMotion(arrived);
                 arrived.resetFallDistance();
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_SNAP_BLINK, 9);
                 return () -> {
@@ -640,7 +640,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                         ? distanceAdjustedCost(cost, origin.distanceTo(resolvedDestination))
                         : cost;
                 var arrived = paidTeleport(skill, actualCost, target, destinationLevel, resolvedDestination, direction);
-                setMotion(arrived, Vec3.ZERO);
+                setMotion(arrived);
                 arrived.resetFallDistance();
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_SNAP_BLINK,
                         skill == Skills.SELF_TELEPORT.get() ? 8 : 9);
@@ -998,7 +998,8 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
         return multiplier;
     }
 
-    private void setMotion(Entity entity, Vec3 motion) {
+    private void setMotion(Entity entity) {
+        var motion = Vec3.ZERO;
         EntityMotionGuard.runWithMotionSource(player, () -> entity.setDeltaMovement(motion));
         entity.syncVelocity = true;
         syncMotion(entity);

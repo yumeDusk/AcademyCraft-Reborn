@@ -71,7 +71,7 @@ public final class AreaTeleportStart {
             var destination = AreaTeleportState.destination(player.getUUID());
             var policy = ProficiencyPolicy.server(player);
             var transform = AreaTeleportState.transform(player.getUUID());
-            var swapSelected = AreaTeleportState.swap(player.getUUID());
+            var swap = AreaTeleportState.swap(player.getUUID());
             var skill = Skills.AREA_TELEPORT_SELECT.get();
             var milestone = skill.getEffectiveProficiencyMilestone(player);
             var transformed = transform != AreaTeleportState.Transform.IDENTITY;
@@ -79,13 +79,10 @@ public final class AreaTeleportStart {
                     || transform == AreaTeleportState.Transform.MIRROR_Z;
             if (transformed && (!policy.allowAreaTeleportTransforms()
                     || milestone < 2 || mirrored && milestone < 3)
-                    || swapSelected && (!policy.allowAreaTeleportSwap()
+                    || swap && (!policy.allowAreaTeleportSwap()
                     || milestone < 3)) {
                 return;
             }
-            var swap = swapSelected
-                    && milestone >= 3
-                    && policy.allowAreaTeleportSwap();
             var designedAxis = milestone >= 3 ? 40 : milestone >= 2 ? 36 : 32;
             var maxAxis = Math.min(designedAxis, policy.maxAreaTeleportAxis());
             if (source == null || destination == null || !source.withinLimit(maxAxis) || !destination.withinLimit(maxAxis)

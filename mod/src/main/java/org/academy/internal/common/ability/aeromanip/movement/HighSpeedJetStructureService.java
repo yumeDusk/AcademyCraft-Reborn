@@ -1391,8 +1391,8 @@ public final class HighSpeedJetStructureService {
             return;
         }
         session.launchSpeed = Math.max(session.launchSpeed, motion.linearVelocity().length());
-        followRegion(player, session, motion);
-        applyImpacts(player, session, motion);
+        followRegion(player, session, region, motion);
+        applyImpacts(player, session, region, motion);
     }
 
     private static List<JetStructureControl.ThrustAnchor> programAnchors(
@@ -1478,9 +1478,10 @@ public final class HighSpeedJetStructureService {
                 && nozzle.isAttachedTo(session.reference);
     }
 
-    private static void followRegion(ServerPlayer player, Session session, StructureMotionState motion) {
+    private static void followRegion(ServerPlayer player, Session session, StructurePhysicsRegion region,
+                                     StructureMotionState motion) {
         var level = player.level();
-        if (!followRegion(level, session.reference, session.region, motion)) {
+        if (!followRegion(level, session.reference, region, motion)) {
             stopSession(player.getUUID(), session.launchId, "follow_rebase_failed");
         }
     }
@@ -1524,9 +1525,10 @@ public final class HighSpeedJetStructureService {
         }
     }
 
-    private static void applyImpacts(ServerPlayer player, Session session, StructureMotionState motion) {
+    private static void applyImpacts(ServerPlayer player, Session session, StructurePhysicsRegion region,
+                                     StructureMotionState motion) {
         var level = player.level();
-        var projection = projection(level, session.reference, session.region.bounds().inflate(16.0));
+        var projection = projection(level, session.reference, region.bounds().inflate(16.0));
         if (projection == null) return;
         var boxes = projection.worldCollisionBoxes();
         if (boxes.isEmpty()) return;

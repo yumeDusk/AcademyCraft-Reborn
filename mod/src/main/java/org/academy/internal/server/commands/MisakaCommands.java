@@ -509,7 +509,7 @@ public final class MisakaCommands {
         }
         UUID networkId = MisakaNAT.get().resolveNetworkId(server.overworld(), record.networkNodePos);
         var gov = MisakaNetworkGovernance.get(server);
-        boolean integrated = networkId != null && gov.hasEverIntegrated(networkId);
+        boolean integrated = gov.hasEverIntegrated(networkId);
         var admins = gov.listAdminDisplayNames(networkId);
         String adminText = admins.isEmpty() ? "(none)" : String.join(", ", admins);
         UUID recon = networkId == null ? null : gov.reconstructionUuid(networkId).orElse(null);

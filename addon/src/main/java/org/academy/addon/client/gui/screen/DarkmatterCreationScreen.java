@@ -77,13 +77,15 @@ public final class DarkmatterCreationScreen extends UiScreen {
 
     public DarkmatterCreationScreen() {
         super(Component.translatable("screen.academy.darkmatter_creation.title"));
-        snapshot = latest;
-        if (snapshot == null) {
+        var current = latest;
+        if (current == null) {
             var defaults = new ArrayList<DarkmatterCreatureBlueprint>();
             for (var slot = 0; slot < 4; slot++) {
                 defaults.add(DarkmatterCreatureBlueprint.defaultFor(slot, 4));
             }
             snapshot = new DarkmatterCreation.EditorSnapshotPacket(0, 4, 0, defaults, List.of());
+        } else {
+            snapshot = current;
         }
         selectedSlot = snapshot.selectedSlot;
         editing = blueprint(selectedSlot);

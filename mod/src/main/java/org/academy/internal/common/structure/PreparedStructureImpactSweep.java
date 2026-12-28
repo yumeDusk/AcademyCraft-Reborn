@@ -32,11 +32,13 @@ public final class PreparedStructureImpactSweep {
         var prepared = new ArrayList<Group>(localBoxes.size());
         for (var box : localBoxes) {
             var cells = new ArrayList<BlockStructureOrientedBox>(poses.size());
-            AABB bounds = null;
-            for (var pose : poses) {
-                var cell = BlockStructureOrientedBox.transform(box, pose);
+            var first = BlockStructureOrientedBox.transform(box, poses.getFirst());
+            cells.add(first);
+            var bounds = first.bounds();
+            for (int index = 1; index < poses.size(); index++) {
+                var cell = BlockStructureOrientedBox.transform(box, poses.get(index));
                 cells.add(cell);
-                bounds = bounds == null ? cell.bounds() : bounds.minmax(cell.bounds());
+                bounds = bounds.minmax(cell.bounds());
             }
             prepared.add(new Group(bounds, List.copyOf(cells)));
         }

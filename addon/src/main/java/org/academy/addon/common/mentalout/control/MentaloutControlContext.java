@@ -314,7 +314,7 @@ public final class MentaloutControlContext extends ServerContext {
         return !entries.isEmpty();
     }
 
-    public boolean contains(UUID subjectId) {
+    public boolean contains(@Nullable UUID subjectId) {
         return subjectId != null && entries.containsKey(subjectId);
     }
 
@@ -326,7 +326,7 @@ public final class MentaloutControlContext extends ServerContext {
         return impressionEnabled;
     }
 
-    public boolean isTargetMisidentificationTarget(LivingEntity target) {
+    public boolean isTargetMisidentificationTarget(@Nullable LivingEntity target) {
         return target != null && target.getUUID().equals(misidentificationTargetUuid);
     }
 

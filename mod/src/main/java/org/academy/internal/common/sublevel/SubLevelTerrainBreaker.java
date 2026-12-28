@@ -30,7 +30,7 @@ public final class SubLevelTerrainBreaker {
     private SubLevelTerrainBreaker() {
     }
 
-    public static void setNonPlayerPolicy(Predicate<Entity> policy) {
+    public static void setNonPlayerPolicy(@Nullable Predicate<Entity> policy) {
         nonPlayerPolicy = policy == null ? entity -> false : policy;
     }
 

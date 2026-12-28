@@ -305,7 +305,8 @@ public final class ChunkLeapScreen extends UiScreen {
         var titleBounds = new Rect(titleLeft, frame.y() + 5, Math.max(0, titleLimitRight - titleLeft), CONTROL_H);
         var headerBottom = frame.y() + (compactHeader ? 41 : 26);
         var footer = new Rect(frame.x(), frame.bottom() - FOOTER_H, frame.width(), FOOTER_H);
-        var sideWidth = Math.min(frame.width() - 92, Math.clamp(frame.width() * 31 / 100, 139, 300));
+        var preferredSideWidth = frame.width() * 31 / 100;
+        var sideWidth = Math.min(frame.width() - 92, Math.clamp(preferredSideWidth, 139, 300));
         var divider = frame.right() - sideWidth;
         var tools = new Rect(frame.x() + pad, headerBottom + 1, divider - frame.x() - 2 * pad, 22);
         var map = new Rect(tools.x(), tools.bottom(), tools.width(), Math.max(1, footer.y() - pad - tools.bottom()));

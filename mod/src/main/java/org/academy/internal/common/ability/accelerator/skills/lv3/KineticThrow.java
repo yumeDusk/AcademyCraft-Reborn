@@ -72,7 +72,7 @@ public final class KineticThrow extends Skill {
     private static final int[] VERTICAL_RADII = {2, 4, 6};
     private static final int[] CYLINDER_RADII = {5, 7, 9};
     private static final int[] CYLINDER_HEIGHTS = {5, 7, 9};
-    private static final int[] LIFT_HEIGHTS = {4, 5, 7};
+    private static final int[] LIFT_HEIGHTS = {3, 5, 7};
     private static final int[] EXPLOSION_RADII = {5, 7, 9};
 
     public KineticThrow() {

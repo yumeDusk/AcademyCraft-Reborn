@@ -80,7 +80,8 @@ public final class ProgramProjection implements ProgramRuntime.Projection {
 
     @SubscribeEvent
     public static void unloaded(ChunkEvent.Unload event) {
-        if (event.getLevel() instanceof ServerLevel && event.getChunk() instanceof LevelChunk chunk) {
+        if (event.getLevel() instanceof ServerLevel) {
+            var chunk = event.getChunk();
             GENERATIONS.remove(chunk);
         }
     }

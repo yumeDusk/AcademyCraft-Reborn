@@ -454,7 +454,7 @@ public final class MisakaLifecycleGuard {
     }
 
     public static @Nullable Entity finishTransfer(Entity source, @Nullable Entity result) {
-        if (!(source instanceof MisakaSisterEntity) || !(source.level() instanceof ServerLevel level)) return result;
+        if (!(source instanceof MisakaSisterEntity) || !(source.level() instanceof ServerLevel)) return result;
         synchronized (ENTRIES) {
             var entry = ENTRIES.get(source);
             if (entry == null) return result;

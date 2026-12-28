@@ -5,35 +5,22 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.resources.Identifier;
+import org.academy.addon.AddonProgramTestSetup;
 import org.academy.api.client.ability.program.ProgramEditors;
 import org.academy.api.common.ability.accelerator.program.AcceleratorProgramNodeIds;
 import org.academy.api.common.ability.program.ProgramCatalogs.Entry;
 import org.academy.api.common.ability.program.ProgramCatalogs.Group;
 import org.academy.api.common.ability.program.ProgramCatalogs.PresentationStatus;
-import org.academy.api.common.ability.program.ProgramGraph;
-import org.academy.api.common.ability.program.ProgramNodeEditorMetadata;
-import org.academy.api.common.ability.program.ProgramNodeExecution;
-import org.academy.api.common.ability.program.ProgramNodeExtension;
-import org.academy.api.common.ability.program.ProgramNodePurity;
-import org.academy.api.common.ability.program.ProgramNodeRole;
-import org.academy.api.common.ability.program.ProgramNodeSchema;
-import org.academy.api.common.ability.program.ProgramNodeScope;
-import org.academy.api.common.ability.program.ProgramNodeStep;
-import org.academy.api.common.ability.program.ProgramValueTypes;
+import org.academy.api.common.ability.program.*;
 import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
 import org.academy.api.common.ability.program.registry.PrecisionProgramNodeIds;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -41,12 +28,14 @@ import java.util.stream.Stream;
 import static org.academy.AcademyPresentation.PROGRAM_EDITORS;
 import static org.academy.AcademyServices.PROGRAM_CATALOGS;
 import static org.academy.AcademyServices.PROGRAM_RUNTIME;
+import static org.academy.addon.program.AddonProgramFixture.assertEntry;
+import static org.academy.addon.program.AddonProgramFixture.assertSchema;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramPaletteCatalogTest {
-    @org.junit.jupiter.api.BeforeAll
+    @BeforeAll
     static void registerAddonDefinitions() {
-        org.academy.addon.AddonProgramTestSetup.setup();
+        AddonProgramTestSetup.setup();
     }
     private static final Function<String, String> KEYS = Function.identity();
     private static final Identifier FACTOR_VARIABLE = Identifier.parse("academy:program/core/query/factor_shared_variable");
@@ -155,14 +144,14 @@ class ProgramPaletteCatalogTest {
         var catalog = PROGRAM_CATALOGS.require(Identifier.parse("academy:electromaster")).editorCatalog();
         var retired = Identifier.parse("academy:program/electromaster/action/current_recharge");
         var current = Identifier.parse("academy:program/core/action/factor_current_recharge");
-        assertEquals(PresentationStatus.RETIRED, catalog.entry(retired).presentationStatus());
+        assertEquals(PresentationStatus.RETIRED, assertEntry(catalog, retired).presentationStatus());
         for (var layer : ProgramEditors.Layer.values()) {
             var entries = catalog.entries();
             var nodes = members(cards(entries, allCapabilities(entries), layer, ""));
             assertEquals(1, nodes.stream().filter(entry -> entry.id().equals(current)).count());
             assertTrue(nodes.stream().noneMatch(entry -> entry.id().equals(retired)));
         }
-        var entry = catalog.entry(current);
+        var entry = assertEntry(catalog, current);
         assertEquals(List.of("redstone", "energy", "entity"),
                 PROGRAM_EDITORS.options(entry, "mode", entry.defaultConfiguration().getAsJsonObject().get("mode"))
                         .stream().map(option -> option.value().getAsString()).toList());
@@ -327,7 +316,7 @@ class ProgramPaletteCatalogTest {
         var configuration = original.defaultConfiguration().getAsJsonObject();
         configuration.addProperty("operator", "scale");
         var preset = PROGRAM_CATALOGS.entry(original.id(), original.type(), configuration,
-                catalog.schema(original.id(), configuration), original.group(), original.displayName(),
+                assertSchema(catalog, original.id(), configuration), original.group(), original.displayName(),
                 original.translationKey(), original.portTranslationPrefix(), original.visible(), original.metadata());
         var extension = PROGRAM_CATALOGS.entry(Identifier.parse("thirdparty:program/query/custom"), original.type(),
                 original.defaultConfiguration(), original.defaultSchema(), original.group(), "Plugin choice",

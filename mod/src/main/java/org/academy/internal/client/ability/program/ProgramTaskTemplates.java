@@ -22,9 +22,9 @@ import java.util.stream.Collectors;
 public final class ProgramTaskTemplates {
     private static final Identifier LOOK_FACTOR = AcademyCraft.academy("program/core/query/factor_look_target");
     private static final Identifier VECTOR_OPERATION = AcademyCraft.academy("program/core/spatial/factor_vector_operation");
-    private static final Identifier CASTER = ProgramFactorCatalog.variant(CommonProgramNodeIds.CASTER);
-    private static final Identifier ENTITY_POSITION = ProgramFactorCatalog.variant(CommonProgramNodeIds.ENTITY_POSITION);
-    private static final Identifier LOOK_DIRECTION = ProgramFactorCatalog.variant(CommonProgramNodeIds.ENTITY_LOOK_DIRECTION);
+    private static final Identifier CASTER = ProgramFactorCatalog.requireVariant(CommonProgramNodeIds.CASTER);
+    private static final Identifier ENTITY_POSITION = ProgramFactorCatalog.requireVariant(CommonProgramNodeIds.ENTITY_POSITION);
+    private static final Identifier LOOK_DIRECTION = ProgramFactorCatalog.requireVariant(CommonProgramNodeIds.ENTITY_LOOK_DIRECTION);
     private static final Identifier TEMPLATE_FACTOR = AcademyCraft.academy("program/core/compat/template_factor");
     private static final Identifier SINGLE_FACTOR = AcademyCraft.academy("program/core/collection/factor_single");
     private static final Identifier SAMPLE_FACTOR = AcademyCraft.academy("program/core/state/factor_sample");
@@ -317,7 +317,7 @@ public final class ProgramTaskTemplates {
     private static void filteredBlockTask(Builder b, int entry, Kind kind) {
         int target = b.add(LOOK_FACTOR, 24, 250, config -> config.addProperty("kind", "block"));
         int singleton = b.add(SINGLE_FACTOR, 280, 250);
-        int filter = b.add(ProgramFactorCatalog.variant(CommonProgramNodeIds.FILTER_BLOCK_EXACT), 540, 250,
+        int filter = b.add(ProgramFactorCatalog.requireVariant(CommonProgramNodeIds.FILTER_BLOCK_EXACT), 540, 250,
                 config -> config.addProperty("selectors", "minecraft:stone"));
         int sample = b.add(SAMPLE_FACTOR, 800, 48);
         int empty = b.add(EMPTY_COLLECTION, 800, 440);
@@ -419,7 +419,7 @@ public final class ProgramTaskTemplates {
                     CommonProgramNodeIds.WORLD_POSITION_DISTANCE, CommonProgramNodeIds.SCALAR_CONSTANT,
                     CommonProgramNodeIds.NUMERIC_COMPARE, CommonProgramNodeIds.BRANCH, CommonProgramNodeIds.STOP);
             case FILTERED_BLOCK -> List.of(kind.action(), LOOK_FACTOR, SINGLE_FACTOR,
-                    ProgramFactorCatalog.variant(CommonProgramNodeIds.FILTER_BLOCK_EXACT),
+                    ProgramFactorCatalog.requireVariant(CommonProgramNodeIds.FILTER_BLOCK_EXACT),
                     SAMPLE_FACTOR, EMPTY_COLLECTION, COMPARE_SIZE, CommonProgramNodeIds.BRANCH);
             case ROSTER_GUARD -> List.of(kind.action(), PrecisionProgramNodeIds.id(PrecisionGraph.NodeKind.ROSTER),
                     PrecisionProgramNodeIds.id(PrecisionGraph.NodeKind.ABILITY_SUPPORTED), CommonProgramNodeIds.FILTER_ENTITY_ALIVE,
@@ -476,7 +476,7 @@ public final class ProgramTaskTemplates {
                         + " -> #" + to + " (" + (target == null ? "?" : target.type()) + ")." + input
                         + " / " + result.diagnostic());
             }
-            document = result.document();
+            document = result.orElseThrow();
         }
 
         private void connectLegacySample(int source, int action, String port, String kind, double x, double y) {

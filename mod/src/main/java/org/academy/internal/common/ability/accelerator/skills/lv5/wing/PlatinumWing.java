@@ -261,7 +261,7 @@ public final class PlatinumWing extends Skill {
                     if (level == null) return 1f;
                     var partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
                     return Mth.clamp(
-                            (float) ((level.getGameTime() + partialTick - startTick) / durationTicks),
+                            ((level.getGameTime() + partialTick - startTick) / durationTicks),
                             0f,
                             1f);
                 }

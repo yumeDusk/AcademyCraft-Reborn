@@ -123,9 +123,9 @@ public final class MisakaRelayEntry {
 
     public ResourceKey<Level> cabinDimension;
     public @Nullable UUID entityUuid;
-    public Phase phase = Phase.ORBIT;
+    public Phase phase;
 
-    public boolean laserBound = true;
+    public boolean laserBound;
 
     @Nullable Boolean lastLaserFeed = false;
 

@@ -51,7 +51,7 @@ public final class WhiteWingVfxClient {
         float poseTime;
         float framePhase;
         Vec3 impactPoint = Vec3.ZERO;
-        Vec3 actionOrigin = Vec3.ZERO;
+        Vec3 actionOrigin;
         Vec3 actorPosition = Vec3.ZERO;
         int points = 16, primaries = 10, secondaries = 8, coverts = 6;
         Visual(WhiteWingStatePacket.State state) { this.state = state; actionOrigin = state.start(); }

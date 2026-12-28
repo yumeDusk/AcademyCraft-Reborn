@@ -14,7 +14,7 @@ public record StructurePose(
         double rotationW
 ) {
     public StructurePose {
-        worldOrigin = requireFinite(worldOrigin, "worldOrigin");
+        requireFinite(worldOrigin, "worldOrigin");
         if (!Double.isFinite(rotationX) || !Double.isFinite(rotationY)
                 || !Double.isFinite(rotationZ) || !Double.isFinite(rotationW)) {
             throw new IllegalArgumentException("rotation must be finite");

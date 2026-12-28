@@ -135,7 +135,7 @@ public final class ExternalAttachmentFields {
                    BiPredicate<IAttachmentHolder, String> policy) {
     }
 
-    public static void enterBypass(Object holder) {
+    public static void enterBypass(@Nullable Object holder) {
         if (holder == null) return;
         var list = BYPASS_HOLDERS.get();
         if (list == null) {
@@ -241,7 +241,7 @@ public final class ExternalAttachmentFields {
             if (supplier != null) {
                 try {
                     var fresh = supplier.apply(PROBE_HOLDER);
-                    if (fresh != null && storageClass.isInstance(fresh)) {
+                    if (storageClass.isInstance(fresh)) {
                         return new DefaultSnapshot(readNumericFields(fresh, declared), true);
                     }
                 } catch (RuntimeException | LinkageError | AssertionError ignored) {
@@ -249,7 +249,7 @@ public final class ExternalAttachmentFields {
                 if (owner != null) {
                     try {
                         var fresh = supplier.apply(owner);
-                        if (fresh != null && storageClass.isInstance(fresh)) {
+                        if (storageClass.isInstance(fresh)) {
                             return new DefaultSnapshot(readNumericFields(fresh, declared), false);
                         }
                     } catch (RuntimeException | LinkageError | AssertionError ignored) {
@@ -367,7 +367,8 @@ public final class ExternalAttachmentFields {
 
     private static RestoreOutcome restoreExisting(ServerPlayer player, String fieldId) {
         if (fieldId.isBlank() || fieldId.length() > MAX_FIELD_ID_LENGTH) return RestoreOutcome.UNAVAILABLE;
-        if (!(player.level() instanceof ServerLevel level) || !level.getServer().isSameThread()) {
+        var level = player.level();
+        if (!level.getServer().isSameThread()) {
             return RestoreOutcome.UNAVAILABLE;
         }
         var parsed = Identifier.tryParse(fieldId.strip());

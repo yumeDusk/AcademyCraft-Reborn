@@ -178,7 +178,7 @@ public final class TemporalReplayClient {
         }
 
         public double time(float partialTick) {
-            return Mth.lerp((double) Math.clamp(partialTick, 0, 1), start, state.time());
+            return Mth.lerp(Math.clamp(partialTick, 0, 1), start, state.time());
         }
     }
 

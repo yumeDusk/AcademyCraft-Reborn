@@ -246,7 +246,7 @@ public final class AbilityProgramEditorClient {
         ));
     }
 
-    static boolean validBook(Identifier category, ProgramBook book) {
+    static boolean validBook(Identifier category, @Nullable ProgramBook book) {
         if (book == null
                 || book.schemaVersion() != ProgramBook.CURRENT_SCHEMA_VERSION
                 || book.slots().size() != SLOT_COUNT) {

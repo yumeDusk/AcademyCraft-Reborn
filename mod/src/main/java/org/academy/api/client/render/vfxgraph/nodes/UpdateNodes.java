@@ -84,7 +84,6 @@ final class UpdateNodes {
                 var len = (float) Math.sqrt(vx * vx + vy * vy + vz * vz);
                 if (len < 1e-5f) continue;
                 vx /= len;
-                vy /= len;
                 vz /= len;
                 var tx = vz;
                 var ty = 0f;

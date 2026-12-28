@@ -183,10 +183,7 @@ public final class MisakaComputeIndex extends SavedData {
 
     public boolean hasOtherReconstruction(UUID networkId, @Nullable UUID except) {
         UUID holder = reconstructionSisterUuid(networkId);
-        if (holder == null) {
-            return false;
-        }
-        return except == null || !holder.equals(except);
+        return holder != null && !holder.equals(except);
     }
 
     public int networkSisterCount(UUID networkId) {

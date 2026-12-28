@@ -263,10 +263,10 @@ public final class DarkmatterCut extends Skill {
                     || damageScale < 0.0f
                     || damageScale > 2.0f
                     || !Float.isFinite(baseCost)
-                    || baseCost < -1.0f
-                    || !(player.level() instanceof ServerLevel level)) {
+                    || baseCost < -1.0f) {
                 return false;
             }
+            var level = player.level();
             var horizontal = new Vec3(direction.x, 0.0, direction.z);
             if (maximumRadius > 0.0 && horizontal.lengthSqr() < 1.0E-8) return false;
             var skill = AddonSkills.DARKMATTER_CUT.get();

@@ -444,7 +444,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
                     .map(state -> state.reference()).orElse(null);
             pendingCaptureOperation = HighSpeedJetStructureService.pendingProgramCapture(player).orElse(null);
             captureMonitor.track(Optional.ofNullable(pendingCaptureOperation));
-            extractionHost = (ServerLevel) player.level();
+            extractionHost = player.level();
             extractionDeadline = player.level().getGameTime() + (StructureCaptureExtractions.enabled() ? 800 : 400);
             if (pendingExtraction == null && pendingCaptureOperation == null) {
                 clearPendingExtraction(true);
@@ -475,7 +475,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
         var reference = pendingExtraction;
         if (state.stage() == HighSpeedJetStructureService.Stage.CAPTURING
                 || StructureDynamics.motion(
-                        (ServerLevel) player.level(), reference).isEmpty()) {
+                        player.level(), reference).isEmpty()) {
             return StructureOperation.result(ProgramStructureOperationResult.pending("capture_pending"));
         }
         var extraction = ProgramStructureExtraction.poll(player, reference);

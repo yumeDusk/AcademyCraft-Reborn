@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.academy.internal.common.ability.program.editor.DeclaredProgramCatalogFixture.assertEntry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -68,7 +69,9 @@ class ProgramNodeExtensionIndexTest {
         assertEquals(64, left.fingerprint().length());
         assertEquals(FIRST, left.registrations().getFirst().id());
         assertNotNull(left.find(SECOND));
-        assertEquals("first", left.find(FIRST).editorMetadata()
+        var registration = left.find(FIRST);
+        assertNotNull(registration);
+        assertEquals("first", registration.editorMetadata()
                 .defaultConfiguration().getAsJsonObject().get("value").getAsString());
     }
 
@@ -90,15 +93,15 @@ class ProgramNodeExtensionIndexTest {
         var catalog = ProgramEditorNodeCatalog.builder(CATEGORY).includeCommonNodes()
                 .add(FIRST, old, metadata.defaultConfiguration(), ProgramCatalogs.Group.TARGET,
                         metadata.translationKey(), metadata.portTranslationPrefix(), metadata).build();
-        var trigger = catalog.entry(CommonProgramNodeIds.TRIGGER_LOOP);
+        var trigger = assertEntry(catalog, CommonProgramNodeIds.TRIGGER_LOOP);
         var graph = new ProgramGraph(List.of(
                 new ProgramGraph.Node(1, trigger.id(), trigger.type().schemaVersion(), trigger.defaultConfiguration()),
                 new ProgramGraph.Node(7, FIRST, 1, metadata.defaultConfiguration())), List.of());
         var document = new ProgramEditorDocument(new AbilityProgram(1, UUID.randomUUID(), "legacy", CATEGORY,
                 graph, ProgramEditorLayout.EMPTY), catalog, Set.of());
         assertEquals(graph, document.program().graph());
-        assertFalse(catalog.entry(FIRST).visible());
-        assertEquals(ProgramCatalogs.PresentationStatus.RETIRED, catalog.entry(FIRST).presentationStatus());
+        assertFalse(assertEntry(catalog, FIRST).visible());
+        assertEquals(ProgramCatalogs.PresentationStatus.RETIRED, assertEntry(catalog, FIRST).presentationStatus());
         assertEquals(ProgramDiagnosticCode.MIGRATION_REQUIRED, document.addNode(FIRST, 0, 0).diagnostic().code());
         var compiled = ProgramCompiler.compile(graph,
                 new ProgramCompileContext(CATEGORY, Set.of(), ProgramLimits.DEFAULT), catalog);

@@ -627,11 +627,11 @@ public final class DarkmatterRadiation extends Skill {
             var state = ACTIVE.get(player.getUUID());
             if (state == null) return;
             var skill = AddonSkills.DARKMATTER_RADIATION.get();
-            if (!player.isAlive() || player.hasDisconnected() || !skill.isEnabled(player)
-                    || !(player.level() instanceof ServerLevel level)) {
+            if (!player.isAlive() || player.hasDisconnected() || !skill.isEnabled(player)) {
                 endChannel(player, state);
                 return;
             }
+            var level = player.level();
             var now = level.getGameTime();
             if (now > state.leaseExpiresAt || now >= state.deadline) {
                 endChannel(player, state);

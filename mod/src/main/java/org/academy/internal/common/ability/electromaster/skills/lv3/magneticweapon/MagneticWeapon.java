@@ -759,7 +759,8 @@ public class MagneticWeapon extends Skill {
                 }
 
                 if (attackCooldown > 0) attackCooldown--;
-                if (pendingAttack != null && player.level() instanceof ServerLevel level) {
+                if (pendingAttack != null) {
+                    var level = player.level();
                     advanceAttack(level, system);
                 }
 
@@ -778,8 +779,8 @@ public class MagneticWeapon extends Skill {
 
                 var stack = player.getInventory().getItem(weaponSlot);
 
-                if (pendingAttack == null && attackCooldown <= 0
-                        && player.level() instanceof ServerLevel level) {
+                if (pendingAttack == null && attackCooldown <= 0) {
+                    var level = player.level();
                     var milestone = skill.getEffectiveProficiencyMilestone(player);
                     if (milestone >= 3 && player.tickCount % 20 == 0 && interceptProjectile(level, stack)) {
                         syncData();

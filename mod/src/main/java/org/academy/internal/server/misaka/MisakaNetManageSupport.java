@@ -1,6 +1,5 @@
 package org.academy.internal.server.misaka;
 
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.academy.api.common.misaka.MisakaNAT;
 import org.academy.internal.common.misaka.MisakaNetworkPermission;
@@ -62,7 +61,7 @@ public final class MisakaNetManageSupport {
         }
 
         PerceptionService.tryIntegrateIfEligible(server, record);
-        var level = (ServerLevel) player.level();
+        var level = player.level();
         MisakaComputeIndex.get(server).rebuildIfDirty(server);
         var overworld = server.overworld();
         var networkId = MisakaNAT.get().resolveNetworkId(overworld, record.networkNodePos);

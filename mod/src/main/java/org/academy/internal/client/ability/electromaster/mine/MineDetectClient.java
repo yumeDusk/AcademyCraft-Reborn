@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -84,7 +85,7 @@ public final class MineDetectClient {
         instance.scan.scan(instance.source, level.getGameTime(), start + 1_250_000, System::nanoTime);
         if (!instance.signaledOre && instance.scan.cells().stream().anyMatch(cell -> cell.count() > 0)) {
                 instance.signaledOre = true;
-                level.playLocalSound(center, SkillSounds.MINE_DETECT_ORE.event(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.0f, false);
+                level.playLocalSound(center, SkillSounds.MINE_DETECT_ORE.event(), SoundSource.PLAYERS, 0.8f, 1.0f, false);
             }
         instance.submitMeshes();
         instance.lastTickNanos = System.nanoTime() - start;

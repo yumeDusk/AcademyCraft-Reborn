@@ -480,7 +480,7 @@ public final class MisakaClientLifecycleGuard {
             if ((operation == MisakaLifecycleGuard.IndexOperation.SECTION || operation == MisakaLifecycleGuard.IndexOperation.TICK)
                     && nativeMove(entity)) return true;
             return operation == MisakaLifecycleGuard.IndexOperation.TICK && scope != null && scope.forgottenChunk != null
-                    && entity.level() == world && entity.chunkPosition().equals(scope.forgottenChunk)
+                    && entity.level() == world && scope.forgottenChunk.equals(entity.chunkPosition())
                     && clientPath("handleForgetLevelChunk");
         }
 

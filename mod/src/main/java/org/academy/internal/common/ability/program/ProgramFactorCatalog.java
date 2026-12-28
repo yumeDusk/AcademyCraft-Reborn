@@ -112,6 +112,10 @@ public final class ProgramFactorCatalog {
                 && !path.endsWith("/extract") && !path.endsWith("/staticize");
     }
 
+    public static Identifier requireVariant(Identifier id) {
+        return Objects.requireNonNull(variant(id), id::toString);
+    }
+
     public static @Nullable Identifier variant(Identifier id) {
         var path = id.getPath();
         if (!id.getNamespace().equals("academy") || !path.startsWith("program/")) return null;

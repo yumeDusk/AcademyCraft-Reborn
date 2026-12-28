@@ -51,7 +51,7 @@ public final class MisakaRelayRegistry {
     }
 
     private void bindPersistentDirty(Runnable callback) {
-        persistentDirty = callback == null ? () -> {} : callback;
+        persistentDirty = callback;
     }
 
     void markPersistentDirty() {

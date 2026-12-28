@@ -1,10 +1,10 @@
 package org.academy.internal.common.structure.space;
 
-import io.netty.buffer.Unpooled;
-import io.netty.handler.codec.DecoderException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.Unpooled;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -14,16 +14,15 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -32,21 +31,13 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.network.connection.ConnectionType;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.academy.AcademyCraft;
-import org.academy.api.common.structure.StructureBackend;
-import org.academy.api.common.structure.StructureHandle;
-import org.academy.api.common.structure.StructureHit;
-import org.academy.api.common.structure.StructureLifecycle;
-import org.academy.api.common.structure.StructurePose;
-import org.academy.api.common.structure.StructurePresentationStatus;
-import org.academy.api.common.structure.StructureQueries;
-import org.academy.api.common.structure.StructureRef;
-import org.academy.api.common.structure.StructureSpaces;
+import org.academy.api.common.structure.*;
+import org.academy.internal.common.network.NativeStructureUsePacket;
 import org.academy.internal.common.structure.NativeStructureRuntime;
 import org.academy.internal.common.world.entity.structure.NativeStructureProjectionEntity;
-import org.academy.internal.common.network.NativeStructureUsePacket;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -75,7 +66,7 @@ public final class NativeStructureQueryGameTests {
         if (!Boolean.getBoolean("academy.nativeStructureQueryTests")) return;
         var environment = event.registerEnvironment(TYPE, new TestEnvironmentDefinition.AllOf(List.of()));
         event.registerTest(AcademyCraft.academy("native_structure_query"),
-                new QueryTest(new TestData<>(environment, net.minecraft.world.level.Level.OVERWORLD, Identifier.withDefaultNamespace("empty"),
+                new QueryTest(new TestData<>(environment, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"),
                         1000, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
@@ -476,10 +467,10 @@ public final class NativeStructureQueryGameTests {
             }
             var chest = Blocks.CHEST.defaultBlockState();
             rejectView(() -> new NativeStructureView.Cell(BlockPos.ZERO, chest.setValue(
-                    net.minecraft.world.level.block.ChestBlock.TYPE,
-                    net.minecraft.world.level.block.state.properties.ChestType.LEFT)), "Double chests remain unsupported");
+                    ChestBlock.TYPE,
+                    ChestType.LEFT)), "Double chests remain unsupported");
             rejectView(() -> new NativeStructureView.Cell(BlockPos.ZERO, chest.setValue(
-                    net.minecraft.world.level.block.ChestBlock.WATERLOGGED, true)), "Waterlogged chests remain unsupported");
+                    ChestBlock.WATERLOGGED, true)), "Waterlogged chests remain unsupported");
         }
 
         private void rejectView(Runnable action, String message) {

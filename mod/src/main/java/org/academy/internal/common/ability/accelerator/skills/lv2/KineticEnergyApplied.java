@@ -449,7 +449,7 @@ public class KineticEnergyApplied extends Skill {
         }
 
         private static void attackAir(ServerPlayer player) {
-            if (!(player.level() instanceof ServerLevel level)) return;
+            var level = player.level();
             if (!serverSeesAir(player, level)) return;
             if (!claimImpactTrigger(player)) return;
 

@@ -1,6 +1,7 @@
 package org.academy.internal.client.app.music.session
 
 import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
 import net.minecraft.client.Minecraft
 import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent
@@ -82,7 +83,7 @@ object SharedAccountClient {
         val payload = when (provider.lowercase()) {
             "qq" -> {
                 val credential = QqCredentialManager.getCredential() ?: return false
-                val root = com.google.gson.JsonObject()
+                val root = JsonObject()
                 root.addProperty("musicid", credential.musicId)
                 root.addProperty("musickey", credential.musicKey)
                 root.addProperty("keyExpiresIn", credential.keyExpiresIn)
@@ -93,7 +94,7 @@ object SharedAccountClient {
             "netease" -> {
                 val cookie = NeteaseCredentialManager.getEffectiveCookie()
                 if (cookie.isBlank()) return false
-                val root = com.google.gson.JsonObject()
+                val root = JsonObject()
                 root.addProperty("cookie", cookie)
                 gson.toJson(root)
             }

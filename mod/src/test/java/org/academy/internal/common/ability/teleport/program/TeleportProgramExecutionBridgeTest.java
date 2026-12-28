@@ -1,15 +1,11 @@
 package org.academy.internal.common.ability.teleport.program;
 
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.Identifier;
-import org.academy.api.common.ability.program.ProgramBlockPosition;
-import org.academy.api.common.ability.program.ProgramDirection;
-import org.academy.api.common.ability.program.ProgramGraph;
-import org.academy.api.common.ability.program.ProgramWorldPosition;
-import org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture;
+import org.academy.api.common.ability.program.*;
 import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
-import org.academy.api.common.ability.program.ProgramActionTransaction;
-import org.academy.api.common.ability.program.ProgramVmResult;
+import org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +14,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static org.academy.internal.common.ability.program.editor.DeclaredProgramCatalogFixture.assertNode;
+import static org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture.assertCompiled;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TeleportProgramExecutionBridgeTest {
@@ -25,12 +23,12 @@ class TeleportProgramExecutionBridgeTest {
     void archivedEntityTeleportWithoutTargetTypeRetainsItsOriginalEntityPort() {
         var oldConfiguration = new JsonObject(); oldConfiguration.addProperty("power", 1);
         var decoded = TeleportProgramNodeCatalog.TargetTeleportConfiguration.CODEC.parse(
-                com.mojang.serialization.JsonOps.INSTANCE, oldConfiguration).getOrThrow();
+                JsonOps.INSTANCE, oldConfiguration).getOrThrow();
         assertEquals(TeleportProgramNodeCatalog.TargetType.ENTITY, decoded.targetType());
         var schema = DeclaredProgramDefinitionFixture.require(TeleportProgramNodeCatalog.TELEPORT).editorCatalog()
                 .schema(TeleportProgramNodeIds.ENTITY_TELEPORT, oldConfiguration);
         assertNotNull(schema);
-        assertEquals(org.academy.api.common.ability.program.ProgramValueTypes.ENTITY_REFERENCE,
+        assertEquals(ProgramValueTypes.ENTITY_REFERENCE,
                 schema.input("entity").orElseThrow().type());
         assertTrue(schema.input("structure").isEmpty());
     }
@@ -52,16 +50,13 @@ class TeleportProgramExecutionBridgeTest {
                     entry.exclusiveCategory().orElseThrow());
         }
         assertEquals(Set.of(TeleportProgramCapabilities.SELF_TELEPORT),
-                TeleportProgramNodeCatalog.INSTANCE
-                        .find(TeleportProgramNodeIds.SELF_TELEPORT)
+                assertNode(TeleportProgramNodeCatalog.INSTANCE, TeleportProgramNodeIds.SELF_TELEPORT)
                         .scope().requiredCapabilities());
         assertEquals(Set.of(TeleportProgramCapabilities.ENTITY_TELEPORT),
-                TeleportProgramNodeCatalog.INSTANCE
-                        .find(TeleportProgramNodeIds.ENTITY_TELEPORT)
+                assertNode(TeleportProgramNodeCatalog.INSTANCE, TeleportProgramNodeIds.ENTITY_TELEPORT)
                         .scope().requiredCapabilities());
         assertEquals(Set.of(TeleportProgramCapabilities.SELF_TELEPORT),
-                TeleportProgramNodeCatalog.INSTANCE
-                        .find(TeleportProgramNodeIds.BLOCK_ITEM_TELEPORT)
+                assertNode(TeleportProgramNodeCatalog.INSTANCE, TeleportProgramNodeIds.BLOCK_ITEM_TELEPORT)
                         .scope().requiredCapabilities());
 
         var blockTeleport = new JsonObject();
@@ -77,7 +72,7 @@ class TeleportProgramExecutionBridgeTest {
         structureTeleport.addProperty("target_type", "structure");
         var structureSchema = catalog.schema(TeleportProgramNodeIds.ENTITY_TELEPORT, structureTeleport);
         assertNotNull(structureSchema);
-        assertEquals(org.academy.api.common.ability.program.ProgramValueTypes.STRUCTURE_REFERENCE,
+        assertEquals(ProgramValueTypes.STRUCTURE_REFERENCE,
                 structureSchema.input("structure").orElseThrow().type());
         assertEquals(List.of("flow", "structure", "destination", "direction", "power"),
                 structureSchema.inputs().stream().map(port -> port.name()).toList());
@@ -97,7 +92,7 @@ class TeleportProgramExecutionBridgeTest {
         assertFalse(placeSchema.inputs().get(2).required());
         var direction = placeSchema.input("direction").orElseThrow();
         assertFalse(direction.required());
-        assertEquals(org.academy.api.common.ability.program.ProgramValueTypes.DIRECTION, direction.type());
+        assertEquals(ProgramValueTypes.DIRECTION, direction.type());
 
         var collect = new JsonObject();
         collect.addProperty("mode", "collect");
@@ -121,16 +116,15 @@ class TeleportProgramExecutionBridgeTest {
                 ),
                 List.of(edge(1, "position", 2, "destination"))
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         TeleportProgramNodeCatalog.TELEPORT)
-                .compile(graph, Set.of(TeleportProgramCapabilities.SELF_TELEPORT));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-        assertEquals(2, compiled.program().entryNodeId());
+                .compile(graph, Set.of(TeleportProgramCapabilities.SELF_TELEPORT)));
+        assertEquals(2, compiled.entryNodeId());
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
 
         var result = DeclaredProgramDefinitionFixture.execute(TeleportProgramNodeCatalog.TELEPORT,
-                compiled.program(), 20L, runtime, transaction);
+                compiled, 20L, runtime, transaction);
 
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status());
         assertEquals(1, transaction.size());
@@ -152,15 +146,14 @@ class TeleportProgramExecutionBridgeTest {
                         edge(2, "position", 3, "destination")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         TeleportProgramNodeCatalog.TELEPORT)
-                .compile(graph, Set.of(TeleportProgramCapabilities.ENTITY_TELEPORT));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(TeleportProgramCapabilities.ENTITY_TELEPORT)));
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
 
         var result = DeclaredProgramDefinitionFixture.execute(TeleportProgramNodeCatalog.TELEPORT,
-                compiled.program(), 40L, runtime, transaction);
+                compiled, 40L, runtime, transaction);
 
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status());
         assertTrue(transaction.commit().successful());
@@ -192,15 +185,14 @@ class TeleportProgramExecutionBridgeTest {
                         edge(3, "value", 4, "slot")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         TeleportProgramNodeCatalog.TELEPORT)
-                .compile(graph, Set.of(TeleportProgramCapabilities.SELF_TELEPORT));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(TeleportProgramCapabilities.SELF_TELEPORT)));
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
 
         var result = DeclaredProgramDefinitionFixture.execute(TeleportProgramNodeCatalog.TELEPORT,
-                compiled.program(), 40L, runtime, transaction);
+                compiled, 40L, runtime, transaction);
 
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status());
         assertTrue(transaction.commit().successful());
@@ -220,13 +212,12 @@ class TeleportProgramExecutionBridgeTest {
                 node(2, CommonProgramNodeIds.DIRECTION_CONSTANT, east),
                 node(3, TeleportProgramNodeIds.BLOCK_ITEM_TELEPORT, new JsonObject())
         ), List.of(edge(1, "position", 3, "position"), edge(2, "direction", 3, "direction")));
-        var compiled = DeclaredProgramDefinitionFixture.require(TeleportProgramNodeCatalog.TELEPORT)
-                .compile(graph, Set.of(TeleportProgramCapabilities.SELF_TELEPORT));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(TeleportProgramNodeCatalog.TELEPORT)
+                .compile(graph, Set.of(TeleportProgramCapabilities.SELF_TELEPORT)));
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
         var result = DeclaredProgramDefinitionFixture.execute(TeleportProgramNodeCatalog.TELEPORT,
-                compiled.program(), 40L, runtime, transaction);
+                compiled, 40L, runtime, transaction);
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status());
         assertTrue(transaction.commit().successful());
         assertEquals(List.of("block_item:4,65,-2:0:PLACE:false"), runtime.applied);
@@ -349,12 +340,12 @@ class TeleportProgramExecutionBridgeTest {
         }
 
         @Override
-        public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
+        public Optional<ProgramWorldPosition> positionOf(@Nullable Object entityReference) {
             return Optional.empty();
         }
 
         @Override
-        public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+        public Optional<ProgramDirection> lookDirectionOf(@Nullable Object entityReference) {
             return Optional.empty();
         }
 

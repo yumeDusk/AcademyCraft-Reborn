@@ -17,6 +17,7 @@ import imgui.type.ImInt
 import org.academy.AcademyCraft
 import org.academy.api.client.render.Render
 import org.jetbrains.annotations.ApiStatus
+import org.lwjgl.sdl.SDL_Event
 import java.io.IOException
 import java.lang.ref.Reference
 import java.nio.ByteBuffer
@@ -25,6 +26,7 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 
 private val LOGGER = AcademyCraft.getLogger()
 
@@ -52,7 +54,7 @@ class ImGuiBackend(
     private val reusableClipRect = ImVec4()
 
     private val textures = ConcurrentHashMap<Long, Pair<GpuTextureView, GpuSampler>>()
-    private val nextTextureId = java.util.concurrent.atomic.AtomicLong(2L)
+    private val nextTextureId = AtomicLong(2L)
 
     companion object {
         const val FONT_TEX_ID = 1L
@@ -419,7 +421,7 @@ class ImGuiBackend(
         ImGui.getIO().clearEventsQueue()
     }
 
-    fun onSdlEvent(event: org.lwjgl.sdl.SDL_Event) {
+    fun onSdlEvent(event: SDL_Event) {
         inputBackend.processEvent(event)
     }
 

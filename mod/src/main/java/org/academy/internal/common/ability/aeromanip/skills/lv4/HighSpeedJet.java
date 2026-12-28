@@ -19,7 +19,6 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -330,7 +329,8 @@ public final class HighSpeedJet extends Skill {
         public static void handlePlace(PlacePacket packet) {
             var player = packet.getPacketListener().getPlayer();
             var skill = Skills.HIGH_SPEED_JET.get();
-            if (!(player.level() instanceof ServerLevel level) || !skill.isEnabled(player)) return;
+            var level = player.level();
+            if (!skill.isEnabled(player)) return;
             var target = resolvePlacementTarget(player, 0.0f);
             if (target == null) return;
             var loaded = ownedNozzles(level, player);
@@ -355,7 +355,8 @@ public final class HighSpeedJet extends Skill {
         public static void handleActivate(ActivatePacket packet) {
             var player = packet.getPacketListener().getPlayer();
             var skill = Skills.HIGH_SPEED_JET.get();
-            if (!(player.level() instanceof ServerLevel level) || !skill.isEnabled(player)) return;
+            var level = player.level();
+            if (!skill.isEnabled(player)) return;
             if (packet.launchStructure()) {
                 var target = resolvePlacementTarget(player, 0.0f);
                 if (target instanceof EntityPlacement entity
@@ -777,8 +778,8 @@ public final class HighSpeedJet extends Skill {
             return new EntityPlacement(entity, towardPlayerDirection(eye, entity.getBoundingBox(), look));
         }
         if (structure != null) return structure;
-        if (blockHit instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
-            return new BlockPlacement(hit.getBlockPos().immutable(), hit.getDirection());
+        if (blockHit.getType() == HitResult.Type.BLOCK) {
+            return new BlockPlacement(blockHit.getBlockPos().immutable(), blockHit.getDirection());
         }
         return null;
     }

@@ -15,7 +15,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -208,11 +207,11 @@ public final class ProgramFactorSpatialNodes {
                         if (inputs.first("descending").map(value -> (boolean) value.value()).orElse(false)) {
                             comparator = comparator.reversed();
                         }
-                        return collection(metrics.stream().sorted(comparator).map(match -> (ProgramFactor) match.reference()).toList());
+                        return collection(metrics.stream().sorted(comparator).map(MeasuredEntity::reference).toList());
                     }),
             query("logic/key_down", UNIT, false, List.of(requiredInput("text", TEXT)), output("value", BOOLEAN),
                     ProgramNodeScope.COMMON, (context, config, inputs) -> {
-                        var input = Optional.ofNullable(caster(context).getLastClientInput()).orElse(Input.EMPTY);
+                        var input = caster(context).getLastClientInput();
                         var key = text(inputs, "").strip().toLowerCase(Locale.ROOT);
                         var down = switch (key) {
                             case "forward" -> input.forward();

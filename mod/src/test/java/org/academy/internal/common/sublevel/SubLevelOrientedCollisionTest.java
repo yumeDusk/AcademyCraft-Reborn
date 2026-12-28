@@ -4,11 +4,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.academy.api.common.structure.StructurePose;
+import org.joml.Quaterniond;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class SubLevelOrientedCollisionTest {
     private static StructurePose yaw(double degrees, Vec3 origin) {
@@ -107,9 +108,9 @@ class SubLevelOrientedCollisionTest {
 
     @Test
     void supportFollowsWorldUpAfterQuarterTurnAndDoesNotStickToTheSide() {
-        var rotation = new org.joml.Quaterniond().rotationZ(Math.PI / 2.0);
+        var rotation = new Quaterniond().rotationZ(Math.PI / 2.0);
         var pose = new StructurePose(Vec3.ZERO, rotation);
-        var boxes = java.util.List.of(new AABB(0, 0, 0, 1, 1, 1));
+        var boxes = List.of(new AABB(0, 0, 0, 1, 1, 1));
         assertTrue(SubLevelOrientedCollision.supports(boxes, pose,
                 new AABB(-0.7, 1.0, 0.2, -0.3, 2.8, 0.8), 0.1));
         assertFalse(SubLevelOrientedCollision.supports(boxes, pose,
@@ -118,14 +119,14 @@ class SubLevelOrientedCollisionTest {
 
     @Test
     void unsupportedAirBesideAnEdgeIsNotCarried() {
-        assertFalse(SubLevelOrientedCollision.supports(java.util.List.of(new AABB(0, 0, 0, 1, 1, 1)),
+        assertFalse(SubLevelOrientedCollision.supports(List.of(new AABB(0, 0, 0, 1, 1, 1)),
                 StructurePose.identity(Vec3.ZERO), new AABB(1.01, 1, 0.2, 1.61, 2.8, 0.8), 0.35));
     }
 
     @Test
     void supportRequiresTouchingTopFace() {
         var pose = StructurePose.identity(Vec3.ZERO);
-        var boxes = java.util.List.of(new AABB(0, 0, 0, 1, 1, 1));
+        var boxes = List.of(new AABB(0, 0, 0, 1, 1, 1));
         assertTrue(SubLevelOrientedCollision.supports(boxes, pose,
                 new AABB(0.25, 1.0, 0.25, 0.75, 1.8, 0.75), 0.1));
         assertTrue(SubLevelOrientedCollision.supports(boxes, pose,

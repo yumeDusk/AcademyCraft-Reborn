@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -54,7 +55,7 @@ public final class KineticRestorationGameTests extends GameTestInstance {
     @SubscribeEvent
     private static void registerTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(TYPE, new TestEnvironmentDefinition.AllOf(List.of()));
-        event.registerTest(TYPE, new KineticRestorationGameTests(new TestData<>(environment, net.minecraft.world.level.Level.OVERWORLD, Identifier.withDefaultNamespace("empty"),
+        event.registerTest(TYPE, new KineticRestorationGameTests(new TestData<>(environment, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"),
                 2400, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 

@@ -1,6 +1,7 @@
 package org.academy.internal.common.world.entity.misaka;
 
 import net.minecraft.util.RandomSource;
+import org.academy.internal.common.world.entity.misaka.favor.FavorService;
 import org.academy.internal.common.world.entity.misaka.perception.PerceptionService;
 import org.academy.internal.server.misaka.MisakaComputeContribution;
 import org.academy.internal.server.world.level.storage.MisakaSisterRecord;
@@ -144,7 +145,7 @@ class PerceptionServiceTest {
         roster.modify(id, rec -> rec.favorByPlayerName.put("offline", 8));
         var updated = roster.get(id).orElseThrow();
         assertEquals(8, updated.favorByPlayerName.get("offline"));
-        assertEquals(MobRelation.BENEVOLENT, org.academy.internal.common.world.entity.misaka.favor.FavorService.relation(updated, "offline"));
+        assertEquals(MobRelation.BENEVOLENT, FavorService.relation(updated, "offline"));
     }
 
     private static MisakaSisterRecord awakenedRecord(int perception) {

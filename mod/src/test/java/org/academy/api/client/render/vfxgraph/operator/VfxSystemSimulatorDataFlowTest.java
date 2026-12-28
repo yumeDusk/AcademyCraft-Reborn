@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VfxSystemSimulatorDataFlowTest {
@@ -252,7 +253,9 @@ class VfxSystemSimulatorDataFlowTest {
         assertTrue(metadata.find("vfx.op.attr_position").ports().stream()
                 .anyMatch(p -> p.id().equals("out") && p.direction() == PortDirection.OUTPUT
                         && p.type() == ValueType.VEC3));
-        assertTrue(metadata.find("vfx.op.mul").ports().stream()
+        var multiply = metadata.find("vfx.op.mul");
+        assertNotNull(multiply);
+        assertTrue(multiply.ports().stream()
                 .anyMatch(p -> p.id().equals("a") && p.direction() == PortDirection.INPUT));
         assertTrue(metadata.find("vfx.op.mul").ports().stream()
                 .anyMatch(p -> p.id().equals("out") && p.direction() == PortDirection.OUTPUT));

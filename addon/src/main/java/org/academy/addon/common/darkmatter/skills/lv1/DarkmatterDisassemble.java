@@ -167,7 +167,7 @@ public final class DarkmatterDisassemble extends Skill {
         @SubscribePacket
         public static void handle(CastPacket packet) {
             var player = packet.getPacketListener().getPlayer();
-            if (!(player.level() instanceof ServerLevel level)) return;
+            var level = player.level();
             var hit = pick(level, player);
             if (hit == null) return;
             disassembleAt(player, hit.location(),
@@ -184,10 +184,10 @@ public final class DarkmatterDisassemble extends Skill {
                 BlockPos position,
                 Direction hitFace
         ) {
-            if (player == null || position == null
-                    || !(player.level() instanceof ServerLevel level)) {
+            if (player == null || position == null) {
                 return false;
             }
+            var level = player.level();
             var reach = AddonSkills.DARKMATTER_DISASSEMBLE.get().scaledRange(player, maximumRange(player));
             if (Vec3.atCenterOf(position).distanceToSqr(player.getEyePosition())
                     > reach * reach
@@ -517,10 +517,10 @@ public final class DarkmatterDisassemble extends Skill {
                 @Nullable BlockPos requestedSeed,
                 Direction hitFace
         ) {
-            if (player == null || impact == null
-                    || !(player.level() instanceof ServerLevel level)) {
+            if (player == null || impact == null) {
                 return false;
             }
+            var level = player.level();
             var reach = AddonSkills.DARKMATTER_DISASSEMBLE.get().scaledRange(player, RANGE);
             if (impact.distanceToSqr(player.getEyePosition()) > reach * reach) {
                 return false;

@@ -217,7 +217,6 @@ public final class CTAEntityActuallyHurt {
     }
 
     private boolean shouldPreventFriendlyFire(DamageSource source) {
-        var owner = resolveOwnerPlayer(source);
-        return owner != null && CtaFriendlyFireWhitelist.shouldProtect(owner, entity);
+        return CtaFriendlyFireWhitelist.shouldProtect(resolveOwnerPlayer(source), entity);
     }
 }

@@ -1,12 +1,16 @@
 package org.academy.hack.coremod.transform;
 
 import org.junit.jupiter.api.Test;
-import org.objectweb.asm.*;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.*;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -88,7 +92,7 @@ class VectorMixinIntegrityTest {
         woven.methods.add(accessor);
         VectorMixinIntegrity.restore(baseline, woven, name -> false);
         var type = define(woven);
-        var storage = new java.util.HashMap<>(java.util.Map.of("owned", 1));
+        var storage = new HashMap<>(Map.of("owned", 1));
         type.getField("storage").set(null, storage);
         assertNull(type.getMethod("storage").invoke(null));
         assertEquals(1, storage.get("owned"));

@@ -2,12 +2,16 @@ package org.academy.hack.coremod.transform;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.objectweb.asm.*;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.Remapper;
 import org.objectweb.asm.tree.*;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -78,7 +82,7 @@ public class TemporalInputTransformerTest {
     }
 
     @Test void gameClassesHaveAllProtectedRenderBoundaries() throws Exception {
-        for (var name : java.util.List.of(CAMERA, "net/minecraft/client/renderer/entity/EntityRenderDispatcher",
+        for (var name : List.of(CAMERA, "net/minecraft/client/renderer/entity/EntityRenderDispatcher",
                 "net/minecraft/client/renderer/extract/LevelExtractor")) {
             var baseline = new ClassNode();
             try (var stream = getClass().getResourceAsStream("/" + name + ".class")) {
@@ -87,7 +91,7 @@ public class TemporalInputTransformerTest {
             }
             var woven = new ClassNode();
             baseline.accept(woven);
-            for (var source : java.util.List.of("MixinCamera", "MixinEntityRenderDispatcher")) {
+            for (var source : List.of("MixinCamera", "MixinEntityRenderDispatcher")) {
                 try (var stream = getClass().getResourceAsStream("/org/academy/mixin/client/" + source + ".class")) {
                     assertNotNull(stream);
                     var mixin = new ClassNode();

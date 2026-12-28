@@ -1297,7 +1297,8 @@ public final class GroupControlRuntime {
                 }
             }
             inventory.setChanged();
-            if (!remainder.isEmpty() && controller.level() instanceof ServerLevel level) {
+            if (!remainder.isEmpty()) {
+                var level = controller.level();
                 Block.popResource(level, controller.blockPosition(), remainder.copy());
                 remainder.setCount(0);
             }

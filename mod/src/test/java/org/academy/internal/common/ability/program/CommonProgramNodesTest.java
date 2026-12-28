@@ -1,39 +1,23 @@
 package org.academy.internal.common.ability.program;
 
-import org.academy.api.common.ability.program.ProgramCatalogs;
-import org.academy.api.common.ability.program.ProgramActionTransaction;
-import org.academy.api.common.ability.program.ProgramVmDiagnostic;
-import org.academy.api.common.ability.program.ProgramVmResult;
-import org.academy.internal.common.ability.program.compile.ProgramCompiler;
-import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
-import org.academy.internal.common.ability.program.CommonProgramExecutors;
-import org.academy.internal.common.ability.program.registry.CommonProgramNodeCatalog;
+import com.google.gson.JsonObject;
+import net.minecraft.resources.Identifier;
+import org.academy.AcademyCraft;
+import org.academy.api.common.ability.program.*;
 import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
 import org.academy.api.common.ability.program.registry.PrecisionProgramNodeCatalog;
 import org.academy.api.common.ability.program.registry.PrecisionProgramNodeIds;
-import com.google.gson.JsonObject;
-import net.minecraft.resources.Identifier;
-import org.academy.api.common.ability.program.ProgramBlockPosition;
-import org.academy.api.common.ability.program.ProgramCompileContext;
-import org.academy.api.common.ability.program.ProgramDirection;
-import org.academy.api.common.ability.program.ProgramEntityPositionAnchor;
-import org.academy.api.common.ability.program.ProgramGraph;
-import org.academy.api.common.ability.program.ProgramLimits;
-import org.academy.api.common.ability.program.ProgramTargetResolver;
-import org.academy.api.common.ability.program.ProgramValueTypes;
-import org.academy.api.common.ability.program.ProgramVector;
-import org.academy.api.common.ability.program.ProgramWorldPosition;
+import org.academy.internal.common.ability.program.compile.ProgramCompiler;
+import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
+import org.academy.internal.common.ability.program.registry.CommonProgramNodeCatalog;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.OptionalDouble;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
+import static org.academy.internal.common.ability.program.editor.DeclaredProgramCatalogFixture.assertEntry;
+import static org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture.assertCompiled;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CommonProgramNodesTest {
@@ -99,7 +83,7 @@ class CommonProgramNodesTest {
 
     @Test
     void entityDataAndDebugOutputExposeConfiguredTypedPorts() {
-        var catalog = AbilityProgramDefinitions.require(org.academy.AcademyCraft.academy("accelerator")).editorCatalog();
+        var catalog = AbilityProgramDefinitions.require(AcademyCraft.academy("accelerator")).editorCatalog();
         var entityData = new JsonObject();
         entityData.addProperty("data", "cp");
         var entityDataSchema = catalog.schema(CommonProgramNodeIds.ENTITY_DATA, entityData);
@@ -142,7 +126,7 @@ class CommonProgramNodesTest {
 
     @Test
     void editorOffersUnifiedCollectionsInsteadOfPerTypeFamilies() {
-        var catalog = AbilityProgramDefinitions.require(org.academy.AcademyCraft.academy("accelerator")).editorCatalog();
+        var catalog = AbilityProgramDefinitions.require(AcademyCraft.academy("accelerator")).editorCatalog();
         var collectionEntries = catalog.entries().stream()
                 .filter(entry -> entry.visible() && entry.presentationStatus() == ProgramCatalogs.PresentationStatus.AVAILABLE)
                 .filter(entry -> entry.group() == ProgramCatalogs.Group.COLLECTION)
@@ -153,13 +137,13 @@ class CommonProgramNodesTest {
 
     @Test
     void mergedScalarArithmeticAndComparisonNodesDriveDynamicPortTypes() {
-        var catalog = AbilityProgramDefinitions.require(org.academy.AcademyCraft.academy("accelerator")).editorCatalog();
-        assertTrue(catalog.entry(CommonProgramNodeIds.SCALAR_CONSTANT).visible());
-        assertTrue(catalog.entry(CommonProgramNodeIds.NUMERIC_ARITHMETIC).visible());
-        assertTrue(catalog.entry(CommonProgramNodeIds.NUMERIC_COMPARE).visible());
-        assertFalse(catalog.entry(CommonProgramNodeIds.INTEGER_CONSTANT).visible());
-        assertFalse(catalog.entry(CommonProgramNodeIds.BIG_INTEGER_ADD).visible());
-        assertFalse(catalog.entry(CommonProgramNodeIds.FLOAT_GREATER).visible());
+        var catalog = AbilityProgramDefinitions.require(AcademyCraft.academy("accelerator")).editorCatalog();
+        assertTrue(assertEntry(catalog, CommonProgramNodeIds.SCALAR_CONSTANT).visible());
+        assertTrue(assertEntry(catalog, CommonProgramNodeIds.NUMERIC_ARITHMETIC).visible());
+        assertTrue(assertEntry(catalog, CommonProgramNodeIds.NUMERIC_COMPARE).visible());
+        assertFalse(assertEntry(catalog, CommonProgramNodeIds.INTEGER_CONSTANT).visible());
+        assertFalse(assertEntry(catalog, CommonProgramNodeIds.BIG_INTEGER_ADD).visible());
+        assertFalse(assertEntry(catalog, CommonProgramNodeIds.FLOAT_GREATER).visible());
         var floatConfiguration = new JsonObject();
         floatConfiguration.addProperty("type", "float");
         floatConfiguration.addProperty("value", "1.5");
@@ -292,9 +276,9 @@ class CommonProgramNodesTest {
     }
 
     private static ProgramGraph arithmeticGraph(String kind, String operator, String left, String right, Identifier output) {
-        var nodes = new java.util.ArrayList<>(List.of(node(1, PrecisionProgramNodeIds.ON_CAST), scalarNode(2, kind, left),
+        var nodes = new ArrayList<>(List.of(node(1, PrecisionProgramNodeIds.ON_CAST), scalarNode(2, kind, left),
                 numericArithmeticNode(4, kind, operator), variableNode(5, CommonProgramNodeIds.VARIABLE_SET, "result", output)));
-        var edges = new java.util.ArrayList<>(List.of(edge(1, "flow", 5, "flow"), edge(4, "result", 5, "value")));
+        var edges = new ArrayList<>(List.of(edge(1, "flow", 5, "flow"), edge(4, "result", 5, "value")));
         if (operator.equals("absolute")) {
             edges.add(edge(2, "value", 4, "value"));
         } else {
@@ -463,16 +447,15 @@ class CommonProgramNodesTest {
                         edge(3, "flow", 4, "flow")
                 )
         );
-        var compiled = ProgramCompiler.compile(
+        var compiled = assertCompiled(ProgramCompiler.compile(
                 graph,
                 new ProgramCompileContext(CATEGORY, Set.of(), ProgramLimits.DEFAULT),
                 id -> {
                     var common = CommonProgramNodeCatalog.INSTANCE.find(id);
                     return common != null ? common : PrecisionProgramNodeCatalog.INSTANCE.find(id);
                 }
-        );
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-        var session = new ProgramVm.Session(compiled.program());
+        ));
+        var session = new ProgramVm.Session(compiled);
 
         assertEquals(ProgramVmResult.Status.SUSPENDED,
                 session.run(10, 1_000, CommonProgramExecutors.INSTANCE, null).status());
@@ -524,7 +507,7 @@ class CommonProgramNodesTest {
 
     @Test
     void collectionBuilderCreatesDynamicTypedInputsAndKeepsLegacyEmptyBehavior() {
-        var catalog = AbilityProgramDefinitions.require(org.academy.AcademyCraft.academy("accelerator")).editorCatalog();
+        var catalog = AbilityProgramDefinitions.require(AcademyCraft.academy("accelerator")).editorCatalog();
         var builderId = CommonProgramNodeCatalog.CollectionDomain.DIRECTION.id("empty");
         var legacySchema = catalog.schema(builderId, new JsonObject());
         assertNotNull(legacySchema);
@@ -575,13 +558,13 @@ class CommonProgramNodesTest {
             }
 
             @Override
-            public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
+            public Optional<ProgramWorldPosition> positionOf(@Nullable Object entityReference) {
                 return Optional.empty();
             }
 
             @Override
             public Optional<ProgramWorldPosition> positionOf(
-                    Object entityReference,
+                    @Nullable Object entityReference,
                     ProgramEntityPositionAnchor anchor
             ) {
                 seenAnchor[0] = anchor;
@@ -589,7 +572,7 @@ class CommonProgramNodesTest {
             }
 
             @Override
-            public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+            public Optional<ProgramDirection> lookDirectionOf(@Nullable Object entityReference) {
                 return Optional.empty();
             }
 
@@ -827,11 +810,11 @@ class CommonProgramNodesTest {
 
     private static ProgramGraph distanceSortGraph(Identifier dimension, boolean multiple) {
         var domain = CommonProgramNodeCatalog.CollectionDomain.WORLD_POSITION;
-        var nodes = new java.util.ArrayList<>(List.of(node(1, PrecisionProgramNodeIds.ON_CAST),
+        var nodes = new ArrayList<>(List.of(node(1, PrecisionProgramNodeIds.ON_CAST),
                 worldPositionNode(2, dimension, 8, 64, 0), node(3, domain.id("singleton")),
                 worldPositionNode(7, OVERWORLD, 0, 64, 0), distanceSortNode(8, "world_position", "ascending"),
                 variableNode(9, CommonProgramNodeIds.VARIABLE_SET, "sorted", ProgramValueTypes.WORLD_POSITION_SET.id())));
-        var edges = new java.util.ArrayList<>(List.of(edge(1, "flow", 9, "flow"), edge(2, "position", 3, "value"),
+        var edges = new ArrayList<>(List.of(edge(1, "flow", 9, "flow"), edge(2, "position", 3, "value"),
                 edge(7, "position", 8, "origin"), edge(8, "values", 9, "value")));
         if (multiple) {
             nodes.addAll(List.of(worldPositionNode(4, OVERWORLD, 2, 64, 0), node(5, domain.id("singleton")),
@@ -857,8 +840,8 @@ class CommonProgramNodesTest {
             }
 
             @Override
-            public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
-                return switch (entityReference.toString()) {
+            public Optional<ProgramWorldPosition> positionOf(@Nullable Object entityReference) {
+                return switch (String.valueOf(entityReference)) {
                     case "caster" -> Optional.of(center);
                     case "near" -> Optional.of(new ProgramWorldPosition(
                             OVERWORLD, 3.0, 64.0, 0.0));
@@ -869,7 +852,7 @@ class CommonProgramNodesTest {
             }
 
             @Override
-            public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+            public Optional<ProgramDirection> lookDirectionOf(@Nullable Object entityReference) {
                 return Optional.empty();
             }
 
@@ -937,12 +920,12 @@ class CommonProgramNodesTest {
             }
 
             @Override
-            public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
+            public Optional<ProgramWorldPosition> positionOf(@Nullable Object entityReference) {
                 return Optional.empty();
             }
 
             @Override
-            public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+            public Optional<ProgramDirection> lookDirectionOf(@Nullable Object entityReference) {
                 return Optional.empty();
             }
 
@@ -987,12 +970,12 @@ class CommonProgramNodesTest {
             }
 
             @Override
-            public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
+            public Optional<ProgramWorldPosition> positionOf(@Nullable Object entityReference) {
                 return Optional.empty();
             }
 
             @Override
-            public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+            public Optional<ProgramDirection> lookDirectionOf(@Nullable Object entityReference) {
                 return Optional.empty();
             }
 
@@ -1046,8 +1029,8 @@ class CommonProgramNodesTest {
             }
 
             @Override
-            public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
-                return switch (entityReference.toString()) {
+            public Optional<ProgramWorldPosition> positionOf(@Nullable Object entityReference) {
+                return switch (String.valueOf(entityReference)) {
                     case "near" -> Optional.of(new ProgramWorldPosition(
                             OVERWORLD, 2.0, 64.0, 0.0));
                     case "far" -> Optional.of(new ProgramWorldPosition(
@@ -1057,7 +1040,7 @@ class CommonProgramNodesTest {
             }
 
             @Override
-            public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+            public Optional<ProgramDirection> lookDirectionOf(@Nullable Object entityReference) {
                 return Optional.empty();
             }
 
@@ -1292,12 +1275,12 @@ class CommonProgramNodesTest {
         );
         var resolver = new ProgramTargetResolver() {
             @Override
-            public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
+            public Optional<ProgramWorldPosition> positionOf(@Nullable Object entityReference) {
                 return Optional.empty();
             }
 
             @Override
-            public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
+            public Optional<ProgramDirection> lookDirectionOf(@Nullable Object entityReference) {
                 return Optional.empty();
             }
 
@@ -1428,36 +1411,36 @@ class CommonProgramNodesTest {
         var targetBlock = new ProgramBlockPosition(OVERWORLD, 2, 63, 0);
         var resolver = new ProgramTargetResolver() {
             @Override
-            public Optional<ProgramWorldPosition> positionOf(Object entityReference) {
-                return entityReference.equals("target")
+            public Optional<ProgramWorldPosition> positionOf(@Nullable Object entityReference) {
+                return "target".equals(entityReference)
                         ? Optional.of(targetPosition)
                         : Optional.empty();
             }
 
             @Override
-            public Optional<ProgramDirection> lookDirectionOf(Object entityReference) {
-                return entityReference.equals("target")
+            public Optional<ProgramDirection> lookDirectionOf(@Nullable Object entityReference) {
+                return "target".equals(entityReference)
                         ? Optional.of(targetDirection)
                         : Optional.empty();
             }
 
             @Override
             public Optional<ProgramDirection> movementDirectionOf(Object entityReference) {
-                return entityReference.equals("target")
+                return "target".equals(entityReference)
                         ? Optional.of(targetMovement)
                         : Optional.empty();
             }
 
             @Override
             public Optional<ProgramVector> motionOf(Object entityReference) {
-                return entityReference.equals("target")
+                return "target".equals(entityReference)
                         ? Optional.of(targetMotion)
                         : Optional.empty();
             }
 
             @Override
             public OptionalDouble heightOf(Object entityReference) {
-                return entityReference.equals("target")
+                return "target".equals(entityReference)
                         ? OptionalDouble.of(1.8)
                         : OptionalDouble.empty();
             }
@@ -1501,23 +1484,22 @@ class CommonProgramNodesTest {
 
     private record Run(ProgramVm.Session session, ProgramVmResult result) {}
 
-    private static ProgramVm.Session run(ProgramGraph graph, Object attachment) {
+    private static ProgramVm.Session run(ProgramGraph graph, @Nullable Object attachment) {
         var run = execute(graph, attachment);
         assertEquals(ProgramVmResult.Status.COMPLETED, run.result().status(), () -> run.result().toString());
         return run.session();
     }
 
-    private static Run execute(ProgramGraph graph, Object attachment) {
-        var compiled = ProgramCompiler.compile(
+    private static Run execute(ProgramGraph graph, @Nullable Object attachment) {
+        var compiled = assertCompiled(ProgramCompiler.compile(
                 graph,
                 new ProgramCompileContext(CATEGORY, Set.of(), ProgramLimits.DEFAULT),
                 id -> {
                     var common = CommonProgramNodeCatalog.INSTANCE.find(id);
                     return common != null ? common : PrecisionProgramNodeCatalog.INSTANCE.find(id);
                 }
-        );
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-        var session = new ProgramVm.Session(compiled.program());
+        ));
+        var session = new ProgramVm.Session(compiled);
         var result = session.run(0, 1_000, CommonProgramExecutors.INSTANCE, attachment);
         return new Run(session, result);
     }

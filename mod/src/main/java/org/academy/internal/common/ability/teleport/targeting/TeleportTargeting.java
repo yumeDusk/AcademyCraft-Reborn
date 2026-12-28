@@ -6,7 +6,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.academy.api.common.util.ViewTargetScanner;
@@ -63,9 +62,9 @@ public final class TeleportTargeting {
                 ClipContext.Fluid.NONE,
                 source
         ));
-        if (blockHit.getType() == HitResult.Type.BLOCK && blockHit instanceof BlockHitResult hit) {
+        if (blockHit.getType() == HitResult.Type.BLOCK) {
             var dimensions = source.getDimensions(Pose.STANDING);
-            var block = hit.getBlockPos();
+            var block = blockHit.getBlockPos();
             var standingCenter = standingCenterAbove(block, dimensions.height());
             if (isSafeCenter(source, standingCenter)) return standingCenter;
         }

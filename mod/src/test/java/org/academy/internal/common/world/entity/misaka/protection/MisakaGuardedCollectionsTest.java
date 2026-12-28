@@ -2,6 +2,7 @@ package org.academy.internal.common.world.entity.misaka.protection;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntSortedSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongAVLTreeSet;
@@ -12,13 +13,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -237,7 +233,7 @@ class MisakaGuardedCollectionsTest {
         class CountingMap extends Int2ObjectLinkedOpenHashMap<String> {
             int keyReads;
 
-            @Override public it.unimi.dsi.fastutil.ints.IntSortedSet keySet() {
+            @Override public IntSortedSet keySet() {
                 keyReads++;
                 return super.keySet();
             }
@@ -325,12 +321,12 @@ class MisakaGuardedCollectionsTest {
         assertFalse(set.add("forged"));
         set.removeIf(value -> true);
         set.clear();
-        assertEquals(java.util.Set.of("protected"), set);
+        assertEquals(Set.of("protected"), set);
     }
 
     @Test
     void authorizingTheOperationAllowsNormalMutation() {
-        var permitted = new java.util.concurrent.atomic.AtomicBoolean(false);
+        var permitted = new AtomicBoolean(false);
         var map = MisakaGuardedCollections.map(new HashMap<>(Map.of(1, "protected")), ignored -> permitted.get());
         map.clear();
         assertEquals(1, map.size());

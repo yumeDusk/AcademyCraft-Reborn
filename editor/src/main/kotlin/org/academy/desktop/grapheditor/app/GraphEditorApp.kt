@@ -1291,9 +1291,9 @@ class GraphEditorApp(private val environment: DesktopEnvironment) : EditorApp {
         const val INSPECTOR_W = 300f
         const val NO_TITLE_MOVE_RESIZE = ImGuiWindowFlags.NoResize or ImGuiWindowFlags.NoMove or
                 ImGuiWindowFlags.NoCollapse or ImGuiWindowFlags.NoTitleBar or ImGuiWindowFlags.NoBringToFrontOnFocus
-        private val DOCK_HOST_FLAGS = ImGuiWindowFlags.NoDocking or ImGuiWindowFlags.NoTitleBar or
+        private const val DOCK_HOST_FLAGS = ImGuiWindowFlags.NoDocking or ImGuiWindowFlags.NoTitleBar or
                 ImGuiWindowFlags.NoCollapse or ImGuiWindowFlags.NoResize or ImGuiWindowFlags.NoMove or
                 ImGuiWindowFlags.NoBringToFrontOnFocus or ImGuiWindowFlags.NoNavFocus
-        private val CANVAS_FLAGS = ImGuiWindowFlags.NoScrollbar or ImGuiWindowFlags.NoScrollWithMouse
+        private const val CANVAS_FLAGS = ImGuiWindowFlags.NoScrollbar or ImGuiWindowFlags.NoScrollWithMouse
     }
 }

@@ -768,7 +768,7 @@ public final class HostileTargetGameTests {
         check(helper, !HostileTargets.isMarked(attacker, magnetic), "Synthetic magnetic melee must not mark");
     }
 
-    private static void expiry(GameTestHelper helper, ServerPlayer attacker, ServerPlayer other, Runnable finish) {
+    private static void expiry(GameTestHelper helper, ServerPlayer attacker, Runnable finish) {
         var automaticTarget = pig(helper);
         var refreshedTarget = pig(helper);
         HostileTargets.mark(attacker, automaticTarget);
@@ -845,7 +845,7 @@ public final class HostileTargetGameTests {
         pet.discard();
     }
 
-    private static void cleanup(GameTestHelper helper, ServerPlayer attacker, ServerPlayer other) {
+    private static void cleanup(GameTestHelper helper, ServerPlayer attacker) {
         var target = pig(helper);
         HostileTargets.mark(attacker, target);
         target.discard();
@@ -882,7 +882,7 @@ public final class HostileTargetGameTests {
                 if (players.getPlayer(other.getUUID()) != null) players.remove(other);
             };
             if (scenario.equals("expiry")) {
-                expiry(helper, attacker, other, finish);
+                expiry(helper, attacker, finish);
                 return;
             }
             if (scenario.startsWith("cut_")) {
@@ -928,7 +928,7 @@ public final class HostileTargetGameTests {
                     case "automatic" -> automatic(helper, attacker, other);
                     case "protection" -> protection(helper, attacker, other);
                     case "cta_friendly_fire" -> ctaFriendlyFire(helper, attacker, other);
-                    case "cleanup" -> cleanup(helper, attacker, other);
+                    case "cleanup" -> cleanup(helper, attacker);
                     default -> throw new IllegalArgumentException(scenario);
                 }
                 helper.succeed();

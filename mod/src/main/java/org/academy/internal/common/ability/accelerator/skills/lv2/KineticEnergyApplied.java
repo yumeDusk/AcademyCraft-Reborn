@@ -500,7 +500,7 @@ public class KineticEnergyApplied extends Skill {
                     system.getPlayerAbilityPowerMultiplier(player.getUUID()),
                     system.getPlayerDamageMultiplier(player.getUUID())
             );
-            applyAreaDamage(level, player, center, direction, targetRadius, damage, impactLevel);
+            applyAreaDamage(level, player, center, targetRadius, damage, impactLevel);
             spawnShockwave(level, player, center, direction, radius, impactLevel);
             if (canDestroyBlocks(player)) {
                 enqueueBreakTask(level, player, center, blockRadius, direction, impactLevel, priorityBlock);
@@ -588,7 +588,7 @@ public class KineticEnergyApplied extends Skill {
                 }
             } else if (damage > 0.0f) {
                 applyAreaDamage(
-                        level, player, center, normalized, radius, damage, PROGRAM_IMPACT_LEVEL);
+                        level, player, center, radius, damage, PROGRAM_IMPACT_LEVEL);
             }
             spawnShockwave(level, player, center, normalized, radius, PROGRAM_IMPACT_LEVEL);
             if (destroyBlocks && DestroyBlocksSetting.canDestroyBlocks(
@@ -657,7 +657,7 @@ public class KineticEnergyApplied extends Skill {
         }
 
         private static void applyAreaDamage(ServerLevel level, ServerPlayer player, Vec3 center,
-                                            Vec3 direction, float radius, float damage, int impactLevel) {
+                                            float radius, float damage, int impactLevel) {
             var source = SkillDamageSource.of(
                     player,
                     Skills.KINETIC_ENERGY_APPLIED.get(),

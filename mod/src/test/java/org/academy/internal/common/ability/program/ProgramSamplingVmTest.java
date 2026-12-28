@@ -149,7 +149,7 @@ class ProgramSamplingVmTest {
             queries.incrementAndGet();
             return ProgramNodeStep.data(Map.of("value", new ProgramValue<>(ProgramValueTypes.ENTITY_SET, liveMembers)));
         });
-        var session = new ProgramVm.Session(fixture.compile(waitThenCapture(ProgramValueTypes.ENTITY_SET)));
+        var session = new ProgramVm.Session(fixture.compile(waitThenCaptureEntities()));
 
         assertEquals(ProgramVmResult.Status.SUSPENDED, fixture.run(session, 0).status());
         liveMembers.clear();
@@ -230,8 +230,8 @@ class ProgramSamplingVmTest {
         assertEquals(2, validations.get());
     }
 
-    private static ProgramGraph waitThenCapture(ProgramValueType type) {
-        return new ProgramGraph(List.of(node(1, ENTRY), sample(2, type), node(3, CAPTURE),
+    private static ProgramGraph waitThenCaptureEntities() {
+        return new ProgramGraph(List.of(node(1, ENTRY), sample(2, ProgramValueTypes.ENTITY_SET), node(3, CAPTURE),
                 node(4, CommonProgramNodeIds.WAIT), node(5, SOURCE), integer(6, 3)), List.of(
                 edge(1, "flow", 2, "flow"), edge(2, "flow", 4, "flow"),
                 edge(4, "flow", 3, "flow"), edge(5, "value", 2, "value"),

@@ -136,9 +136,12 @@ public final class MisakaProtectionGameTests {
         var sister = spawn(helper, 9);
         var modifier = new AttributeModifier(AcademyCraft.academy("misaka_attribute_regression"),
                 0.05, AttributeModifier.Operation.ADD_VALUE);
-        for (var attribute : List.of(Objects.requireNonNull(cow.getAttribute(Attributes.MOVEMENT_SPEED)),
-                Objects.requireNonNull(cow.getAttribute(Attributes.MAX_HEALTH)), Objects.requireNonNull(sister.getAttribute(Attributes.MOVEMENT_SPEED)),
-                new AttributeInstance(Attributes.MAX_HEALTH, ignored -> {}))) {
+        List<AttributeInstance> attributes = List.of(
+                Objects.requireNonNull(cow.getAttribute(Attributes.MOVEMENT_SPEED)),
+                Objects.requireNonNull(cow.getAttribute(Attributes.MAX_HEALTH)),
+                Objects.requireNonNull(sister.getAttribute(Attributes.MOVEMENT_SPEED)),
+                new AttributeInstance(Attributes.MAX_HEALTH, ignored -> {}));
+        for (var attribute : attributes) {
             helper.assertTrue(MisakaVitalState.beforeAttributeMutation(attribute),
                     "Unprotected attributes need no authenticated caller");
             double initial = attribute.getValue();

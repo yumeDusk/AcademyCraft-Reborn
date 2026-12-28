@@ -57,9 +57,9 @@ public final class SkillTuningCore implements SkillTuning.Provider {
     }
 
     public static int maxStacks(@Nullable AbilityConfig config, @Nullable String skillId, int fallback) {
-        var configured = entry(config, skillId).map(SkillTuning.Entry::maxStacks)
+        int configured = entry(config, skillId).map(SkillTuning.Entry::maxStacks)
                 .orElse(SkillTuning.USE_DEFAULT);
-        if (configured == SkillTuning.USE_DEFAULT || configured < 0) return fallback;
+        if (configured < 0) return fallback;
         return Math.min(configured, 512);
     }
 
@@ -81,7 +81,7 @@ public final class SkillTuningCore implements SkillTuning.Provider {
     }
 
     public static int iterationTicks(@Nullable AbilityConfig config, @Nullable String skillId, int fallback) {
-        var configured = entry(config, skillId).map(SkillTuning.Entry::iterationTicks)
+        int configured = entry(config, skillId).map(SkillTuning.Entry::iterationTicks)
                 .orElse(SkillTuning.USE_DEFAULT);
         return configured == SkillTuning.USE_DEFAULT
                 ? fallback : Math.clamp(configured, 0, MAX_ITERATION_TICKS);

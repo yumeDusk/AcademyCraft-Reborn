@@ -329,13 +329,13 @@ public final class NativeStructurePlacementCollision {
         @Override public BlockState getBlockState(BlockPos pos) {
             if (outside(pos)) return Blocks.AIR.defaultBlockState();
             check(pos);
-            return pos.equals(proposedPosition) ? Objects.requireNonNull(proposedState) : budget.observeState(level, pos);
+            return Objects.equals(pos, proposedPosition) ? Objects.requireNonNull(proposedState) : budget.observeState(level, pos);
         }
 
         @Override public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
             if (outside(pos)) return null;
             check(pos);
-            return pos.equals(proposedPosition) ? null : budget.observeBlockEntity(level, pos);
+            return Objects.equals(pos, proposedPosition) ? null : budget.observeBlockEntity(level, pos);
         }
 
         @Override public FluidState getFluidState(BlockPos pos) {

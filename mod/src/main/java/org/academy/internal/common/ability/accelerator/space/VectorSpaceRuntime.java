@@ -115,7 +115,7 @@ public final class VectorSpaceRuntime {
                 || StructureBackendRouter.privateBlockPosition(level, source)
                 || level.getBlockState(source).isAir()) return false;
         var hit = WorldBlockTargets.clip(observer, eye, center, ClipContext.Block.OUTLINE);
-        return !hit.hit() || source.equals(hit.terrainBlock());
+        return !hit.hit() || Objects.equals(source, hit.terrainBlock());
     }
 
     public static void blockTransferred(LivingEntity actor, ServerLevel level, BlockPos from, BlockPos to, Block block) {

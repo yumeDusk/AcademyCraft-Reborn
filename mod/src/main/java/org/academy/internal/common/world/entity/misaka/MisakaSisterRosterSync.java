@@ -14,6 +14,7 @@ import org.academy.internal.server.misaka.MisakaNetworkCoverage;
 import org.academy.internal.server.world.level.storage.MisakaSisterRecord;
 import org.academy.internal.server.world.level.storage.MisakaSisterRoster;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -171,7 +172,7 @@ public final class MisakaSisterRosterSync {
         var feet = sister.blockPosition();
         sister.rosterRecord().ifPresent(record -> {
             boolean sameChunk = chunk.equals(record.lastKnownChunk);
-            boolean sameBlock = feet.equals(record.lastKnownBlockPos);
+            boolean sameBlock = Objects.equals(feet, record.lastKnownBlockPos);
             boolean sameDim = sister.level().dimension().equals(record.lastKnownDimension);
             if (sameChunk && sameBlock && sameDim) {
                 return;

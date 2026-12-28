@@ -334,7 +334,8 @@ public final class PropsGameTests {
         for (var value : new int[]{1, 17, 2477}) {
             var before = data.total();
             var accumulatedExperience = data.getPerceptionExperienceRemainder() + value;
-            var expectedReward = accumulatedExperience / 10 * 0.1;
+            var rewardUnits = accumulatedExperience / 10;
+            var expectedReward = rewardUnits * 0.1;
             var expectedRemainder = accumulatedExperience % 10;
             player.takeXpDelay = 0;
             var orb = new ExperienceOrb(helper.getLevel(), 0.0, 5.0, 0.0, value);

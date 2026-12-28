@@ -13,21 +13,16 @@ import org.academy.internal.client.definitions.SolarGenAnimation;
 import org.academy.internal.client.renderer.blockentity.state.SolarGenRenderState;
 
 public final class SolarGenModel extends Model<SolarGenRenderState> {
-    private final ModelPart all;
-    private final ModelPart bottom;
-    private final ModelPart pole;
-    private final ModelPart panel1;
-    private final ModelPart panel2;
     private final KeyframeAnimation folding;
     private final KeyframeAnimation unfolding;
 
     public SolarGenModel(ModelPart root) {
         super(root, RenderTypes::entityCutout);
-        all = root.getChild("all");
-        bottom = all.getChild("bottom");
-        pole = bottom.getChild("pole");
-        panel1 = all.getChild("panel1");
-        panel2 = all.getChild("panel2");
+        var all = root.getChild("all");
+        var bottom = all.getChild("bottom");
+        bottom.getChild("pole");
+        all.getChild("panel1");
+        all.getChild("panel2");
         folding = SolarGenAnimation.FOLDING.bake(root);
         unfolding = SolarGenAnimation.UNFOLDING.bake(root);
     }

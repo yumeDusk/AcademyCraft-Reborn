@@ -219,14 +219,14 @@ public final class SkillTuning {
     }
 
     private static int iterationTicks(@Nullable MinecraftServer server, @Nullable String skillId, int fallback) {
-        var configured = entry(server, skillId).map(Entry::iterationTicks).orElse(USE_DEFAULT);
+        int configured = entry(server, skillId).map(Entry::iterationTicks).orElse(USE_DEFAULT);
         return configured == USE_DEFAULT
                 ? fallback : Math.clamp(configured, 0, MAX_ITERATION_TICKS);
     }
 
     private static int maxStacks(@Nullable MinecraftServer server, @Nullable String skillId, int fallback) {
-        var configured = entry(server, skillId).map(Entry::maxStacks).orElse(USE_DEFAULT);
-        if (configured == USE_DEFAULT || configured < 0) return fallback;
+        int configured = entry(server, skillId).map(Entry::maxStacks).orElse(USE_DEFAULT);
+        if (configured < 0) return fallback;
         return Math.min(configured, MAX_STACKS);
     }
 
@@ -515,7 +515,7 @@ public final class SkillTuning {
         }
 
         private static SyncPacket read(ByteBuf buf) {
-            var size = ByteBufCodecs.VAR_INT.decode(buf);
+            int size = ByteBufCodecs.VAR_INT.decode(buf);
             if (size < 0 || size > 65536) throw new DecoderException("Invalid skill count");
             var entries = new HashMap<String, Entry>(Math.max(16, size));
             for (var i = 0; i < size; i++) {

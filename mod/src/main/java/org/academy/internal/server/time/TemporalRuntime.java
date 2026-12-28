@@ -179,12 +179,12 @@ public final class TemporalRuntime implements TemporalService {
             throw new IllegalArgumentException("History must be 1.." + TemporalTimeline.MAX_TICKS + " ticks");
         }
         ServerLevel level;
-        if (scope instanceof TemporalScope.Dimension dimension) {
-            level = server.getLevel(dimension.dimension());
+        if (scope instanceof TemporalScope.Dimension(var dimension)) {
+            level = server.getLevel(dimension);
         } else if (scope instanceof TemporalScope.Sphere sphere && sphere.radius() <= TemporalTimeline.MAX_RADIUS) {
             level = server.getLevel(sphere.dimension());
-        } else if (scope instanceof TemporalScope.Entities entities && entities.entityIds().size() == 1) {
-            var entity = resolveEntity(entities.entityIds().iterator().next());
+        } else if (scope instanceof TemporalScope.Entities(var entityIds) && entityIds.size() == 1) {
+            var entity = resolveEntity(entityIds.iterator().next());
             if (entity == null || !entity.isAlive() || entity.isPassenger() || entity.isVehicle()) {
                 throw new IllegalArgumentException("Target must be alive, loaded and not riding or carrying passengers");
             }
@@ -1234,7 +1234,7 @@ public final class TemporalRuntime implements TemporalService {
             serverTickSnapshots.clear();
             return;
         }
-        runFallbacks(null, serverTickSnapshots, ForcedTickReason.SERVER_HEARTBEAT, true);
+        runFallbacks(null, serverTickSnapshots, ForcedTickReason.SERVER_HEARTBEAT);
         entityTracking.flushSamples();
     }
 
@@ -1259,7 +1259,7 @@ public final class TemporalRuntime implements TemporalService {
             snapshots.clear();
             return;
         }
-        runFallbacks(level, snapshots, ForcedTickReason.SERVER_LEVEL, true);
+        runFallbacks(level, snapshots, ForcedTickReason.SERVER_LEVEL);
     }
 
     public boolean tryEnterGuardBypass(Level level, Entity entity) {
@@ -1412,22 +1412,22 @@ public final class TemporalRuntime implements TemporalService {
 
     private static String describeScope(TemporalScope scope) {
         if (scope instanceof TemporalScope.Save) return "save";
-        if (scope instanceof TemporalScope.Dimension dimension) {
-            return "dimension " + dimension.dimension().identifier();
+        if (scope instanceof TemporalScope.Dimension(var dimension)) {
+            return "dimension " + dimension.identifier();
         }
-        if (scope instanceof TemporalScope.Sphere sphere) {
+        if (scope instanceof TemporalScope.Sphere(var dimension, var center, var radius)) {
             return String.format(
                     Locale.ROOT,
                     "sphere %s (%.1f, %.1f, %.1f) r=%.1f",
-                    sphere.dimension().identifier(),
-                    sphere.center().x,
-                    sphere.center().y,
-                    sphere.center().z,
-                    sphere.radius()
+                    dimension.identifier(),
+                    center.x,
+                    center.y,
+                    center.z,
+                    radius
             );
         }
-        if (scope instanceof TemporalScope.Entities entities) {
-            return "entities " + entities.entityIds().stream()
+        if (scope instanceof TemporalScope.Entities(var entityIds)) {
+            return "entities " + entityIds.stream()
                     .map(UUID::toString)
                     .sorted()
                     .collect(Collectors.joining(","));
@@ -1785,8 +1785,7 @@ public final class TemporalRuntime implements TemporalService {
     }
 
     private void resetScaleAccumulators(TemporalField field) {
-        if (field.scope() instanceof TemporalScope.Entities entities) {
-            var ids = entities.entityIds();
+        if (field.scope() instanceof TemporalScope.Entities(var ids)) {
             if (field.channels().contains(TemporalChannel.ENTITY)) {
                 ids.forEach(entityTickAccumulators::remove);
                 ids.forEach(playerTickAccumulators::remove);
@@ -1874,14 +1873,13 @@ public final class TemporalRuntime implements TemporalService {
     private void runFallbacks(
             @Nullable ServerLevel expectedLevel,
             Map<UUID, TickSnapshot> snapshots,
-            ForcedTickReason reason,
-            boolean onePerHeartbeat
+            ForcedTickReason reason
     ) {
         for (var entry : Map.copyOf(snapshots).entrySet()) {
             var entity = resolveEntity(entry.getKey());
             var snapshot = entry.getValue();
             if (!shouldFallback(entity, expectedLevel, snapshot)) continue;
-            forceTick((ServerLevel) entity.level(), entity, reason, onePerHeartbeat);
+            forceTick((ServerLevel) entity.level(), entity, reason, true);
         }
         snapshots.clear();
     }

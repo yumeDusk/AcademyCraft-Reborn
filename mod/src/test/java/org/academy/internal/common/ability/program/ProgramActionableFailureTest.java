@@ -130,7 +130,7 @@ class ProgramActionableFailureTest {
         return executor.execute(null, configuration, inputs);
     }
 
-    private static void assertFailure(ProgramVmDiagnostic diagnostic, String port, Runnable action) {
+    private static void assertFailure(ProgramVmDiagnostic diagnostic, @Nullable String port, Runnable action) {
         var failure = assertThrows(ProgramActionFailure.class, action::run);
         assertEquals(diagnostic, failure.diagnostic());
         assertEquals(port, failure.port());

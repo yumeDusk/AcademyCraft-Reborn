@@ -140,7 +140,7 @@ public final class MisakaAbilityGameTests {
             level.setBlockAndUpdate(base.offset(x, -1, z), Blocks.STONE.defaultBlockState());
         }
         for (var personality : MisakaPersonality.values()) {
-            var position = origin.add((personality.ordinal() % 2) * 9 - 6, 0, (personality.ordinal() / 2) * 10 - 5);
+            var position = origin.add((personality.ordinal() % 2) * 9 - 6, 0, Math.floorDiv(personality.ordinal(), 2) * 10 - 5);
             var center = new ChunkPos((int) Math.floor(position.x) >> 4, (int) Math.floor(position.z) >> 4);
             var forced = new ArrayList<ChunkPos>();
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {

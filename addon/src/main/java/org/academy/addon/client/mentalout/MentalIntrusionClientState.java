@@ -42,7 +42,7 @@ public final class MentalIntrusionClientState {
             return;
         }
 
-        restoreCamera(false);
+        restoreCamera();
         revision = requestedRevision;
         sessionId = requestedSession;
         targetUuid = entityUuid;
@@ -59,7 +59,7 @@ public final class MentalIntrusionClientState {
         if (requestedRevision < revision) return;
         if (sessionId != null && requestedSession != null && !sessionId.equals(requestedSession)) return;
         revision = requestedRevision;
-        restoreCamera(false);
+        restoreCamera();
     }
 
     public static void applyFilter(
@@ -136,7 +136,7 @@ public final class MentalIntrusionClientState {
                 || !target.getUUID().equals(targetUuid)) {
             var endedSession = sessionId;
             var endedRevision = revision;
-            restoreCamera(false);
+            restoreCamera();
             MisakaNetworkClient.send(new MentalIntrusionManager.ClientStopPacket(endedSession, endedRevision));
             return;
         }
@@ -145,7 +145,7 @@ public final class MentalIntrusionClientState {
     }
 
     public static void clearLocal() {
-        restoreCamera(false);
+        restoreCamera();
         FILTERS.clear();
         FILTER_REVISIONS.clear();
         revision = 0L;
@@ -166,7 +166,7 @@ public final class MentalIntrusionClientState {
         clientLevel = minecraft.level;
     }
 
-    private static void restoreCamera(boolean preserveRevision) {
+    private static void restoreCamera() {
         if (sessionId == null) return;
         var minecraft = Minecraft.getInstance();
         var fallback = minecraft.player;
@@ -178,7 +178,7 @@ public final class MentalIntrusionClientState {
         targetEntityId = -1;
         originalCamera = null;
         originalCameraType = null;
-        if (!preserveRevision) clearInteractionTarget(minecraft);
+        clearInteractionTarget(minecraft);
     }
 
     private static void clearInteractionTarget(Minecraft minecraft) {

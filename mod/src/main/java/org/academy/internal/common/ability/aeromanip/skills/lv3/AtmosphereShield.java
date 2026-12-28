@@ -401,7 +401,7 @@ public final class AtmosphereShield extends Skill {
         }
 
         private static void endDefenseResistance(ServerPlayer player) {
-            var depth = DEFENSE_DEPTH.getOrDefault(player, 0);
+            int depth = DEFENSE_DEPTH.getOrDefault(player, 0);
             if (depth <= 1) {
                 clearDefenseResistance(player);
             } else {

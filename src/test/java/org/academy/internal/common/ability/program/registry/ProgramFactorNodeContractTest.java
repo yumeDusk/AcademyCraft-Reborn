@@ -22,12 +22,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.academy.internal.common.ability.program.ProgramAssertions.assertSchema;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramFactorNodeContractTest {
-    static final Set<Identifier> IDS = List.of(
+    static final Set<Identifier> IDS = Stream.of(
             "value/empty_factor", "compat/template_factor",
             "collection/factor_empty", "collection/factor_single", "collection/factor_add",
             "collection/factor_exclude", "collection/factor_union", "collection/factor_intersection",
@@ -67,7 +68,7 @@ class ProgramFactorNodeContractTest {
             "value/random_factor_number", "collection/factor_limit", "collection/factor_count",
             "collection/factor_size_compare", "filter/factor_entity_type",
             "filter/factor_health", "filter/factor_max_health", "filter/factor_block_tag"
-    ).stream().map(ProgramFactorNodeContractTest::id).collect(Collectors.toUnmodifiableSet());
+    ).map(ProgramFactorNodeContractTest::id).collect(Collectors.toUnmodifiableSet());
 
     @Test
     void factorNodesHaveValidDefaultsAndTranslationsInEveryCategory() throws IOException {

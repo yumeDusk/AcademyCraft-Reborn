@@ -69,13 +69,13 @@ class ProgramStoredBookCacheTest {
         decode(entries, sources.get(0), loads); decode(entries, sources.get(2), loads);
         decode(entries, sources.get(1), loads);
         assertEquals(4, loads.get()); assertEquals(2, entries.stats().entries()); assertEquals(2, entries.stats().evictions());
-        var probe = new ProgramStoredBookCache(); decode(probe, sources.get(0), new AtomicInteger());
+        var probe = new ProgramStoredBookCache(); decode(probe, sources.getFirst(), new AtomicInteger());
         long oneWeight = probe.stats().weight();
         var byWeight = new ProgramStoredBookCache(64, oneWeight + 1);
         decode(byWeight, sources.get(0), loads); decode(byWeight, sources.get(1), loads);
         assertEquals(1, byWeight.stats().entries()); assertTrue(byWeight.stats().weight() <= oneWeight + 1);
         var oversized = new ProgramStoredBookCache(64, oneWeight - 1);
-        decode(oversized, sources.get(0), loads); decode(oversized, sources.get(0), loads);
+        decode(oversized, sources.getFirst(), loads); decode(oversized, sources.getFirst(), loads);
         assertEquals(0, oversized.stats().entries()); assertEquals(2, oversized.stats().bypasses());
         entries.clear(); assertEquals(new ProgramStoredBookCache.Stats(0, 0, 0, 0, 0, 0), entries.stats());
     }

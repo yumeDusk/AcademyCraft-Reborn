@@ -436,7 +436,7 @@ public final class HighSpeedJetStructureService {
             return ProgramResult.rejected("region_unavailable");
         }
         if (target != null) {
-            if (!finite(target)) return ProgramResult.rejected("invalid_target");
+            if (isInvalidVector(target)) return ProgramResult.rejected("invalid_target");
             var hostLevel = player.level();
             var canProject = ProgramSpacePolicy.canProject(player);
             if (canProject) {
@@ -487,7 +487,7 @@ public final class HighSpeedJetStructureService {
         requireThread(player);
         var held = controlledSession(player, reference, controlId);
         if (held == null) return ProgramResult.rejected("no_matching_control");
-        if (!finite(direction) || direction.lengthSqr() <= 1.0e-8) {
+        if (isInvalidVector(direction) || direction.lengthSqr() <= 1.0e-8) {
             return ProgramResult.rejected("invalid_direction");
         }
         if (!ProgramPowerScale.isAccepted(power)) {
@@ -1870,7 +1870,7 @@ public final class HighSpeedJetStructureService {
     private static List<HighSpeedJetNozzle> candidateNozzles(
             ServerPlayer player, Vec3 center, double radius, Vec3 desiredDirection, double casterRange
     ) {
-        if (player == null || !finite(center)
+        if (player == null || isInvalidVector(center)
                 || !Double.isFinite(radius) || radius < 1.0) {
             return List.of();
         }
@@ -1938,15 +1938,15 @@ public final class HighSpeedJetStructureService {
     }
 
     private static @Nullable Vec3 normalizeNullable(@Nullable Vec3 direction) {
-        if (!finite(direction) || direction.lengthSqr() <= 1.0e-8) return null;
+        if (isInvalidVector(direction) || direction.lengthSqr() <= 1.0e-8) return null;
         return direction.normalize();
     }
 
-    private static boolean finite(@Nullable Vec3 value) {
-        return value != null
-                && Double.isFinite(value.x)
-                && Double.isFinite(value.y)
-                && Double.isFinite(value.z);
+    private static boolean isInvalidVector(@Nullable Vec3 value) {
+        return value == null
+                || !Double.isFinite(value.x)
+                || !Double.isFinite(value.y)
+                || !Double.isFinite(value.z);
     }
 
     private static void requireThread(ServerPlayer player) {

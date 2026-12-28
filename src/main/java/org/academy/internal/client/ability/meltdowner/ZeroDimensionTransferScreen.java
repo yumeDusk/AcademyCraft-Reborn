@@ -86,7 +86,8 @@ public final class ZeroDimensionTransferScreen extends UiScreen {
         if (acknowledged != null) pending = null;
         boolean success = "settings_saved".equals(next.message());
         // Coordinate and corner commands also persist the draft and may echo the previous value.
-        if (!previous.settings().equals(next.settings()) || success) {
+        boolean settingsChanged = !previous.settings().equals(next.settings());
+        if (settingsChanged || success) {
             draft = editable(next.settings());
             edits.keySet().removeIf(key -> !key.equals("mark_name") && !key.equals("player"));
         }
@@ -99,7 +100,7 @@ public final class ZeroDimensionTransferScreen extends UiScreen {
         page = nextPage;
         boolean choicesChanged = previous.session() != null && next.session() != null
                 && !previous.session().candidates().equals(next.session().candidates());
-        if (acknowledged != null || success || sessionChanged || choicesChanged || !previous.settings().equals(next.settings())
+        if (acknowledged != null || success || sessionChanged || choicesChanged || settingsChanged
                 || !previous.marks().equals(next.marks()) || !previous.consent().equals(next.consent())
                 || !previous.dimensions().equals(next.dimensions()) || previous.enabled() != next.enabled()) {
             error = null;

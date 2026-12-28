@@ -738,7 +738,7 @@ final class StandardMobControlBindings {
             var targetBlock = target.blockPosition();
             var targetEntity = target.entity() == null ? null : target.entity().getUUID();
             var entityChanged = !Objects.equals(targetEntity, requestedEntity);
-            var positionChanged = !targetBlock.equals(requestedTarget);
+            var positionChanged = !Objects.equals(targetBlock, requestedTarget);
             var changed = requestedTarget == null
                     || entityChanged
                     || targetEntity == null && positionChanged

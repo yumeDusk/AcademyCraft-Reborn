@@ -91,7 +91,7 @@ public final class MisakaLoadedSisterIndex {
         if (sister == null) {
             return MisakaLifecycleGuard.findPresent(misakaUuid, 0);
         }
-        if (!isUsable(sister) || !misakaUuid.equals(sister.getMisakaUuid())) {
+        if (isUnavailable(sister) || !misakaUuid.equals(sister.getMisakaUuid())) {
             BY_MISAKA_UUID.remove(misakaUuid, sister);
             return null;
         }
@@ -106,7 +106,7 @@ public final class MisakaLoadedSisterIndex {
         if (sister == null) {
             return MisakaLifecycleGuard.findPresent(null, serial);
         }
-        if (!isUsable(sister) || sister.getSerial() != serial) {
+        if (isUnavailable(sister) || sister.getSerial() != serial) {
             BY_SERIAL.remove(serial, sister);
             return null;
         }
@@ -131,7 +131,7 @@ public final class MisakaLoadedSisterIndex {
         var seen = Collections.newSetFromMap(new IdentityHashMap<>());
         for (var entry : BY_MISAKA_UUID.entrySet()) {
             var sister = entry.getValue();
-            if (!isUsable(sister) || !entry.getKey().equals(sister.getMisakaUuid())) {
+            if (isUnavailable(sister) || !entry.getKey().equals(sister.getMisakaUuid())) {
                 BY_MISAKA_UUID.remove(entry.getKey(), sister);
                 continue;
             }
@@ -141,7 +141,7 @@ public final class MisakaLoadedSisterIndex {
         }
         for (var entry : BY_SERIAL.entrySet()) {
             var sister = entry.getValue();
-            if (!isUsable(sister) || sister.getSerial() != entry.getKey()) {
+            if (isUnavailable(sister) || sister.getSerial() != entry.getKey()) {
                 BY_SERIAL.remove(entry.getKey(), sister);
                 continue;
             }
@@ -200,7 +200,7 @@ public final class MisakaLoadedSisterIndex {
         }
     }
 
-    private static boolean isUsable(MisakaSisterEntity sister) {
-        return sister != null && !sister.isRemoved() && !sister.level().isClientSide();
+    private static boolean isUnavailable(MisakaSisterEntity sister) {
+        return sister == null || sister.isRemoved() || sister.level().isClientSide();
     }
 }

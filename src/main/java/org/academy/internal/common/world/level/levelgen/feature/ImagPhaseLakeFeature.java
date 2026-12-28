@@ -159,7 +159,7 @@ public final class ImagPhaseLakeFeature extends Feature<ImagPhaseLakeFeature.Con
                     for (var direction : Direction.Plane.HORIZONTAL) {
                         var neighborX = x + direction.getStepX();
                         var neighborZ = z + direction.getStepZ();
-                        if (!inside(neighborX, y, neighborZ, sizeX, sizeY, sizeZ)) {
+                        if (outside(neighborX, y, neighborZ, sizeX, sizeY, sizeZ)) {
                             continue;
                         }
                         var neighbor = index(neighborX, y, neighborZ, sizeY, sizeZ);
@@ -261,7 +261,7 @@ public final class ImagPhaseLakeFeature extends Feature<ImagPhaseLakeFeature.Con
                     for (var face : Direction.Plane.HORIZONTAL) {
                         var lichenX = x + face.getStepX();
                         var lichenZ = z + face.getStepZ();
-                        if (!inside(lichenX, y, lichenZ, sizeX, sizeY, sizeZ)) {
+                        if (outside(lichenX, y, lichenZ, sizeX, sizeY, sizeZ)) {
                             continue;
                         }
                         var lichenIndex = index(lichenX, y, lichenZ, sizeY, sizeZ);
@@ -323,7 +323,7 @@ public final class ImagPhaseLakeFeature extends Feature<ImagPhaseLakeFeature.Con
                     var leafX = base.getX() + offsetX;
                     var leafY = centerY + offsetY;
                     var leafZ = base.getZ() + offsetZ;
-                    if (!inside(leafX, leafY, leafZ, sizeX, sizeY, sizeZ)) {
+                    if (outside(leafX, leafY, leafZ, sizeX, sizeY, sizeZ)) {
                         continue;
                     }
                     var leafIndex = index(leafX, leafY, leafZ, sizeY, sizeZ);
@@ -355,7 +355,7 @@ public final class ImagPhaseLakeFeature extends Feature<ImagPhaseLakeFeature.Con
             var neighborX = x + direction.getStepX();
             var neighborY = y + direction.getStepY();
             var neighborZ = z + direction.getStepZ();
-            if (!inside(neighborX, neighborY, neighborZ, sizeX, sizeY, sizeZ)) {
+            if (outside(neighborX, neighborY, neighborZ, sizeX, sizeY, sizeZ)) {
                 continue;
             }
             var neighbor = states[index(neighborX, neighborY, neighborZ, sizeY, sizeZ)];
@@ -414,8 +414,8 @@ public final class ImagPhaseLakeFeature extends Feature<ImagPhaseLakeFeature.Con
         }
     }
 
-    private static boolean inside(int x, int y, int z, int sizeX, int sizeY, int sizeZ) {
-        return x >= 0 && x < sizeX && y >= 0 && y < sizeY && z >= 0 && z < sizeZ;
+    private static boolean outside(int x, int y, int z, int sizeX, int sizeY, int sizeZ) {
+        return x < 0 || x >= sizeX || y < 0 || y >= sizeY || z < 0 || z >= sizeZ;
     }
 
     private static int index(int x, int y, int z, int sizeY, int sizeZ) {

@@ -17,7 +17,7 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramFactorStorageTest {
-    private static final ProgramFactor.Text TEXT = new ProgramFactor.Text("a [test] \n \u4e2d");
+    private static final ProgramFactor.Text TEXT = new ProgramFactor.Text("a [test] \n 中");
     private static final ProgramFactor.Numeric NUMBER = new ProgramFactor.Numeric(-1.25);
     private static final ProgramFactor.Entity ENTITY = new ProgramFactor.Entity(new UUID(1, 2));
 
@@ -59,7 +59,7 @@ class ProgramFactorStorageTest {
     @Test
     void generalSelectionsCanBeIndexedAndCombinedButCannotExceed1024Targets() {
         var positions = IntStream.range(0, 1024)
-                .<ProgramFactor>mapToObj(i -> new ProgramFactor.Vector(new ProgramVector(i % 32, 0, i / 32)))
+                .<ProgramFactor>mapToObj(i -> new ProgramFactor.Vector(new ProgramVector(i % 32, 0, Math.floorDiv(i, 32))))
                 .toList();
         var selection = new ProgramFactor.Collection(positions);
         assertEquals(positions.getLast(), selection.at(new ProgramFactor.Numeric(1024)));
@@ -74,7 +74,7 @@ class ProgramFactorStorageTest {
     void largeBlockSelectionsSupportFilteringAndIndexingWithoutExpandingOtherBudgets() {
         int max = ProgramFactor.Collection.MAX_BLOCK_POSITIONS;
         var centers = IntStream.range(0, max + 1).<ProgramFactor>mapToObj(i ->
-                new ProgramFactor.Vector(new ProgramVector(i % 128 - 63.5, -2.5, i / 128 + .5))).toList();
+                new ProgramFactor.Vector(new ProgramVector(i % 128 - 63.5, -2.5, Math.floorDiv(i, 128) + .5))).toList();
         var full = new ProgramFactor.Collection(centers.subList(0, max));
         assertEquals(centers.get(max - 1), full.at(new ProgramFactor.Numeric(max)));
         assertEquals(ProgramFactor.Empty.INSTANCE, full.at(new ProgramFactor.Numeric(max + 1)));

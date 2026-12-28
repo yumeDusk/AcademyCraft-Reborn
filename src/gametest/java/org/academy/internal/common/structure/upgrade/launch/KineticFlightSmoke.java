@@ -41,7 +41,7 @@ public final class KineticFlightSmoke {
     private static long launchedAt;
     private static long captureReadyAt = -1;
     private static int[] baseline = new int[3];
-    private static boolean observed, oldDestruction;
+    private static boolean oldDestruction;
     private static Consumer<BreakBlockEvent> protection;
     private static boolean callbackTeleportTried, callbackTeleportSucceeded, callbackVelocityChecked;
     private static Cow entityTarget;
@@ -135,7 +135,8 @@ public final class KineticFlightSmoke {
             StructureDirectControl.release(source, token);
             check(StructureBackendRouter.launch(host, source, new Vec3(1,0,0), 75), "kinetic launch rejected");
             check(StructureProjectileFlight.observeKinetic(player, source, 0), "kinetic enhancement refused");
-            launchedAt = host.getGameTime(); observed = StructureProjectileFlight.active(host.getServer(), source);
+            launchedAt = host.getGameTime();
+        boolean observed = StructureProjectileFlight.active(host.getServer(), source);
             if (scenario >= 4) {
                 entityTarget = net.minecraft.world.entity.EntityTypes.COW.create(host, EntitySpawnReason.COMMAND);
                 check(entityTarget != null, "entity collision target creation failed");

@@ -216,7 +216,7 @@ public final class FrozenCutBurstClientSmoke {
         level.dimensionType().defaultClock().ifPresent(clock -> level.getServer().clockManager().setTotalTicks(clock, 6000));
         var identities = new ArrayList<UUID>();
         for (int index = 0; index < 24; index++) {
-            var target = spawn(player, TYPES.get(index % TYPES.size()), new Vec3(2041 + index % 6 * 3.8, 201, 2045 + index / 6 * 4.5));
+            var target = spawn(player, TYPES.get(index % TYPES.size()), new Vec3(2041 + index % 6 * 3.8, 201, 2045 + Math.floorDiv(index, 6) * 4.5));
             SERVER_TARGETS.add(target);
             identities.add(target.getUUID());
         }

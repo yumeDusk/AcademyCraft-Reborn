@@ -68,7 +68,7 @@ class SpatialTransferOperationsTest {
             assertEquals(command, ZeroDimensionTransferPackets.Request.CODEC.decode(buffer).command);
             buffer.clear();
             var blocks = IntStream.range(0, 64).mapToObj(index -> new Point(
-                    "minecraft:overworld", index % 4, 100 + index / 16, index / 4 % 4)).toList();
+                    "minecraft:overworld", index % 4, 100 + Math.floorDiv(index, 16), Math.floorDiv(index, 4) % 4)).toList();
             var session = new Session(id, SpatialTransferOperations.Status.READY, "ready", 0, point, point,
                     List.of(new SpatialTransferOperations.Candidate(target, "Target")), blocks, blocks,
                     SpatialTransferOperations.quote(BLOCKS, 64, false, false, false), target, new Box(0, 100, 0, 1, 102, 1));

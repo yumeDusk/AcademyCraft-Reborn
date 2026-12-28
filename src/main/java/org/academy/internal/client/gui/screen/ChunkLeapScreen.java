@@ -55,9 +55,7 @@ import java.util.UUID;
  * selection near the viewport's top-left and made panning fly off.
  */
 public final class ChunkLeapScreen extends UiScreen {
-    private static final int PANEL_BORDER = SkillGuiTokens.BORDER_PRIMARY;
     private static final int BORDER_DIM = SkillGuiTokens.DIVIDER_INNER;
-    private static final int PANEL = SkillGuiTokens.SURFACE_PANEL;
     private static final int INSET = SkillGuiTokens.SURFACE_ROW;
     private static final int TEXT = SkillGuiTokens.TEXT_PRIMARY;
     private static final int DIM = SkillGuiTokens.TEXT_SECONDARY;
@@ -190,7 +188,7 @@ public final class ChunkLeapScreen extends UiScreen {
         if (result.isEmpty() && minecraft.level != null) {
             result.add(minecraft.level.dimension());
         }
-        result.sort((a, b) -> a.identifier().toString().compareTo(b.identifier().toString()));
+        result.sort(Comparator.comparing(dimension -> dimension.identifier().toString()));
         return result;
     }
 

@@ -84,7 +84,6 @@ final class MisakaRelayPowerTicker {
         var forceDue = new ArrayList<UUID>();
         for (var entry : registry.byId.values()) {
             boolean forceArmed = entry.forceCrashCountdownTicks > 0;
-            boolean forceExpiring = false;
             if (forceArmed) {
                 if (!entry.phase.isActive()) {
                     entry.forceCrashCountdownTicks = 0;
@@ -92,7 +91,6 @@ final class MisakaRelayPowerTicker {
                 } else {
                     entry.forceCrashCountdownTicks--;
                     if (entry.forceCrashCountdownTicks <= 0) {
-                        forceExpiring = true;
                         forceDue.add(entry.satelliteId);
                     }
                 }
@@ -130,7 +128,7 @@ final class MisakaRelayPowerTicker {
                     registry.markPersistentDirty();
                 }
                 // Force countdown owns the crash trigger — do not race an unpowered timeout crash.
-                if (forceArmed || forceExpiring || (towerSleeping && entry.lastLaserFeed == null)) {
+                if (forceArmed || (towerSleeping && entry.lastLaserFeed == null)) {
                     continue;
                 }
                 entry.unpoweredTicks++;

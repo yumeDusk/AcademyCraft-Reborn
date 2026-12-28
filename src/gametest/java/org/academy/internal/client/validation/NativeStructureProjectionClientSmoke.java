@@ -101,7 +101,6 @@ public final class NativeStructureProjectionClientSmoke {
     // The integrated server exclusively owns the fields below.
     private static NativeStructureRuntime runtime;
     private static StructureHandle handle;
-    private static BlockPos hostBase;
     private static int serverTicks;
     private static int acceptedAt = -1;
     private static int replayAt = -1;
@@ -265,7 +264,7 @@ public final class NativeStructureProjectionClientSmoke {
     }
 
     private static void prepare(ServerPlayer player, ServerLevel level) {
-        hostBase = findEmptyHostArea(player.level(), player.blockPosition());
+        var hostBase = findEmptyHostArea(player.level(), player.blockPosition());
         expectedPose = StructurePose.identity(Vec3.atLowerCornerOf(hostBase.subtract(SUPPORT)));
         handle.setPose(expectedPose);
         put(SUPPORT, new StructureBlockData(Blocks.STONE.defaultBlockState()));

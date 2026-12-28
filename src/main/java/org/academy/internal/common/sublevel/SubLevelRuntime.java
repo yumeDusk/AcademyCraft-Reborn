@@ -704,7 +704,7 @@ public final class SubLevelRuntime {
                 terrainNeedsUpdate = false;
             }
         }
-        recordPhases(serverTick, work, StructureSimulationBudget.Phase.TERRAIN_SCAN,
+        recordPhases(work, StructureSimulationBudget.Phase.TERRAIN_SCAN,
                 System.nanoTime() - terrainStart, terrainUpdated ? 1 : 0);
         long physicsStart = System.nanoTime();
         var blocked = new LinkedHashSet<SubLevelId>();
@@ -780,7 +780,7 @@ public final class SubLevelRuntime {
         }
     }
 
-    private void recordPhases(long serverTick, List<StructureSimulationBudget.WorkItem> work,
+    private void recordPhases(List<StructureSimulationBudget.WorkItem> work,
                               StructureSimulationBudget.Phase phase, long elapsedNanos, long workUnits) {
         if (work.isEmpty()) return;
         long perStructure = Math.max(0L, elapsedNanos / work.size());

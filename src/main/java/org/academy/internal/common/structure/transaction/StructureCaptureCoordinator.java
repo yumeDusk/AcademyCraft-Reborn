@@ -1204,14 +1204,12 @@ public final class StructureCaptureCoordinator {
                 record.cells(), states, null, true, 0, false, false);
         capture.copyProgress = record.stage() == StructureTransactionJournal.Stage.TARGET_ALLOCATED
                 || record.stage() == StructureTransactionJournal.Stage.COPIED ? positions.size() : 0;
-        capture.phase = record.stage() == StructureTransactionJournal.Stage.COMMIT_DECIDED
-                || record.stage() == StructureTransactionJournal.Stage.PUBLISHED
-                ? Phase.REMOVE_SOURCE : Phase.AWAIT_ACTIVATION;
+        boolean recoverForward = record.stage() == StructureTransactionJournal.Stage.COMMIT_DECIDED
+                || record.stage() == StructureTransactionJournal.Stage.PUBLISHED;
+        capture.phase = recoverForward ? Phase.REMOVE_SOURCE : Phase.AWAIT_ACTIVATION;
         pending.put(record.transactionId(), capture);
         AcademyCraft.LOGGER.info("Structure capture transaction {} registered for {} recovery at stage {}",
-                record.transactionId(), record.stage() == StructureTransactionJournal.Stage.COMMIT_DECIDED
-                        || record.stage() == StructureTransactionJournal.Stage.PUBLISHED ? "forward" : "rollback",
-                record.stage());
+                record.transactionId(), recoverForward ? "forward" : "rollback", record.stage());
     }
 
     private void recycleRecovered(StructureTransactionJournal.Record record) {

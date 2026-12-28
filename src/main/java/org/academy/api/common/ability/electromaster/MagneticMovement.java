@@ -90,7 +90,7 @@ public final class MagneticMovement {
     }
 
     public static Vec3 approachVelocity(Vec3 current, Vec3 feet, Vec3 destination, double maxSpeed) {
-        if (!finite(current) || !finite(feet) || !finite(destination)
+        if (isNonFinite(current) || isNonFinite(feet) || isNonFinite(destination)
                 || !Double.isFinite(maxSpeed) || maxSpeed <= 0.0) return Vec3.ZERO;
         var offset = destination.subtract(feet);
         var desired = offset.scale(0.4);
@@ -99,7 +99,7 @@ public final class MagneticMovement {
     }
 
     public static Vec3 approach(Vec3 current, Vec3 desired) {
-        if (!finite(current) || !finite(desired)) return Vec3.ZERO;
+        if (isNonFinite(current) || isNonFinite(desired)) return Vec3.ZERO;
         var change = desired.subtract(current);
         return change.length() <= ACCELERATION ? desired
                 : current.add(change.normalize().scale(ACCELERATION));
@@ -110,14 +110,14 @@ public final class MagneticMovement {
      * already rate-limited, so it must not be slowed down again by horizontal acceleration limits.
      */
     public static Vec3 approachHorizontal(Vec3 current, Vec3 desired) {
-        if (!finite(current) || !finite(desired)) return Vec3.ZERO;
+        if (isNonFinite(current) || isNonFinite(desired)) return Vec3.ZERO;
         var smoothed = approach(new Vec3(current.x, 0.0, current.z), new Vec3(desired.x, 0.0, desired.z));
         return new Vec3(smoothed.x, 0.0, smoothed.z);
     }
 
     public static Vec3 calculatePullVelocity(Vec3 currentVelocity, Vec3 origin, Vec3 target,
                                       Vec3 fallbackDirection, double maxSpeed, double stopDistance) {
-        if (!finite(currentVelocity) || !finite(origin) || !finite(target) || !finite(fallbackDirection)) {
+        if (isNonFinite(currentVelocity) || isNonFinite(origin) || isNonFinite(target) || isNonFinite(fallbackDirection)) {
             return Vec3.ZERO;
         }
         var direction = target.subtract(origin);
@@ -134,8 +134,8 @@ public final class MagneticMovement {
     }
 
 
-    private static boolean finite(Vec3 value) {
-        return Double.isFinite(value.x)
-                && Double.isFinite(value.y) && Double.isFinite(value.z);
+    private static boolean isNonFinite(Vec3 value) {
+        return !Double.isFinite(value.x)
+                || !Double.isFinite(value.y) || !Double.isFinite(value.z);
     }
 }

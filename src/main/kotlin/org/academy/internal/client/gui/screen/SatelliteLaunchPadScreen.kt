@@ -83,7 +83,7 @@ class SatelliteLaunchPadScreen private constructor(
         pageButtons.onSelectionChanged = {
             when (it.name) {
                 "inv" -> {
-                    closeForceConfirm(immediate = true)
+                    closeForceConfirm()
                     AnimationUtil.hide(launchPage)
                     AnimationUtil.hide(wirelessPage)
                     asset.hide()
@@ -107,7 +107,7 @@ class SatelliteLaunchPadScreen private constructor(
                     isRenderInventory = false
                 }
                 "wireless" -> {
-                    closeForceConfirm(immediate = true)
+                    closeForceConfirm()
                     AnimationUtil.hide(invPage)
                     AnimationUtil.hide(launchPage)
                     asset.hide()
@@ -116,7 +116,7 @@ class SatelliteLaunchPadScreen private constructor(
                     isRenderInventory = false
                 }
                 "asset" -> {
-                    closeForceConfirm(immediate = true)
+                    closeForceConfirm()
                     AnimationUtil.hide(invPage)
                     AnimationUtil.hide(launchPage)
                     AnimationUtil.hide(wirelessPage)
@@ -427,7 +427,7 @@ class SatelliteLaunchPadScreen private constructor(
         overlay.alpha = 1f
         overlay.translationY = 0f
     }
-    private fun closeForceConfirm(immediate: Boolean = false) {
+    private fun closeForceConfirm() {
         val overlay = forceConfirmOverlay ?: return
         forceConfirmOpen = false
         overlay.cancelAnimations()

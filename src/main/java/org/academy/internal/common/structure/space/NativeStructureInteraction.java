@@ -44,7 +44,7 @@ public final class NativeStructureInteraction {
     private static Result use(ServerPlayer player, StructureHit proposed, InteractionHand hand, boolean leverOnly) {
         var server = player.level().getServer();
         if (!server.isSameThread()) throw new IllegalStateException("Structure interaction requires server thread");
-        if (!canUseMenu(player) || leverOnly && !emptyHands(player)) return Result.DENIED;
+        if (!canUseMenu(player) || leverOnly && isHoldingItem(player)) return Result.DENIED;
         synchronized (LAST_USE) {
             int tick = server.getTickCount();
             var last = LAST_USE.put(player, tick);
@@ -72,7 +72,7 @@ public final class NativeStructureInteraction {
             if (action == null) return Result.UNSUPPORTED;
             boolean denied = StructureContexts.call(handle, context ->
                     NeoForge.EVENT_BUS.post(new StructureInteractionEvent(player, initial, context, action)).isCanceled());
-            if (denied || !canUseMenu(player) || leverOnly && !emptyHands(player)) return Result.DENIED;
+            if (denied || !canUseMenu(player) || leverOnly && isHoldingItem(player)) return Result.DENIED;
             // Protection listeners may move the actor/structure or change blocks synchronously.
             // The accepted current hit remains pinned: a listener cannot adopt another pose or target.
             if (!runtime.isPresented(handle.reference())) return Result.STALE;
@@ -102,8 +102,8 @@ public final class NativeStructureInteraction {
         }
     }
 
-    private static boolean emptyHands(ServerPlayer player) {
-        return player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
+    private static boolean isHoldingItem(ServerPlayer player) {
+        return !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty();
     }
 
     /** Persistent menu validity excludes per-action time scaling and hand contents. */

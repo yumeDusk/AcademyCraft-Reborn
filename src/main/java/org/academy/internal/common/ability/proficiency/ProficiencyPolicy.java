@@ -63,7 +63,7 @@ public final class ProficiencyPolicy {
         MisakaNetworkClient.NETWORK_MANAGER.register(Client.class);
     }
 
-    static Snapshot sanitize(AbilityConfig.ProficiencySettings settings) {
+    static Snapshot sanitize(AbilityConfig.@Nullable ProficiencySettings settings) {
         if (settings == null) return Snapshot.DEFAULT;
         return new Snapshot(
                 settings.enabled,

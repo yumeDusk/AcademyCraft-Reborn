@@ -202,7 +202,7 @@ public final class SkillTuning {
     }
 
     public static int iterationTicks(@Nullable AbilityConfig config, @Nullable String skillId, int fallback) {
-        var configured = settings(config, skillId)
+        int configured = settings(config, skillId)
                 .map(s -> s.iterationTicks)
                 .orElse(AbilityConfig.SkillSettings.USE_DEFAULT);
         return configured == AbilityConfig.SkillSettings.USE_DEFAULT
@@ -215,10 +215,10 @@ public final class SkillTuning {
     }
 
     public static int maxStacks(@Nullable AbilityConfig config, @Nullable String skillId, int fallback) {
-        var configured = settings(config, skillId)
+        int configured = settings(config, skillId)
                 .map(s -> s.maxStacks)
                 .orElse(AbilityConfig.SkillSettings.USE_DEFAULT);
-        if (configured == AbilityConfig.SkillSettings.USE_DEFAULT || configured < 0) return fallback;
+        if (configured < 0) return fallback;
         return Math.min(configured, MAX_STACKS);
     }
 
@@ -790,7 +790,7 @@ public final class SkillTuning {
         }
 
         private static SyncPacket read(ByteBuf buf) {
-            var rawSize = ByteBufCodecs.VAR_INT.decode(buf);
+            int rawSize = ByteBufCodecs.VAR_INT.decode(buf);
             if (rawSize < 0 || rawSize > MAX_SYNC_ENTRIES) {
                 throw new IllegalArgumentException("Invalid SkillTuning sync entry count: " + rawSize);
             }
@@ -806,7 +806,7 @@ public final class SkillTuning {
                 var blockDestruction = ByteBufCodecs.BOOL.decode(buf);
                 var maxHealthDamageMultiplier = clampMultiplier(ByteBufCodecs.FLOAT.decode(buf));
                 var allowsMaxHealthDamage = ByteBufCodecs.BOOL.decode(buf);
-                var floatSize = ByteBufCodecs.VAR_INT.decode(buf);
+                int floatSize = ByteBufCodecs.VAR_INT.decode(buf);
                 if (floatSize < 0 || floatSize > MAX_SYNC_FLOAT_PARAMS) {
                     throw new IllegalArgumentException("Invalid SkillTuning floatParam count: " + floatSize);
                 }

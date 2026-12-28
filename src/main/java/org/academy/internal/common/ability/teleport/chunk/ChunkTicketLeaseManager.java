@@ -313,14 +313,14 @@ public final class ChunkTicketLeaseManager {
             for (var posLong : List.copyOf(lease.held)) {
                 if (removals <= 0) break;
                 if (desired.contains(posLong)) continue;
-                releaseTicket(lease.level, ChunkPos.unpack(posLong), 0);
+                releaseTicket(lease.level, ChunkPos.unpack(posLong));
                 lease.held.remove(posLong);
                 removals--;
             }
             for (var posLong : desired) {
                 if (additions <= 0) break;
                 if (!lease.held.add(posLong)) continue;
-                acquireTicket(lease.level, ChunkPos.unpack(posLong), 0);
+                acquireTicket(lease.level, ChunkPos.unpack(posLong));
                 additions--;
             }
             // Cancelled and fully drained: forget the entry.
@@ -332,8 +332,8 @@ public final class ChunkTicketLeaseManager {
 
     // ---------------------------------------------------------------- shared bookkeeping
 
-    private static void acquireTicket(ServerLevel level, ChunkPos pos, int radius) {
-        acquireTicket(level, pos, radius, ChunkLeapTickets.MAP_VIEW.get());
+    private static void acquireTicket(ServerLevel level, ChunkPos pos) {
+        acquireTicket(level, pos, 0, ChunkLeapTickets.MAP_VIEW.get());
     }
 
     private static void acquireTicket(ServerLevel level, ChunkPos pos, int radius, TicketType type) {
@@ -347,8 +347,8 @@ public final class ChunkTicketLeaseManager {
         }
     }
 
-    private static void releaseTicket(ServerLevel level, ChunkPos pos, int radius) {
-        releaseTicket(level, pos, radius, ChunkLeapTickets.MAP_VIEW.get());
+    private static void releaseTicket(ServerLevel level, ChunkPos pos) {
+        releaseTicket(level, pos, 0, ChunkLeapTickets.MAP_VIEW.get());
     }
 
     private static void releaseTicket(ServerLevel level, ChunkPos pos, int radius, TicketType type) {
@@ -371,7 +371,7 @@ public final class ChunkTicketLeaseManager {
         // Shutdown path: drop every view ticket immediately, budget or not.
         for (var lease : VIEW_LEASES.values()) {
             for (var posLong : List.copyOf(lease.held)) {
-                releaseTicket(lease.level, ChunkPos.unpack(posLong), 0);
+                releaseTicket(lease.level, ChunkPos.unpack(posLong));
                 lease.held.remove(posLong);
             }
         }

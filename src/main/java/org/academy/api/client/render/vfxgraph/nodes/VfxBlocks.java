@@ -221,24 +221,24 @@ public final class VfxBlocks {
                 PlanarSheetEmitter.properties()));
         blocks.register("vfx.block.planar_sheet", (block, ports) -> PlanarSheetEmitter.create(block));
 
-        metadata.register(typeWithPorts("vfx.block.spawn_rate", "spawn", "Spawn Rate",
+        metadata.register(typeWithPorts("vfx.block.spawn_rate", "Spawn Rate",
                 List.of(in("rate", "Rate", ValueType.FLOAT)),
                 List.of(prop("rate", ValueType.FLOAT, Value.of(10f)), prop("param", ValueType.STRING, Value.string(""))),
                 SPAWN_TAIL));
         blocks.register("vfx.block.spawn_rate", VfxBlocks::spawnRate);
 
-        metadata.register(typeWithPorts("vfx.block.spawn_burst", "spawn", "Spawn Burst",
+        metadata.register(typeWithPorts("vfx.block.spawn_burst", "Spawn Burst",
                 List.of(),
                 List.of(prop("count", ValueType.INT, Value.of(10))), SPAWN_TAIL));
         blocks.register("vfx.block.spawn_burst", VfxBlocks::spawnBurst);
 
-        metadata.register(typeWithPorts("vfx.block.spawn_periodic", "spawn", "Spawn Periodic Burst",
+        metadata.register(typeWithPorts("vfx.block.spawn_periodic", "Spawn Periodic Burst",
                 List.of(),
                 List.of(prop("count", ValueType.INT, Value.of(5)), prop("interval", ValueType.FLOAT, Value.of(1f))),
                 SPAWN_TAIL));
         blocks.register("vfx.block.spawn_periodic", VfxBlocks::spawnPeriodic);
 
-        metadata.register(typeWithPorts("vfx.block.spawn_distance", "spawn", "Spawn By Distance",
+        metadata.register(typeWithPorts("vfx.block.spawn_distance", "Spawn By Distance",
                 List.of(),
                 List.of(prop("rate", ValueType.FLOAT, Value.of(5f)), prop("speed", ValueType.FLOAT, Value.of(1f))),
                 SPAWN_TAIL));
@@ -1248,7 +1248,7 @@ public final class VfxBlocks {
 
     private static SimNode collisionGround(VfxBlock block, PortValueSource ignoredPorts) {
         var bounce = propFloat(block, "bounce", 0.5f);
-        var kill = propBool(block, "kill", false);
+        var kill = propBool(block, false);
         return (buf, ctx) -> {
             var i = 0;
             while (i < buf.count()) {
@@ -1268,7 +1268,7 @@ public final class VfxBlocks {
     private static SimNode collisionPlane(VfxBlock block, PortValueSource ignoredPorts) {
         var height = propFloat(block, "height", 0f);
         var bounce = propFloat(block, "bounce", 0.5f);
-        var kill = propBool(block, "kill", false);
+        var kill = propBool(block, false);
         return (buf, ctx) -> {
             var i = 0;
             while (i < buf.count()) {
@@ -1638,7 +1638,7 @@ public final class VfxBlocks {
             float liveWidth = width * lerp(0.72f, 1.18f, expansion) * (1f + collapse * 0.18f);
 
             for (int ring = 0; ring < ringCount; ring++) {
-                float u = ringCount == 1 ? 0f : (float) ring / (ringCount - 1);
+                float u = (float) ring / (ringCount - 1);
                 float layerJitter = stableWave(ring, 1.71f) * height / Math.max(2f, ringCount) * 0.42f;
                 float ringRadius = lerp(bottomRadius, radius, (float) Math.pow(u, 0.62));
                 float ringY = Math.max(0f, Math.min(height, u * height + layerJitter));
@@ -2845,8 +2845,8 @@ public final class VfxBlocks {
         return v == null ? def : Integer.parseInt(v);
     }
 
-    private static boolean propBool(VfxBlock block, String id, boolean def) {
-        var v = block.properties().get(id);
+    private static boolean propBool(VfxBlock block, boolean def) {
+        var v = block.properties().get("kill");
         return v == null ? def : Boolean.parseBoolean(v);
     }
 
@@ -2882,12 +2882,12 @@ public final class VfxBlocks {
         return new NodeType(id, category, name, List.copyOf(ports), List.copyOf(props));
     }
 
-    private static NodeType typeWithPorts(String id, String category, String name, List<PortSpec> ports,
+    private static NodeType typeWithPorts(String id, String name, List<PortSpec> ports,
                                           List<PropertySpec> head, List<PropertySpec> tail) {
         var props = new ArrayList<PropertySpec>(head.size() + tail.size());
         props.addAll(head);
         props.addAll(tail);
-        return new NodeType(id, category, name, List.copyOf(ports), List.copyOf(props));
+        return new NodeType(id, "spawn", name, List.copyOf(ports), List.copyOf(props));
     }
 
     private static PortSpec in(

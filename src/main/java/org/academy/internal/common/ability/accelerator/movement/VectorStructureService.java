@@ -478,7 +478,7 @@ public final class VectorStructureService {
         if (held.stage != Stage.LIFTING) {
             return ProgramResult.rejected("not_movable:" + held.stage.name().toLowerCase(Locale.ROOT));
         }
-        if (!isFiniteVector(target)) return ProgramResult.rejected("invalid_target");
+        if (isInvalidVector(target)) return ProgramResult.rejected("invalid_target");
         var level = player.level();
         var block = BlockPos.containing(target);
         if (!level.hasChunkAt(block) || !level.getWorldBorder().isWithinBounds(block)) {
@@ -566,7 +566,7 @@ public final class VectorStructureService {
         if (held.stage != Stage.LIFTING) {
             return ProgramResult.rejected("not_launchable:" + held.stage.name().toLowerCase(Locale.ROOT));
         }
-        if (!isFiniteVector(direction) || direction.lengthSqr() <= 1.0e-8) {
+        if (isInvalidVector(direction) || direction.lengthSqr() <= 1.0e-8) {
             return ProgramResult.rejected("invalid_direction");
         }
         if (!Double.isFinite(speedScale) || speedScale < 0.1 || speedScale > 2.0) {
@@ -958,11 +958,11 @@ public final class VectorStructureService {
         return handle != null && handle.runtimeId().equals(runtimeId);
     }
 
-    private static boolean isFiniteVector(Vec3 value) {
-        return value != null
-                && Double.isFinite(value.x)
-                && Double.isFinite(value.y)
-                && Double.isFinite(value.z);
+    private static boolean isInvalidVector(Vec3 value) {
+        return value == null
+                || !Double.isFinite(value.x)
+                || !Double.isFinite(value.y)
+                || !Double.isFinite(value.z);
     }
 
     private record PlanOutcome(@Nullable CapturePlan plan, String rejection) {
@@ -1359,7 +1359,7 @@ public final class VectorStructureService {
     private static boolean launchNative(ServerPlayer player, Session held, Vec3 direction, double speedScale) {
         var level = player.level();
         if (held.region == null) return false;
-        if (!isFiniteVector(direction) || direction.lengthSqr() <= 1.0e-8) return false;
+        if (isInvalidVector(direction) || direction.lengthSqr() <= 1.0e-8) return false;
         var motion = held.region.motion(held.reference).orElse(null);
         if (motion == null) return false;
         if (!StructureProjectileFlight.canObserveKinetic(player, held.reference)) return false;

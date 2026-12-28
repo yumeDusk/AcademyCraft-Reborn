@@ -43,6 +43,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiPredicate;
@@ -127,7 +128,7 @@ public final class VectorSpaceRuntime {
                 || StructureBackendRouter.privateBlockPosition(level, source)
                 || level.getBlockState(source).isAir()) return false;
         var hit = WorldBlockTargets.clip(observer, eye, center, ClipContext.Block.OUTLINE);
-        return !hit.hit() || source.equals(hit.terrainBlock());
+        return !hit.hit() || Objects.equals(source, hit.terrainBlock());
     }
 
     /** Copy transfers never feed another observer, including another player's watch. */

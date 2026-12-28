@@ -356,7 +356,7 @@ public final class EntityMotionGuard {
         try {
             action.run();
         } finally {
-            var depth = depths.getOrDefault(entity, 0);
+            int depth = depths.getOrDefault(entity, 0);
             if (depth <= 1) depths.remove(entity);
             else depths.put(entity, depth - 1);
             if (depths.isEmpty()) INTERNAL_CORRECTIONS.remove();

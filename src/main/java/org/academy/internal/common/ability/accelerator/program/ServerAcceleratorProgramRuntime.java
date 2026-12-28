@@ -1210,20 +1210,6 @@ public final class ServerAcceleratorProgramRuntime implements AcceleratorProgram
         return entity.level() == level() && entity.isAlive() && !entity.isRemoved();
     }
 
-    private Vec3 requireLocalPosition(ProgramWorldPosition position) {
-        Objects.requireNonNull(position, "position");
-        if (!position.dimension().equals(level().dimension().identifier())) {
-            throw new IllegalArgumentException("Position is in another dimension");
-        }
-        var value = new Vec3(position.x(), position.y(), position.z());
-        if (!Double.isFinite(value.x)
-                || !Double.isFinite(value.y)
-                || !Double.isFinite(value.z)) {
-            throw new IllegalArgumentException("Position is not finite");
-        }
-        return targets.requireLocalPosition(position);
-    }
-
     private BlockPos requireStructureHost(ProgramBlockPosition block) {
         if (block == null) {
             throw new IllegalArgumentException("Structure host block is missing");

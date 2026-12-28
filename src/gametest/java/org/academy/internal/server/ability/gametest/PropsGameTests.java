@@ -144,7 +144,7 @@ public final class PropsGameTests {
 
         var main = (AbilityDeveloperBlockEntity) level.getBlockEntity(dest);
         var subjects = MultiBlock.getRotatedSubjectBlocks(dest, facing, block.getSubBlocks());
-        helper.assertTrue(main != null && main.isMain() && dest.equals(main.mainPos)
+        helper.assertTrue(main != null && main.isMain() && Objects.equals(dest, main.mainPos)
                 && subjects.stream().allMatch(part -> block.getMainBlockEntity(level, part) == main),
                 "A transferred developer part lost its main");
         level.setBlockAndUpdate(dest.south().east().below(), Blocks.STONE.defaultBlockState());
@@ -197,9 +197,9 @@ public final class PropsGameTests {
         }
         helper.assertTrue(developer.getEnergyStored() == 200 && table.getEnergyStored() == 200,
                 "Packet coalescing must not delay or lose energy mutations");
-        helper.assertTrue(missing.equals(developer.getConnectedNodePosition()),
+        helper.assertTrue(Objects.equals(missing, developer.getConnectedNodePosition()),
                 "A temporarily unloaded developer node must remain connected");
-        helper.assertTrue(missing.equals(table.getConnectedNodePosition()),
+        helper.assertTrue(Objects.equals(missing, table.getConnectedNodePosition()),
                 "A temporarily unloaded crafting-table node must remain connected");
         helper.assertTrue(level.getChunkSource().getChunkNow(missing.getX() >> 4, missing.getZ() >> 4) == null,
                 "Repeated device ticks must not load the endpoint chunk");
@@ -333,7 +333,8 @@ public final class PropsGameTests {
         for (var value : new int[]{1, 17, 2477}) {
             var before = data.total();
             var accumulatedExperience = data.getPerceptionExperienceRemainder() + value;
-            var expectedReward = accumulatedExperience / 10 * 0.1;
+            var rewardUnits = accumulatedExperience / 10;
+            var expectedReward = rewardUnits * 0.1;
             var expectedRemainder = accumulatedExperience % 10;
             player.takeXpDelay = 0;
             var orb = new ExperienceOrb(helper.getLevel(), 0.0, 5.0, 0.0, value);

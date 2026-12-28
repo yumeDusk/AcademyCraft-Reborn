@@ -151,7 +151,7 @@ object RoomSessionController {
             packet.roomCode(),
             packet.roomName(),
             packet.hostName(),
-            packet.isHost(),
+            packet.isHost,
             packet.members(),
             packet.queue()
         )

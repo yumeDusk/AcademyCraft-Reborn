@@ -128,8 +128,9 @@ public final class LiveStructureDamage implements StructureDamage {
 
     @Override public StructureCutDamage.Result cut(Authority authority, StructureCutDamage.Request cut) {
         // Round up: the float broad phase must enclose the double-precision blade cross section.
-        float radius = (float) Math.hypot(cut.halfWidth(), cut.halfThickness());
-        if (radius < Math.hypot(cut.halfWidth(), cut.halfThickness())) radius = Math.nextUp(radius);
+        double exactRadius = Math.hypot(cut.halfWidth(), cut.halfThickness());
+        float radius = (float) exactRadius;
+        if (radius < exactRadius) radius = Math.nextUp(radius);
         var result = path(authority, new StructurePathDamage.Request(cut.start(), cut.end(), radius,
                 Integer.MAX_VALUE, cut.drops(), true, false, cut.simulate(), false, false, cut.loot()), cut, null);
         return new StructureCutDamage.Result(result.status(), result.detail(), result.receipt());

@@ -45,7 +45,7 @@ public final class DarkmatterLawMark {
      */
     public static float detonate(ServerPlayer owner, LivingEntity target) {
         if (owner == null || target == null) return 0.0f;
-        var damage = TimedSkillEffectRuntime.consume(
+        float damage = TimedSkillEffectRuntime.consume(
                         owner.getUUID(),
                         target.getUUID(),
                         Skills.DARKMATTER_CUT.get(),

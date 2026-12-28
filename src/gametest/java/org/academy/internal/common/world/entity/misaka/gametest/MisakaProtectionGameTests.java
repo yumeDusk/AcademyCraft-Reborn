@@ -173,8 +173,8 @@ public final class MisakaProtectionGameTests {
     private static void trueDamage(GameTestHelper helper, MisakaSisterEntity sister) {
         helper.assertFalse(MisakaVitalState.trueDamage(sister, sister.damageSources().generic(), 1),
                 "direct vital true-damage submission has no engine permit");
-        helper.assertFalse(HealthLossGuards.maintenance(sister,
-                        () -> EntityControlApi.forceSetTrueHealth(sister, 1)),
+        helper.assertFalse(Objects.requireNonNull(HealthLossGuards.maintenance(sister,
+                        () -> EntityControlApi.forceSetTrueHealth(sister, 1))),
                 "resource maintenance is not health authorization");
         try {
             var writer = CTAEntityActuallyHurt.class.getDeclaredMethod("apply", ServerLevel.class,

@@ -152,7 +152,7 @@ public final class EntityControlApi {
                     });
                 }
                 var accessor = reader.numeric();
-                var wrote = VectorDeviation.Server.runWithHealthWriteLimitBypassed(
+                boolean wrote = VectorDeviation.Server.runWithHealthWriteLimitBypassed(
                         () -> accessor.write(entity, writeTarget));
                 if (!wrote || Math.abs(getAuthoritativeHealth(entity) - writeTarget) > EPSILON) {
                     try {

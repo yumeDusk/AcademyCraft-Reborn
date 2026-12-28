@@ -949,15 +949,15 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             }
             return entity;
         }
-        if (!(targetReference instanceof ProgramBlockPosition block)) {
+        if (!(targetReference instanceof ProgramBlockPosition(var dimension, var x, var y, var z))) {
             throw new IllegalArgumentException("Temporary nozzle block target is invalid");
         }
         var center = targets.requireSameDimensionPosition(new ProgramWorldPosition(
-                block.dimension(), block.x() + 0.5, block.y() + 0.5, block.z() + 0.5));
+                dimension, x + 0.5, y + 0.5, z + 0.5));
         if (!actionReach.contains(center)) {
             throw new IllegalArgumentException("Temporary nozzle block is outside program range");
         }
-        var pos = new BlockPos(block.x(), block.y(), block.z());
+        var pos = new BlockPos(x, y, z);
         if (!targets.level().hasChunkAt(pos)) {
             throw new IllegalArgumentException("Temporary nozzle block is not loaded");
         }

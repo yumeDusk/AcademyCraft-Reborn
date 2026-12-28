@@ -156,7 +156,7 @@ public final class CategoryDamageRuntime {
             state.paralyzedUntil = now + PARALYSIS_TICKS;
             state.interruptedUntil = Math.max(state.interruptedUntil, now + duration);
             interrupt(target);
-            syncParalysis(target, state);
+            syncParalysis(target);
             syncItemCooldowns(target, state);
         }
         return discharges;
@@ -213,7 +213,7 @@ public final class CategoryDamageRuntime {
         }
     }
 
-    private static void syncParalysis(LivingEntity target, ChargeState state) {
+    private static void syncParalysis(LivingEntity target) {
         var speed = target.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null && !speed.hasModifier(PARALYSIS_SPEED)) {
             speed.addTransientModifier(new AttributeModifier(PARALYSIS_SPEED, -0.8,
@@ -287,7 +287,7 @@ public final class CategoryDamageRuntime {
         var stack = target.getItemBySlot(slot);
         if (stack.isEmpty() || !stack.isDamageableItem()) return;
         var cap = amount > 20 ? 80 : 20;
-        var used = state.used.getOrDefault(slot, 0);
+        int used = state.used.getOrDefault(slot, 0);
         var accepted = Math.clamp(cap - used, 0, amount);
         if (accepted <= 0) return;
         state.used.put(slot, used + accepted);
@@ -377,7 +377,7 @@ public final class CategoryDamageRuntime {
                 continue;
             }
             if (state.paralyzedUntil > 0 && now(target) >= state.paralyzedUntil) clearParalysis(target, state);
-            else if (state.paralyzedUntil > 0) syncParalysis(target, state);
+            else if (state.paralyzedUntil > 0) syncParalysis(target);
             if (state.interruptedUntil > 0 && now(target) >= state.interruptedUntil) clearInterruption(target, state);
             else if (state.interruptedUntil > 0) {
                 interrupt(target);

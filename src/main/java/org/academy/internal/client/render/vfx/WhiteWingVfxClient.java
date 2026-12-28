@@ -93,9 +93,10 @@ public final class WhiteWingVfxClient {
         var visual = VISUALS.get(state.entityId());
         if (visual != null) {
             var old = visual.state;
-            if (old.uuid().equals(state.uuid()) && (state.epoch() < old.epoch()
+            boolean sameEntity = old.uuid().equals(state.uuid());
+            if (sameEntity && (state.epoch() < old.epoch()
                     || state.epoch() == old.epoch() && state.sequence() <= old.sequence())) return;
-            if (!old.uuid().equals(state.uuid())) { visual.stop(); VISUALS.remove(state.entityId()); visual = null; }
+            if (!sameEntity) { visual.stop(); VISUALS.remove(state.entityId()); visual = null; }
         }
         boolean created = visual == null;
         if (created) { visual = new Visual(state); VISUALS.put(state.entityId(), visual); }

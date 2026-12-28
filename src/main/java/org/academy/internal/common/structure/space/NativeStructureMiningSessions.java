@@ -99,7 +99,7 @@ public final class NativeStructureMiningSessions {
                 if (hit == null || !canMaintain(player) || !NativeStructureInteraction.canUseMenu(player)
                         || !handle.runtimeId().equals(hit.runtimeId())) return;
                 var pos = hit.block().localPosition();
-                if (!localLoaded(storage, pos)) return;
+                if (localUnavailable(storage, pos)) return;
                 var before = handle.world().read(pos);
                 var blockEntity = storage.getBlockEntity(pos);
                 if (!NativeStructureMiningPolicy.canMine(before.state(), blockEntity)
@@ -321,9 +321,9 @@ public final class NativeStructureMiningSessions {
         return true;
     }
 
-    private static boolean localLoaded(ServerLevel storage, BlockPos position) {
-        return NativeStructureDimensions.contains(position) && !storage.isOutsideBuildHeight(position)
-                && storage.hasChunkAt(position);
+    private static boolean localUnavailable(ServerLevel storage, BlockPos position) {
+        return !NativeStructureDimensions.contains(position) || storage.isOutsideBuildHeight(position)
+                || !storage.hasChunkAt(position);
     }
 
     private static Client client(ServerPlayer player) {
@@ -465,7 +465,7 @@ public final class NativeStructureMiningSessions {
             if (cancelRequested || client.session != this || player.level() != host || !canMaintain(player)
                     || player.gameMode.getGameModeForPlayer() != gameType
                     || player.getInventory().getSelectedSlot() != selectedSlot || player.getMainHandItem() != tool
-                    || !ItemStack.matches(tool, expectedTool) || !localLoaded(storage, position)
+                    || !ItemStack.matches(tool, expectedTool) || localUnavailable(storage, position)
                     || NativeStructureChanges.revision(storage) != contentRevision) return false;
             var runtime = NativeStructureRuntime.backend(server);
             return runtime.resolve(handle.reference()).orElse(null) == handle

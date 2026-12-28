@@ -64,7 +64,7 @@ public final class PrecisionPerformanceGraphs {
         edges.add(edge(0, "flow", 1, "flow"));
         edges.add(edge(previous, previousPort, 1, "value"));
         for (int id = 0; id < count; id++) positions.put(id,
-                new ProgramEditorLayout.NodePosition((id % 8) * 116, (id / 8) * 105));
+                new ProgramEditorLayout.NodePosition((id % 8) * 116, Math.floorDiv(id, 8) * 105));
         var result = program(definition, "editor-" + count, new ProgramGraph(nodes, edges), positions);
         requireValid(result);
         if (edges.size() != count * 2) throw new IllegalStateException("Dense graph missed its exact edge boundary");
@@ -97,7 +97,7 @@ public final class PrecisionPerformanceGraphs {
         int[] order = {0, 1, 2, 3, 4, 5, 7, 9, 6, 8};
         var positions = new LinkedHashMap<Integer, ProgramEditorLayout.NodePosition>();
         for (int i = 0; i < order.length; i++) positions.put(order[i],
-                new ProgramEditorLayout.NodePosition(i / 3 * 150, i % 3 * 90));
+                new ProgramEditorLayout.NodePosition(Math.floorDiv(i, 3) * 150, i % 3 * 90));
         var result = program(definition, "legacy-ten", new ProgramGraph(nodes, edges), positions);
         requireValid(result);
         return result;

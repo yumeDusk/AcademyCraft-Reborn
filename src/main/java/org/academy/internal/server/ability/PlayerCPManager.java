@@ -387,7 +387,7 @@ public class PlayerCPManager implements AbilitySubsystem {
             var recoveryRate = (float) (getCpIterationRate(debugMode)
                     * PlayerAttributeRuntime.neuralIterationMultiplier(player)
                     * getBonuses(player.getUUID()).iterationMultiplier());
-            var progress = cpIterationProgress.merge(player.getUUID(), recoveryRate, Float::sum);
+            float progress = cpIterationProgress.merge(player.getUUID(), recoveryRate, Float::sum);
             recoverySteps = Mth.floor(progress / TICKS_PER_ITERATION_POINT);
             if (recoverySteps > 0) {
                 cpIterationProgress.put(

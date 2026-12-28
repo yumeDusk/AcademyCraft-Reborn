@@ -302,7 +302,7 @@ class ProgramGraphMigrationTest {
     void registeredSchemaUpgradesRewriteOldNodeVersionsAndKeepUnmappedOnes() {
         var category = Identifier.parse("academy:test_migration");
         var nodeId = Identifier.parse("academy:test_migration/action/sample");
-        ProgramNodeLookup lookup = id -> id.equals(nodeId) ? testType(category, 2) : null;
+        ProgramNodeLookup lookup = id -> id.equals(nodeId) ? testType(category) : null;
         var migrator = ProgramGraphMigrator.builder()
                 .schemaUpgrade(nodeId, 1, configuration -> {
                     configuration.addProperty("migrated", true);
@@ -310,7 +310,7 @@ class ProgramGraphMigrationTest {
                 })
                 .build();
         var old = program(category, List.of(new ProgramGraph.Node(
-                0, nodeId, 1, configuration("value", 3))), List.of());
+                0, nodeId, 1, originalConfiguration())), List.of());
 
         var result = migrator.migrate(old, lookup);
 
@@ -327,7 +327,7 @@ class ProgramGraphMigrationTest {
                 unmapped.diagnostics().getFirst().code());
         assertEquals(0, unmapped.diagnostics().getFirst().nodeId());
 
-        var newer = new ProgramGraph.Node(0, nodeId, 3, configuration("value", 3));
+        var newer = new ProgramGraph.Node(0, nodeId, 3, originalConfiguration());
         var newerResult = migrator.migrate(
                 program(category, List.of(newer), List.of()), lookup);
         assertEquals(ProgramGraphMigrator.Diagnostic.UNSUPPORTED_NODE_SCHEMA,
@@ -375,7 +375,7 @@ class ProgramGraphMigrationTest {
                 "the retained legacy node keeps its flow wiring");
     }
 
-    private static ProgramNodeType<JsonObject> testType(Identifier category, int schemaVersion) {
+    private static ProgramNodeType<JsonObject> testType(Identifier category) {
         return new ProgramNodeType<>() {
             @Override
             public @NonNull Codec<JsonObject> configurationCodec() {
@@ -384,7 +384,7 @@ class ProgramGraphMigrationTest {
 
             @Override
             public int schemaVersion() {
-                return schemaVersion;
+                return 2;
             }
 
             @Override
@@ -423,9 +423,9 @@ class ProgramGraphMigrationTest {
         return configuration;
     }
 
-    private static JsonObject configuration(String key, int value) {
+    private static JsonObject originalConfiguration() {
         var configuration = new JsonObject();
-        configuration.addProperty(key, value);
+        configuration.addProperty("value", 3);
         return configuration;
     }
 

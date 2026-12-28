@@ -187,7 +187,7 @@ public final class ProgramAutomaticBenchmarkGameTests {
             row.put("graph_edges", firstGraph.edges().size());
             for (int i = 0; i < workload.players; i++) {
                 var peer = CapturedProgramPlayer.create(level, uuid("case-" + caseIndex + "-player-" + i), "auto-peer-" + i,
-                        center.add(i % 8 * .6 - 2, 0, i / 8 * .6 - 1));
+                        center.add(i % 8 * .6 - 2, 0, Math.floorDiv(i, 8) * .6 - 1));
                 peers.add(peer);
                 var player = peer.player(); player.noPhysics = true; player.setNoGravity(true);
                 var ability = AbilitySystemServer.getSystem(player);
@@ -220,7 +220,7 @@ public final class ProgramAutomaticBenchmarkGameTests {
                 if (markers.isEmpty()) for (int i = 0; i < 16; i++) {
                     var marker = new Marker(EntityTypes.MARKER, level);
                     marker.setUUID(uuid("marker-" + caseIndex + "-" + i));
-                    marker.setPos(center.x + i % 4 * .3, center.y + 1, center.z + i / 4 * .3);
+                    marker.setPos(center.x + i % 4 * .3, center.y + 1, center.z + Math.floorDiv(i, 4) * .3);
                     check(level.addFreshEntity(marker), "fixture marker registration failed"); markers.add(marker);
                 }
                 for (var peer : peers) {

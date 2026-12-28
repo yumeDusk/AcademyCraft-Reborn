@@ -117,9 +117,9 @@ public final class SkillProficiencyProfiles {
         put(profiles, costs(Map.of(CAST, 0.9f, CONTINUOUS, 0.9f, MAINTENANCE, 0.9f)),
                 "auto_cruise_beam_cannon");
         put(profiles, costs(Map.of(DYNAMIC, 0.9f)), "command_positioning");
-        put(profiles, costsByTier(DYNAMIC, 1.0f, 0.9f, 0.8f, 0.8f),
+        put(profiles, costsByTier(DYNAMIC, 0.8f),
                 "mental_stupor", "impression_manipulation");
-        put(profiles, costsByTier(CAST, 1.0f, 0.9f, 0.8f, 0.7f),
+        put(profiles, costsByTier(CAST, 0.7f),
                 "mind_destruction");
         put(profiles, costs(Map.of(DYNAMIC, 0.85f)), "reflection_filter");
         put(profiles, SkillProficiencyProfile.builder()
@@ -149,12 +149,9 @@ public final class SkillProficiencyProfiles {
 
     private static SkillProficiencyProfile costsByTier(
             SkillProficiencyProfile.CostKind kind,
-            float base,
-            float at1000,
-            float at2000,
             float at3000
     ) {
-        return SkillProficiencyProfile.builder().costs(kind, base, at1000, at2000, at3000).build();
+        return SkillProficiencyProfile.builder().costs(kind, 1.0f, 0.9f, 0.8f, at3000).build();
     }
 
     private static void put(

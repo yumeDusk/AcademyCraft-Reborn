@@ -14,6 +14,7 @@ import org.jspecify.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /** Scans whether registered Misaka compute devices are present on a player. */
@@ -69,7 +70,7 @@ public final class MisakaDevicePresence {
                 out.add(device);
             }
         }
-        out.sort((a, b) -> a.id().compareTo(b.id()));
+        out.sort(Comparator.comparing(MisakaComputeDevice::id));
         return out;
     }
 

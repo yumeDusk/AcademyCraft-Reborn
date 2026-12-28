@@ -39,7 +39,7 @@ public final class QqLoginService {
     private static final Pattern CALLBACK_URL_PATTERN = Pattern.compile("https://y\\.qq\\.com/wk_v17/common_login\\.html[^\\s\"'<>]+");
     private static final Pattern CALLBACK_CODE_PATTERN = Pattern.compile("https://y\\.qq\\.com/wk_v17/common_login\\.html[^\\s\"'<>]*[?&]code=([A-Za-z0-9]+)");
     private static final Pattern URL_PATTERN = Pattern.compile("https?://[^\\s\"'<>]+");
-    private static final Pattern JS_URL_PATTERN = Pattern.compile("(?:location\\.(?:href|replace|assign)|top\\.location|window\\.location)\\s*[=\\(]\\s*[\"']([^\"']+)[\"']");
+    private static final Pattern JS_URL_PATTERN = Pattern.compile("(?:location\\.(?:href|replace|assign)|top\\.location|window\\.location)\\s*[=(]\\s*[\"']([^\"']+)[\"']");
     private static final Pattern META_REFRESH_PATTERN = Pattern.compile("url=([^\"'>\\s]+)", Pattern.CASE_INSENSITIVE);
     private static final Pattern NUMERIC_PATTERN = Pattern.compile("(\\d+)");
     private static final Map<String, String> AUTH_SESSION_COOKIES = new LinkedHashMap<>();
@@ -459,7 +459,7 @@ public final class QqLoginService {
             var parsed = JsonParser.parseString(responseBody == null ? "" : responseBody);
             if (parsed.isJsonObject()) {
                 var root = parsed.getAsJsonObject();
-                rootCode = getInt(root, "code", Integer.MIN_VALUE);
+                rootCode = getInt(root, Integer.MIN_VALUE);
                 var serviceResponse = getObject(root, "req");
                 if (serviceResponse != null) {
                     responseKey = "req";
@@ -470,7 +470,7 @@ public final class QqLoginService {
                     }
                 }
                 if (serviceResponse != null) {
-                    serviceCode = getInt(serviceResponse, "code", Integer.MIN_VALUE);
+                    serviceCode = getInt(serviceResponse, Integer.MIN_VALUE);
                     if (serviceCode == 0) {
                         data = getObject(serviceResponse, "data");
                     }
@@ -550,12 +550,12 @@ public final class QqLoginService {
         }
     }
 
-    private static int getInt(JsonObject object, String key, int fallback) {
-        if (object == null || !object.has(key) || object.get(key).isJsonNull()) {
+    private static int getInt(JsonObject object, int fallback) {
+        if (object == null || !object.has("code") || object.get("code").isJsonNull()) {
             return fallback;
         }
         try {
-            return object.get(key).getAsInt();
+            return object.get("code").getAsInt();
         } catch (RuntimeException ignored) {
             return fallback;
         }

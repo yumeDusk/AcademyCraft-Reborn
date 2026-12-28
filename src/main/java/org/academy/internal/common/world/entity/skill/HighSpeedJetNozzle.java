@@ -405,7 +405,7 @@ public final class HighSpeedJetNozzle extends Entity {
 
     private @Nullable Entity supportEntity() {
         Entity support = null;
-        var supportId = entityData.get(SUPPORT_ENTITY_ID);
+        int supportId = entityData.get(SUPPORT_ENTITY_ID);
         if (supportId >= 0) support = level().getEntity(supportId);
         if (support == null && supportEntityUuid != null && level() instanceof ServerLevel serverLevel) {
             support = serverLevel.getEntity(supportEntityUuid);

@@ -78,7 +78,6 @@ public final class PrecisionPerformanceSmoke {
     private static byte[] expectedBytes;
     private static Map<String, Object> result;
     private static CompletableFuture<?> reload;
-    private static String pendingLanguage;
     private static JsonObject compileBench;
 
     private PrecisionPerformanceSmoke() {}
@@ -142,7 +141,7 @@ public final class PrecisionPerformanceSmoke {
                 case RESOURCE_WAIT -> {
                     if (reloadReady(client)) {
                         reload.join(); validateReload(client, "same_language_resource_reload");
-                        pendingLanguage = initialLanguage.equals("zh_cn") ? "en_us" : "zh_cn";
+                        var pendingLanguage = initialLanguage.equals("zh_cn") ? "en_us" : "zh_cn";
                         beginReload(client, pendingLanguage); transition(Phase.LANGUAGE_WAIT);
                     }
                 }
@@ -565,7 +564,7 @@ public final class PrecisionPerformanceSmoke {
 
     private static JsonObject numberValue(double number) { var value = new JsonObject(); value.addProperty("value", number); return value; }
 
-    private static void requestScreenshot(Minecraft client, String suffix) throws Exception {
+    private static void requestScreenshot(Minecraft client, String suffix) {
         check(!screenshotInFlight, "screenshot request overlap");
         var name = "precision-performance-" + STAGE + "-" + initialLanguage + "-" + suffix + ".png";
         check(!Files.exists(isolated(client).resolve("screenshots").resolve(name)), "fresh screenshot path required: " + name);

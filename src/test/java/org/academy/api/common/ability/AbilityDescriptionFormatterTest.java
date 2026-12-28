@@ -123,7 +123,7 @@ class AbilityDescriptionFormatterTest {
                 AcademyCraft.academy(AbilityCategoryNames.MENTALOUT),
                 AbilityDescriptionFormatter.SkillLookup.DEFAULT
         );
-        var leftoverToken = Pattern.compile("\\{(?!value\\})[a-z0-9_]+(?::[^}]+)?\\}");
+        var leftoverToken = Pattern.compile("\\{(?!value})[a-z0-9_]+(?::[^}]+)?}");
         var dynamicKeysByLang = new HashMap<String, Set<String>>();
         for (var lang : new String[]{"zh_cn", "en_us"}) {
             var langPath = Path.of("src/main/resources/assets/academy/lang/" + lang + ".json");

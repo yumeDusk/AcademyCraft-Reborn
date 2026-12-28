@@ -23,7 +23,6 @@ import java.util.function.Consumer;
 public final class ChunkStructureSwapSmoke {
     private static final Map<String, Object> RESULTS = new LinkedHashMap<>();
     private static int phase, age;
-    private static ChunkPos landingChunk;
     private static BlockPos platform;
     private static StructurePose expectedRotation;
     private static StructureBlockSummary summary;
@@ -43,7 +42,7 @@ public final class ChunkStructureSwapSmoke {
             NeoForge.EVENT_BUS.addListener(listener);
             var body = motion(player, target); var center = center(body);
             summary = handle(player, target).world().summarize(4096).orElseThrow();
-            landingChunk = new ChunkPos((int) Math.floor(center.x) >> 4, (int) Math.floor(center.z) >> 4);
+            var landingChunk = new ChunkPos((int) Math.floor(center.x) >> 4, (int) Math.floor(center.z) >> 4);
             platform = new BlockPos(landingChunk.getMinBlockX() + 8, host.getMaxY() - 25, landingChunk.getMinBlockZ() + 8);
             for (var position : BlockPos.betweenClosed(platform.offset(-3, 0, -3), platform.offset(3, 0, 3))) {
                 host.getChunkAt(position); check(host.getBlockState(position).isAir(), "map platform occupied");

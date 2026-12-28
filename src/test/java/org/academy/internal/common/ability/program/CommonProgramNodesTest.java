@@ -437,7 +437,7 @@ class CommonProgramNodesTest {
                         node(1, PrecisionProgramNodeIds.ON_CAST),
                         new ProgramGraph.Node(
                                 2, CommonProgramNodeIds.BOOLEAN_CONSTANT, 1,
-                                configuration("value", true)),
+                                trueConfiguration()),
                         integerNode(3, 7),
                         integerNode(4, 5),
                         new ProgramGraph.Node(
@@ -1614,9 +1614,9 @@ class CommonProgramNodesTest {
         return new ProgramGraph.Node(id, type, 1, new JsonObject());
     }
 
-    private static JsonObject configuration(String name, boolean value) {
+    private static JsonObject trueConfiguration() {
         var configuration = new JsonObject();
-        configuration.addProperty(name, value);
+        configuration.addProperty("value", true);
         return configuration;
     }
 

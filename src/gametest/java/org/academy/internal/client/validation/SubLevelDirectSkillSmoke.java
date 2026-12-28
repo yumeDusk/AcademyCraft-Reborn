@@ -70,7 +70,6 @@ final class SubLevelDirectSkillSmoke {
     private static float targetHealth;
     private static int magneticTicks;
     private static UUID legacyTransaction;
-    private static Vec3 legacyPlayerPosition;
     private static Vec3 legacyLocalPoint;
     private static StructurePose legacyOriginalPose;
     private static int legacyCellCount;
@@ -378,7 +377,7 @@ final class SubLevelDirectSkillSmoke {
             runtime.remove(id);
             AcademyCraft.LOGGER.info("CLIENT_SUBLEVEL_DIRECT_MAGNETIC_BEHAVIOR adoption=true pull=true release=true");
             enable(player, Skills.KINETIC_THROW.get());
-            legacyPlayerPosition = player.position();
+            var legacyPlayerPosition = player.position();
             var destination = legacyPlayerPosition.add(128, 24, 0);
             player.teleportTo(destination.x, destination.y, destination.z);
             for (int dx = -2; dx <= 2; dx++) {

@@ -290,7 +290,7 @@ final class SpacialExcisionRenderMath {
         for (var i = 0; i < polygon.size(); i++) {
             var current = polygon.get(i);
             var next = polygon.get((i + 1) % polygon.size());
-            if (!current.isFinite() || !next.isFinite()
+            if (current.isNonFinite() || next.isNonFinite()
                     || current.w() < nearW || next.w() < nearW) {
                 return 0.0;
             }
@@ -331,7 +331,7 @@ final class SpacialExcisionRenderMath {
                     intersection = new ClipPoint(
                             intersection.x(), intersection.y(), nearW);
                 }
-                if (!intersection.isFinite()) return List.of();
+                if (intersection.isNonFinite()) return List.of();
                 output.add(intersection);
             }
             if (currentInside) output.add(current);
@@ -343,7 +343,7 @@ final class SpacialExcisionRenderMath {
     }
 
     private static float clipDistance(ClipPoint point, int boundary, float nearW) {
-        if (!point.isFinite()) return Float.NaN;
+        if (point.isNonFinite()) return Float.NaN;
         return switch (boundary) {
             case 0 -> point.w() - nearW;
             case 1 -> point.x() + point.w();
@@ -416,8 +416,8 @@ final class SpacialExcisionRenderMath {
     }
 
     record ClipPoint(float x, float y, float w) {
-        private boolean isFinite() {
-            return Float.isFinite(x) && Float.isFinite(y) && Float.isFinite(w);
+        private boolean isNonFinite() {
+            return !Float.isFinite(x) || !Float.isFinite(y) || !Float.isFinite(w);
         }
 
         private ClipPoint lerp(ClipPoint other, float t) {

@@ -97,12 +97,12 @@ public class GenericConfig {
             if (booleanMap.has("devMode") && !generalHas(root, "devMode")) {
                 general.devMode = booleanMap.get("devMode").getAsBoolean();
             }
-            if (booleanMap.has("genPhaseLiquid") && !worldgenHas(root, "generateImagPhaseLakes")) {
+            if (booleanMap.has("genPhaseLiquid") && !worldgenHas(root)) {
                 worldgen.generateImagPhaseLakes = booleanMap.get("genPhaseLiquid").getAsBoolean();
             }
         }
         var stringListMap = objectAt(root, "stringListMap");
-        if (stringListMap != null && !friendlyFireHas(root, "ctaWhitelist")
+        if (stringListMap != null && !friendlyFireHas(root)
                 && stringListMap.has("ctaFriendlyFireWhitelist")
                 && stringListMap.get("ctaFriendlyFireWhitelist").isJsonArray()) {
             friendlyFire.ctaWhitelist.clear();
@@ -116,12 +116,12 @@ public class GenericConfig {
         return sectionHas(root, "general", key);
     }
 
-    private static boolean worldgenHas(JsonObject root, String key) {
-        return sectionHas(root, "worldgen", key);
+    private static boolean worldgenHas(JsonObject root) {
+        return sectionHas(root, "worldgen", "generateImagPhaseLakes");
     }
 
-    private static boolean friendlyFireHas(JsonObject root, String key) {
-        return sectionHas(root, "friendlyFire", key);
+    private static boolean friendlyFireHas(JsonObject root) {
+        return sectionHas(root, "friendlyFire", "ctaWhitelist");
     }
 
     private static boolean sectionHas(JsonObject root, String section, String key) {

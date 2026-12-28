@@ -77,7 +77,7 @@ public final class ElectromasterArcEffects {
     }
 
     public static List<ArcPath> spearBundle(Vec3 start, Vec3 end, int strands, float radius, long seed) {
-        if (!isFinite(start) || !isFinite(end) || start.distanceToSqr(end) < 1.0E-8) return List.of();
+        if (isInvalidVector(start) || isInvalidVector(end) || start.distanceToSqr(end) < 1.0E-8) return List.of();
 
         var strandCount = Math.max(3, strands);
         var resolvedRadius = Math.max(0.04f, radius);
@@ -167,7 +167,7 @@ public final class ElectromasterArcEffects {
     }
 
     public static List<ArcPath> chainBundle(Vec3 start, Vec3 end, long seed) {
-        if (!isFinite(start) || !isFinite(end) || start.distanceToSqr(end) < 1.0E-8) return List.of();
+        if (isInvalidVector(start) || isInvalidVector(end) || start.distanceToSqr(end) < 1.0E-8) return List.of();
         var paths = new ArrayList<ArcPath>(3);
         for (var strand = 0; strand < 3; strand++) {
             paths.add(new ArcPath(
@@ -275,8 +275,8 @@ public final class ElectromasterArcEffects {
         return value * value * (3.0 - 2.0 * value);
     }
 
-    private static boolean isFinite(Vec3 value) {
-        return value != null && Double.isFinite(value.x) && Double.isFinite(value.y)
-                && Double.isFinite(value.z);
+    private static boolean isInvalidVector(Vec3 value) {
+        return value == null || !Double.isFinite(value.x) || !Double.isFinite(value.y)
+                || !Double.isFinite(value.z);
     }
 }

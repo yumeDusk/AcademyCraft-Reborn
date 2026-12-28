@@ -205,11 +205,11 @@ public final class ProgramFactorAbilityNodes {
                         var local = actor.level().dimension().identifier();
                         var area = ProgramReach.action(actor).resolve();
                         if (factors.values().stream().anyMatch(f -> f instanceof ProgramFactor.Projection
-                                || f instanceof ProgramFactor.Vector v && ProgramProjection.remote(actor, v.value().position(local), area))) {
+                                || f instanceof ProgramFactor.Vector(var vector) && ProgramProjection.remote(actor, vector.position(local), area))) {
                             var handles = frame(context).projections();
                             return stage(context, runtime.rechargeProjectedBlocks(
-                                    factors.values().stream().map(f -> f instanceof ProgramFactor.Vector v
-                                            ? ProgramProjection.requirePoint(actor, v.value().position(local))
+                                    factors.values().stream().map(f -> f instanceof ProgramFactor.Vector(var vector)
+                                            ? ProgramProjection.requirePoint(actor, vector.position(local))
                                             : handles.require(f)).toList(), redstone, parameter));
                         }
                         var blocks = factors.values().stream()
@@ -840,7 +840,7 @@ public final class ProgramFactorAbilityNodes {
                     .map(dimension -> new ProgramBlockPosition(dimension, position.x(), position.y(), position.z()))
                     .orElse(position);
         }
-        if (target instanceof ProgramFactor.Entity entity) return entity.id();
+        if (target instanceof ProgramFactor.Entity(var entityId)) return entityId;
         throw new IllegalArgumentException("Entanglement requires an entity or a block position");
     }
 

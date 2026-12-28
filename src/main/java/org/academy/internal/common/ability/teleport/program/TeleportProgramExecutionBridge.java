@@ -135,7 +135,7 @@ public final class TeleportProgramExecutionBridge {
                                     configuration.targetType().valueType()).value(),
                             inputs.requireCompatible(
                                     "destination", ProgramValueTypes.CONTROL_DESTINATION).value(),
-                            optionalDirection(inputs, "direction"),
+                            optionalDirection(inputs),
                             configuration.power(),
                             configuration.targetType()));
                     return ProgramNodeStep.next("flow");
@@ -149,7 +149,7 @@ public final class TeleportProgramExecutionBridge {
                             .orElse(0);
                     stage(context, runtime(context).teleportBlockOrItem(
                             blockPosition(inputs, "position"), slot, configuration.mode(), configuration.damage(),
-                            configuration.power(), optionalDirection(inputs, "direction")));
+                            configuration.power(), optionalDirection(inputs)));
                     return ProgramNodeStep.next("flow");
                 });
         put(result, TeleportProgramNodeIds.SPACE_SAFETY, (context, _, inputs) -> data(
@@ -193,8 +193,8 @@ public final class TeleportProgramExecutionBridge {
                 inputs.requireCompatible(port, ProgramValueTypes.BLOCK_POSITION).value();
     }
 
-    private static ProgramDirection optionalDirection(ProgramInputView inputs, String port) {
-        return inputs.first(port).map(value -> (ProgramDirection) value.value()).orElse(null);
+    private static ProgramDirection optionalDirection(ProgramInputView inputs) {
+        return inputs.first("direction").map(value -> (ProgramDirection) value.value()).orElse(null);
     }
 
     private static <T> ProgramNodeStep data(

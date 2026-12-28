@@ -359,8 +359,8 @@ public final class CommandPositioning extends Skill {
                 MentaloutVisualEffects.remotePulse(player);
                 if (destination instanceof ControlDestination.Position point) {
                     MentaloutVisualEffects.commandPing(player, point.value());
-                } else if (destination instanceof ControlDestination.Entity entity
-                        && player.level().getEntity(entity.uuid()) instanceof LivingEntity target) {
+                } else if (destination instanceof ControlDestination.Entity(var entityId)
+                        && player.level().getEntity(entityId) instanceof LivingEntity target) {
                     MentaloutVisualEffects.commandPing(player, target.position());
                 }
             }

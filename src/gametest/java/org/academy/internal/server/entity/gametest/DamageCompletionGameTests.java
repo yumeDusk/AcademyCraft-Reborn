@@ -188,7 +188,7 @@ public final class DamageCompletionGameTests {
             NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, LivingDeathEvent.class, death);
         }
 
-        private CompletionCow spawn(boolean refuseHurt, Vec3 offset) {
+        private void spawn(boolean refuseHurt, Vec3 offset) {
             var cow = new CompletionCow(player.level(), refuseHurt);
             cow.setNoAi(true);
             cow.setNoGravity(true);
@@ -197,7 +197,6 @@ public final class DamageCompletionGameTests {
             cow.setPos(player.position().add(offset));
             require(player.level().addFreshEntity(cow), "Completion fixture admission failed");
             targets.add(cow);
-            return cow;
         }
 
         private void verifyDeath(CompletionCow cow, DamageSource source) {

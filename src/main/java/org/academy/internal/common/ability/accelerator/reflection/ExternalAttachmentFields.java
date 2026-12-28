@@ -119,7 +119,7 @@ public final class ExternalAttachmentFields {
                 && binding.owner.get() == owner && binding.type == type) return;
         if (isBypassedFor(owner)) return;
         var id = NeoForgeRegistries.ATTACHMENT_TYPES.getKey(type);
-        if (id == null || !externalNamespace(id.getNamespace())) return;
+        if (id == null || reservedNamespace(id.getNamespace())) return;
         var declared = FIELDS.get(value.getClass());
         if (declared.isEmpty()) return;
         var keys = new HashMap<String, String>(declared.size());
@@ -238,8 +238,8 @@ public final class ExternalAttachmentFields {
         else if (type == double.class) field.setDouble(target, value.doubleValue());
     }
 
-    private static boolean externalNamespace(String namespace) {
-        return !namespace.equals("academy") && !namespace.equals("minecraft") && !namespace.equals("neoforge");
+    private static boolean reservedNamespace(String namespace) {
+        return namespace.equals("academy") || namespace.equals("minecraft") || namespace.equals("neoforge");
     }
 
     static String fieldId(Identifier attachment, String field) {
@@ -262,7 +262,7 @@ public final class ExternalAttachmentFields {
     }
 
     public static boolean isFieldId(Identifier id) {
-        if (!externalNamespace(id.getNamespace()) || !id.getPath().startsWith(FIELD_PATH)) return false;
+        if (reservedNamespace(id.getNamespace()) || !id.getPath().startsWith(FIELD_PATH)) return false;
         int separator = id.getPath().lastIndexOf('/');
         return separator > FIELD_PATH.length() && id.getPath().substring(separator + 1).matches("[a-z0-9_]+");
     }

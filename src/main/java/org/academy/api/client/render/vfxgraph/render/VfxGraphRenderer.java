@@ -231,10 +231,6 @@ public final class VfxGraphRenderer {
         surfaceCapacity = 1024;
     }
 
-    private RenderPipeline pipelineFor(RenderSpec spec) {
-        return pipelineFor(spec, false);
-    }
-
     /**
      * @param ignoreDepthTest when true, depth compare is ALWAYS (still no depth write). Used with
      *                        {@link WorldTransform#ignoreSceneDepth()} so trail billboards are not

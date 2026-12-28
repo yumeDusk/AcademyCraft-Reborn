@@ -17,9 +17,9 @@ class TerrainSectionGeometryTest {
                 PhysicsQuaternion.IDENTITY, new PhysicsVector(size / 2, size / 2, size / 2));
     }
 
-    private static PhysicsBox box(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
-        return new PhysicsBox(new PhysicsVector((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2),
-                PhysicsQuaternion.IDENTITY, new PhysicsVector((maxX - minX) / 2, (maxY - minY) / 2, (maxZ - minZ) / 2));
+    private static PhysicsBox unitDepthBox(double minX, double minY, double maxX, double maxY) {
+        return new PhysicsBox(new PhysicsVector((minX + maxX) / 2, (minY + maxY) / 2, 0.5),
+                PhysicsQuaternion.IDENTITY, new PhysicsVector((maxX - minX) / 2, (maxY - minY) / 2, 0.5));
     }
 
     private static double volume(List<PhysicsBox> boxes) {
@@ -70,7 +70,7 @@ class TerrainSectionGeometryTest {
     @Test
     void fractionalStackMergesAlongY() {
         var merged = TerrainSectionGeometry.merge(List.of(
-                box(0, 0, 0, 1, 0.5, 1), box(0, 0.5, 0, 1, 1, 1)));
+                unitDepthBox(0, 0, 1, 0.5), unitDepthBox(0, 0.5, 1, 1)));
         assertEquals(1, merged.size());
         assertEquals(0.5, merged.getFirst().halfExtents().y(), 1.0E-9);
     }
@@ -78,7 +78,7 @@ class TerrainSectionGeometryTest {
     @Test
     void adjacentHalvesMergeAlongX() {
         var merged = TerrainSectionGeometry.merge(List.of(
-                box(0, 0, 0, 0.5, 1, 1), box(0.5, 0, 0, 1, 1, 1)));
+                unitDepthBox(0, 0, 0.5, 1), unitDepthBox(0.5, 0, 1, 1)));
         assertEquals(1, merged.size());
         assertEquals(0.5, merged.getFirst().halfExtents().x(), 1.0E-9);
     }

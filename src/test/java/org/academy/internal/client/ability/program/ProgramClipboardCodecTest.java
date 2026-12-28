@@ -74,7 +74,7 @@ class ProgramClipboardCodecTest {
                                         legacyConfiguration),
                                 new ProgramGraph.Node(
                                         3, CommonProgramNodeIds.DIRECTION_CONSTANT, 1,
-                                        direction(0.0, 1.0, 0.0))
+                                        upwardDirection())
                         ),
                         List.of(
                                 edge(0, "flow", 2, "flow"),
@@ -131,11 +131,11 @@ class ProgramClipboardCodecTest {
         return configuration;
     }
 
-    private static JsonObject direction(double x, double y, double z) {
+    private static JsonObject upwardDirection() {
         var configuration = new JsonObject();
-        configuration.addProperty("x", x);
-        configuration.addProperty("y", y);
-        configuration.addProperty("z", z);
+        configuration.addProperty("x", 0.0);
+        configuration.addProperty("y", 1.0);
+        configuration.addProperty("z", 0.0);
         return configuration;
     }
 

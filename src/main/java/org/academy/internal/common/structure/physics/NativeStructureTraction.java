@@ -46,7 +46,7 @@ public final class NativeStructureTraction {
         if (!available(runtime, host, nativeRegion, handle, guard)) return failure(NOT_AVAILABLE);
         var eye = actor.getEyePosition();
         var look = actor.getLookAngle();
-        if (!finite(eye) || !finite(look) || look.lengthSqr() < 1.0E-12) return failure(INVALID_TARGET);
+        if (isInvalidVector(eye) || isInvalidVector(look) || look.lengthSqr() < 1.0E-12) return failure(INVALID_TARGET);
         var validated = StructureQueries.validate(host, eye, eye.add(look.normalize().scale(settings.maxRange())), proposed);
         if (!validated.succeeded()) return failure(NOT_VISIBLE);
         var hit = validated.currentHit().orElseThrow();
@@ -135,7 +135,7 @@ public final class NativeStructureTraction {
             requireThread(server);
             if (updating) throw new IllegalStateException("Cannot reenter a traction update");
             if (status() != ACTIVE) return finish(status());
-            if (!finite(targetPosition) || !finite(targetVelocity)
+            if (isInvalidVector(targetPosition) || isInvalidVector(targetVelocity)
                     || targetVelocity.length() > StructurePhysicsControl.MAX_TARGET_SPEED) return finish(INVALID_TARGET);
             updating = true;
             try {
@@ -148,7 +148,7 @@ public final class NativeStructureTraction {
                 var pose = handle.pose();
                 var point = pose.localToWorldPoint(localPoint);
                 var eye = actor.getEyePosition();
-                if (!finite(eye) || eye.distanceTo(point) > settings.maxRange()) return finish(OUT_OF_RANGE);
+                if (isInvalidVector(eye) || eye.distanceTo(point) > settings.maxRange()) return finish(OUT_OF_RANGE);
                 double distance = eye.distanceTo(point);
                 if (!Double.isFinite(distance) || distance < 1.0E-6) return finish(NOT_VISIBLE);
                 var end = eye.add(point.subtract(eye).scale(Math.min(StructureQueries.MAX_RAY_LENGTH, distance + 1.0E-5) / distance));
@@ -260,8 +260,8 @@ public final class NativeStructureTraction {
         return new StructureTraction.Acquisition(status, Optional.empty());
     }
 
-    private static boolean finite(Vec3 value) {
-        return value != null && Double.isFinite(value.x) && Double.isFinite(value.y) && Double.isFinite(value.z);
+    private static boolean isInvalidVector(Vec3 value) {
+        return value == null || !Double.isFinite(value.x) || !Double.isFinite(value.y) || !Double.isFinite(value.z);
     }
 
     private static boolean containsPoint(AABB bounds, Vec3 point) {

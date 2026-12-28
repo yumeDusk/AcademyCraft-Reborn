@@ -264,7 +264,7 @@ public final class SubLevelClientSmoke {
                 return;
             }
             requested = true;
-            server.execute(() -> capture(server, minecraft));
+            server.execute(() -> capture(server));
             return;
         }
         if (result == null) return;
@@ -1259,7 +1259,7 @@ public final class SubLevelClientSmoke {
     private static void aimAt(Minecraft minecraft, NativeStructureProjectionEntity projection) {
         var cells = projection.view().cells();
         if (cells.isEmpty()) return;
-        var cell = cells.get(cells.size() - 1);
+        var cell = cells.getLast();
         var target = projection.renderPose(1.0F).localToWorldPoint(new Vec3(
                 cell.position().getX() + 0.5, cell.position().getY() + 0.5, cell.position().getZ() + 0.5));
         var player = Objects.requireNonNull(minecraft.player);
@@ -1288,7 +1288,7 @@ public final class SubLevelClientSmoke {
         }
     }
 
-    private static void capture(MinecraftServer server, Minecraft minecraft) {
+    private static void capture(MinecraftServer server) {
         try {
             var runtime = SubLevelServer.runtime(server).orElseThrow(() -> new IllegalStateException("SubLevel backend unavailable"));
             var player = server.getPlayerList().getPlayers().getFirst();

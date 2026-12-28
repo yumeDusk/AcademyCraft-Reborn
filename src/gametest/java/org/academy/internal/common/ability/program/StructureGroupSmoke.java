@@ -260,7 +260,7 @@ public final class StructureGroupSmoke {
         check(compiled.valid(), "group graph invalid: " + compiled.diagnostics());
         var layout = new HashMap<Integer, ProgramEditorLayout.NodePosition>();
         int[] order = TRANSLATION ? new int[]{0,1,2,3,4,5,7,9,6,10,8} : new int[]{0,1,2,3,4,5,6,7,11,8,9,10};
-        for (int i = 0; i < order.length; i++) layout.put(order[i], new ProgramEditorLayout.NodePosition(i / 3 * 150, i % 3 * 90));
+        for (int i = 0; i < order.length; i++) layout.put(order[i], new ProgramEditorLayout.NodePosition(Math.floorDiv(i, 3) * 150, i % 3 * 90));
         editorProgram = new AbilityProgram(1, UUID.randomUUID(), (TRANSLATION ? "群组平移控制" : "群组姿态控制"), category, graph, new ProgramEditorLayout(layout));
         var transaction = ProgramActionTransaction.sequential(); frame = new ProgramExecutionFrame(transaction, runtime, null, player.level()::getGameTime);
         key = new ServerProgramScheduler.SessionKey(player.getUUID(), category, UUID.randomUUID(), 0);

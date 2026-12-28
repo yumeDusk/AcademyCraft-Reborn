@@ -236,30 +236,30 @@ public final class DarkmatterSixWingsVfx implements Vfx {
                     PartPose.offset(-8.5f, 0, 0));
 
             addFeathers(coracoidLeft, "feathersCoracoidLeft", 6, 40,
-                    0, 0, -1, 6, 8, 0.2f, 0.4f, 0, 1, deformation);
+                    0, 0, -1, 6, 8, 0.4f, 0, 1, deformation);
             addFeathers(coracoidRight, "feathersCoracoidRight", 0, 40,
-                    -6, 0, -1, 6, 8, 0.2f, -0.4f, 0, 1, deformation);
+                    -6, 0, -1, 6, 8, -0.4f, 0, 1, deformation);
             addFeathers(humerusLeft, "feathersTertiaryLeft", 10, 14,
-                    0, 0, -0.5f, 10, 14, 0.2f, 0, 1.5f, 1, deformation);
+                    0, 0, -0.5f, 10, 14, 0, 1.5f, 1, deformation);
             addFeathers(humerusRight, "feathersTertiaryRight", 0, 14,
-                    -10, 0, -0.5f, 10, 14, 0.2f, 0, 1.5f, 1, deformation);
+                    -10, 0, -0.5f, 10, 14, 0, 1.5f, 1, deformation);
             addFeathers(ulnaLeft, "feathersSecondaryLeft", 31, 14,
-                    -2, 0, -0.5f, 11, 12, 0.2f, 0, 1, 0, deformation);
+                    -2, 0, -0.5f, 11, 12, 0, 1, 0, deformation);
             addFeathers(ulnaRight, "feathersSecondaryRight", 20, 14,
-                    -9, 0, -0.5f, 11, 12, 0.2f, 0, 1, 0, deformation);
+                    -9, 0, -0.5f, 11, 12, 0, 1, 0, deformation);
             addFeathers(carpalsLeft, "feathersPrimaryLeft", 53, 14,
-                    0, -2.1f, -0.5f, 11, 11, 0.2f, 0, 0, 0, deformation);
+                    0, -2.1f, -0.5f, 11, 11, 0, 0, 0, deformation);
             addFeathers(carpalsRight, "feathersPrimaryRight", 42, 14,
-                    -11, -2.1f, -0.5f, 11, 11, 0.2f, 0, 0, 0, deformation);
+                    -11, -2.1f, -0.5f, 11, 11, 0, 0, 0, deformation);
             return LayerDefinition.create(mesh, 64, 64);
         }
 
         private static void addFeathers(PartDefinition parent, String name, int u, int v,
                                         float x, float y, float z, float width, float height,
-                                        float depth, float offsetX, float offsetY, float offsetZ,
+                                        float offsetX, float offsetY, float offsetZ,
                                         CubeDeformation deformation) {
             parent.addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v)
-                            .addBox(x, y, z, width, height, depth, deformation),
+                            .addBox(x, y, z, width, height, 0.2f, deformation),
                     PartPose.offset(offsetX, offsetY, offsetZ));
         }
     }

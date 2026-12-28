@@ -186,7 +186,7 @@ public final class ProgramQueryBenchmarkGameTests {
             for (int index = 0; index < count; index++) {
                 var entity = new Marker(EntityTypes.MARKER, host);
                 entity.setUUID(uuid("entity-" + index));
-                entity.setPos(center.x + index % 32 - 15.5, center.y, center.z + index / 32 - 15.5);
+                entity.setPos(center.x + index % 32 - 15.5, center.y, center.z + Math.floorDiv(index, 32) - 15.5);
                 entity.setNoGravity(true);
                 check(host.addFreshEntity(entity), "benchmark marker could not be added");
                 entities.add(entity);

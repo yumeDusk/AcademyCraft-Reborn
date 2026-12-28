@@ -321,7 +321,7 @@ public interface PhysicsProvider {
             if (objects.isEmpty()) throw new IllegalArgumentException("Create batch is empty");
             var first = objects.getFirst().reference();
             if (first.worldEpoch() != epoch
-                    || objects.stream().anyMatch(object -> !sameWorld(first, object.reference()))) {
+                    || objects.stream().anyMatch(object -> differentWorlds(first, object.reference()))) {
                 throw new IllegalArgumentException("Mixed create worlds");
             }
             var ids = new HashSet<UUID>();
@@ -342,7 +342,7 @@ public interface PhysicsProvider {
                 throw new IllegalArgumentException("Invalid create receipt");
             }
             var first = created.getFirst();
-            if (created.stream().anyMatch(ref -> !sameWorld(first, ref))) {
+            if (created.stream().anyMatch(ref -> differentWorlds(first, ref))) {
                 throw new IllegalArgumentException("Mixed create receipt worlds");
             }
         }
@@ -368,7 +368,7 @@ public interface PhysicsProvider {
             }
             if (!ignoredObjects.isEmpty()) {
                 var first = ignoredObjects.getFirst();
-                if (ignoredObjects.stream().anyMatch(ref -> !sameWorld(first, ref))) {
+                if (ignoredObjects.stream().anyMatch(ref -> differentWorlds(first, ref))) {
                     throw new IllegalArgumentException("Mixed query exclusion worlds");
                 }
             }
@@ -429,7 +429,7 @@ public interface PhysicsProvider {
             }
             if (!coverage.isEmpty()) {
                 var first = coverage.getFirst().object();
-                if (coverage.stream().anyMatch(item -> !sameWorld(first, item.object()))) {
+                if (coverage.stream().anyMatch(item -> differentWorlds(first, item.object()))) {
                     throw new IllegalArgumentException("Mixed terrain coverage worlds");
                 }
             }
@@ -449,8 +449,8 @@ public interface PhysicsProvider {
                 throw new IllegalArgumentException("Invalid coverage receipt");
             }
             var first = admitted.isEmpty() ? paused.stream().findFirst().orElse(null) : admitted.iterator().next();
-            if (first != null && (admitted.stream().anyMatch(ref -> !sameWorld(first, ref))
-                    || paused.stream().anyMatch(ref -> !sameWorld(first, ref)))) {
+            if (first != null && (admitted.stream().anyMatch(ref -> differentWorlds(first, ref))
+                    || paused.stream().anyMatch(ref -> differentWorlds(first, ref)))) {
                 throw new IllegalArgumentException("Mixed coverage receipt worlds");
             }
         }
@@ -496,7 +496,7 @@ public interface PhysicsProvider {
                 throw new IllegalArgumentException("Mixed world epochs in command batch");
             }
             var first = commands.getFirst().target();
-            if (commands.stream().anyMatch(command -> !sameWorld(first, command.target()))) {
+            if (commands.stream().anyMatch(command -> differentWorlds(first, command.target()))) {
                 throw new IllegalArgumentException("Mixed worlds in command batch");
             }
         }
@@ -519,7 +519,7 @@ public interface PhysicsProvider {
             }
             if (!objects.isEmpty()) {
                 var first = objects.getFirst();
-                if (objects.stream().anyMatch(ref -> !sameWorld(first, ref))) {
+                if (objects.stream().anyMatch(ref -> differentWorlds(first, ref))) {
                     throw new IllegalArgumentException("Mixed worlds in snapshot request");
                 }
             }
@@ -566,7 +566,7 @@ public interface PhysicsProvider {
             }
             if (!states.isEmpty()) {
                 var first = states.getFirst().reference();
-                if (states.stream().anyMatch(state -> !sameWorld(first, state.reference()))) {
+                if (states.stream().anyMatch(state -> differentWorlds(first, state.reference()))) {
                     throw new IllegalArgumentException("Mixed snapshot worlds");
                 }
             }
@@ -605,7 +605,7 @@ public interface PhysicsProvider {
                     || !Double.isFinite(normalImpulse) || normalImpulse < 0) {
                 throw new IllegalArgumentException("Invalid contact fact");
             }
-            if (target instanceof ObjectTarget object && !sameWorld(source, object.reference())) {
+            if (target instanceof ObjectTarget(var targetReference) && differentWorlds(source, targetReference)) {
                 throw new IllegalArgumentException("Contact cannot cross solver worlds");
             }
         }
@@ -622,7 +622,7 @@ public interface PhysicsProvider {
             }
             if (!contacts.isEmpty()) {
                 var first = contacts.getFirst().source();
-                if (contacts.stream().anyMatch(contact -> !sameWorld(first, contact.source()))) {
+                if (contacts.stream().anyMatch(contact -> differentWorlds(first, contact.source()))) {
                     throw new IllegalArgumentException("Mixed contact worlds");
                 }
             }
@@ -633,9 +633,9 @@ public interface PhysicsProvider {
         if (epoch < 1) throw new IllegalArgumentException("World epoch must be positive");
     }
 
-    private static boolean sameWorld(PhysicsObjectRef first, PhysicsObjectRef second) {
-        return first.providerId().equals(second.providerId()) && first.worldId().equals(second.worldId())
-                && first.worldEpoch() == second.worldEpoch();
+    private static boolean differentWorlds(PhysicsObjectRef first, PhysicsObjectRef second) {
+        return !first.providerId().equals(second.providerId()) || !first.worldId().equals(second.worldId())
+                || first.worldEpoch() != second.worldEpoch();
     }
 
     private static void requireKind(PhysicsObjectRef reference, PhysicsObjectRef.Kind kind) {

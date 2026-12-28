@@ -156,13 +156,13 @@ public final class MentaloutGameTests {
         ));
     }
 
-    private static ControlHandle freeze(ServerPlayer controller, LivingEntity subject, long duration) {
+    private static ControlHandle freeze(ServerPlayer controller, LivingEntity subject) {
         return MentalControlApi.apply(new ControlRequest(
                 controller,
                 subject,
                 SOURCE,
                 100,
-                subject.level().getGameTime() + duration,
+                subject.level().getGameTime() + 8L,
                 List.of(new ControlDirective.FreezeAi())
         ));
     }
@@ -197,15 +197,14 @@ public final class MentaloutGameTests {
     private static ControlHandle impressionGuardTarget(
             ServerPlayer controller,
             LivingEntity subject,
-            LivingEntity target,
-            long duration
+            LivingEntity target
     ) {
         return MentalControlApi.apply(new ControlRequest(
                 controller,
                 subject,
                 IMPRESSION_GUARD_SOURCE,
                 Integer.MIN_VALUE,
-                subject.level().getGameTime() + duration,
+                subject.level().getGameTime() + 40L,
                 List.of(new ControlDirective.ForceTarget(target.getUUID()))
         ));
     }
@@ -260,10 +259,10 @@ public final class MentaloutGameTests {
         }
     }
 
-    private static Mob spawnAcrMob(GameTestHelper helper, String id, int x, int y, int z) {
+    private static Mob spawnAcrMob(GameTestHelper helper, String id, int x) {
         var type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(id))
                 .orElseThrow(() -> new IllegalStateException("Installed ACR entity is not registered: " + id));
-        var entity = helper.spawn(type, x, y, z);
+        var entity = helper.spawn(type, x, 2, 1);
         if (!(entity instanceof Mob mob)) throw new IllegalStateException("Not a Mob: " + id);
         mob.setPersistenceRequired();
         helper.assertFalse(mob.isNoAi(), id + " spawned without autonomous AI");
@@ -273,7 +272,7 @@ public final class MentaloutGameTests {
     private static void acrMove(GameTestHelper helper, String id, boolean flying) {
         prepareArena(helper);
         var controller = createController(helper);
-        var subject = spawnAcrMob(helper, id, 2, 2, 1);
+        var subject = spawnAcrMob(helper, id, 2);
         var destination = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(9, flying ? 5 : 2, 1)));
         var handle = MentalControlApi.apply(ControlRequest.permanent(controller, subject, SOURCE, 100,
                 new ControlDirective.MoveTo(new ControlDestination.Position(
@@ -291,7 +290,7 @@ public final class MentaloutGameTests {
     private static void acrCombat(GameTestHelper helper, String id) {
         prepareArena(helper);
         var controller = createController(helper);
-        var subject = spawnAcrMob(helper, id, 3, 2, 1);
+        var subject = spawnAcrMob(helper, id, 3);
         var target = helper.spawn(EntityTypes.COW, 5, 2, 1);
         target.setNoAi(true); // Stationary dummy only; the controlled mod entity keeps its own AI enabled.
         var initialHealth = target.getHealth();
@@ -308,7 +307,7 @@ public final class MentaloutGameTests {
     private static void acrWork(GameTestHelper helper, String id, boolean farm) {
         prepareArena(helper);
         var controller = createController(helper);
-        var worker = spawnAcrMob(helper, id, 2, 2, 1);
+        var worker = spawnAcrMob(helper, id, 2);
         var target = helper.absolutePos(new BlockPos(5, 2, 1));
         var supply = helper.absolutePos(new BlockPos(1, 2, 3));
         if (farm) {
@@ -347,7 +346,7 @@ public final class MentaloutGameTests {
     private static void acrRidingInput(GameTestHelper helper, String id) {
         prepareArena(helper);
         var controller = createController(helper);
-        var subject = spawnAcrMob(helper, id, 3, 2, 1);
+        var subject = spawnAcrMob(helper, id, 3);
         var relation = impression(controller, subject);
         helper.assertValueEqual(ImpressionRidingManager.requestMount(controller, subject),
                 ImpressionRidingManager.MountResult.PENDING, "Direct ride input request was refused");
@@ -742,8 +741,9 @@ public final class MentaloutGameTests {
                 for (int x = 0; x <= 28; x++) for (int z = 0; z <= 18; z++) helper.setBlock(x, 1, z, Blocks.STONE);
                 var workers = new ArrayList<LivingEntity>();
                 for (int i = 0; i < 64; i++) {
-                    LivingEntity worker = i < 4 ? helper.spawn(EntityTypes.RAVAGER, i % 8 + 1, 2, i / 8 + 1)
-                            : helper.spawn(EntityTypes.CREEPER, i % 8 + 1, 2, i / 8 + 1);
+                    int row = i / 8 + 1;
+                    LivingEntity worker = i < 4 ? helper.spawn(EntityTypes.RAVAGER, i % 8 + 1, 2, row)
+                            : helper.spawn(EntityTypes.CREEPER, i % 8 + 1, 2, row);
                     workers.add(worker);
                 }
                 var min = helper.absolutePos(new BlockPos(11, 2, 1));
@@ -969,7 +969,7 @@ public final class MentaloutGameTests {
                         new BlockPos(4, 2, 1)
                 ));
                 subject.snapTo(subjectPosition.x, subjectPosition.y, subjectPosition.z, 0.0f, 0.0f);
-                var freeze = freeze(controller, subject, 8L);
+                var freeze = freeze(controller, subject);
                 var relation = impression(controller, subject);
 
                 helper.runAtTickTime(3L, () -> {
@@ -1481,7 +1481,7 @@ public final class MentaloutGameTests {
                 var villager = helper.spawn(EntityTypes.VILLAGER, 8, 2, 1);
                 zombie.setPersistenceRequired();
                 villager.setPersistenceRequired();
-                var handle = freeze(controller, zombie, 8L);
+                var handle = freeze(controller, zombie);
                 var recoveryStart = new double[2];
 
                 helper.runAtTickTime(3L, () -> {
@@ -1747,12 +1747,7 @@ public final class MentaloutGameTests {
                 .thenExecute(() -> {
                     controllerTarget[0].close();
                     explicitTarget[0] = forceTarget(controller, guardian, villager, 40L);
-                    newerGuardTarget[0] = impressionGuardTarget(
-                            controller,
-                            guardian,
-                            controllerAggressor,
-                            40L
-                    );
+                    newerGuardTarget[0] = impressionGuardTarget(controller, guardian, controllerAggressor);
                 }).thenWaitUntil(() -> {
                     helper.assertTrue(
                             MentalControlRuntime.getForcedTarget(guardian) == villager,

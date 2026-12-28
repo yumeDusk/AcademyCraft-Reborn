@@ -67,7 +67,7 @@ public final class StructureProgramOrientationSmoke {
     private static Path output;
     private static ServerPlayer player;
     private static Vec3 oldPosition, oldVelocity, hoverCenter;
-    private static float oldYaw, oldPitch, aimYaw, aimPitch;
+    private static float oldYaw, oldPitch;
     private static boolean oldNoGravity;
     private static GameType oldMode;
     private static int categoryIndex, age, lastTick = -1;
@@ -110,7 +110,7 @@ public final class StructureProgramOrientationSmoke {
                 oldPosition = player.position(); oldVelocity = player.getDeltaMovement();
                 oldYaw = player.getYRot(); oldPitch = player.getXRot();
                 oldNoGravity = player.isNoGravity(); oldMode = player.gameMode.getGameModeForPlayer();
-                prepare(server);
+                prepare();
                 return;
             }
             player.setNoGravity(true);
@@ -126,7 +126,7 @@ public final class StructureProgramOrientationSmoke {
         } catch (Throwable error) { fail(error); }
     }
 
-    private static void prepare(MinecraftServer server) {
+    private static void prepare() {
         if (PREPARATION_VM) {
             check(StructureCaptureExtractions.enabled(), "preparation VM regression requires shared extraction gameplay");
             check(!StructurePayloadFixtureSupport.ENABLED, "preparation VM regression requires an ordinary iron source");
@@ -164,8 +164,8 @@ public final class StructureProgramOrientationSmoke {
         player.setNoGravity(true);
         var position = new Vec3(seed.getX() - 6, seed.getY(), seed.getZ() + 0.5);
         var aim = Vec3.atCenterOf(seed).subtract(position.add(0, player.getEyeHeight(), 0));
-        aimYaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
-        aimPitch = (float) -Math.toDegrees(Math.atan2(aim.y, Math.hypot(aim.x, aim.z)));
+        float aimYaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
+        float aimPitch = (float) -Math.toDegrees(Math.atan2(aim.y, Math.hypot(aim.x, aim.z)));
         // The teleport packet must carry the real aim. A later client acknowledgement of
         // yaw=0 can otherwise overwrite a server-only setYRot before the extract node runs.
         player.connection.teleport(position.x, position.y, position.z, aimYaw, aimPitch);
@@ -480,7 +480,7 @@ public final class StructureProgramOrientationSmoke {
         RESULTS.add(row);
         AcademyCraft.LOGGER.info("STRUCTURE_PROGRAM_ORIENTATION_CASE_PASSED result={}", row);
         cleanupBody();
-        if (++categoryIndex < 3) { prepare(server); return; }
+        if (++categoryIndex < 3) { prepare(); return; }
         restorePlayer();
         write(true, ""); finished = true;
         AcademyCraft.LOGGER.info("STRUCTURE_PROGRAM_ORIENTATION_SMOKE_PASSED categories=3 real_vm=true spin_ticks={}", SPIN_TICKS);

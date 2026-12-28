@@ -37,10 +37,10 @@ public final class AcceleratorProgramNodeCatalog implements ProgramNodeLookup {
     private AcceleratorProgramNodeCatalog() {
         var result = new HashMap<Identifier, ProgramNodeType<?>>();
         put(result, AcceleratorProgramNodeIds.CASTER, unitType(
-                querySchema("entity"), ProgramNodeRole.QUERY, ProgramNodePurity.WORLD_QUERY,
+                querySchema(), ProgramNodeRole.QUERY, ProgramNodePurity.WORLD_QUERY,
                 categoryScope()));
         put(result, AcceleratorProgramNodeIds.LOOK_TARGET, unitType(
-                querySchema("entity"), ProgramNodeRole.QUERY, ProgramNodePurity.WORLD_QUERY,
+                querySchema(), ProgramNodeRole.QUERY, ProgramNodePurity.WORLD_QUERY,
                 categoryScope()));
         put(result, AcceleratorProgramNodeIds.INCOMING_PROJECTILES, unitType(
                 new ProgramNodeSchema(
@@ -74,7 +74,7 @@ public final class AcceleratorProgramNodeCatalog implements ProgramNodeLookup {
                 ProgramNodeRole.ACTION, ProgramNodePurity.ACTION, capabilityScope(AcceleratorProgramCapabilities.WHITE_WING)));
         put(result, AcceleratorProgramNodeIds.REDIRECT_PROJECTILE,
                 unitType(
-                        actionSchema("projectile"),
+                        actionSchema(),
                         ProgramNodeRole.ACTION,
                         ProgramNodePurity.ACTION,
                         capabilityScope(AcceleratorProgramCapabilities.REDIRECT_PROJECTILE)
@@ -135,19 +135,19 @@ public final class AcceleratorProgramNodeCatalog implements ProgramNodeLookup {
         return types;
     }
 
-    private static ProgramNodeSchema querySchema(String output) {
+    private static ProgramNodeSchema querySchema() {
         return new ProgramNodeSchema(
                 List.of(),
-                List.of(ProgramPortDefinition.output(output, ProgramValueTypes.ENTITY_REFERENCE))
+                List.of(ProgramPortDefinition.output("entity", ProgramValueTypes.ENTITY_REFERENCE))
         );
     }
 
-    private static ProgramNodeSchema actionSchema(String entityPort) {
+    private static ProgramNodeSchema actionSchema() {
         return new ProgramNodeSchema(
                 List.of(
                         ProgramPortDefinition.requiredInput("flow", ProgramValueTypes.FLOW),
                         ProgramPortDefinition.requiredInput(
-                                entityPort, ProgramValueTypes.ENTITY_REFERENCE),
+                                "projectile", ProgramValueTypes.ENTITY_REFERENCE),
                         ProgramPortDefinition.requiredInput(
                                 "direction", ProgramValueTypes.DIRECTION)
                 ),

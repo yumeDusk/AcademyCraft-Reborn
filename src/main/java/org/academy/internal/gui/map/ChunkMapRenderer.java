@@ -249,8 +249,8 @@ public final class ChunkMapRenderer {
             if (portrait != null) {
                 // A square instrument frame matches the map grid and keeps pale faces visible on bright terrain.
                 fillSquare(graphics, x, z, diameter + 2, 0xD0000000);
-                blitFace(graphics, portrait, x, z, diameter, 0xFFFFFFFF, false);
-                blitFace(graphics, portrait, x, z, diameter, 0xFFFFFFFF, true);
+                blitFace(graphics, portrait, x, z, diameter, false);
+                blitFace(graphics, portrait, x, z, diameter, true);
             } else {
                 var color = markerColor(marker.category());
                 fillSquare(graphics, x, z, diameter + 2, 0xD0000000);
@@ -305,7 +305,7 @@ public final class ChunkMapRenderer {
      * first and the hat over it composites them the way the game does.
      */
     private static void blitFace(GuiGraphicsExtractor graphics, Identifier skin,
-                                 int centreX, int centreZ, int diameter, int tint, boolean hatLayer) {
+                                 int centreX, int centreZ, int diameter, boolean hatLayer) {
         var half = diameter / 2;
         var u = hatLayer ? 40 : 8;
         var v = 8;
@@ -313,7 +313,7 @@ public final class ChunkMapRenderer {
         var textureSize = 64f;
         graphics.blit(RenderPipelines.GUI_TEXTURED, skin,
                 centreX - half, centreZ - half,
-                u, v, diameter, diameter, size, size, (int) textureSize, (int) textureSize, tint);
+                u, v, diameter, diameter, size, size, (int) textureSize, (int) textureSize, 0xFFFFFFFF);
     }
 
     /** Draws one crisp square centred on a screen point. */

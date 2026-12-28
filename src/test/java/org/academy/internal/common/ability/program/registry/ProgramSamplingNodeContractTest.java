@@ -1,6 +1,7 @@
 package org.academy.internal.common.ability.program.registry;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
@@ -112,7 +113,7 @@ class ProgramSamplingNodeContractTest {
     @Test
     void allTwentyTwoModesKeepFixedStrongPortsAndHaveNoRuntimeTypeConfigurationPort() throws IOException {
         var expected = nodeContract();
-        var choices = expected.getAsJsonArray("type_options").asList().stream().map(value -> value.getAsString()).toList();
+        var choices = expected.getAsJsonArray("type_options").asList().stream().map(JsonElement::getAsString).toList();
         assertEquals(22, choices.size());
         assertEquals(choices, ProgramValueSnapshots.supportedTypes().stream().map(type -> type.id().toString()).toList());
         for (var definition : AbilityProgramDefinitions.all()) {
@@ -168,7 +169,7 @@ class ProgramSamplingNodeContractTest {
     }
 
     private static Set<String> strings(JsonArray values) {
-        return values.asList().stream().map(value -> value.getAsString()).collect(Collectors.toSet());
+        return values.asList().stream().map(JsonElement::getAsString).collect(Collectors.toSet());
     }
 
     private static JsonObject nodeContract() throws IOException {

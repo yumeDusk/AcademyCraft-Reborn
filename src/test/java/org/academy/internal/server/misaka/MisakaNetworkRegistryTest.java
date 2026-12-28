@@ -76,7 +76,7 @@ class MisakaNetworkRegistryTest {
         var loaded = codec.parse(ops, codec.encodeStart(ops, registry).getOrThrow()).getOrThrow();
         assertFalse(loaded.rename(first, "x".repeat(25)));
         assertFalse(loaded.rename(first, "a\nb"));
-        assertFalse(loaded.rename(first, "\u00a7cRed"));
+        assertFalse(loaded.rename(first, "§cRed"));
         assertFalse(loaded.rename(first, "\u202eabc"));
         assertFalse(loaded.rename(UUID.randomUUID(), "new"));
         assertEquals("第七学区", loaded.name(first));

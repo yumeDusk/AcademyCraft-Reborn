@@ -161,7 +161,7 @@ public final class MeltdownerProgramExecutionBridge {
                                     ? optionalDirection(inputs, "direction") : null,
                             configuration.aimMode() == MeltdownerProgramNodeCatalog.AimMode.TARGET
                                     ? optionalWorldPosition(inputs, "target_position") : null,
-                            optionalBlockPosition(inputs, "block"),
+                            optionalBlockPosition(inputs),
                             configuration.power()));
                     return ProgramNodeStep.next("flow");
                 });
@@ -241,10 +241,9 @@ public final class MeltdownerProgramExecutionBridge {
     }
 
     private static ProgramBlockPosition optionalBlockPosition(
-            ProgramInputView inputs,
-            String port
+            ProgramInputView inputs
     ) {
-        return inputs.first(port)
+        return inputs.first("block")
                 .map(value -> (ProgramBlockPosition) value.value())
                 .orElse(null);
     }

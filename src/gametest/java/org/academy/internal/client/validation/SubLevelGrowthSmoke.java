@@ -263,7 +263,8 @@ public final class SubLevelGrowthSmoke {
     }
     @SubscribeEvent public static void restoration(StructureRestorationEvent event) {
         if (restoring == null || !event.reference().id().equals(restoring.id().value())) return;
-        var alignment = RestorationGrid.align(restoring.pose(),event.placements().stream().map(value -> value.localPosition()).toList());
+        var alignment = RestorationGrid.align(restoring.pose(),
+                event.placements().stream().map(StructureGridRestoration.Placement::localPosition).toList());
         RESTORED.clear(); var world = handle(restoring).world();
         for (var placement : event.placements()) {
             var data = StructureCellPayload.normalize(world.read(placement.localPosition()));

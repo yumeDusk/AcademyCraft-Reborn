@@ -992,7 +992,7 @@ public final class VectorStructureService {
         }
         // Keep the exact lease through the short completion/poll handoff as well as active work.
         // An expired move/hover must not gain extra translation work from a rotation command.
-        if (expired && angularControl) return;
+        if (expired) return;
         if (held.stage == Stage.LIFTING && held.lifted) SkillSounds.KINETIC_THROW_HOVER.loop(player);
             if (held.stage == Stage.FLYING) SkillSounds.KINETIC_THROW_TRAVEL.loop(player);
         switch (held.stage) {

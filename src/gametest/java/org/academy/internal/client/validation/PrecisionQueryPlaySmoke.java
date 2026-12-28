@@ -1050,7 +1050,7 @@ public final class PrecisionQueryPlaySmoke {
                 requestScreenshot("deferred-error-chat");
                 next();
             }
-            case 5 -> {
+            case 5, 13 -> {
                 if (!screenshotDone) return;
                 client.gui.setScreen(null);
                 next();
@@ -1136,11 +1136,6 @@ public final class PrecisionQueryPlaySmoke {
                 var book = saved(client);
                 check(book != null && manual.equals(book.slot(3).program()), "the draft was accidentally saved");
                 requestScreenshot("unsaved-draft-after-saved-error");
-                next();
-            }
-            case 13 -> {
-                if (!screenshotDone) return;
-                client.gui.setScreen(null);
                 next();
             }
             case 14 -> {
@@ -1267,7 +1262,8 @@ public final class PrecisionQueryPlaySmoke {
         var x = numberCall("paletteX");
         var width = numberCall("paletteWidth");
         var canvasY = number("canvasY");
-        clickAt(x + 7 + (width - 8) / 2, canvasY + numberCall("getPaletteLayerOffset") + 4);
+        var centerOffset = (width - 8) / 2;
+        clickAt(x + 7 + centerOffset, canvasY + numberCall("getPaletteLayerOffset") + 4);
         int tabWidth = Math.max(11, (width - 8) / ProgramEditorNodeCatalog.Group.values().length);
         var tabY = canvasY + numberCall("getPaletteTabOffset") + 4;
         clickAt(x + 7 + tabWidth * ProgramEditorNodeCatalog.Group.ACTION.ordinal(), tabY);
@@ -1542,7 +1538,7 @@ public final class PrecisionQueryPlaySmoke {
         return states.get(PrecisionSmokeSupport.playerId(client) + "|" + CATEGORY);
     }
     private static ProgramBook saved(Minecraft client) throws Exception {
-        var state = state(client); return state == null ? null : (ProgramBook) field(state, state.getClass(), "saved");
+        return saved(client, CATEGORY);
     }
     private static ProgramBook saved(Minecraft client, Identifier category) throws Exception {
         var states = (Map<?, ?>) field(null, AbilityProgramEditorClient.class, "STATES");

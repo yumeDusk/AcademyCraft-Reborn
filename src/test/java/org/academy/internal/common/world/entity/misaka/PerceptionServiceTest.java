@@ -83,7 +83,7 @@ class PerceptionServiceTest {
         var record = roster.registerRescued(RandomSource.create(), 0);
         UUID id = record.misakaUuid;
         roster.modify(id, rec -> rec.perception = 50);
-        assertEquals(50, roster.get(id).get().perception);
+        assertEquals(50, roster.get(id).orElseThrow().perception);
     }
 
     @Test

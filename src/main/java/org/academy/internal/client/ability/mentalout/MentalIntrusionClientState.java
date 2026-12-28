@@ -55,7 +55,7 @@ public final class MentalIntrusionClientState {
         acknowledge(requestedSession, requestedRevision, true);
     }
 
-    public static void end(UUID requestedSession, long requestedRevision) {
+    public static void end(@Nullable UUID requestedSession, long requestedRevision) {
         if (requestedRevision < revision) return;
         if (sessionId != null && requestedSession != null && !sessionId.equals(requestedSession)) return;
         revision = requestedRevision;

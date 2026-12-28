@@ -23,8 +23,8 @@ final class MisakaRelayPowerTicker {
      * (before {@link #endTick} flips the persistent {@code powered} flag).
      * Crash phase rejects power; force-crash countdown still accepts feed.
      */
-    boolean isReceivingPower(UUID satelliteId) {
-        if (satelliteId == null || !acceptsPowerFeed(satelliteId)) {
+    boolean isReceivingPower(@Nullable UUID satelliteId) {
+        if (!acceptsPowerFeed(satelliteId)) {
             return false;
         }
         if (registry.fedThisTick.contains(satelliteId)) {
@@ -39,7 +39,7 @@ final class MisakaRelayPowerTicker {
      * Launch ascent and non-orbit phases refuse feed. Armed force-crash countdown still accepts power
      * until {@link MisakaRelayLifecycle#beginCrash} actually starts the dive.
      */
-    boolean acceptsPowerFeed(UUID satelliteId) {
+    boolean acceptsPowerFeed(@Nullable UUID satelliteId) {
         if (satelliteId == null) {
             return false;
         }
@@ -51,8 +51,8 @@ final class MisakaRelayPowerTicker {
      * True while the satellite is in orbit with unpaid crash debt ({@code unpoweredTicks > 0}).
      * Lasers should drain maintain + recovery energy and call {@link MisakaRelayRegistry#feed(UUID, boolean)} with recover.
      */
-    boolean needsCrashRecovery(UUID satelliteId) {
-        if (satelliteId == null || !acceptsPowerFeed(satelliteId)) {
+    boolean needsCrashRecovery(@Nullable UUID satelliteId) {
+        if (!acceptsPowerFeed(satelliteId)) {
             return false;
         }
         var entry = registry.byId.get(satelliteId);
@@ -70,7 +70,7 @@ final class MisakaRelayPowerTicker {
      *                         {@code unpoweredTicks} by 1 (requires the laser to have paid extra drain).
      */
     void feed(UUID satelliteId, boolean recoverCrashDebt) {
-        if (satelliteId != null && acceptsPowerFeed(satelliteId)) {
+        if (acceptsPowerFeed(satelliteId)) {
             registry.fedThisTick.add(satelliteId);
             if (recoverCrashDebt) {
                 registry.recoveryFedThisTick.add(satelliteId);

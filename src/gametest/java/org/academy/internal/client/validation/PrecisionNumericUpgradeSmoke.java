@@ -137,7 +137,7 @@ public final class PrecisionNumericUpgradeSmoke {
                     CHECKS.add("One ordinary undo and redo preserved full graph, configuration, ports and layout");
                     screenshot("applied"); next();
                 }
-                case 6 -> {
+                case 6, 11 -> {
                     if (!screenshotDone) return;
                     tool(9); client.gui.setScreen(null); next();
                 }
@@ -168,7 +168,6 @@ public final class PrecisionNumericUpgradeSmoke {
                     CHECKS.add("The documented original_clipboard + normal import restored the complete original draft");
                     screenshot("restored"); next();
                 }
-                case 11 -> { if (!screenshotDone) return; tool(9); client.gui.setScreen(null); next(); }
                 case 12 -> {
                     var book = Objects.requireNonNull(saved(client), "Lost synchronized book");
                     if (book.revision() != revision + 1) return;

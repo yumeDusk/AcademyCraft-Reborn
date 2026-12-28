@@ -37,7 +37,6 @@ final class SubLevelLegacyGroundSmoke {
     private static float playerPitch;
     private static boolean playerNoGravity;
     private static GameType playerMode;
-    private static List<StructurePhysicsRegionInfo> originalRegions;
 
     private SubLevelLegacyGroundSmoke() {}
 
@@ -67,7 +66,7 @@ final class SubLevelLegacyGroundSmoke {
             if (projection == null || projection.worldCollisionBoxes().isEmpty()) return;
             originalPose = handle.pose();
             cellCount = runtime.presentedCellCount(reference);
-            originalRegions = StructurePhysics.savedRegions(level);
+            var originalRegions = StructurePhysics.savedRegions(level);
             boolean regionsReady = runtime.savedPhysicsEntries(level).stream().allMatch(entry ->
                     StructurePhysics.attachedRegion(level, entry.reference())
                             .filter(region -> region.status() == StructurePhysicsRegion.Status.READY).isPresent());

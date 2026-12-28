@@ -60,7 +60,7 @@ public final class EntityControlApi {
     private EntityControlApi() {
     }
 
-    public static boolean supports(LivingEntity entity) {
+    public static boolean supports(@Nullable LivingEntity entity) {
         return entity != null;
     }
 

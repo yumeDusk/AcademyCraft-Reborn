@@ -161,7 +161,7 @@ public final class MisakaNetworkCoverage {
      */
     public static ServerLevel sampleLevel(
             MinecraftServer server,
-            MisakaSisterRecord record,
+            @Nullable MisakaSisterRecord record,
             @Nullable MisakaSisterEntity entity
     ) {
         if (entity != null && !entity.isRemoved()) {

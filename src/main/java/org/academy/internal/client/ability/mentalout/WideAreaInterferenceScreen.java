@@ -573,9 +573,8 @@ public final class WideAreaInterferenceScreen extends UiScreen {
                             ? CONTROLLED : 0x99FFFFFF,
                     captionFontSize,
                     nameWidth);
-            iconButton(graphics, eye, "◉", mouseX, mouseY, true,
-                    viewedTargets.contains(entry.targetUuid()));
-            iconButton(graphics, remove, "×", mouseX, mouseY, true, false);
+            iconButton(graphics, eye, "◉", mouseX, mouseY, viewedTargets.contains(entry.targetUuid()));
+            iconButton(graphics, remove, "×", mouseX, mouseY, false);
         }
         graphics.disableScissor();
         text(graphics,
@@ -1846,18 +1845,17 @@ public final class WideAreaInterferenceScreen extends UiScreen {
             String glyph,
             int mouseX,
             int mouseY,
-            boolean enabled,
             boolean selected
     ) {
-        var hover = enabled && bounds.contains(mouseX, mouseY);
+        var hover = bounds.contains(mouseX, mouseY);
         SkillChromeDraw.drawPlaneControl(graphics, bounds.x, bounds.y, bounds.width, bounds.height,
-                enabled, selected, hover, false, SELECTION);
+                true, selected, hover, false, SELECTION);
         var fontSize = Math.max(SkillGuiTokens.FONT_MIN_READABLE, Math.min(bodyFontSize, bounds.height * 0.62f));
         centeredText(graphics,
                 glyph,
                 bounds.x + bounds.width / 2.0f,
                 bounds.y + centeredTextY(bounds.height, fontSize),
-                enabled ? (selected || hover ? PRIMARY : SECONDARY) : DISABLED,
+                selected || hover ? PRIMARY : SECONDARY,
                 fontSize,
                 bounds.width - 2);
     }

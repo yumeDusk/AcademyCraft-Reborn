@@ -79,7 +79,7 @@ public final class StructureSoftCaptureSmoke {
             double rise = motion.pose().worldOrigin().y - seed.getY();
             check(Math.abs(rise - 3) <= .1, "incorrect hover height " + rise);
             check(handle.lifecycle() == StructureLifecycle.ACTIVE, "body not active");
-            finish(true, "rise=" + rise);
+            finish("rise=" + rise);
         } catch (Throwable error) {
             failed = true;
             AcademyCraft.LOGGER.error("STRUCTURE_SOFT_CAPTURE_FAILED case={}",
@@ -130,7 +130,7 @@ public final class StructureSoftCaptureSmoke {
             check(player.level().getBlockState(seed).is(Blocks.GRASS_BLOCK)
                     && player.level().getBlockState(soft).equals(state), "rejected capture changed source");
             check(drops == 0, "rejected capture generated drops");
-            finish(true, result.detail());
+            finish(result.detail());
             return;
         }
         check(result.pending() || result.succeeded(), "capture rejected: " + result);
@@ -153,8 +153,8 @@ public final class StructureSoftCaptureSmoke {
                 soft.getZ() + .5, new ItemStack(Items.DIAMOND)));
     }
 
-    private static void finish(boolean passed, String detail) {
-        RESULTS.add(Map.of("case", CASES.get(scenario), "passed", passed, "detail", detail,
+    private static void finish(String detail) {
+        RESULTS.add(Map.of("case", CASES.get(scenario), "passed", true, "detail", detail,
                 "break_events", breaks, "drop_events", drops));
         if (reference != null) {
             StructureCaptureExtractions.release(player, reference);

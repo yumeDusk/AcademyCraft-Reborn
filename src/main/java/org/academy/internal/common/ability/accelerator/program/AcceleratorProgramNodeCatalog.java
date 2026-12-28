@@ -59,7 +59,7 @@ public final class AcceleratorProgramNodeCatalog implements ProgramNodeLookup {
                 vectorReflectionSchema(), ProgramNodeRole.VALUE, ProgramNodePurity.PURE,
                 categoryScope()));
         put(result, AcceleratorProgramNodeIds.REWRITE_MOTION, powerType(
-                rewriteMotionSchema(), AcceleratorProgramCapabilities.REWRITE_MOTION));
+                rewriteMotionSchema()));
         put(result, AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE, shockwaveType());
         put(result, AcceleratorProgramNodeIds.SEPARATE_ENTITY, unitType(
                 new ProgramNodeSchema(List.of(
@@ -112,7 +112,7 @@ public final class AcceleratorProgramNodeCatalog implements ProgramNodeLookup {
                 ProgramNodePurity.ACTION,
                 capabilityScope(AcceleratorProgramCapabilities.STRUCTURE)));
         put(result, AcceleratorProgramNodeIds.STRUCTURE_LAUNCH, strengthType(
-                structureLaunchSchema(), AcceleratorProgramCapabilities.STRUCTURE));
+                structureLaunchSchema()));
         put(result, AcceleratorProgramNodeIds.STRUCTURE_RELEASE, unitType(
                 structureReleaseSchema(),
                 ProgramNodeRole.ACTION,
@@ -369,9 +369,9 @@ public final class AcceleratorProgramNodeCatalog implements ProgramNodeLookup {
     }
 
     private static ProgramNodeType<StrengthConfiguration> strengthType(
-            ProgramNodeSchema schema,
-            Identifier capability
+            ProgramNodeSchema schema
     ) {
+        var capability = AcceleratorProgramCapabilities.STRUCTURE;
         return new FixedNodeType<>(
                 StrengthConfiguration.CODEC,
                 schema,
@@ -382,9 +382,9 @@ public final class AcceleratorProgramNodeCatalog implements ProgramNodeLookup {
     }
 
     private static ProgramNodeType<PowerConfiguration> powerType(
-            ProgramNodeSchema schema,
-            Identifier capability
+            ProgramNodeSchema schema
     ) {
+        var capability = AcceleratorProgramCapabilities.REWRITE_MOTION;
         return new FixedNodeType<>(
                 PowerConfiguration.CODEC,
                 schema,

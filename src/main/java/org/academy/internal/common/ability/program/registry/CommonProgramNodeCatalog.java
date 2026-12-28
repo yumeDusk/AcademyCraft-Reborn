@@ -142,9 +142,7 @@ public final class CommonProgramNodeCatalog implements ProgramNodeLookup {
                 configuration -> configuration.operator() == ArithmeticOperator.ABSOLUTE
                         ? unarySchema("value", configuration.kind().type(),
                         "result", configuration.kind().type())
-                        : binarySchema(configuration.kind().type(), configuration.kind().type()),
-                ProgramNodeRole.VALUE,
-                ProgramNodePurity.PURE
+                        : binarySchema(configuration.kind().type(), configuration.kind().type())
         ));
         put(result, CommonProgramNodeIds.NUMERIC_CONVERT, type(
                 NumericConversionConfiguration.CODEC,
@@ -157,9 +155,7 @@ public final class CommonProgramNodeCatalog implements ProgramNodeLookup {
                 configuration -> binarySchema(
                         configuration.kind().type(),
                         ProgramValueTypes.BOOLEAN
-                ),
-                ProgramNodeRole.VALUE,
-                ProgramNodePurity.PURE
+                )
         ));
         for (var id : List.of(
                 CommonProgramNodeIds.INTEGER_ADD,
@@ -1094,11 +1090,9 @@ public final class CommonProgramNodeCatalog implements ProgramNodeLookup {
     /** Only for the audited immutable enum configurations with no runtime configuration inputs. */
     private static <C> ProgramNodeType<C> fixedConfigurationType(
             Codec<C> codec,
-            Function<C, ProgramNodeSchema> schema,
-            ProgramNodeRole role,
-            ProgramNodePurity purity
+            Function<C, ProgramNodeSchema> schema
     ) {
-        return new FixedNodeType<>(codec, schema, role, purity, false);
+        return new FixedNodeType<>(codec, schema, ProgramNodeRole.VALUE, ProgramNodePurity.PURE, false);
     }
 
     private static void put(

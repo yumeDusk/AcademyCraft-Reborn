@@ -262,10 +262,8 @@ public final class MindDestruction extends Skill {
         }
         var effect = new ActiveEffect(
                 key,
-                controller,
                 now + DURATION_TICKS,
                 now + DAMAGE_INTERVAL_TICKS,
-                DURATION_TICKS / DAMAGE_INTERVAL_TICKS,
                 stupor,
                 stacks
         );
@@ -370,7 +368,7 @@ public final class MindDestruction extends Skill {
             }
             if (packet.areaMode) {
                 var center = resolveAreaCenter(player);
-                var targets = collectHostileAreaTargets(player, center, AREA_RADIUS);
+                var targets = collectHostileAreaTargets(player, center);
                 if (targets.isEmpty()) {
                     feedback(player, "message.academy.mentalout.invalid_target");
                     return;
@@ -423,10 +421,9 @@ public final class MindDestruction extends Skill {
         }
 
         private static List<LivingEntity> collectHostileAreaTargets(ServerPlayer player,
-                                                                    Vec3 center,
-                                                                    double radius) {
-            var box = AABB.ofSize(center, radius * 2.0, radius * 2.0, radius * 2.0);
-            var radiusSq = radius * radius;
+                                                                    Vec3 center) {
+            var box = AABB.ofSize(center, AREA_RADIUS * 2.0, AREA_RADIUS * 2.0, AREA_RADIUS * 2.0);
+            var radiusSq = AREA_RADIUS * AREA_RADIUS;
             var roster = MentaloutControlContext.get(player);
             var candidates = player.level().getEntitiesOfClass(LivingEntity.class, box, entity ->
                     entity != player && entity.isAlive() && !entity.isRemoved()
@@ -497,7 +494,6 @@ public final class MindDestruction extends Skill {
 
     private static final class ActiveEffect {
         private final EffectKey key;
-        private final ServerPlayer controller;
         private final long expiresAt;
         private long nextDamageTick;
         private long nextVisualTick;
@@ -508,18 +504,15 @@ public final class MindDestruction extends Skill {
 
         private ActiveEffect(
                 EffectKey key,
-                ServerPlayer controller,
                 long expiresAt,
                 long nextDamageTick,
-                int pulsesRemaining,
                 ControlHandle stupor,
                 int stacks
         ) {
             this.key = key;
-            this.controller = controller;
             this.expiresAt = expiresAt;
             this.nextDamageTick = nextDamageTick;
-            this.pulsesRemaining = pulsesRemaining;
+            this.pulsesRemaining = DURATION_TICKS / DAMAGE_INTERVAL_TICKS;
             this.stupor = stupor;
             this.stacks = Math.clamp(stacks, 1, MAX_DOT_STACKS);
         }

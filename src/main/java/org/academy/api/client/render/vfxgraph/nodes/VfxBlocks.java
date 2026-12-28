@@ -223,25 +223,22 @@ public final class VfxBlocks {
 
         metadata.register(typeWithPorts("vfx.block.spawn_rate", "Spawn Rate",
                 List.of(in("rate", "Rate", ValueType.FLOAT)),
-                List.of(prop("rate", ValueType.FLOAT, Value.of(10f)), prop("param", ValueType.STRING, Value.string(""))),
-                SPAWN_TAIL));
+                List.of(prop("rate", ValueType.FLOAT, Value.of(10f)), prop("param", ValueType.STRING, Value.string("")))));
         blocks.register("vfx.block.spawn_rate", VfxBlocks::spawnRate);
 
         metadata.register(typeWithPorts("vfx.block.spawn_burst", "Spawn Burst",
                 List.of(),
-                List.of(prop("count", ValueType.INT, Value.of(10))), SPAWN_TAIL));
+                List.of(prop("count", ValueType.INT, Value.of(10)))));
         blocks.register("vfx.block.spawn_burst", VfxBlocks::spawnBurst);
 
         metadata.register(typeWithPorts("vfx.block.spawn_periodic", "Spawn Periodic Burst",
                 List.of(),
-                List.of(prop("count", ValueType.INT, Value.of(5)), prop("interval", ValueType.FLOAT, Value.of(1f))),
-                SPAWN_TAIL));
+                List.of(prop("count", ValueType.INT, Value.of(5)), prop("interval", ValueType.FLOAT, Value.of(1f)))));
         blocks.register("vfx.block.spawn_periodic", VfxBlocks::spawnPeriodic);
 
         metadata.register(typeWithPorts("vfx.block.spawn_distance", "Spawn By Distance",
                 List.of(),
-                List.of(prop("rate", ValueType.FLOAT, Value.of(5f)), prop("speed", ValueType.FLOAT, Value.of(1f))),
-                SPAWN_TAIL));
+                List.of(prop("rate", ValueType.FLOAT, Value.of(5f)), prop("speed", ValueType.FLOAT, Value.of(1f)))));
         blocks.register("vfx.block.spawn_distance", VfxBlocks::spawnDistance);
 
 
@@ -369,7 +366,7 @@ public final class VfxBlocks {
         metadata.register(type("vfx.block.collision_ground", "collision", "Ground Collision", BOUNCE_KILL));
         blocks.register("vfx.block.collision_ground", VfxBlocks::collisionGround);
 
-        metadata.register(type(List.of(prop("height", ValueType.FLOAT, Value.of(0f))), BOUNCE_KILL));
+        metadata.register(type(List.of(prop("height", ValueType.FLOAT, Value.of(0f)))));
         blocks.register("vfx.block.collision_plane", VfxBlocks::collisionPlane);
 
         metadata.register(type("vfx.block.collision_sphere", "collision", "Sphere Collision",
@@ -2869,10 +2866,10 @@ public final class VfxBlocks {
         return new NodeType(id, category, name, List.of(), props);
     }
 
-    private static NodeType type(List<PropertySpec> head, List<PropertySpec> tail) {
-        var props = new ArrayList<PropertySpec>(head.size() + tail.size());
+    private static NodeType type(List<PropertySpec> head) {
+        var props = new ArrayList<PropertySpec>(head.size() + BOUNCE_KILL.size());
         props.addAll(head);
-        props.addAll(tail);
+        props.addAll(BOUNCE_KILL);
         return new NodeType("vfx.block.collision_plane", "collision", "Plane Collision", List.of(), List.copyOf(props));
     }
 
@@ -2882,10 +2879,10 @@ public final class VfxBlocks {
     }
 
     private static NodeType typeWithPorts(String id, String name, List<PortSpec> ports,
-                                          List<PropertySpec> head, List<PropertySpec> tail) {
-        var props = new ArrayList<PropertySpec>(head.size() + tail.size());
+                                          List<PropertySpec> head) {
+        var props = new ArrayList<PropertySpec>(head.size() + SPAWN_TAIL.size());
         props.addAll(head);
-        props.addAll(tail);
+        props.addAll(SPAWN_TAIL);
         return new NodeType(id, "spawn", name, List.copyOf(ports), List.copyOf(props));
     }
 

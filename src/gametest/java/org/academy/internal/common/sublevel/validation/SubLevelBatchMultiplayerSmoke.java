@@ -150,8 +150,8 @@ public final class SubLevelBatchMultiplayerSmoke {
             } else if(phase==6 && acknowledged()) {
                 check(runtime.size()==8,"expected live bodies at disconnect");
                 var ordered=intervals.stream().sorted().toList();
-                var result=new LinkedHashMap<String,Object>();
-                result.putAll(Map.of("passed",true,"actual_tcp_clients",2,"bodies",8,"moving_server_ticks",moveSteps,
+                var result = new LinkedHashMap<String, Object>(Map.of(
+                        "passed",true,"actual_tcp_clients",2,"bodies",8,"moving_server_ticks",moveSteps,
                         "near_far_return_remove",true,"server_bodies_after_remove",bodiesAfterRemove,
                         "moving_tick_interval_samples",ordered.size(),"moving_tick_interval_p50_ms",ordered.get(ordered.size()/2)/1e6,
                         "moving_tick_interval_p95_ms",ordered.get((ordered.size()-1)*95/100)/1e6,

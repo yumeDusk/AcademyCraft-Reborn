@@ -113,9 +113,8 @@ class StructureProvenanceLedgerTest {
             ledger.commit(ref, metadata());
         }
         var found = new HashSet<StructureRef>();
-        var iterator = ledger.entries().iterator();
-        while (iterator.hasNext()) {
-            found.add(iterator.next().reference());
+        for (var entry : ledger.entries()) {
+            found.add(entry.reference());
             if (found.size() <= 20) ledger.commit(reference(0), metadata());
             assertTrue(found.size() <= 40);
         }

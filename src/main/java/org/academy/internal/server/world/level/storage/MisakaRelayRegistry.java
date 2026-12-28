@@ -171,7 +171,7 @@ public final class MisakaRelayRegistry {
         return netHash ^ (dimHash * 31L);
     }
 
-    public boolean hasActiveRelay(UUID networkId, ResourceKey<Level> dimension) {
+    public boolean hasActiveRelay(@Nullable UUID networkId, @Nullable ResourceKey<Level> dimension) {
         if (networkId == null || dimension == null) {
             return false;
         }
@@ -186,7 +186,7 @@ public final class MisakaRelayRegistry {
         return laserOwner.get(laserKey(laserDim, laserPos));
     }
 
-    public List<MisakaRelayEntry> listByCabin(ResourceKey<Level> cabinDimension, BlockPos cabinPos) {
+    public List<MisakaRelayEntry> listByCabin(@Nullable ResourceKey<Level> cabinDimension, @Nullable BlockPos cabinPos) {
         var list = new ArrayList<MisakaRelayEntry>();
         if (cabinPos == null || cabinDimension == null) {
             return list;
@@ -206,7 +206,7 @@ public final class MisakaRelayRegistry {
     }
 
     /** Satellites whose coverage topology is {@code networkId}. */
-    public List<MisakaRelayEntry> listByNetwork(UUID networkId) {
+    public List<MisakaRelayEntry> listByNetwork(@Nullable UUID networkId) {
         var list = new ArrayList<MisakaRelayEntry>();
         if (networkId == null) {
             return list;
@@ -220,7 +220,7 @@ public final class MisakaRelayRegistry {
     }
 
     /** Satellites whose coverage/orbit dimension is {@code dimension}. */
-    public List<MisakaRelayEntry> listByDimension(ResourceKey<Level> dimension) {
+    public List<MisakaRelayEntry> listByDimension(@Nullable ResourceKey<Level> dimension) {
         var list = new ArrayList<MisakaRelayEntry>();
         if (dimension == null) {
             return list;

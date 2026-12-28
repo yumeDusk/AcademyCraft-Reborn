@@ -747,7 +747,7 @@ public final class AbilitySystemServer {
         if (onlinePlayer != null) {
             if (clearCategorySkills) {
                 AbilityAdvancements.revokeAll(onlinePlayer);
-            } else if (categoryChanged) {
+            } else {
                 AbilityAdvancements.onCategoryChanged(onlinePlayer, abilityCategory);
             }
         }

@@ -7,6 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.academy.AcademyCraft;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -83,7 +84,7 @@ public final class MisakaPlayerDeviceAllocations extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(SAVED_DATA_TYPE);
     }
 
-    public boolean neverConfigured(UUID playerUuid) {
+    public boolean neverConfigured(@Nullable UUID playerUuid) {
         if (playerUuid == null) {
             return true;
         }
@@ -91,7 +92,7 @@ public final class MisakaPlayerDeviceAllocations extends SavedData {
         return map == null || map.isEmpty();
     }
 
-    public int lastPercent(UUID playerUuid, Identifier deviceId) {
+    public int lastPercent(@Nullable UUID playerUuid, @Nullable Identifier deviceId) {
         if (playerUuid == null || deviceId == null) {
             return 0;
         }
@@ -102,7 +103,7 @@ public final class MisakaPlayerDeviceAllocations extends SavedData {
         return map.getOrDefault(deviceId, 0);
     }
 
-    public Map<Identifier, Integer> lastPercents(UUID playerUuid) {
+    public Map<Identifier, Integer> lastPercents(@Nullable UUID playerUuid) {
         if (playerUuid == null) {
             return Map.of();
         }

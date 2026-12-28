@@ -525,7 +525,7 @@ public class MagnetManipulation extends Skill {
             );
             if (entityHit != null && eye.distanceToSqr(entityHit.getLocation()) < blockDistance) {
                 var entity = entityHit.getEntity();
-                return new MagneticTarget(entity, null, entity.getBoundingBox().getCenter(), Direction.UP);
+                return new MagneticTarget(entity, null, entity.getBoundingBox().getCenter());
             }
             if (!blockHit.hit()) return null;
             if (blockHit.source() == WorldBlockTargets.Source.STRUCTURE) {
@@ -534,7 +534,7 @@ public class MagnetManipulation extends Skill {
             }
             var pos = blockHit.terrainBlock();
             return pos != null && level().hasChunkAt(pos) && isMagnetic(level().getBlockState(pos))
-                    ? new MagneticTarget(null, pos, blockHit.position(), Direction.UP)
+                    ? new MagneticTarget(null, pos, blockHit.position())
                     : null;
         }
 
@@ -601,8 +601,8 @@ public class MagnetManipulation extends Skill {
 
     private record MagneticTarget(@Nullable Entity entity, @Nullable BlockPos blockPos,
                                   Vec3 location, Direction face, @Nullable StructureHit structureHit) {
-        private MagneticTarget(@Nullable Entity entity, @Nullable BlockPos blockPos, Vec3 location, Direction face) {
-            this(entity, blockPos, location, face, null);
+        private MagneticTarget(@Nullable Entity entity, @Nullable BlockPos blockPos, Vec3 location) {
+            this(entity, blockPos, location, Direction.UP, null);
         }
     }
 

@@ -70,9 +70,9 @@ public final class VortexAttackGeometry {
 
     public float widthScale(float u) {
         float attackWidth = switch (mode) {
-            case 2 -> (1.35f - 0.80f * strike) * (1f - 0.94f * strike * smooth(0.66f, 1f, u));
+            case 2 -> (1.35f - 0.80f * strike) * (1f - 0.94f * strike * smooth(0.66f, u));
             case 3 -> 0.70f;
-            default -> (1f - 0.35f * strike) * (1f - 0.72f * smooth(0.68f, 1f, u));
+            default -> (1f - 0.35f * strike) * (1f - 0.72f * smooth(0.68f, u));
         };
         return 1f + (attackWidth - 1f) * activity;
     }
@@ -228,8 +228,8 @@ public final class VortexAttackGeometry {
         return u * u * u * (u * (u * 6f - 15f) + 10f);
     }
 
-    private static float smooth(float a, float b, float t) {
-        float u = Math.clamp((t - a) / (b - a), 0f, 1f);
+    private static float smooth(float a, float t) {
+        float u = Math.clamp((t - a) / (1f - a), 0f, 1f);
         return u * u * (3f - 2f * u);
     }
 }

@@ -180,18 +180,18 @@ public final class DarkmatterSixWingsVfx implements Vfx {
 
         private void setupAnim(float ageInTicks) {
             var s = Mth.sin(ageInTicks * 0.05f);
-            setupSegment(0.0f, -23.5f + (s * 5.0f - 14.0f) * 0.5f, -16.0f,
+            setupSegment(-23.5f + (s * 5.0f - 14.0f) * 0.5f, -16.0f,
                     coracoidLeft, coracoidRight);
-            setupSegment(0.0f, 13.0f, 29.0f, humerusLeft, humerusRight);
-            setupSegment(0.0f, 12.0f + (s * 5.0f - 14.0f) * 0.5f, -28.0f,
+            setupSegment(13.0f, 29.0f, humerusLeft, humerusRight);
+            setupSegment(12.0f + (s * 5.0f - 14.0f) * 0.5f, -28.0f,
                     ulnaLeft, ulnaRight);
-            setupSegment(0.0f, 4.0f + (s * 5.0f - 14.0f), 18.3f,
+            setupSegment(4.0f + (s * 5.0f - 14.0f), 18.3f,
                     carpalsLeft, carpalsRight);
         }
 
-        private static void setupSegment(float xDeg, float yDeg, float zDeg,
+        private static void setupSegment(float yDeg, float zDeg,
                                          ModelPart left, ModelPart right) {
-            var x = xDeg * Mth.DEG_TO_RAD;
+            var x = 0.0f;
             var y = yDeg * Mth.DEG_TO_RAD;
             var z = zDeg * Mth.DEG_TO_RAD;
             left.setRotation(x, y, z);

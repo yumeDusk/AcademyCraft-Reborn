@@ -141,7 +141,7 @@ class SharedPlaybackChannelTest {
         assertEquals(33f, channel.timeline().orElseThrow().expectedPositionSeconds(99999L), 0.001f);
         assertEquals("Steve", channel.currentQueueEntry().orElseThrow().requesterName());
         assertEquals(1, channel.queueSize());
-        assertEquals("8", channel.queueSnapshot().entries().get(0).entry().trackId());
+        assertEquals("8", channel.queueSnapshot().entries().getFirst().entry().trackId());
     }
 
     @Test
@@ -165,7 +165,7 @@ class SharedPlaybackChannelTest {
 
         assertEquals("new", channel.currentEntry().orElseThrow().trackId());
         assertEquals(1, channel.queueSize());
-        assertEquals("a", channel.queueSnapshot().entries().get(0).entry().trackId());
+        assertEquals("a", channel.queueSnapshot().entries().getFirst().entry().trackId());
     }
 
     @Test

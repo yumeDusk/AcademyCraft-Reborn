@@ -53,7 +53,7 @@ public final class TeleportChunkForceManager {
         var ref = REFS.get(key);
         if (ref == null) {
             var owned = key.level.setChunkForced(pos.x(), pos.z(), true);
-            ref = new Ref(0, owned);
+            ref = new Ref(owned);
             REFS.put(key, ref);
         }
         ref.count++;
@@ -108,8 +108,7 @@ public final class TeleportChunkForceManager {
         private final boolean owned;
         private int count;
 
-        private Ref(int count, boolean owned) {
-            this.count = count;
+        private Ref(boolean owned) {
             this.owned = owned;
         }
     }

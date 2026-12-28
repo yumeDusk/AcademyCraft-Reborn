@@ -108,7 +108,7 @@ public final class AcceleratorAuraVfx implements Vfx {
             if (actorSink == null) continue;
 
             if (kineticActive) {
-                emitKineticFilaments(actorSink, camPos, px, py, pz, player.getBbHeight(), time, isLocal && localFirstPerson);
+                emitKineticFilaments(actorSink, camPos, px, py, pz, player.getBbHeight(), time, localFirstPerson);
             }
             if (abyssActive) {
                 emitAbyssRing(actorSink, camPos, px, py, pz, time, isLocal && localFirstPerson);

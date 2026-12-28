@@ -36,12 +36,12 @@ final class StructureSelectionEditorSmoke {
                     Identifier.parse("academy:program/accelerator/action/structure/control")));
             if (FILTERS) types.addAll(List.of(CommonProgramNodeIds.STRUCTURE_VALID, CommonProgramNodeIds.FILTER_STRUCTURE_VALID,
                     CommonProgramNodeIds.FILTER_STRUCTURE_BLOCKS, CommonProgramNodeIds.FILTER_STRUCTURE_SOURCE));
-            for (int index = 0; index < types.size(); index++) {
-                var entry = catalog.entry(types.get(index));
+            for (var type : types) {
+                var entry = catalog.entry(type);
                 if (entry == null || !entry.visible()
                         || Component.translatable(entry.translationKey()).getString().equals(entry.translationKey())
                         || Component.translatable(entry.descriptionTranslationKey()).getString().equals(entry.descriptionTranslationKey())) {
-                    throw new IllegalStateException("Missing editor node or translation: " + types.get(index));
+                    throw new IllegalStateException("Missing editor node or translation: " + type);
                 }
             }
             var graphTypes = new ArrayList<>(List.of(BaseAbilityProgramDefinition.entryId(category), CommonProgramNodeIds.WORLD_POSITION_CONSTANT,

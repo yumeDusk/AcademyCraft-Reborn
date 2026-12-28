@@ -326,7 +326,7 @@ public final class DarkmatterResourceManager implements AbilitySubsystem, Darkma
         if (state.isResourceInitialized()) return false;
         var current = data.getCpData().getCurrMP();
         var debt = matterOccupation(data);
-        var created = Math.min(current, unitsForOccupation(debt, RESOURCE));
+        var created = Math.min(current, unitsForOccupation(debt));
         state.initializeResource(Math.max(0.0f, current - created), created, debt);
         if (current > EPSILON || debt > EPSILON) {
             AcademyCraft.LOGGER.info(
@@ -458,9 +458,9 @@ public final class DarkmatterResourceManager implements AbilitySubsystem, Darkma
                 Math.max(0.0f, budget / resource.occupiedCpPerUnit()));
     }
 
-    private static float unitsForOccupation(float occupiedCp, AbilityResourceSpec resource) {
+    private static float unitsForOccupation(float occupiedCp) {
         if (!Float.isFinite(occupiedCp) || occupiedCp <= 0.0f) return 0.0f;
-        return occupiedCp / resource.occupiedCpPerUnit();
+        return occupiedCp / RESOURCE.occupiedCpPerUnit();
     }
 
     private static float normalizeUnits(float value) {

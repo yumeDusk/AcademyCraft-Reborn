@@ -536,7 +536,7 @@ public class BallLightning extends Skill {
 
                 for (var i = 0; i < 8; i++) {
                     paths.add(new ArcPath(
-                            new LinePath(randPos(0.6f), randPos(0.6f)),
+                            new LinePath(randPos(), randPos()),
                             List.of(
                                     new NoiseFieldModifier(NOISE_STR, 0.5f, 0.2f, 10086L + i * 100L),
                                     new TaperModifier(TAPER_CURVE, 1.0f)
@@ -661,8 +661,8 @@ public class BallLightning extends Skill {
                 return branches;
             }
 
-            private Vector3f randPos(float scale) {
-                var r = (float) (BASE_SCALE * scale * Math.cbrt(MathUtil.RANDOM.nextDouble()));
+            private Vector3f randPos() {
+                var r = (float) (BASE_SCALE * 0.6f * Math.cbrt(MathUtil.RANDOM.nextDouble()));
                 var theta = (float) (MathUtil.RANDOM.nextDouble() * 6.28);
                 var phi = (float) Math.acos(2 * MathUtil.RANDOM.nextDouble() - 1);
                 return position.toVector3f().add(

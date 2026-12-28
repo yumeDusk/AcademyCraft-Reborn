@@ -36,10 +36,10 @@ public abstract class MixinHumanoidModel {
             at = @At("HEAD")
     )
     private void academy$clearCurvedJointBends(HumanoidRenderState state, CallbackInfo ignoredCi) {
-        KinematicPlayerRig.clearBends((HumanoidModel<?>) (Object) this);
+        KinematicPlayerRig.clearBends(HumanoidModel.class.cast(this));
         if (state instanceof ZombieRenderState) {
             var wounds = state.getRenderData(ErodedZombieModel.WOUNDS);
-            ErodedZombieModel.apply((HumanoidModel<?>)(Object)this,
+            ErodedZombieModel.apply(HumanoidModel.class.cast(this),
                     wounds == null ? Map.of() : wounds);
         }
     }
@@ -55,11 +55,11 @@ public abstract class MixinHumanoidModel {
         if (!(state instanceof AvatarRenderState avatarState)) return;
         var snapshots = WingFlightAnimationClient.bonePose(avatarState);
         if (snapshots == null) {
-            HumanoidSurfacePose.capture(avatarState.id, (HumanoidModel<?>) (Object) this);
+            HumanoidSurfacePose.capture(avatarState.id, HumanoidModel.class.cast(this));
             return;
         }
 
-        var model = (HumanoidModel<?>) (Object) this;
+        HumanoidModel<?> model = HumanoidModel.class.cast(this);
         var mainArm = state.mainArm;
         var vanillaMainArmPose = model.getArm(mainArm).storePose();
         var vanillaOffhandArmPose = model.getArm(mainArm.getOpposite()).storePose();
@@ -94,7 +94,7 @@ public abstract class MixinHumanoidModel {
         if (!(state instanceof AvatarRenderState avatarState)) {
             return;
         }
-        var model = (HumanoidModel<?>) (Object) this;
+        HumanoidModel<?> model = HumanoidModel.class.cast(this);
         if (SkillCastAnimationClient.applyUpperBodyOverlay(model, avatarState)) {
             HumanoidSurfacePose.capture(avatarState.id, model);
         }
@@ -115,7 +115,7 @@ public abstract class MixinHumanoidModel {
         if (state.isUsingItem || state.attackTime > 0.0F) {
             return;
         }
-        var model = (HumanoidModel<?>) (Object) this;
+        HumanoidModel<?> model = HumanoidModel.class.cast(this);
         MisakaCarryClient.applyCarryArmPose(model);
         HumanoidSurfacePose.capture(avatarState.id, model);
     }

@@ -89,7 +89,7 @@ public final class HighSpeedJetNozzle extends Entity {
         builder.define(SUPPORT_POS, BlockPos.ZERO);
     }
 
-    public void attach(UUID ownerUuid, BlockPos supportPos, Direction face) {
+    public void attach(@Nullable UUID ownerUuid, BlockPos supportPos, Direction face) {
         this.ownerUuid = ownerUuid;
         this.supportPos = supportPos.immutable();
         supportEntityUuid = null;
@@ -106,7 +106,7 @@ public final class HighSpeedJetNozzle extends Entity {
         snapToSurface();
     }
 
-    public void attach(UUID ownerUuid, Entity support, Vec3 direction) {
+    public void attach(@Nullable UUID ownerUuid, Entity support, Vec3 direction) {
         if (support == null) throw new IllegalArgumentException("support entity cannot be null");
         this.ownerUuid = ownerUuid;
         supportEntityUuid = support.getUUID();
@@ -414,7 +414,7 @@ public final class HighSpeedJetNozzle extends Entity {
         return support;
     }
 
-    private void setDirection(Vec3 direction) {
+    private void setDirection(@Nullable Vec3 direction) {
         var normalized = direction == null || direction.lengthSqr() <= 1.0e-8
                 ? new Vec3(0.0, 1.0, 0.0)
                 : direction.normalize();

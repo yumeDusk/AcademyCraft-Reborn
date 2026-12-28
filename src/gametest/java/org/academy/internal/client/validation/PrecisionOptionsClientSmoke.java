@@ -155,7 +155,7 @@ public final class PrecisionOptionsClientSmoke {
                     check(popup() == null && type(1).endsWith("/boolean"), "Short type list stopped wrapping");
                     inspect(2);
                 }
-                case 7 -> {
+                case 7, 9 -> {
                     open();
                     typeQuery("program_type/vector");
                 }
@@ -165,10 +165,6 @@ public final class PrecisionOptionsClientSmoke {
                     check(popup() == null && type(2).endsWith("/boolean") && session.program.graph().edges().size() == 1,
                             "Incompatible type broke the connected boolean input");
                     inspect(0);
-                }
-                case 9 -> {
-                    open();
-                    typeQuery("program_type/vector");
                 }
                 case 10 -> {
                     var list = list();

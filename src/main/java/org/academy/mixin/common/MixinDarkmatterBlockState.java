@@ -18,7 +18,7 @@ abstract class MixinDarkmatterBlockState {
     @ModifyReturnValue(method = "blocksMotion", at = @At("RETURN"))
     private boolean academy$darkmatterWeatherCover(boolean original) {
         return getBlock() instanceof DarkmatterConfigurableBlock
-                ? ((BlockState) (Object) this).getValue(DarkmatterConfigurableBlock.WEATHER_COVER)
+                ? BlockState.class.cast(this).getValue(DarkmatterConfigurableBlock.WEATHER_COVER)
                 : original;
     }
 

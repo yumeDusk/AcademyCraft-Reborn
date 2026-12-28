@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.mentalout.control.MentalControlRuntime;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
@@ -42,7 +43,7 @@ public final class MentalControlRecall {
         if (suppressed.isEmpty()) SUPPRESSED_UNTIL_EXIT.remove(controllerId);
     }
 
-    static boolean isSuppressed(UUID controllerId, UUID subjectId) {
+    static boolean isSuppressed(@Nullable UUID controllerId, @Nullable UUID subjectId) {
         if (controllerId == null || subjectId == null) return false;
         return SUPPRESSED_UNTIL_EXIT.getOrDefault(controllerId, Set.of()).contains(subjectId);
     }

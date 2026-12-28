@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class VectorHealthFieldTransformerTest {
     @Test
-    void guardsAllNumericWidthsAndRemainsVerifiableAndIdempotent() throws Exception {
+    void guardsAllNumericWidthsAndRemainsVerifiableAndIdempotent() {
         var owner = new ClassNode();
         owner.version = Opcodes.V25;
         owner.access = Opcodes.ACC_PUBLIC;

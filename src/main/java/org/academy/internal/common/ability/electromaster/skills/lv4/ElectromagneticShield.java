@@ -41,7 +41,6 @@ import org.academy.internal.common.skilldata.ElectromagneticShieldData;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.jspecify.annotations.Nullable;
-import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
 import org.misaka.api.common.network.annotation.PacketTarget;
@@ -123,11 +122,6 @@ public final class ElectromagneticShield extends Skill {
         public static Config CONFIG = new Config();
 
         private Client() {
-        }
-
-        private static void toggle() {
-            if (!AbilitySystemClient.beginToggleRequest(Skills.ELECTROMAGNETIC_SHIELD.get())) return;
-            MisakaNetworkClient.send(TogglePacket.INSTANCE);
         }
 
         public static final class Config extends KeyBindingConfig {

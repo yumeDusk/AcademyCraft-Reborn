@@ -181,7 +181,7 @@ public final class DarkmatterVfxClient {
         Vec3 origin;
         boolean firstPerson, posedAvailable;
         Matrix4f @Nullable [] bones;
-        Matrix4f modelRoot;
+        final Matrix4f modelRoot;
         float progress;
         float visualAge;
 

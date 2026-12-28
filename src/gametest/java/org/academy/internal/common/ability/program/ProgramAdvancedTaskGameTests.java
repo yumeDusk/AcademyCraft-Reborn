@@ -767,7 +767,7 @@ public final class ProgramAdvancedTaskGameTests {
                 }
                 check(player.position().distanceToSqr(before) < 1E-10, "negative path moved the player: " + kind);
                 check(cp() == cp, "negative path charged CP: " + kind);
-                record(kind.name().toLowerCase(Locale.ROOT) + "_negative", invocation, true);
+                record(kind.name().toLowerCase(Locale.ROOT) + "_negative", invocation);
                 checks.add(kind + ": non-matching targets caused no world effect or CP cost");
                 closePeer(); clearBlocks();
             }
@@ -781,7 +781,7 @@ public final class ProgramAdvancedTaskGameTests {
             assertBranch(invocation, "true");
             check(peer.player().position().distanceToSqr(center.add(0, 0, 3)) < 1E-8, "clear checked teleport did not reach the sampled destination");
             check(cp() < before, "successful teleport must retain actual CP charging");
-            record("teleport_positive", invocation, true); checks.add("Clear forward destination teleported through the real transaction and consumed CP");
+            record("teleport_positive", invocation); checks.add("Clear forward destination teleported through the real transaction and consumed CP");
             closePeer();
 
             var disassemble = ProgramTaskTemplates.Kind.DARKMATTER_FILTERED_BLOCK;
@@ -791,7 +791,7 @@ public final class ProgramAdvancedTaskGameTests {
             check(execute(program, invocation), "matching stone must be disassembled"); assertDisassemblyVisited(program, invocation);
             check(level.getBlockState(target).isAir(), "real disassembly did not destroy its selected stone");
             check(cp() < before, "real disassembly did not charge CP");
-            record("darkmatter_positive", invocation, true); checks.add("Matching stone was destroyed by the real Darkmatter action and consumed CP");
+            record("darkmatter_positive", invocation); checks.add("Matching stone was destroyed by the real Darkmatter action and consumed CP");
             closePeer(); clearBlocks();
 
             open(disassemble, "disassemble-insufficient-cp"); set(target, Blocks.STONE.defaultBlockState());
@@ -802,7 +802,7 @@ public final class ProgramAdvancedTaskGameTests {
             check(cp() == 1.0f, "insufficient CP changed the balance");
             check(lastRejection == ProgramActionRejection.Reason.INSUFFICIENT_CP,
                     "low CP must produce a typed payment rejection: " + lastExecution);
-            record("darkmatter_insufficient_cp", invocation, true);
+            record("darkmatter_insufficient_cp", invocation);
             assertInsufficientCpFeedback(program, target);
             checks.add("Matching target passed the condition but the final skill CP payment reported INSUFFICIENT_CP");
             closePeer(); clearBlocks();
@@ -859,7 +859,7 @@ public final class ProgramAdvancedTaskGameTests {
                 check(level.getBlockState(original).isAir(), "latched target was not used after WAIT");
                 check(level.getBlockState(next).is(Blocks.STONE), "WAIT re-queried and destroyed the new crosshair target");
                 assertDisassemblyVisited(program, invocation);
-                record("sample_wait_crosshair_changed", invocation, true);
+                record("sample_wait_crosshair_changed", invocation);
                 checks.add("Natural WAIT resumed with the original sampled block after the live crosshair moved to another stone");
                 closePeer(); clearBlocks(); finish();
             }));
@@ -1696,7 +1696,7 @@ public final class ProgramAdvancedTaskGameTests {
                 var cpReserved = data.getCpOccupations().stream()
                         .filter(entryOccupation -> entryOccupation.isPermanent()
                                 && entryOccupation.getSkillId().equals(skill.getKeyString()))
-                        .mapToDouble(entryOccupation -> entryOccupation.getAmount()).sum();
+                        .mapToDouble(AbilityData.CpOccupationData::getAmount).sum();
                 var expectedCp = DarkmatterCreation.RESERVED_CP_PER_BEETLE * system.getPlayerCalculationIntensity(player.getUUID());
                 check(Math.abs(matterSpent - summon.investment()) < .001 && Math.abs(cpReserved - expectedCp) < .001,
                         "beetle resource mismatch: matter " + matterSpent + "/" + summon.investment()
@@ -2157,9 +2157,9 @@ public final class ProgramAdvancedTaskGameTests {
             check(invocation.runTrace().steps().stream().anyMatch(step -> step.flowOutput().equals(branch)),
                     "expected actual " + branch + " branch, trace=" + invocation.runTrace().steps());
         }
-        void record(String name, ProgramInvocationContext invocation, boolean passed) {
+        void record(String name, ProgramInvocationContext invocation) {
             observeFlow(programs.get(invocation.programId()), invocation);
-            cases.add(Map.of("name", name, "passed", passed, "initial_execution_result", lastExecution,
+            cases.add(Map.of("name", name, "passed", true, "initial_execution_result", lastExecution,
                     "flow_trace", invocation.runTrace().steps()));
         }
         void observeFlow(AbilityProgram program, ProgramInvocationContext invocation) {

@@ -207,7 +207,7 @@ public final class MusicRoomManager {
     }
 
     public static void rename(ServerPlayer player, String rawName) {
-        var room = requireHostRoom(player, "rename");
+        var room = requireHostRoom(player);
         if (room == null) return;
         var name = sanitizeName(rawName);
         if (name.isEmpty()) {
@@ -260,7 +260,7 @@ public final class MusicRoomManager {
     }
 
     public static void invite(ServerPlayer player, String targetName) {
-        var room = requireHostRoom(player, "invite");
+        var room = requireHostRoom(player);
         if (room == null) return;
         var target = server.getPlayerList().getPlayerByName(targetName);
         if (target == null) {
@@ -408,7 +408,7 @@ public final class MusicRoomManager {
     }
 
     public static void kick(ServerPlayer player, String targetName) {
-        var room = requireHostRoom(player, "kick");
+        var room = requireHostRoom(player);
         if (room == null) return;
         ServerPlayer target;
         UUID targetUuid;
@@ -443,7 +443,7 @@ public final class MusicRoomManager {
     }
 
     public static void play(ServerPlayer player, SharedTrackEntry rawEntry) {
-        var room = requireRoom(player, "play");
+        var room = requireRoom(player);
         if (room == null) return;
         var entry = sanitizeEntry(rawEntry);
         if (entry == null) {
@@ -457,7 +457,7 @@ public final class MusicRoomManager {
     }
 
     public static void pause(ServerPlayer player) {
-        var room = requireRoom(player, "pause");
+        var room = requireRoom(player);
         if (room == null) return;
         synchronized (room) {
             room.channel.pause(gameTime());
@@ -466,7 +466,7 @@ public final class MusicRoomManager {
     }
 
     public static void resume(ServerPlayer player) {
-        var room = requireRoom(player, "resume");
+        var room = requireRoom(player);
         if (room == null) return;
         synchronized (room) {
             room.channel.resume(gameTime());
@@ -475,7 +475,7 @@ public final class MusicRoomManager {
     }
 
     public static void seek(ServerPlayer player, float seconds) {
-        var room = requireRoom(player, "seek");
+        var room = requireRoom(player);
         if (room == null) return;
         synchronized (room) {
             if (!room.channel.seek(gameTime(), seconds)) {
@@ -487,7 +487,7 @@ public final class MusicRoomManager {
     }
 
     public static void next(ServerPlayer player) {
-        var room = requireRoom(player, "next");
+        var room = requireRoom(player);
         if (room == null) return;
         synchronized (room) {
             room.channel.skipToNext(gameTime());
@@ -496,7 +496,7 @@ public final class MusicRoomManager {
     }
 
     public static void previous(ServerPlayer player) {
-        var room = requireRoom(player, "previous");
+        var room = requireRoom(player);
         if (room == null) return;
         synchronized (room) {
             room.channel.skipToPrevious(gameTime());
@@ -505,7 +505,7 @@ public final class MusicRoomManager {
     }
 
     public static void queueAdd(ServerPlayer player, SharedTrackEntry rawEntry) {
-        var room = requireRoom(player, "queue_add");
+        var room = requireRoom(player);
         if (room == null) return;
         var entry = sanitizeEntry(rawEntry);
         if (entry == null) {
@@ -527,7 +527,7 @@ public final class MusicRoomManager {
     }
 
     public static void queueRemove(ServerPlayer player, int index) {
-        var room = requireRoom(player, "queue_remove");
+        var room = requireRoom(player);
         if (room == null) return;
         synchronized (room) {
             room.channel.removeQueueIndex(index);
@@ -624,7 +624,7 @@ public final class MusicRoomManager {
         broadcastRoomList();
     }
 
-    private static Room requireRoom(ServerPlayer player, String operation) {
+    private static Room requireRoom(ServerPlayer player) {
         var room = roomOf(player);
         if (room == null) {
             sendError(player, "message.academy.music_room.not_in_room");
@@ -633,8 +633,8 @@ public final class MusicRoomManager {
         return room;
     }
 
-    private static Room requireHostRoom(ServerPlayer player, String operation) {
-        var room = requireRoom(player, operation);
+    private static Room requireHostRoom(ServerPlayer player) {
+        var room = requireRoom(player);
         if (room == null) return null;
         synchronized (room) {
             if (!room.host.equals(player.getUUID())) {

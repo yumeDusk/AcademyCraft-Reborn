@@ -1077,7 +1077,7 @@ public final class PlayerControlSessionManager {
         return session != null ? session : BY_SUBJECT.get(player.getUUID());
     }
 
-    private static @Nullable Session pathSession(PathSessionToken token) {
+    private static @Nullable Session pathSession(@Nullable PathSessionToken token) {
         if (token == null) return null;
         var session = BY_SUBJECT.get(token.subjectId);
         return session != null && session.kind == Kind.PATH

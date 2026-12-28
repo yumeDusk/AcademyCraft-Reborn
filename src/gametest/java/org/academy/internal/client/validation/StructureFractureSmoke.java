@@ -101,7 +101,7 @@ public final class StructureFractureSmoke {
                 runtime.refreshGeometry(parent);
                 if ("before_commit".equals(System.getProperty("academy.structureFractureFault"))) {
                     check(runtime.get(parent).isPresent() && !SubLevelFractures.pending(player.level(), parent), "precommit rollback lost source");
-                    check(runtime.subLevels().stream().filter(it -> !before.contains(it.id()) && !it.id().equals(parent)).count() == 0,
+                    check(runtime.subLevels().stream().noneMatch(it -> !before.contains(it.id()) && !it.id().equals(parent)),
                             "precommit rollback retained target owner");
                     phase = 2;
                 } else phase = 3;

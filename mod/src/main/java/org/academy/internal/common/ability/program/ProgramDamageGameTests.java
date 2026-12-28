@@ -9,6 +9,7 @@ import org.academy.api.common.ability.program.ProgramActionTransaction;
 import org.academy.api.common.attribute.PlayerAttributes;
 import org.academy.api.common.damage.DamageComposition;
 import org.academy.api.common.damage.SkillDamageSource;
+import org.academy.api.server.ability.program.ProgramSpacePolicy;
 import org.academy.api.server.damage.LivingDamageIntentEvent;
 import org.academy.api.server.entity.EntityExecutionService;
 import org.academy.internal.common.ability.AbilityCategories;
@@ -36,6 +37,8 @@ public final class ProgramDamageGameTests {
         system.addPlayerSkill(player, skill.getKeyString());
         if (!skill.isEnabled(player)) system.toggleSkill(id, skill.getKeyString());
         player.setData(AttachmentTypes.CROSSING_THE_ABYSS_ACTIVE.get(), true);
+        helper.assertTrue(!ProgramSpacePolicy.canProject(player) && !ProgramSpacePolicy.hasCrossed(player),
+                "Damage mode granted projection or a temporary chunk lease");
         DamagePenetrationGameTests.reset(player, false, 0);
         DamagePenetrationGameTests.reset(target, true, 50);
         DamagePenetrationGameTests.reset(defender, true, 50);

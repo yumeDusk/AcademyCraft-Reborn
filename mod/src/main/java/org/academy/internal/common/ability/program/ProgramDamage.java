@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.program;
 
+import org.academy.AcademyCraft;
 import org.academy.api.common.util.ScopedBinding;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -45,9 +46,22 @@ public final class ProgramDamage {
 
     private ProgramDamage() {}
 
+    private static ProgramSpacePolicy.@Nullable Mode captureMode(ServerPlayer actor) {
+        if (actor.getData(AttachmentTypes.CROSSING_THE_ABYSS_ACTIVE.get())
+                && !actor.isSpectator() && CrossingTheAbyss.Server.isActive(actor)) {
+            return new ProgramSpacePolicy.Mode(AcademyCraft.academy("crossing_the_abyss/" + actor.getUUID()),
+                    true, CrossingTheAbyss.Server.damageEpoch(actor));
+        }
+        return ProgramSpacePolicy.capture(actor);
+    }
+
+    private static boolean stillEnabled(ServerPlayer actor, ProgramSpacePolicy.Mode mode) {
+        return mode.enabled() && mode.equals(captureMode(actor));
+    }
+
     static ProgramActionTransaction.ProgramAction bind(ProgramActionTransaction.ProgramAction action,
             ServerPlayer actor, UUID invocation, int node, ResourceLocation nodeType) {
-        var mode = ProgramSpacePolicy.capture(actor);
+        var mode = captureMode(actor);
         if (mode == null) return action;
         var origin = new Origin(actor, invocation, node, nodeType, mode);
         return new ProgramActionTransaction.ProgramAction() {
@@ -72,7 +86,7 @@ public final class ProgramDamage {
         if (projection != null) {
             if (origin == null || origin.actor != actor || !projection.permits(actor, target, true)) return false;
         } else if (actor.serverLevel() != target.level()) return false;
-        if (origin == null || origin.actor != actor || !origin.mode.stillEnabled(actor)) return ordinary.getAsBoolean();
+        if (origin == null || origin.actor != actor || !stillEnabled(actor, origin.mode)) return ordinary.getAsBoolean();
         return DamageComposition.withMaximumHealthPart(target, original, percentage,
                 () -> reduce(actor, origin.mode, target, original, amount, projection));
     }
@@ -81,12 +95,12 @@ public final class ProgramDamage {
         if (!(source instanceof SkillDamageSource) || source instanceof Hit
                 || !(source.getEntity() instanceof ServerPlayer actor)) return null;
         var origin = capture();
-        if (origin != null && origin.actor == actor && origin.mode.stillEnabled(actor)) {
+        if (origin != null && origin.actor == actor && stillEnabled(actor, origin.mode)) {
             return origin.mode;
         }
         if (actor.getData(AttachmentTypes.CROSSING_THE_ABYSS_ACTIVE.get())
                 && CrossingTheAbyss.Server.isActive(actor)) {
-            var mode = ProgramSpacePolicy.capture(actor);
+            var mode = captureMode(actor);
             if (mode != null && mode.enabled()) return mode;
         }
         return null;
@@ -148,12 +162,12 @@ public final class ProgramDamage {
         if (!(source instanceof SkillDamageSource skill) || source instanceof Hit
                 || !(source.getEntity() instanceof ServerPlayer actor)) return Optional.empty();
         var origin = capture();
-        if (origin != null && origin.actor == actor && origin.mode.stillEnabled(actor)) {
+        if (origin != null && origin.actor == actor && stillEnabled(actor, origin.mode)) {
             return Optional.of(reduce(actor, origin.mode, target, skill, amount, null));
         }
         if (!actor.getData(AttachmentTypes.CROSSING_THE_ABYSS_ACTIVE.get())
                 || !CrossingTheAbyss.Server.isActive(actor)) return Optional.empty();
-        var mode = ProgramSpacePolicy.capture(actor);
+        var mode = captureMode(actor);
         if (mode == null || !mode.enabled()) return Optional.empty();
         return Optional.of(reduce(actor, mode, target, skill, amount, null));
     }
@@ -231,7 +245,7 @@ public final class ProgramDamage {
 
     private static void release(ServerPlayer player, boolean inactiveOnly) {
         SUPPRESSIONS.values().removeIf(state -> {
-            if (state.actor != player || inactiveOnly && state.mode.stillEnabled(player)) return false;
+            if (state.actor != player || inactiveOnly && stillEnabled(player, state.mode)) return false;
             state.lease.close();
             return true;
         });
@@ -244,7 +258,7 @@ public final class ProgramDamage {
         SUPPRESSIONS.values().removeIf(state -> {
             if (state.lease.isActive() && state.target.level() == state.level && state.target.isAlive()
                     && !state.target.isRemoved() && state.mode.equals(active.computeIfAbsent(
-                    state.actor, ProgramSpacePolicy::capture))) return false;
+                    state.actor, ProgramDamage::captureMode))) return false;
             state.lease.close();
             return true;
         });
@@ -304,7 +318,7 @@ public final class ProgramDamage {
 
         private boolean valid(LivingEntity actor, LivingEntity victim) {
             return actor == owner && target == victim && tick == level.getServer().getTickCount()
-                    && target.level() == level && mode.stillEnabled(owner)
+                    && target.level() == level && stillEnabled(owner, mode)
                     && (projection != null ? projection.permits(owner, target, false)
                     : actor.level() == level && ProgramProjection.accepts(owner, level, target, false));
         }

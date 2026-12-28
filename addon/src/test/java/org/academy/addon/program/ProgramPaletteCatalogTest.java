@@ -10,6 +10,7 @@ import org.academy.api.common.ability.accelerator.program.AcceleratorProgramNode
 import org.academy.api.common.ability.program.ProgramCatalogs.Entry;
 import org.academy.api.common.ability.program.ProgramCatalogs.Group;
 import org.academy.api.common.ability.program.ProgramCatalogs.PresentationStatus;
+import org.academy.api.common.ability.program.ProgramGraph;
 import org.academy.api.common.ability.program.ProgramNodeEditorMetadata;
 import org.academy.api.common.ability.program.ProgramNodeExecution;
 import org.academy.api.common.ability.program.ProgramNodeExtension;
@@ -50,6 +51,24 @@ class ProgramPaletteCatalogTest {
     private static final Function<String, String> KEYS = Function.identity();
     private static final Identifier FACTOR_VARIABLE = Identifier.parse("academy:program/core/query/factor_shared_variable");
     private static final Identifier VECTOR_OPERATION = Identifier.parse("academy:program/core/spatial/factor_vector_operation");
+
+    @Test
+    void constructionAcceptsSavedDisguiseConnectionsOnTheJadeInput() {
+        var catalog = PROGRAM_CATALOGS.require(Identifier.parse("academy:darkmatter")).editorCatalog();
+        var id = Identifier.parse("academy:program/core/action/darkmatter_construct");
+        var entry = catalog.entry(id);
+        assertNotNull(entry);
+        assertTrue(entry.defaultSchema().input("jade_disguise").isPresent());
+        assertTrue(entry.defaultSchema().input("disguise_name").isEmpty());
+        var node = new ProgramGraph.Node(1, id, entry.type().schemaVersion(), entry.defaultConfiguration());
+        var source = new ProgramGraph.Endpoint(2, "value");
+        var old = new ProgramGraph.Edge(source, new ProgramGraph.Endpoint(1, "disguise_name"));
+        var unrelated = new ProgramGraph.Edge(source, new ProgramGraph.Endpoint(3, "disguise_name"));
+        var graph = new ProgramGraph(List.of(node), List.of(old, unrelated));
+        assertEquals(new ProgramGraph.Edge(source, new ProgramGraph.Endpoint(1, "jade_disguise")), graph.edges().getFirst());
+        assertEquals(unrelated, graph.edges().getLast());
+        assertEquals(graph, new ProgramGraph(graph.nodes(), graph.edges()));
+    }
 
     @Test
     void advancedListsOnlyAvailableEntriesFromTheRealCatalog() {

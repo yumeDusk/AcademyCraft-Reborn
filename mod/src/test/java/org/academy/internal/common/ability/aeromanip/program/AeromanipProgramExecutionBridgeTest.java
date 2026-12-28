@@ -207,10 +207,16 @@ class AeromanipProgramExecutionBridgeTest {
 
     @Test
     void laminarChargeAccelerationTradesCostForDelay() {
-        assertEquals(24L, AeromanipProgramExecutionBridge.chargeDelayTicks(
+        assertEquals(6L, AeromanipProgramExecutionBridge.chargeDelayTicks(
+                AeromanipProgramNodeCatalog.ChargeTier.HALF,
+                AeromanipProgramNodeCatalog.ChargeAcceleration.STANDARD));
+        assertEquals(3L, AeromanipProgramExecutionBridge.chargeDelayTicks(
+                AeromanipProgramNodeCatalog.ChargeTier.HALF,
+                AeromanipProgramNodeCatalog.ChargeAcceleration.ACCELERATED));
+        assertEquals(16L, AeromanipProgramExecutionBridge.chargeDelayTicks(
                 AeromanipProgramNodeCatalog.ChargeTier.FULL,
                 AeromanipProgramNodeCatalog.ChargeAcceleration.STANDARD));
-        assertEquals(12L, AeromanipProgramExecutionBridge.chargeDelayTicks(
+        assertEquals(8L, AeromanipProgramExecutionBridge.chargeDelayTicks(
                 AeromanipProgramNodeCatalog.ChargeTier.FULL,
                 AeromanipProgramNodeCatalog.ChargeAcceleration.ACCELERATED));
         assertEquals(0L, AeromanipProgramExecutionBridge.chargeDelayTicks(

@@ -31,11 +31,13 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.academy.AcademyCraft;
+import org.academy.api.common.ability.Skill;
 import org.academy.api.common.attribute.PlayerAttributes;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.server.ability.GravityControl;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.electromaster.arc.ElectromasterArcActions;
+import org.academy.internal.common.ability.meltdowner.beam.ContinuousBeam;
 import org.academy.internal.common.ability.meltdowner.beam.ContinuousBeamReflection;
 import org.academy.internal.common.ability.meltdowner.beam.ContinuousReflectionSession;
 import org.academy.internal.common.ability.shared.linear.LinearAttackExecutor;
@@ -160,15 +162,27 @@ public final class ShieldAndMagneticRegressionGameTests {
         var beam = new HighSpeedElectronBeam(
                 org.academy.internal.common.world.entity.EntityTypes.HIGH_SPEED_ELECTRON_BEAM.get(),
                 helper.getLevel());
-        beam.configure(attacker, Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get(), 2.0f, 0, 1, false, false);
+        var origin = ContinuousBeam.mainHandOrigin(attacker, 0.2f);
+        var target = origin.add(attacker.getLookAngle().scale(12));
+        beam.setVisualSideOffset(ContinuousBeam.mainHandVisualSideOffset(attacker));
+        check(helper, ContinuousBeam.followFromMainHand(attacker, beam, 12, 0.2f),
+                "A continuous beam must follow its owner");
+        check(helper, Math.abs(beam.position().distanceTo(origin) - 0.35) < 0.001
+                        && beam.getVisualSideOffset() == 0,
+                "The firing path must start at the hand without a second visual offset");
+        var endpoint = beam.position().add(beam.getLookAngle().scale(beam.getBeamLength()));
+        check(helper, endpoint.distanceTo(target) < 0.003, "The hand beam must converge on the aim point");
+        var skill = Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get();
+        beam.configure(attacker, skill, 2.0f, 0, 1, false, false);
         var start = attacker.getBoundingBox().getCenter();
         beam.snapTo(start.x, start.y, start.z, -90, 0);
         beam.setBeamLength(12);
         // Invoke the firing entry directly so the test is independent of learned skills/charge time.
         var fire = HighSpeedElectronBeam.class.getDeclaredMethod("fire",
-                ServerLevel.class, ServerPlayer.class);
+                ServerLevel.class, ServerPlayer.class, Skill.class);
         fire.setAccessible(true);
-        fire.invoke(beam, helper.getLevel(), attacker);
+        var settled = (boolean) fire.invoke(beam, helper.getLevel(), attacker, skill);
+        check(helper, settled, "A non-destructive beam must settle immediately");
         check(helper, beam.isReflectionActive(), "Beam visuals must retain the fold");
         check(helper, pig.getHealth() < before, "Probing the shield must not consume the beam's first hit");
         check(helper, defender.isAlive(), "A shielded player must survive the beam");

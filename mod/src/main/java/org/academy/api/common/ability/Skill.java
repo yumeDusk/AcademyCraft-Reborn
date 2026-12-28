@@ -83,6 +83,7 @@ public abstract class Skill {
      * stay intact so existing player data still loads and the skill can ship later unchanged.
      */
     private final boolean hidden;
+    private final boolean allowsHiddenDependencies;
     private final @Nullable Predicate<ServerPlayer> programCast;
     private final float cpCost;
     private final SkillProficiencyProfile proficiencyProfile;
@@ -114,6 +115,7 @@ public abstract class Skill {
         outputAdjustableDamage = builder.outputAdjustableDamage;
         initiallyEnabled = builder.initiallyEnabled;
         hidden = builder.hidden;
+        allowsHiddenDependencies = builder.allowsHiddenDependencies;
         programCast = builder.programCast;
         cpCost = builder.cpCost;
         proficiencyProfile = builder.proficiencyProfile;
@@ -595,6 +597,10 @@ public abstract class Skill {
         return hidden;
     }
 
+    public boolean allowsHiddenDependencies() {
+        return allowsHiddenDependencies;
+    }
+
     public int getEnergyCostToLearn() {
         return energyCostToLearn;
     }
@@ -835,6 +841,7 @@ public abstract class Skill {
         private boolean outputAdjustableDamage = false;
         private boolean initiallyEnabled = true;
         private boolean hidden = false;
+        private boolean allowsHiddenDependencies;
         private @Nullable Predicate<ServerPlayer> programCast;
         private float cpCost = 0;
         private SkillProficiencyProfile proficiencyProfile = SkillProficiencyProfile.NONE;
@@ -891,6 +898,11 @@ public abstract class Skill {
 
         public Builder programCast(Predicate<ServerPlayer> cast) {
             programCast = Objects.requireNonNull(cast);
+            return this;
+        }
+
+        public Builder allowHiddenDependencies() {
+            allowsHiddenDependencies = true;
             return this;
         }
 

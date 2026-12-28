@@ -727,6 +727,17 @@ public final class LiveStructureDamage implements StructureDamage {
                     Math.min(EROSION_SLICE_NS, 3 * EROSION_SLICE_NS - spent));
         }
     }
+
+    public static boolean hasPathBudget(MinecraftServer server, UUID actor, boolean perforate) {
+        var paths = PATH_BUDGETS.get(new DamageAuthorization.BudgetOwner(server, actor));
+        if (paths != null) {
+            paths.refresh(server.getTickCount());
+            if (paths.scans < 2048 || paths.changes < 16) return false;
+        }
+        var erosion = EROSION_BUDGETS.get(server);
+        return !perforate || erosion == null || erosion.slice(server.getTickCount()) > 0;
+    }
+
     private static final class PathBudget {
         long tick = Long.MIN_VALUE;
         int scans, changes;

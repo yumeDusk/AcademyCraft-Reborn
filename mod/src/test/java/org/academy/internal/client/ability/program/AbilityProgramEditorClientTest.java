@@ -13,6 +13,7 @@ import org.academy.api.common.ability.program.compile.ProgramBookCodec;
 import org.junit.jupiter.api.Test;
 
 import java.util.Base64;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -59,6 +60,16 @@ class AbilityProgramEditorClientTest {
         return new AbilityProgram(AbilityProgram.CURRENT_SCHEMA_VERSION, id, "Graph", category, new ProgramGraph(
                 List.of(new ProgramGraph.Node(5, AcademyCraft.academy("program/core/data/integer_constant"), 1, configuration)),
                 List.of()), ProgramEditorLayout.EMPTY);
+    }
+
+    @Test
+    void keyFeedbackUsesProgramCodesForKeyboardAndModifiers() {
+        var pressed = Set.of(InputConstants.KEY_A, InputConstants.KEY_0, InputConstants.KEY_SPACE,
+                InputConstants.KEY_BACKSLASH, InputConstants.KEY_UP, InputConstants.KEY_F1,
+                InputConstants.KEY_F13, InputConstants.KEY_NUMPAD1, InputConstants.KEY_RCONTROL);
+        var down = new BitSet();
+        AbilityProgramEditorClient.sampleProgramKeys(down, pressed::contains);
+        assertArrayEquals(new int[]{32, 48, 65, 92, 265, 290, 302, 321, 345}, down.stream().toArray());
     }
 
     @Test

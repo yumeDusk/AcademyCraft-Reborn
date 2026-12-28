@@ -24,6 +24,7 @@ import org.academy.api.common.ability.program.registry.PrecisionProgramNodeCatal
 import org.academy.api.common.registries.Registries;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.academy.AcademyServices.PROGRAM_CATALOGS;
 import static org.academy.AcademyServices.PROGRAM_RUNTIME;
@@ -54,6 +55,8 @@ final class AddonPrograms {
     }
 
     static void setup() {
+        ProgramCategoryHooks.registerInputAliases(AcademyCraft.academy("program/core/action/darkmatter_construct"),
+                Map.of("disguise_name", "jade_disguise"));
         ProgramCategoryHooks.registerAttention(MentaloutEffects::takeAttention);
         ProgramCategoryHooks.registerGeneratedTargets(entity -> entity instanceof DarkmatterBeetle,
                 block -> block instanceof DarkmatterConfigurableBlock);

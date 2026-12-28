@@ -311,6 +311,7 @@ public final class HostileTargetGameTests {
     private static void beamReload(GameTestHelper helper, ServerPlayer owner, Runnable finish) {
         var level = owner.level();
         var chunk = 2123;
+        Runnable loadTerrain = () -> GameTestData.forceTickingChunk(level, new ChunkPos(chunk, chunk));
         var base = new BlockPos(chunk * 16 + 6, 90, chunk * 16 + 3);
         var skills = new Skill[]{Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get(), Skills.PARTICLE_WAVE_CANNON.get(),
                 Skills.SCATTER_BOMB.get(), Skills.MINING_BEAM.get()};
@@ -336,7 +337,7 @@ public final class HostileTargetGameTests {
             check(helper, level.getEntitiesOfClass(ItemEntity.class, new AABB(base).inflate(12)).isEmpty(),
                     "Protected beam generated drops");
         };
-        level.setChunkForced(chunk, chunk, true);
+        loadTerrain.run();
         helper.startSequence().thenWaitUntil(ready).thenExecute(() -> {
             DestroyBlocksSetting.setDestroyBlocksEnabled(owner, true);
             for (int i = 0; i < skills.length; i++) {
@@ -360,7 +361,7 @@ public final class HostileTargetGameTests {
             finish.run();
             level.setChunkForced(chunk, chunk, false);
         }).thenWaitUntil(() -> check(helper, level.getChunkSource().getChunkNow(chunk, chunk) == null,
-                "Protected terrain did not unload")).thenExecuteAfter(40, () -> level.setChunkForced(chunk, chunk, true))
+                "Protected terrain did not unload")).thenExecuteAfter(40, loadTerrain)
                 .thenWaitUntil(ready).thenExecuteAfter(30, () -> {
                     var rejoined = player(helper, 2, profile);
                     try {

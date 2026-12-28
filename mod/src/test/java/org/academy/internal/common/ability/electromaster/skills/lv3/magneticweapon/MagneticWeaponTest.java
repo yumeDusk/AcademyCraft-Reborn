@@ -77,13 +77,25 @@ class MagneticWeaponTest {
     }
 
     @Test
-    void attackTimingScalesWithDistance() {
-        var near = Timing.forDistance(2.0);
-        var far = Timing.forDistance(16.0);
+    void attackHitsOnTickFiveAndReturnsOnTickTen() {
+        var timing = MagneticWeaponBladeMotion.ATTACK_TIMING;
+        var timeline = new MagneticWeaponAttackTimeline(timing);
+        assertEquals(1, timeline.elapsed());
+        assertEquals(2, MagneticWeaponBladeMotion.PREP_TICKS);
+        for (int tick = 2; tick <= 10; tick++) {
+            assertEquals(tick, timeline.advance());
+            assertEquals(tick == 5, timeline.claimImpact());
+            assertFalse(timeline.isFinished());
+        }
+        timeline.advance();
+        assertTrue(timeline.isFinished());
+    }
 
-        assertEquals(MagneticWeaponBladeMotion.MIN_STRIKE_TICKS, near.strikeTicks());
-        assertTrue(far.strikeTicks() > near.strikeTicks());
-        assertTrue(far.totalTicks() > far.strikeTicks());
+    @Test
+    void maceUsesRemoteDistanceAsFallHeight() {
+        assertEquals(7.5f, MagneticWeapon.maceFallDistance(7.5));
+        assertEquals(0.0f, MagneticWeapon.maceFallDistance(-1.0));
+        assertEquals(0.0f, MagneticWeapon.maceFallDistance(Double.NaN));
     }
 
     @Test

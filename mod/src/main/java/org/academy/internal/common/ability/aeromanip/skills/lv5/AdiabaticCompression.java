@@ -106,7 +106,8 @@ public final class AdiabaticCompression extends Skill {
 
     static float damageForStacks(int stacks, float damagePerStack, int milestone) {
         var milestoneMultiplier = milestone >= 3 ? 1.25 : 1.0;
-        var damage = Math.max(0, stacks) * Math.max(0.0, damagePerStack) * milestoneMultiplier;
+        if (stacks <= 0 || !(damagePerStack > 0.0f)) return 0.0f;
+        var damage = Math.max(3.0, stacks * (double) damagePerStack) * milestoneMultiplier;
         return (float) Math.min(Float.MAX_VALUE, damage);
     }
 

@@ -93,6 +93,7 @@ public final class CrossingTheAbyss extends Skill {
                 .longIterationTicks(SEPARATION_ITERATION_POINTS)
                 .maxStacks(NO_STACK_LIMIT)
                 .dependsOn(Skills.WHITE_WING)
+                .allowHiddenDependencies()
                 .devCondition(new DevCondition.LevelCondition(AbilityLevel.LEVEL5))
                 .devCondition(new DevCondition.DependencyCondition("White Wing", "academy:white_wing")));
     }

@@ -65,7 +65,7 @@ public final class AddonFactorNodes {
                             optionalInput("passage", FACTOR_COLLECTION), optionalInput("passage_deny_list", BOOLEAN),
                             optionalInput("visibility", FACTOR_COLLECTION), optionalInput("visibility_deny_list", BOOLEAN),
                             optionalInput("funding", TEXT), optionalInput("glint", BOOLEAN),
-                            optionalInput("disguise_name", BOOLEAN), optionalInput("real_shaping", BOOLEAN),
+                            optionalInput("jade_disguise", BOOLEAN), optionalInput("real_shaping", BOOLEAN),
                             optionalInput("placement_face", TEXT)),
                     (context, config, inputs) -> {
                         var position = (ProgramBlockPosition) PROGRAM_RUNTIME.block(context, factor(inputs, "position"));
@@ -87,7 +87,7 @@ public final class AddonFactorNodes {
                                 text(inputs, "funding").map(DarkmatterBlockBehavior.Funding::parse)
                                         .orElse(DarkmatterBlockBehavior.Funding.CASTER),
                                 inputs.first("glint").map(value -> Boolean.TRUE.equals(value.value())).orElse(template.isPresent()),
-                                inputs.first("disguise_name").map(value -> Boolean.TRUE.equals(value.value())).orElse(true),
+                                inputs.first("jade_disguise").map(value -> Boolean.TRUE.equals(value.value())).orElse(true),
                                 inputs.first("real_shaping").map(value -> Boolean.TRUE.equals(value.value())).orElse(false));
                         var profile = new DarkmatterBlockProfile(number(inputs, "hardness", config.hardness()),
                                 number(inputs, "explosion_resistance", config.explosionResistance()),

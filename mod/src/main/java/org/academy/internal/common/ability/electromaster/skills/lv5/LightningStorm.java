@@ -31,6 +31,7 @@ import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.server.ability.AbilityCastPresentation;
 import org.academy.api.server.ability.AreaEffectTargets;
 import org.academy.api.server.ability.ServerContext;
+import org.academy.api.server.ability.WorldBlockTargets;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
@@ -203,7 +204,7 @@ public class LightningStorm extends Skill {
             var player = packet.getPacketListener().getPlayer();
             var skill = Skills.LIGHTNING_STORM.get();
             var milestone = skill.getEffectiveProficiencyMilestone(player);
-            var center = player.pick(milestone >= 2 ? 60.0 : 50.0, 1.0f, false).getLocation();
+            var center = WorldBlockTargets.aimedPoint(player, milestone >= 2 ? 60.0 : 50.0);
             if (!player.level().isLoaded(BlockPos.containing(center))) return;
             skill.executeActive(player,
                     (context, _) -> {

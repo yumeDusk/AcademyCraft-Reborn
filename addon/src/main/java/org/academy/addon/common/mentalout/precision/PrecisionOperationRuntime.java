@@ -900,8 +900,8 @@ public final class PrecisionOperationRuntime {
                     action = PendingAction.withDestination(
                             context.nodeId(), kind, subjects, destination, expiresAt);
                     if (kind == PrecisionGraph.NodeKind.GUARD_MODE) {
-                        var detection = guardNumber(inputs, "guard_detection", 16, 1, actionReach(player).playerRadius());
-                        var pursuit = guardNumber(inputs, "guard_pursuit", detection, 1, actionReach(player).playerRadius());
+                        var detection = guardNumber(inputs, "guard_detection", 16, 1, 64);
+                        var pursuit = guardNumber(inputs, "guard_pursuit", detection, 1, 64);
                         var spacing = guardNumber(inputs, "guard_spacing", 0, 0, 8);
                         action = action.withGuardSettings(new GuardSettings(detection, pursuit, spacing));
                     }

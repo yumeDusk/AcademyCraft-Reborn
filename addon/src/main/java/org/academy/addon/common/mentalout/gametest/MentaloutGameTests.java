@@ -1144,6 +1144,9 @@ public final class MentaloutGameTests {
                 var zombie = helper.spawn(EntityTypes.ZOMBIE, 3, 2, 1);
                 var villager = helper.spawn(EntityTypes.VILLAGER, 8, 2, 1);
                 zombie.setPersistenceRequired();
+                zombie.setBaby(false);
+                zombie.setOnGround(true);
+                zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
                 villager.setPersistenceRequired();
                 villager.setNoAi(true);
                 var handle = freeze(controller, zombie, 8L);
@@ -1161,7 +1164,8 @@ public final class MentaloutGameTests {
                     zombie.setTarget(villager);
                     helper.assertTrue(
                             zombie.getNavigation().moveTo(villager, 1.0),
-                            "Zombie could not create a path after freeze expiry"
+                            "Zombie could not create a path after freeze expiry: ticks=" + zombie.tickCount
+                                    + ", grounded=" + zombie.onGround() + ", position=" + zombie.position()
                     );
                 });
                 helper.runAtTickTime(16L, () -> {

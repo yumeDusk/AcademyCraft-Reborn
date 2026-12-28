@@ -57,6 +57,7 @@ import org.academy.internal.common.sounds.SoundEvents;
 import org.academy.internal.common.world.damagesource.ReflectedSkillDamageSource;
 import org.academy.internal.server.ability.AbilitySystemServer;
 import org.academy.internal.server.ability.SkillVfxService;
+import org.academy.internal.server.ability.VectorDefenseProtection;
 import org.apache.commons.lang3.tuple.Pair;
 import org.joml.Quaternionf;
 import org.misaka.MisakaNetworkClient;
@@ -309,6 +310,8 @@ public class VectorReflection extends Skill {
         }
 
         public static void purgeProtectedEffects(ServerPlayer player) {
+            if (player.getActiveEffects().isEmpty()
+                    || !VectorDefenseProtection.usesFilterBackedProtection(player)) return;
             var reflected = false;
             for (var effect : new ArrayList<>(player.getActiveEffects())) {
                 if (ReflectionFilter.shouldReflectEffect(player, effect)) {
@@ -502,7 +505,8 @@ public class VectorReflection extends Skill {
         public static boolean shouldPreventInvisibility(ServerPlayer player) {
             if (!usesFullInstanceProtection(player)) return false;
             var effect = player.getEffect(MobEffects.INVISIBILITY);
-            return effect == null || isActive(player) && ReflectionFilter.shouldReflectEffect(player, effect);
+            return effect == null || VectorDefenseProtection.usesFilterBackedProtection(player)
+                    && ReflectionFilter.shouldReflectEffect(player, effect);
         }
 
         static ReflectionResult calculateReflection(float damage, float availableCP,
@@ -673,7 +677,7 @@ public class VectorReflection extends Skill {
             if (player.getAirSupply() < player.getMaxAirSupply()) {
                 player.setAirSupply(player.getMaxAirSupply());
             }
-            if (isActive(player)) purgeProtectedEffects(player);
+            purgeProtectedEffects(player);
         }
 
         public static boolean deactivateUnavailableProtection(ServerPlayer player) {
@@ -952,7 +956,7 @@ public class VectorReflection extends Skill {
                 return;
             }
             if (!(event.getEntity() instanceof ServerPlayer player)) return;
-            if (!Skills.VECTOR_REFLECTION.get().isEnabled(player)) return;
+            if (!VectorDefenseProtection.usesFilterBackedProtection(player)) return;
             var reflected = ReflectionFilter.shouldReflectEffect(player, event.getEffectInstance());
             if (reflected) {
                 event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);

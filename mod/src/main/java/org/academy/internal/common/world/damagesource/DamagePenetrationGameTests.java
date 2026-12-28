@@ -196,6 +196,14 @@ public final class DamagePenetrationGameTests {
                         label + " percentage-only hit must not add heavy-cut equipment wear");
             }
 
+            if (compression) {
+                reset(target, false, 0);
+                helper.assertTrue(DamageComposition.hurt(target, helper.getLevel(), source, 20, 4),
+                        label + " mixed hit must apply");
+                closeTo(helper, target.getHealth(), 1000 - 20 * 1.18f,
+                        label + " suffocation amplifies the entire mixed hit");
+            }
+
             reset(target, true, 50);
             target.hurt(source, 20);
             closeTo(helper, target.getHealth(), 1000, label + " retains absorption");

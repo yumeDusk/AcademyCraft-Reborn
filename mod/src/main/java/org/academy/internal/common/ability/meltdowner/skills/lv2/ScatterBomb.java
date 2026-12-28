@@ -274,6 +274,7 @@ public final class ScatterBomb extends Skill {
                     if (ctx.milestone() >= 3) state.retargetMarked(player, beam);
                     beam.currentChargerTicks = beam.getAttackDelayTicks();
                     beam.setHeldCharge(false);
+                    beam.setBetaTrailOnFire(true);
                 }
                 AbilityCastPresentation.releaseChargePose(player, SkillCastPoseId.MELT_CANNON_CHARGE,
                         ScatterBomb.class, SkillCastPoseId.MELT_PALM_BEAM, 11);

@@ -461,11 +461,7 @@ public final class AeromanipProgramExecutionBridge {
             AeromanipProgramNodeCatalog.ChargeTier tier,
             AeromanipProgramNodeCatalog.ChargeAcceleration acceleration
     ) {
-        var baseTicks = switch (chargeTier(tier)) {
-            case INSTANT -> 0;
-            case HALF -> AeromanipChargeTier.HALF_CHARGE_TICKS;
-            case FULL -> AeromanipChargeTier.FULL_CHARGE_TICKS;
-        };
+        var baseTicks = chargeTier(tier).minimumTicks(true);
         return switch (acceleration) {
             case STANDARD -> baseTicks;
             case ACCELERATED -> (baseTicks + 1L) / 2L;

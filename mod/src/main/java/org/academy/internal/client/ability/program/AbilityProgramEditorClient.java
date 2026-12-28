@@ -25,6 +25,7 @@ import org.academy.api.common.ability.Skill;
 import org.academy.api.common.ability.program.*;
 import org.academy.api.common.ability.program.compile.ProgramBookCodec;
 import org.academy.api.common.gson.TypeHandler;
+import org.academy.internal.common.ability.accelerator.skills.lv4.ReflectionFilter;
 import org.academy.internal.common.ability.program.AbilityProgramManager;
 import org.academy.internal.common.ability.program.ProgramKeyState;
 import org.academy.internal.common.ability.program.ProgramNetworkMetrics;
@@ -77,7 +78,7 @@ public final class AbilityProgramEditorClient {
                 KEY_NAME_OPEN,
                 openKey,
                 context -> {
-                    if (context.action() == InputConstants.PRESS) {
+                    if (context.action() == InputConstants.PRESS && !ReflectionFilter.Client.hasPriorityForOpenInput(context)) {
                         openEditor();
                     }
                 }

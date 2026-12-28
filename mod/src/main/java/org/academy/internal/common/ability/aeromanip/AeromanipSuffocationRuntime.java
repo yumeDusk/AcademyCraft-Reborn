@@ -12,7 +12,6 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.damage.AsphyxiationDamageSource;
-import org.academy.api.common.damage.DamageComposition;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.server.ability.CoordinatedEmpowermentQuery;
 import org.academy.internal.common.ability.AbilityCategories;
@@ -128,13 +127,14 @@ public final class AeromanipSuffocationRuntime {
         if (!isAeromanipSkill(skill) || target == null || !Float.isFinite(amount) || amount <= 0.0f) {
             return amount;
         }
-        float multiplier = damageMultiplier(target);
+        if (maximumHealthPart >= amount) return amount;
+        float scaled = amount * damageMultiplier(target);
         if (owner != null && CoordinatedEmpowermentQuery.isCoordinated(owner)
                 && value(target) >= MAX_VALUE
                 && skill != Skills.TURBULENT_CAVITATION.get()) {
-            multiplier *= 1.25f;
+            scaled *= 1.25f;
         }
-        return DamageComposition.scaleFixedPart(amount, maximumHealthPart, multiplier);
+        return scaled;
     }
 
     public static void applyActiveSkillBuildup(@Nullable ServerPlayer owner,

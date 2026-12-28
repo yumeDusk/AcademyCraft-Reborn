@@ -149,9 +149,9 @@ public abstract class MixinGameRenderer {
             VfxGraphManager.INSTANCE.renderDistortionFrame(target);
             SpacialExcision.Client.Vfx.renderPost();
             WorldSurfaceMasks.captureMasks();
-            var interferenceAreas = ClientAddonHooks.collectInterferenceAreas();
-            DirectionalFieldRenderer.render(cameraState.pos, cameraState.viewRotationMatrix,
-                    cameraState.projectionMatrix, interferenceAreas);
+            var interferenceFields = ClientAddonHooks.collectInterferenceFields();
+            DirectionalFieldRenderer.renderStyled(cameraState.pos, cameraState.viewRotationMatrix,
+                    cameraState.projectionMatrix, interferenceFields);
             GlowEffect.getInstance().captureDepth();
             GlowEffect.getInstance().begin();
         } finally {

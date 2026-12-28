@@ -373,7 +373,7 @@ public final class WhiteWingActionsRuntime {
             var running = session.running;
             boolean continuing = running.tick();
             if (firstTick && session.action == WhiteWingAction.SWEEP) {
-                AbilityCastPresentation.triggerPose(subject, SkillCastPoseId.VECTOR_WING_SURGE, 8);
+                AbilityCastPresentation.triggerPose(subject, SkillCastPoseId.SLASH_SWEEP, 8);
             }
 
             if (SESSIONS.get(subject) != session || session.running != running) return;

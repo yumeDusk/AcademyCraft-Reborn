@@ -10,18 +10,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class MagneticWeaponBladeMotion {
-    public static final int MIN_STRIKE_TICKS = 6;
-    public static final int MIN_RETURN_TICKS = 6;
-    public static final int MAX_STRIKE_TICKS = 24;
-    public static final int MAX_RETURN_TICKS = 30;
-    public static final double STRIKE_TICKS_PER_BLOCK = 0.6;
-    public static final double RETURN_TICKS_PER_BLOCK = 0.6;
+    public static final Timing ATTACK_TIMING = new Timing(5, 5);
     public static final float IDLE_ROLL = 100.0f;
     public static final float MAX_SWEEP_DIAGONAL = 35.0f;
     public static final float MIN_SWEEP_SWING = 70.0f;
     public static final float MAX_SWEEP_SWING = 160.0f;
     public static final float RETURN_GRACE_TICKS = 1.5f;
-    public static final int PREP_TICKS = 3;
+    public static final int PREP_TICKS = 2;
 
     private static final double WINDUP_RISE = 0.4;
     private static final double WINDUP_OUTWARD = 0.3;
@@ -53,19 +48,9 @@ public final class MagneticWeaponBladeMotion {
         public int totalTicks() {
             return strikeTicks + returnTicks;
         }
-
-        public static Timing forDistance(double distance) {
-            var strike = Mth.clamp(
-                    (int) Math.ceil(distance * STRIKE_TICKS_PER_BLOCK), MIN_STRIKE_TICKS, MAX_STRIKE_TICKS);
-            var returning = Mth.clamp(
-                    (int) Math.ceil(distance * RETURN_TICKS_PER_BLOCK), MIN_RETURN_TICKS, MAX_RETURN_TICKS);
-            return new Timing(strike, returning);
-        }
     }
 
-    public record Sweep(float side, float diagonal, float swing) {
-        public static final Sweep NONE = new Sweep(1.0f, 0.0f, 0.0f);
-    }
+    public record Sweep(float side, float diagonal, float swing) {}
 
     public record BladePath(List<Vec3> knots, List<Double> marks, int impactIndex) {
         public Vec3 origin() {

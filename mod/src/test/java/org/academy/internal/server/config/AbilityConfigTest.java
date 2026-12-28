@@ -2,6 +2,7 @@ package org.academy.internal.server.config;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
+import io.netty.buffer.Unpooled;
 import org.academy.api.server.ability.SkillTuning;
 import org.academy.internal.server.ability.SkillTuningCore;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,55 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AbilityConfigTest {
+    @Test
+    void skillAndCategoryOverridesReachClientDescriptions() {
+        var config = AbilityConfig.Action.INSTANCE.getDefault();
+        var beam = config.seed("single_high_speed_electron_beam");
+        beam.costMultiplier = 1.5f;
+        beam.floatMap.put("attackDelayTicks", 17.0f);
+        beam.floatMap.put("invalid", Float.NaN);
+        config.electromaster.paralysisMinimumDamage = 5.5f;
+        config.aeromanip.compressedAirCapacity = 187;
+        config.aeromanip.compressedAirRecoveryPerTick = 2.5f;
+        var previous = SkillTuning.clientRevision();
+        var buf = Unpooled.buffer();
+        try {
+            SkillTuning.SyncPacket.CODEC.encode(buf, SkillTuningCore.snapshot(config));
+            SkillTuning.Client.receive(SkillTuning.SyncPacket.CODEC.decode(buf));
+            assertFalse(buf.isReadable());
+            var entry = SkillTuning.clientEntry("academy:single_high_speed_electron_beam");
+            assertEquals(entry, SkillTuning.clientEntry("single_high_speed_electron_beam"));
+            assertEquals(1.5f, entry.costMultiplier());
+            assertEquals(17.0f, entry.floatParams().get("attackDelayTicks"));
+            assertFalse(entry.floatParams().containsKey("invalid"));
+            var category = SkillTuning.clientCategoryTuning();
+            assertEquals(5.5f, category.paralysisMinimumDamage());
+            assertEquals(187, category.compressedAirCapacity());
+            assertEquals(2.5f, category.compressedAirRecoveryPerTick());
+            assertNotEquals(previous, SkillTuning.clientRevision());
+        } finally {
+            buf.release();
+            SkillTuning.Client.receive(SkillTuningCore.snapshot(null));
+        }
+    }
+
+    @Test
+    void clientAcceptsNamespacedKeysAndLegacySnapshots() {
+        var config = new AbilityConfig();
+        config.ensureSkill("electromaster", "academy:arc_generate").rangeMultiplier = 1.75f;
+        var buf = Unpooled.buffer();
+        try {
+            SkillTuning.SyncPacket.CODEC.encode(buf, SkillTuningCore.snapshot(config));
+            SkillTuning.Client.receive(SkillTuning.SyncPacket.CODEC.decode(buf));
+            assertEquals(1.75f, SkillTuning.clientEntry("arc_generate").rangeMultiplier());
+            assertEquals(SkillTuning.CategoryTuningSnapshot.DEFAULT, SkillTuning.clientCategoryTuning());
+            assertFalse(buf.isReadable());
+        } finally {
+            buf.release();
+            SkillTuning.Client.receive(SkillTuningCore.snapshot(null));
+        }
+    }
+
     @Test
     void paralysisDamageIsConfigurableAndUsesTheLargerTerm() {
         var settings = new AbilityConfig.ElectromasterSettings();

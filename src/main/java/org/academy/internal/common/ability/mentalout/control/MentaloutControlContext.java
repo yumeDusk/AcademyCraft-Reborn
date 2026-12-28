@@ -720,7 +720,7 @@ public final class MentaloutControlContext extends ServerContext {
     }
 
     @SubscribeEvent
-    public void onTick(ServerTickEvent.Pre event) {
+    public void onTick(ServerTickEvent.Pre ignored) {
         if (ended) return;
         if (player.hasDisconnected() || !player.isAlive() || !Skills.MENTAL_INTERVENTION.get().isEnabled(player)) {
             unregister();

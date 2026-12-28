@@ -157,7 +157,7 @@ class ProgramCompilationCacheTest {
         var type = new MutableType();
         var configuration = new JsonObject(); configuration.addProperty("value", "original");
         var graph = graph(CUSTOM, configuration);
-        var types = Map.<Identifier, ProgramNodeType<?>>of(
+        Map<Identifier, ProgramNodeType<?>> types = Map.of(
                 BaseAbilityProgramDefinition.entryId(CATEGORY), DEFINITION.categoryNodeTypes().get(BaseAbilityProgramDefinition.entryId(CATEGORY)),
                 CUSTOM, type);
         var context = new ProgramCompileContext(CATEGORY, Set.of(), ProgramLimits.DEFAULT);
@@ -175,7 +175,7 @@ class ProgramCompilationCacheTest {
         assertEquals(0, cache.stats().entries());
 
         var extension = new ExtensionType();
-        var extensionTypes = Map.<Identifier, ProgramNodeType<?>>of(
+        Map<Identifier, ProgramNodeType<?>> extensionTypes = Map.of(
                 BaseAbilityProgramDefinition.entryId(CATEGORY), types.get(BaseAbilityProgramDefinition.entryId(CATEGORY)), CUSTOM, extension);
         var extensionLookup = ProgramNodeLookup.firstOf(extensionTypes::get, CommonProgramNodeCatalog.INSTANCE);
         var extensionConfiguration = new JsonObject(); extensionConfiguration.addProperty("value", 1);

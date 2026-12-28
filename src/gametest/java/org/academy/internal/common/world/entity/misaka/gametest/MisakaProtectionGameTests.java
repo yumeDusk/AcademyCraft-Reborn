@@ -276,7 +276,7 @@ public final class MisakaProtectionGameTests {
 
         var manager = ((ServerLevelEntityManagerAccessor) helper.getLevel()).academy$getEntityManager();
         @SuppressWarnings("unchecked")
-        var sections = ((PersistentEntitySectionManagerAccessor<Entity>) (Object) manager).academy$getSectionStorage();
+        var sections = ((PersistentEntitySectionManagerAccessor<Entity>) manager).academy$getSectionStorage();
         var section = sections.getSection(SectionPos.asLong(sister.blockPosition()));
         if (section == null) throw helper.assertionException(Component.literal("registered section"));
         section.remove(sister);

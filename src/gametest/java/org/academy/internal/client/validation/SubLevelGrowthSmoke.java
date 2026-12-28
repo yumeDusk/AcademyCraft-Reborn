@@ -274,7 +274,7 @@ public final class SubLevelGrowthSmoke {
         try { Files.writeString(directory.resolve("growth-"+MODE+"-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(Map.of("passed",!failed,"failure",failure,"checks",CHECKS,"server_ticks",ticks))); }
         catch (Exception error) { AcademyCraft.LOGGER.error("Growth report failed",error); }
     }
-    @SubscribeEvent public static void clientTick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void clientTick(ClientTickEvent.Post ignored) {
         if (MODE.isEmpty() || closing) return;
         var mc = Minecraft.getInstance();
         if (complete || failed) { closing = true; mc.stop(); return; }

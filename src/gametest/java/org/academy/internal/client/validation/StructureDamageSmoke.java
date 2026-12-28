@@ -209,7 +209,7 @@ public final class StructureDamageSmoke {
     private static void verify() {
         var state=domain.storage().getBlockState(domain.position(BlockPos.ZERO));
         boolean preserved=Set.of("hollow","slab_gap","rotated_slab_gap","plant","break_cancel","replace_during_break","stale_payload","stale_pose","locked_payload","stale_lock").contains(name());
-        check(preserved ? !state.isAir() : state.isAir(),"unexpected source state: " + state);
+        check(preserved != state.isAir(),"unexpected source state: " + state);
         if (name().equals("plant")) check(domain.storage().getBlockState(domain.position(BlockPos.ZERO.above())).isAir(),"non-collidable plant missed");
         if (name().equals("replace_during_break") || name().equals("stale_payload")) check(state.is(Blocks.GOLD_BLOCK),"replacement overwritten");
         var items=player.level().getEntitiesOfClass(ItemEntity.class,new AABB(center,center).inflate(6));
@@ -286,7 +286,7 @@ public final class StructureDamageSmoke {
         try { Files.writeString(directory.resolve("structure-damage-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(Map.of("passed",!failed,"failure",failure,"cases",RESULTS,"ticks",age))); }
         catch(Exception error) { AcademyCraft.LOGGER.error("Damage report failed",error); }
     }
-    @SubscribeEvent public static void client(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void client(ClientTickEvent.Post ignored) {
         if (!ENABLED || closing) return;
         var minecraft=Minecraft.getInstance();
         if(done||failed) { closing=true; minecraft.stop(); return; }

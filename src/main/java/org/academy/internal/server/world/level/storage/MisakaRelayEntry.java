@@ -187,7 +187,7 @@ public final class MisakaRelayEntry {
 
     public MisakaRelayEntry(
             UUID satelliteId,
-            UUID networkId,
+            @Nullable UUID networkId,
             ResourceKey<Level> dimension,
             boolean hyper,
             BlockPos laserPos,
@@ -195,7 +195,7 @@ public final class MisakaRelayEntry {
             BlockPos cabinPos,
             ResourceKey<Level> cabinDimension,
             @Nullable UUID entityUuid,
-            Phase phase,
+            @Nullable Phase phase,
             boolean laserBound
     ) {
         this.satelliteId = satelliteId;

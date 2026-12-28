@@ -483,7 +483,7 @@ public final class ChunkMapViewService {
     }
 
     @SubscribeEvent
-    public static void onServerStopping(ServerStoppingEvent event) {
+    public static void onServerStopping(ServerStoppingEvent ignored) {
         SESSIONS.clear();
         ADVERTISED_ENTITIES.clear();
         ChunkTicketLeaseManager.releaseAll();

@@ -83,19 +83,6 @@ public final class TeleportProgramNodeCatalog implements ProgramNodeLookup {
         );
     }
 
-    private static ProgramNodeSchema entityTeleportSchema() {
-        return new ProgramNodeSchema(
-                List.of(
-                        ProgramPortDefinition.requiredInput("flow", ProgramValueTypes.FLOW),
-                        ProgramPortDefinition.requiredInput(
-                                "entity", ProgramValueTypes.ENTITY_REFERENCE),
-                        ProgramPortDefinition.requiredInput(
-                                "destination", ProgramValueTypes.WORLD_POSITION)
-                ),
-                List.of(ProgramPortDefinition.output("flow", ProgramValueTypes.FLOW))
-        );
-    }
-
     private static ProgramNodeSchema targetTeleportSchema(
             TargetTeleportConfiguration configuration
     ) {

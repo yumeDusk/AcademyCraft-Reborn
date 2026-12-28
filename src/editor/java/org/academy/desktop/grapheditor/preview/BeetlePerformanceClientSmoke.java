@@ -92,7 +92,7 @@ public final class BeetlePerformanceClientSmoke {
     }
 
     @SubscribeEvent
-    public static void clientTick(ClientTickEvent.Post event) {
+    public static void clientTick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.beetlePerformanceSmoke") || finished) return;
         var mc = Minecraft.getInstance();
         if (failure != null) throw new IllegalStateException("Beetle performance server fixture failed", failure);
@@ -299,20 +299,20 @@ public final class BeetlePerformanceClientSmoke {
     }
 
     @SubscribeEvent
-    public static void beforeServerTick(ServerTickEvent.Pre event) {
+    public static void beforeServerTick(ServerTickEvent.Pre ignored) {
         if (!Boolean.getBoolean("academy.beetlePerformanceSmoke")) return;
         serverStartedStage = samplingStage; serverStart = System.nanoTime();
     }
 
     @SubscribeEvent
-    public static void afterServerTick(ServerTickEvent.Post event) {
+    public static void afterServerTick(ServerTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.beetlePerformanceSmoke")) return;
         for (var actor : actors) actor.doTick();
         if (serverStartedStage >= 0 && serverStartedStage == samplingStage) serverTimes.add(new TickSample(serverStartedStage, System.nanoTime() - serverStart));
     }
 
     @SubscribeEvent
-    public static void beforeFrame(RenderFrameEvent.Pre event) {
+    public static void beforeFrame(RenderFrameEvent.Pre ignored) {
         if (!Boolean.getBoolean("academy.beetlePerformanceSmoke") || !measuring || capturedFrames >= FRAMES) return;
         var device = RenderSystem.getDevice();
         if (queries == null) queries = device.createTimestampQueryPool(STAGES.size() * FRAMES * 2);
@@ -322,7 +322,7 @@ public final class BeetlePerformanceClientSmoke {
     }
 
     @SubscribeEvent
-    public static void afterFrame(RenderFrameEvent.Post event) {
+    public static void afterFrame(RenderFrameEvent.Post ignored) {
         if (recording < 0) return;
         RenderSystem.getDevice().createCommandEncoder().writeTimestamp(queries, recording + 1);
         frames.add(new FrameSample(recordingStage, recording, System.nanoTime() - frameStart, interval));
@@ -340,7 +340,7 @@ public final class BeetlePerformanceClientSmoke {
     private static boolean cameraUnobstructed() {
         var player = SmokeClient.getPlayer();
         for (var i = 0; i < 8; i++) {
-            var pos = BlockPos.containing(player.getX() + ((i >> 0) % 2 - .5f) * player.getBbWidth() * .8f,
+            var pos = BlockPos.containing(player.getX() + (i % 2 - .5f) * player.getBbWidth() * .8f,
                     player.getEyeY() + ((i >> 1) % 2 - .5f) * .1f * player.getScale(),
                     player.getZ() + ((i >> 2) % 2 - .5f) * player.getBbWidth() * .8f);
             var block = player.level().getBlockState(pos);
@@ -351,7 +351,7 @@ public final class BeetlePerformanceClientSmoke {
 
     private static void writeReport() {
         var device = RenderSystem.getDevice(); var target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        var rows = new ArrayList<Object>();
+        var rows = new ArrayList<>();
         for (var i = 0; i < STAGES.size(); i++) {
             var gpu = new ArrayList<Double>(); var cpu = new ArrayList<Double>(); var wall = new ArrayList<Double>(); var ticks = new ArrayList<Double>();
             for (var frame : frames) if (frame.stage == i) {

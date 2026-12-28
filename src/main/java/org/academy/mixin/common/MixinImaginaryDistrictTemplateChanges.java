@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LevelChunk.class)
 abstract class MixinImaginaryDistrictTemplateChanges {
     @Inject(method = "setBlockState", at = @At("HEAD"), cancellable = true)
-    private void academy$protectGeneratedBlock(BlockPos pos, BlockState state, int flags,
+    private void academy$protectGeneratedBlock(BlockPos pos, BlockState state, int ignoredFlags,
                                               CallbackInfoReturnable<@Nullable BlockState> result) {
         var chunk = (LevelChunk) (Object) this;
         if (!ImaginaryDistrictPhase.blocksChange(chunk, pos)) return;

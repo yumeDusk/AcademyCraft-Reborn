@@ -321,8 +321,7 @@ public final class NativeStructurePlacementCollision {
             for (var level : blockEntities.entrySet()) for (var cell : level.getValue().entrySet()) {
                 if (!level.getKey().hasChunkAt(cell.getKey()) || level.getKey().getBlockEntity(cell.getKey()) != cell.getValue()) return false;
             }
-            if (entityHost != null && !entityCandidates(entityHost, Objects.requireNonNull(entityQueryBounds)).equals(queriedEntities)) return false;
-            return true;
+            return entityHost == null || entityCandidates(entityHost, Objects.requireNonNull(entityQueryBounds)).equals(queriedEntities);
         }
     }
 

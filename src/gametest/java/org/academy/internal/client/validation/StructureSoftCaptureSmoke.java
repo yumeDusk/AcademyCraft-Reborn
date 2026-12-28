@@ -180,7 +180,7 @@ public final class StructureSoftCaptureSmoke {
         catch (Exception error) { AcademyCraft.LOGGER.error("Cannot write soft capture result", error); }
     }
 
-    @SubscribeEvent public static void clientTick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void clientTick(ClientTickEvent.Post ignored) {
         if (!ENABLED || closing) return;
         var minecraft = Minecraft.getInstance();
         if (complete || failed) { closing = true; minecraft.stop(); return; }

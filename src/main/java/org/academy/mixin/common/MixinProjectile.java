@@ -24,7 +24,7 @@ import java.util.Comparator;
 @Mixin(Projectile.class)
 public abstract class MixinProjectile {
     @Inject(method = "tick", at = @At("HEAD"))
-    private void academy$reflectNearProtectedPlayer(CallbackInfo ci) {
+    private void academy$reflectNearProtectedPlayer(CallbackInfo ignoredCi) {
         var projectile = (Projectile) (Object) this;
         if (projectile.level().isClientSide()) return;
         VectorAttackAttributionResolver.captureProjectileOwner(projectile);

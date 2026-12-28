@@ -78,7 +78,7 @@ public final class PhasedIronRenderer {
     }
 
     @SubscribeEvent
-    public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+    public static void logout(ClientPlayerNetworkEvent.LoggingOut ignored) {
         CHUNKS.clear();
         MESHES.clear();
         trackedLevel = null;

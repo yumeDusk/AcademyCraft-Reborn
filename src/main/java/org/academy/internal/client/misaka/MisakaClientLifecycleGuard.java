@@ -513,8 +513,7 @@ public final class MisakaClientLifecycleGuard {
         public boolean isRemoved(Entity entity, boolean vanilla) {
             if (RETIRED.contains(entity)) return true;
             Scope scope = SCOPE.get();
-            if (scope != null && scope.removed != null && scope.removed.entity == entity && scope.removalCommitted) return true;
-            return false;
+            return scope != null && scope.removed != null && scope.removed.entity == entity && scope.removalCommitted;
         }
 
         @Override

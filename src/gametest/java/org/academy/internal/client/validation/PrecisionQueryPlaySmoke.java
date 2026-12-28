@@ -852,7 +852,7 @@ public final class PrecisionQueryPlaySmoke {
         int audible = audibleBeamSounds;
         int muted = mutedBeamSounds;
         dissolveArrow(player);
-        try (var sound = ProgramActionSound.enter(true)) {
+        try (var _ = ProgramActionSound.enter(true)) {
             dissolveArrow(player);
         }
         check(audibleBeamSounds == audible + 1 && mutedBeamSounds == muted + 1,
@@ -1217,7 +1217,7 @@ public final class PrecisionQueryPlaySmoke {
         return decoded.book();
     }
 
-    @SubscribeEvent public static void render(RenderFrameEvent.Post event) {
+    @SubscribeEvent public static void render(RenderFrameEvent.Post ignored) {
         if (!ENABLED || screenshotRequested == null) return;
         var client = Minecraft.getInstance(); if (client.gui.overlay() != null) return;
         // Fixture-only: allow a complete clean frame after removing tutorial/advancement toasts.

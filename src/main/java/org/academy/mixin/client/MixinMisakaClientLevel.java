@@ -26,7 +26,7 @@ public abstract class MixinMisakaClientLevel {
     }
 
     @Inject(method = "addEntity", at = @At("RETURN"))
-    private void academy$recordClientSister(Entity entity, CallbackInfo ci) {
+    private void academy$recordClientSister(Entity entity, CallbackInfo ignoredCi) {
         MisakaLifecycleGuard.onAdded(entity);
     }
 }

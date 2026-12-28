@@ -356,7 +356,7 @@ public final class StructureCutDamageSmoke {
                 .toJson(Map.of("passed",!failed,"failure",failure,"cases",RESULTS,"ticks",age))); }
         catch (Exception error) { AcademyCraft.LOGGER.error("Cut report failed",error); }
     }
-    @SubscribeEvent public static void client(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void client(ClientTickEvent.Post ignored) {
         if (!ENABLED || closing) return;
         var minecraft=Minecraft.getInstance();
         if (done || failed) { closing=true; minecraft.stop(); return; }

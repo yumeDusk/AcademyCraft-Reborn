@@ -58,7 +58,7 @@ public final class WingFlightClientSmoke {
     }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.wingFlightSmoke")) return;
         var mc = Minecraft.getInstance();
         if (++totalTicks > 2400) throw new IllegalStateException("Wing flight smoke timed out, stage=" + stage);

@@ -115,7 +115,7 @@ public final class OwnedProjectileLaunches {
     }
 
     @SubscribeEvent
-    public static void stop(ServerStoppedEvent event) {
+    public static void stop(ServerStoppedEvent ignored) {
         PENDING.clear();
         launchOrder = 0;
     }

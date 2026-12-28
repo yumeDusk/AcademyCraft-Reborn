@@ -48,7 +48,6 @@ public final class VfxGraphRenderer {
     private static final int INITIAL_INSTANCES = 4096;
     private static final int INITIAL_VERTICES = 16384;
     private static final int NOISE_SIZE = 256;
-    private static final int ARC_SEGMENT_RESOLUTION = 4;
     private static final int ARC_LIGHTNING_UBO_SIZE = 16;
 
     private static final VertexFormat TRAIL_FORMAT = VertexFormat.builder(0)
@@ -951,7 +950,7 @@ public final class VfxGraphRenderer {
 
     private static void clearTarget(GpuDevice device, GpuTextureView target, @Nullable GpuTextureView depth) {
         var encoder = device.createCommandEncoder();
-        try (var pass = encoder.createRenderPass(() -> "VfxGraph Clear", target, Optional.of(CLEAR_COLOR), depth, OptionalDouble.of(0.0))) {
+        try (var _ = encoder.createRenderPass(() -> "VfxGraph Clear", target, Optional.of(CLEAR_COLOR), depth, OptionalDouble.of(0.0))) {
         }
     }
 

@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LevelChunk.class)
 abstract class MixinRealShapingChunk {
     @Inject(method = "setBlockState", at = @At("RETURN"))
-    private void academy$removeShapingOrigin(BlockPos pos, BlockState state, int flags, CallbackInfoReturnable<BlockState> callback) {
+    private void academy$removeShapingOrigin(BlockPos pos, BlockState state, int ignoredFlags, CallbackInfoReturnable<BlockState> callback) {
         var previous = callback.getReturnValue();
         if (previous != null && previous != state)
             ErodedBlocks.changed((LevelChunk)(Object)this, pos, state);

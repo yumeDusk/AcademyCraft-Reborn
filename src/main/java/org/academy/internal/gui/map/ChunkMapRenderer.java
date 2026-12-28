@@ -233,7 +233,7 @@ public final class ChunkMapRenderer {
         graphics.enableScissor(g.left(), g.top(), g.right(), g.bottom());
         var size = g.chunkSize();
         // Portraits read best a little larger than a bare dot, but must not swallow the terrain at low zoom.
-        var radius = Math.max(3, Math.min(6, (int) Math.round(size / 7.0)));
+        var radius = Math.clamp((int) Math.round(size / 7.0), 3, 6);
         var diameter = radius * 2;
         entityThumbnails.beginFrame();
         for (var marker : markers) {

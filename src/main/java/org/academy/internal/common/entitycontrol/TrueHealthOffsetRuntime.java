@@ -221,7 +221,7 @@ public final class TrueHealthOffsetRuntime {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void afterServerTick(ServerTickEvent.Post event) {
+    public static void afterServerTick(ServerTickEvent.Post ignored) {
         // Also advances paused entities; multiple logical entity ticks cannot accelerate decay.
         for (var entity : ACTIVE.toArray(LivingEntity[]::new)) reconcile(entity);
     }
@@ -261,5 +261,5 @@ public final class TrueHealthOffsetRuntime {
     }
 
     @SubscribeEvent
-    public static void stop(ServerStoppedEvent event) { ACTIVE.clear(); }
+    public static void stop(ServerStoppedEvent ignored) { ACTIVE.clear(); }
 }

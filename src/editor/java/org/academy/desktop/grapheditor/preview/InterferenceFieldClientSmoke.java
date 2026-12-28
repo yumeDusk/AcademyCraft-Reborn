@@ -72,7 +72,7 @@ public final class InterferenceFieldClientSmoke {
             new DirectionalArea.Cone(16, Math.cos(Math.toRadians(25))),
             new DirectionalArea.Cone(12, Math.cos(Math.toRadians(52))));
 
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.interferenceFieldSmoke") || finished) return;
         var mc = Minecraft.getInstance();
         if (serverFailure != null) throw new IllegalStateException("Field server check failed", serverFailure);
@@ -229,7 +229,7 @@ public final class InterferenceFieldClientSmoke {
                 id,true,area.origin(),1,2,(float)area.radius(),0,false,1,area));
     }
 
-    @SubscribeEvent public static void beforeFrame(RenderFrameEvent.Pre event) {
+    @SubscribeEvent public static void beforeFrame(RenderFrameEvent.Pre ignored) {
         if (!Boolean.getBoolean("academy.interferenceFieldSmoke")) return;
         boolean baseline = ticks >= 260 && ticks < 300 && baselineFrames < 240;
         boolean enabled = ticks >= 315 && ticks < 355 && enabledFrames < 240;
@@ -242,7 +242,7 @@ public final class InterferenceFieldClientSmoke {
         device.createCommandEncoder().writeTimestamp(queries, recording);
     }
 
-    @SubscribeEvent public static void afterFrame(RenderFrameEvent.Post event) {
+    @SubscribeEvent public static void afterFrame(RenderFrameEvent.Post ignored) {
         if (recording < 0) return;
         RenderSystem.getDevice().createCommandEncoder().writeTimestamp(queries, recording + 1);
         recording = -1;

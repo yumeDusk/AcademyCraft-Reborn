@@ -59,7 +59,7 @@ public final class StructureCaptureExtractions {
         // push a low cell into an uneven socket wall; callers of the lower-level planner may
         // explicitly authorize retreat, but these default actions must keep their X/Z anchor.
         double force = Double.isFinite(estimatedMass) && estimatedMass > 0
-                ? Math.min(StructureExtraction.Limits.MAX_FORCE, Math.max(10_000, estimatedMass * 40)) : 10_000;
+                ? Math.clamp(estimatedMass * 40, 10_000, StructureExtraction.Limits.MAX_FORCE) : 10_000;
         return new StructureExtraction.Limits(8, 40, force, 0, StructureExtraction.MAX_SHAPE_TESTS);
     }
 

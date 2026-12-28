@@ -91,7 +91,7 @@ public final class ControlSovereigntyGameTests extends GameTestInstance {
         Supplier<InteractionResult> replay = () -> SovereigntyRecheck.use(player, hand, stack);
         helper.assertTrue(SovereigntyRecheck.check(player, () -> InteractionResult.FAIL, replay) == InteractionResult.FAIL
                 && !player.isUsingItem(), "Ordinary failure is preserved");
-        try (var lease = ControlSovereignty.grant(player, TYPE)) {
+        try (var _ = ControlSovereignty.grant(player, TYPE)) {
             helper.assertTrue(ControlSovereignty.isSovereign(player), "Granted control");
             SovereigntyRecheck.check(player, () -> {
                 SovereigntyRecheck.reached();

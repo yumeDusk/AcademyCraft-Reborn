@@ -54,7 +54,7 @@ public final class ElectromasterArcsClientSmoke {
     private static float yaw, pitch;
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.electromasterArcsSmoke")) return;
         var mc = Minecraft.getInstance();
         if (++total > 2400) throw new IllegalStateException("Electric arc smoke timed out");

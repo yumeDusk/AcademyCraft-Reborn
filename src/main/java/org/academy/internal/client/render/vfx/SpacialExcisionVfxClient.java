@@ -866,13 +866,12 @@ public final class SpacialExcisionVfxClient {
                             falloffWidth,
                             proxy.offset(), proxy.clipOriginalToCameraFront());
                     visibleCuts.add(visible);
-                    var lineRequired = LINE_MAX_VERTICES_PER_SEGMENT;
                     var lineGrowthRequirement = lineGrowthVertexRequirement(lineVertices);
                     if (lineGrowthRequirement < 0) {
                         clearLatestFrame();
                         return;
                     }
-                    if (lineData.remaining() < (long) lineRequired * LINE_VERTEX_STRIDE) {
+                    if (lineData.remaining() < (long) LINE_MAX_VERTICES_PER_SEGMENT * LINE_VERTEX_STRIDE) {
                         var grown = grow(lineData, lineGrowthRequirement, LINE_VERTEX_STRIDE);
                         if (grown == null) {
                             clearLatestFrame();

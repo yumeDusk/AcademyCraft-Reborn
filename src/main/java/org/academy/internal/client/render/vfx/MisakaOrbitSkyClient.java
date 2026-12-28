@@ -99,7 +99,7 @@ public final class MisakaOrbitSkyClient {
     }
 
     @SubscribeEvent
-    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut ignored) {
         ORBITS.clear();
         itemCacheReady = false;
         itemCacheLevel = null;
@@ -107,7 +107,7 @@ public final class MisakaOrbitSkyClient {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(ClientTickEvent.Post ignored) {
         if (ORBITS.isEmpty()) {
             return;
         }

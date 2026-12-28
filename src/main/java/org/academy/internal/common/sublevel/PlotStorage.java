@@ -7,6 +7,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.entity.EntitySection;
 import net.minecraft.world.phys.AABB;
 import org.academy.AcademyCraft;
 import org.academy.internal.common.structure.space.NativeStructureDimensions;
@@ -275,7 +276,7 @@ public final class PlotStorage {
     @SuppressWarnings("unchecked")
     private void maintainEntityLoads() {
         var manager = ((ServerLevelEntityManagerAccessor) level).academy$getEntityManager();
-        var access = (PersistentEntitySectionManagerAccessor<Entity>) (Object) manager;
+        var access = (PersistentEntitySectionManagerAccessor<Entity>) manager;
         for (int budget = 0; budget < ENTITY_LOAD_BUDGET && !pendingEntityLoads.isEmpty(); budget++) {
             var pending = pendingEntityLoads.peekFirst();
             if (leases.get(pending.lease.plot()) != pending.lease) {
@@ -327,7 +328,7 @@ public final class PlotStorage {
         if (!level.getServer().isSameThread()) throw new IllegalStateException("Plot entities require the server thread");
         var lease = lease(plot).orElseThrow(() -> new IllegalStateException("Plot is not leased: " + plot));
         var manager = ((ServerLevelEntityManagerAccessor) level).academy$getEntityManager();
-        var access = (PersistentEntitySectionManagerAccessor<Entity>) (Object) manager;
+        var access = (PersistentEntitySectionManagerAccessor<Entity>) manager;
         boolean pending = false;
         for (var chunk : lease.chunks()) {
             if (!manager.areEntitiesLoaded(chunk.pack())) {
@@ -345,7 +346,7 @@ public final class PlotStorage {
                 throw new IllegalStateException("Plot entities are not loaded at " + chunk);
             }
             access.academy$getSectionStorage().getExistingSectionsInChunk(chunk.pack())
-                    .flatMap(section -> section.getEntities())
+                    .flatMap(EntitySection::getEntities)
                     .filter(entity -> !entity.isRemoved()).forEach(result::add);
         }
         return List.copyOf(result);
@@ -358,7 +359,7 @@ public final class PlotStorage {
         var lease = lease(plot).orElse(null);
         if (lease == null) return Optional.empty();
         var manager = ((ServerLevelEntityManagerAccessor) level).academy$getEntityManager();
-        var access = (PersistentEntitySectionManagerAccessor<Entity>) (Object) manager;
+        var access = (PersistentEntitySectionManagerAccessor<Entity>) manager;
         var result = new ArrayList<Entity>();
         for (var chunk : lease.chunks()) {
             if (!manager.areEntitiesLoaded(chunk.pack()) || level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) == null) {
@@ -369,7 +370,7 @@ public final class PlotStorage {
                 return Optional.empty();
             }
             access.academy$getSectionStorage().getExistingSectionsInChunk(chunk.pack())
-                    .flatMap(section -> section.getEntities()).filter(entity -> !entity.isRemoved()).forEach(result::add);
+                    .flatMap(EntitySection::getEntities).filter(entity -> !entity.isRemoved()).forEach(result::add);
         }
         if (TRACE_ENTITY_RESIDENCY && !reportedEntityReady) {
             reportedEntityReady = true;

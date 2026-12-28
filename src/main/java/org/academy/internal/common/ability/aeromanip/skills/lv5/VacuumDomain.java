@@ -46,6 +46,7 @@ import org.academy.internal.common.ability.aeromanip.VacuumVisuals;
 import org.academy.internal.common.ability.aeromanip.skills.lv2.BreathingBubble;
 import org.academy.internal.common.ability.aeromanip.skills.lv4.VortexPull;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.skilldata.SkillData;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.server.ability.AeromanipResourceManager;
@@ -132,7 +133,7 @@ public final class VacuumDomain extends Skill {
         ToggleStatusHud.Companion.registerStateProvider(
                 Skills.VACUUM_DOMAIN.get(),
                 () -> AbilitySystemClient.getSkillData(Skills.VACUUM_DOMAIN.get())
-                        .map(data -> data.isEnabled())
+                        .map(SkillData::isEnabled)
                         .orElse(false));
     }
 
@@ -331,7 +332,7 @@ public final class VacuumDomain extends Skill {
         @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) Server.stop(player);
         }
-        @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
+        @SubscribeEvent public static void stopped(ServerStoppedEvent ignored) {
             Server.ACTIVE.values().forEach(domain -> domain.query.close()); Server.ACTIVE.clear();
         }
     }

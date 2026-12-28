@@ -32,7 +32,7 @@ public final class TrueHealthOffsetClientSmoke {
     private TrueHealthOffsetClientSmoke() {}
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.trueHealthSmoke")) return;
         var minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null) return;

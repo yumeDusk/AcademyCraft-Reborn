@@ -24,7 +24,7 @@ abstract class MixinExternalAttachmentHolder {
 
     @Inject(method = "setData", at = @At("RETURN"))
     private <T> void academy$observeInstalledExternalAttachment(AttachmentType<T> type, T value,
-                                                                CallbackInfoReturnable<T> cir) {
+                                                                CallbackInfoReturnable<T> ignoredCir) {
         if ((Object) this instanceof LivingEntity entity) {
             ExternalAttachmentFields.observe(entity, type, value);
         }

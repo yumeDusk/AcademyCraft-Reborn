@@ -99,7 +99,7 @@ public final class DarkmatterVfxClient {
         return active;
     }
 
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
         InterferenceFieldClient.tick();
         resetWorld();
         if (world != null) {

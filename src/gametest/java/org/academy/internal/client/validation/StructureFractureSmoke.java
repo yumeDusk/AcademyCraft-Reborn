@@ -46,7 +46,7 @@ public final class StructureFractureSmoke {
     private static List<SubLevelId> children = List.of();
     private static Map<String, Object> result;
 
-    @SubscribeEvent public static void client(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void client(ClientTickEvent.Post ignored) {
         if (!ENABLED) return;
         var mc = Minecraft.getInstance();
         directory = mc.gameDirectory.toPath();

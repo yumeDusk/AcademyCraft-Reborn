@@ -291,11 +291,10 @@ public final class TemporalPlayerTickGameTests {
             AbilityHitEffects.addElectricalCharge(monster, 5);
             helper.assertTrue(AbilityHitEffects.electricalInterruptionTicks(monster) == 20,
                     "Random interruption must include the full one-second endpoint");
-            schedule(11L, () -> guarded(() -> {
-                helper.assertTrue(!AbilityHitEffects.isParalyzed(monster)
-                                && CategoryDamageRuntime.blocksMobAttack(monster),
-                        "Mob attack lock must continue after the original half-second paralysis");
-            }));
+            schedule(11L, () -> guarded(() ->
+                    helper.assertTrue(!AbilityHitEffects.isParalyzed(monster)
+                                    && CategoryDamageRuntime.blocksMobAttack(monster),
+                            "Mob attack lock must continue after the original half-second paralysis")));
             schedule(21L, () -> guarded(() -> {
                 helper.assertTrue(!MentalControlRuntime.isFrozen(monster),
                         "Mob action freeze must expire after its interruption interval");
@@ -353,11 +352,10 @@ public final class TemporalPlayerTickGameTests {
         private void validateRollback() {
             assertDeltas(2, "Full-speed rollback retained stale temporal state");
             beginMindDestruction();
-            schedule(21L, () -> guarded(() -> {
-                helper.assertTrue(Math.abs(TemporalApi.get(controlled).effectiveScale(
-                        controlled, TemporalChannel.ENTITY) - 2.0D / 3.0D) < 1.0E-9,
-                        "Mind Destruction must slow its target after the first damaging pulse");
-            }));
+            schedule(21L, () -> guarded(() ->
+                    helper.assertTrue(Math.abs(TemporalApi.get(controlled).effectiveScale(
+                            controlled, TemporalChannel.ENTITY) - 2.0D / 3.0D) < 1.0E-9,
+                            "Mind Destruction must slow its target after the first damaging pulse")));
             schedule(201L, () -> guarded(() -> {
                 helper.assertTrue(TemporalApi.get(controlled).effectiveScale(
                         controlled, TemporalChannel.ENTITY) == 1.0D,

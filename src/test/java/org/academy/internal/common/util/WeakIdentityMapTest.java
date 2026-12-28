@@ -61,7 +61,7 @@ class WeakIdentityMapTest {
 
     @Test
     void concurrentRegistrationPublishesOneValue() throws Exception {
-        var map = new WeakIdentityMap<Object, Object>();
+        var map = new WeakIdentityMap<>();
         var key = new Object();
         try (var executor = Executors.newFixedThreadPool(4)) {
             var tasks = new ArrayList<Future<Object>>();

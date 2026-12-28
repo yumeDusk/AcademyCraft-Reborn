@@ -73,7 +73,7 @@ public final class MisakaEquipmentClientSmoke {
     private static volatile Throwable captureError;
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!ENABLED || finished) return;
         var client = Minecraft.getInstance();
         if (client.player == null || client.level == null || client.getSingleplayerServer() == null) return;
@@ -415,7 +415,7 @@ public final class MisakaEquipmentClientSmoke {
     private static void requestCapture(String name) { capture = name + "-" + Minecraft.getInstance().options.languageCode; captured = false; }
 
     @SubscribeEvent
-    public static void render(RenderFrameEvent.Post event) {
+    public static void render(RenderFrameEvent.Post ignored) {
         if (!ENABLED || capture == null || waited < 15) return;
         var client = Minecraft.getInstance();
         if (client.gui.overlay() != null) return;

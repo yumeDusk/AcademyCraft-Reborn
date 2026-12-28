@@ -237,7 +237,7 @@ class ProgramNumericUpgradesTest {
     private record Rejection(AbilityProgram program, ProgramNumericUpgrades.Reason reason) {}
 
     private static AbilityProgram allOperations() {
-        var nodes = new ArrayList<ProgramGraph.Node>(List.of(entry(), stop()));
+        var nodes = new ArrayList<>(List.of(entry(), stop()));
         var edges = new ArrayList<>(List.of(edge(1, "flow", 2, "flow")));
         int id = 10;
         for (var kind : List.of("integer", "big_integer", "float")) {

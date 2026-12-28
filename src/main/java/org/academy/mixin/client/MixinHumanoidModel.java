@@ -35,7 +35,7 @@ public abstract class MixinHumanoidModel {
             method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V",
             at = @At("HEAD")
     )
-    private void academy$clearCurvedJointBends(HumanoidRenderState state, CallbackInfo ci) {
+    private void academy$clearCurvedJointBends(HumanoidRenderState state, CallbackInfo ignoredCi) {
         KinematicPlayerRig.clearBends((HumanoidModel<?>) (Object) this);
         if (state instanceof ZombieRenderState) {
             var wounds = state.getRenderData(ErodedZombieModel.WOUNDS);
@@ -50,7 +50,7 @@ public abstract class MixinHumanoidModel {
     )
     private void academy$applyWingFlightAnimation(
             HumanoidRenderState state,
-            CallbackInfo ci
+            CallbackInfo ignoredCi
     ) {
         if (!(state instanceof AvatarRenderState avatarState)) return;
         var snapshots = WingFlightAnimationClient.bonePose(avatarState);
@@ -90,7 +90,7 @@ public abstract class MixinHumanoidModel {
             at = @At("RETURN"),
             order = 1500
     )
-    private void academy$applySkillCastPose(HumanoidRenderState state, CallbackInfo ci) {
+    private void academy$applySkillCastPose(HumanoidRenderState state, CallbackInfo ignoredCi) {
         if (!(state instanceof AvatarRenderState avatarState)) {
             return;
         }
@@ -105,7 +105,7 @@ public abstract class MixinHumanoidModel {
             at = @At("RETURN"),
             order = 2000
     )
-    private void academy$applyMisakaCarryArmPose(HumanoidRenderState state, CallbackInfo ci) {
+    private void academy$applyMisakaCarryArmPose(HumanoidRenderState state, CallbackInfo ignoredCi) {
         if (!(state instanceof AvatarRenderState avatarState)) {
             return;
         }

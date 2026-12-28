@@ -158,12 +158,12 @@ public final class MisakaRelayRegistry {
         }
     }
 
-    public static long laserKey(ResourceKey<Level> dimension, BlockPos pos) {
+    public static long laserKey(ResourceKey<Level> dimension, @Nullable BlockPos pos) {
         long dimHash = dimension == null ? 0L : dimension.identifier().hashCode();
         return (dimHash << 32) ^ (pos == null ? 0L : pos.asLong());
     }
 
-    static long netDimKey(UUID networkId, ResourceKey<Level> dimension) {
+    static long netDimKey(@Nullable UUID networkId, ResourceKey<Level> dimension) {
         long dimHash = dimension == null ? 0L : (long) dimension.identifier().hashCode();
         long netHash = networkId == null
                 ? 0L

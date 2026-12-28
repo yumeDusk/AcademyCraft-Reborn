@@ -35,17 +35,17 @@ public abstract class MixinLocalPlayer extends AbstractClientPlayer implements I
     }
 
     @Inject(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/ClientInput;tick()V"))
-    private void academy$stepProbe(CallbackInfo ci) {
+    private void academy$stepProbe(CallbackInfo ignoredCi) {
         InputSovereignty.stepped((LocalPlayer) (Object) this);
     }
 
     @Inject(method = "tick", at = @At("RETURN"))
-    private void academy$recoverTick(CallbackInfo ci) {
+    private void academy$recoverTick(CallbackInfo ignoredCi) {
         InputSovereignty.recover((LocalPlayer) (Object) this, this::academy$baseStep);
     }
 
     @Inject(method = "sendPosition", at = @At("HEAD"))
-    private void academy$recoverBeforeSend(CallbackInfo ci) {
+    private void academy$recoverBeforeSend(CallbackInfo ignoredCi) {
         InputSovereignty.recover((LocalPlayer) (Object) this, this::academy$baseStep);
     }
 
@@ -82,7 +82,7 @@ public abstract class MixinLocalPlayer extends AbstractClientPlayer implements I
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
-    private void academy$carrySubLevelSupportBeforeMovement(CallbackInfo ci) {
+    private void academy$carrySubLevelSupportBeforeMovement(CallbackInfo ignoredCi) {
         SubLevelClientState.carryLocalPlayer((LocalPlayer) (Object) this);
     }
 
@@ -94,7 +94,7 @@ public abstract class MixinLocalPlayer extends AbstractClientPlayer implements I
                     shift = At.Shift.AFTER
             )
     )
-    private void academy$applyAuthorizedPlayerControlInputBeforeActions(CallbackInfo ci) {
+    private void academy$applyAuthorizedPlayerControlInputBeforeActions(CallbackInfo ignoredCi) {
         var player = (LocalPlayer) (Object) this;
         PlayerControlClientState.applyAuthorizedInput(player);
         if (PlayerControlClientState.prepareAuthorizedFlight(player)) {
@@ -105,7 +105,7 @@ public abstract class MixinLocalPlayer extends AbstractClientPlayer implements I
     }
 
     @Inject(method = "applyInput", at = @At("HEAD"))
-    private void academy$applyAuthorizedPlayerControlInput(CallbackInfo ci) {
+    private void academy$applyAuthorizedPlayerControlInput(CallbackInfo ignoredCi) {
         PlayerControlClientState.applyAuthorizedInput((LocalPlayer) (Object) this);
     }
 }

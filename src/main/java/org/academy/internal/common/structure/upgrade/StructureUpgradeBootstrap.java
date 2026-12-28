@@ -28,7 +28,7 @@ public final class StructureUpgradeBootstrap {
     private StructureUpgradeBootstrap() {}
 
     private static StructureUpgradeServices createLive() {
-        var entries = new EnumMap<StructureCapabilities.Capability, StructureCapabilities.Support>(DRAFT.capabilities().entries());
+        var entries = new EnumMap<>(DRAFT.capabilities().entries());
         entries.put(StructureCapabilities.Capability.ORIENTATION, new StructureCapabilities.Support(
                 StructureCapabilities.Readiness.EXPERIMENTAL, true, "sublevel_sable_bounded_angular_control"));
         entries.put(StructureCapabilities.Capability.EXTRACTION, new StructureCapabilities.Support(

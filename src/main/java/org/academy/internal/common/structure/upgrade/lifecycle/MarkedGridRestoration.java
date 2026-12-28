@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.entity.EntitySection;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -193,7 +194,7 @@ public final class MarkedGridRestoration implements StructureGridRestoration {
             if (owner != null && NeoForge.EVENT_BUS.post(new BlockEvent.EntityMultiPlaceEvent(snapshots,
                     Blocks.AIR.defaultBlockState(), owner)).isCanceled()) throw new IllegalStateException("Placement event cancelled");
             if (!matchesTargets(access.host(), current.cells()) || !matchesSource(target, access.reference(), current.cells())
-                    || !target.restorationEvidence(access.reference()).filter(evidence::equals).isPresent()
+                    || target.restorationEvidence(access.reference()).filter(evidence::equals).isEmpty()
                     || !(administrative ? LiveStructureProvenance.healthy(access.host().getServer())
                             && Objects.equals(metadata, LiveStructureProvenance.metadata(access.host().getServer(), access.reference()).orElse(null))
                             : authorized(access).filter(metadata::equals).isPresent())
@@ -477,7 +478,7 @@ public final class MarkedGridRestoration implements StructureGridRestoration {
         var entityManager = ((ServerLevelEntityManagerAccessor) host).academy$getEntityManager();
         @SuppressWarnings("unchecked")
         var managerAccess = (PersistentEntitySectionManagerAccessor<Entity>)
-                (Object) entityManager;
+                entityManager;
         var entityStorage = managerAccess.academy$getSectionStorage();
         var inspectedChunks = new HashSet<Long>();
         AABB area = null;
@@ -491,7 +492,7 @@ public final class MarkedGridRestoration implements StructureGridRestoration {
                 return false;
             }
             if (inspectedChunks.add(chunk) && entityStorage.getExistingSectionsInChunk(chunk)
-                    .flatMap(section -> section.getEntities()).filter(entity -> !entity.isRemoved())
+                    .flatMap(EntitySection::getEntities).filter(entity -> !entity.isRemoved())
                     .anyMatch(entity -> cells.stream().anyMatch(candidate -> entity.getBoundingBox()
                             .intersects(new AABB(candidate.target()).deflate(1e-5))))) return false;
             if (!host.getEntities((Entity) null, box, entity -> !entity.isRemoved()).isEmpty()) return false;
@@ -631,7 +632,7 @@ public final class MarkedGridRestoration implements StructureGridRestoration {
     }
 
     private static <T> StructureOperation.Result<T> result(StructureOperation.Status status, String detail, @Nullable UUID id, @Nullable T value) {
-        return new StructureOperation.Result<>(status, detail, Optional.ofNullable(id), Optional.<T>ofNullable(value));
+        return new StructureOperation.Result<>(status, detail, Optional.ofNullable(id), Optional.ofNullable(value));
     }
     private static <T> StructureOperation.Result<T> failure(StructureOperation.Status status, String detail) { return result(status, detail, null, null); }
 

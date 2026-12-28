@@ -448,16 +448,6 @@ public final class AcceleratorProgramExecutionBridge {
                 .orElse(null);
     }
 
-    private static @Nullable ProgramStructurePose optionalStructurePose(
-            ProgramInputView inputs,
-            String port
-    ) {
-        return inputs.first(port)
-                .filter(value -> value.type().equals(ProgramValueTypes.STRUCTURE_POSE))
-                .map(value -> (ProgramStructurePose) value.value())
-                .orElse(null);
-    }
-
     private static double optionalFloat(ProgramInputView inputs, String port, double fallback) {
         return inputs.first(port)
                 .filter(value -> ProgramValueTypes.canConnect(

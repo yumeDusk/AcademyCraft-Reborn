@@ -133,13 +133,13 @@ public final class NativeStructureMiningClient {
     public static boolean isActive() { return session != null; }
 
     @SubscribeEvent
-    public static void beginTick(ClientTickEvent.Pre event) {
+    public static void beginTick(ClientTickEvent.Pre ignored) {
         synchronizeLevel(Minecraft.getInstance());
         ticks++;
     }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         var mc = Minecraft.getInstance();
         synchronizeLevel(mc);
         UPDATES.active(ticks);

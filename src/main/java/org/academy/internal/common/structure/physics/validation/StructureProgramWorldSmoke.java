@@ -144,9 +144,9 @@ public final class StructureProgramWorldSmoke implements AutoCloseable {
             return true;
         }
         var observed = switch (category) {
-            case "accelerator" -> VectorStructureService.diagnostic(player).map(s -> s.reference());
-            case "electromaster" -> MagneticStructureService.programSession(player).map(s -> s.reference());
-            default -> HighSpeedJetStructureService.diagnostic(player).map(s -> s.reference());
+            case "accelerator" -> VectorStructureService.diagnostic(player).map(VectorStructureService.Diagnostic::reference);
+            case "electromaster" -> MagneticStructureService.programSession(player).map(MagneticStructureService.Session::reference);
+            default -> HighSpeedJetStructureService.diagnostic(player).map(HighSpeedJetStructureService.Diagnostic::reference);
         };
         if (observed.isPresent()) {
             require(reference == null || reference.equals(observed.get()), "Capture was repeated while pending");

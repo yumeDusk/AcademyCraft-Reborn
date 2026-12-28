@@ -184,9 +184,7 @@ public final class SharedAccountService {
                     messageKey = "message.academy.music_account.cleared";
                 }
             }
-            case STATUS -> {
-                messageKey = "message.academy.music_account.status";
-            }
+            case STATUS -> messageKey = "message.academy.music_account.status";
         }
         sendStatus(player, provider, messageKey, ok);
     }

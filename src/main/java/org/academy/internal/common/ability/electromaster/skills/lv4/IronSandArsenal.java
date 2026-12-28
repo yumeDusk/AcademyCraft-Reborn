@@ -169,11 +169,11 @@ public class IronSandArsenal extends Skill {
         @SubscribePacket public static void handleDefenseVisual(DefenseVisualPacket packet) {
             IronSandVfxClient.defenseEvent(packet.entityId, packet.intercept, packet.vector);
         }
-        @SubscribeEvent public static void onClientTick(ClientTickEvent.Post event) {
+        @SubscribeEvent public static void onClientTick(ClientTickEvent.Post ignored) {
             IronSandVfxClient.tick();
             if (activeSequence != 0 && (Minecraft.getInstance().player == null || Minecraft.getInstance().gui.screen() != null)) stop(true);
         }
-        @SubscribeEvent public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        @SubscribeEvent public static void onLogout(ClientPlayerNetworkEvent.LoggingOut ignored) {
             activeSequence = 0;
             sequence = 0;
             IronSandVfxClient.clear();
@@ -309,7 +309,7 @@ public class IronSandArsenal extends Skill {
             dimension = player.level().dimension();
         }
 
-        @SubscribeEvent public void tick(ServerTickEvent.Pre event) {
+        @SubscribeEvent public void tick(ServerTickEvent.Pre ignored) {
             if (ended) return;
             var now = player.level().getServer().getTickCount();
             var skill = Skills.IRON_SAND_ARSENAL.get();

@@ -62,13 +62,13 @@ public final class BlackWingClientSmoke {
         player.setGameMode(GameType.CREATIVE);
     }
 
-    @SubscribeEvent public static void serverTick(ServerTickEvent.Post event) {
+    @SubscribeEvent public static void serverTick(ServerTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.blackWingSmoke")) return;
         // Embedded connections have no movement packets to drive ServerPlayer.doTick().
         for (var actor : actors) actor.doTick();
     }
 
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.blackWingSmoke")) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null) {

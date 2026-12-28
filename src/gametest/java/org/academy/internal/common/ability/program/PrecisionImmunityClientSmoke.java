@@ -69,7 +69,7 @@ public final class PrecisionImmunityClientSmoke {
     private PrecisionImmunityClientSmoke() {}
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!ENABLED || finished) return;
         var client = Minecraft.getInstance();
         if (client.player == null || client.level == null || client.getSingleplayerServer() == null) return;
@@ -119,7 +119,7 @@ public final class PrecisionImmunityClientSmoke {
     }
 
     @SubscribeEvent
-    public static void render(RenderFrameEvent.Post event) {
+    public static void render(RenderFrameEvent.Post ignored) {
         if (!ENABLED || finished || sceneTicks < 25 || captureRequested) return;
         var client = Minecraft.getInstance();
         if (client.getWindow().getWidth() < 800 || client.getWindow().getHeight() < 600) {

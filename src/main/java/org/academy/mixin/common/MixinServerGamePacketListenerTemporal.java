@@ -74,7 +74,7 @@ public abstract class MixinServerGamePacketListenerTemporal {
     @Inject(method = "handleMovePlayer", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerPlayer;move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V",
             shift = At.Shift.AFTER), cancellable = true)
-    private void academy$correctTemporalBoundary(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
+    private void academy$correctTemporalBoundary(ServerboundMovePlayerPacket ignoredPacket, CallbackInfo ci) {
         var listener = (ServerGamePacketListenerImpl) (Object) this;
         var player = listener.player;
         var runtime = academy$runtime(player);
@@ -106,7 +106,7 @@ public abstract class MixinServerGamePacketListenerTemporal {
             cancellable = true
     )
     private void academy$rejectInputDuringTemporalPause(
-            ServerboundPlayerInputPacket packet,
+            ServerboundPlayerInputPacket ignoredPacket,
             CallbackInfo ci
     ) {
         var player = ((ServerGamePacketListenerImpl) (Object) this).player;

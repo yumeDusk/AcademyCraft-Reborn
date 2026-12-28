@@ -81,7 +81,7 @@ public final class MisakaNetworkAllocations extends SavedData {
             if (entry.getKey() == null || entry.getValue() == null) {
                 continue;
             }
-            int value = Math.max(0, Math.min(100, entry.getValue()));
+            int value = Math.clamp(entry.getValue(), 0, 100);
             if (sum + value > 100) {
                 value = 100 - sum;
             }

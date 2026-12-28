@@ -33,7 +33,7 @@ public final class TargetSelectionOverlay {
     private TargetSelectionOverlay() { }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         var level = Minecraft.getInstance().level;
         if (level != markerLevel) { MARKERS.clear(); markerLevel = level; }
     }
@@ -111,7 +111,7 @@ public final class TargetSelectionOverlay {
     }
 
     private static final class Marker {
-        Object target;
+        @Nullable Object target;
         AABB bounds;
         Palette palette;
         State state;

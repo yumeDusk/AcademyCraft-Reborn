@@ -174,9 +174,7 @@ public final class ProgramAutomaticSemanticsGameTests {
                 pulseFailure();
                 check(retryAt() == failureTick + 100, "A blocked retry changed the cooldown deadline");
             });
-            after(2, () -> {
-                check(failedTraces() == 0, "Failed loop retried before its cooldown");
-            });
+            after(2, () -> check(failedTraces() == 0, "Failed loop retried before its cooldown"));
             after(99, () -> {
                 check(peer.player.level().getGameTime() == failureTick + 99, "Expected exact final blocked tick");
                 pulseFailure();

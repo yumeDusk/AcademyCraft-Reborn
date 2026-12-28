@@ -53,7 +53,7 @@ public final class AnalyzedShieldPools {
 
     public static Object projectRead(Entity subject, EntityDataAccessor<?> accessor, Object observed) {
         if (!(observed instanceof Float stored) || subject.level().isClientSide()
-                || !accessor(subject).filter(found -> found.id() == accessor.id()).isPresent()) return observed;
+                || accessor(subject).filter(found -> found.id() == accessor.id()).isEmpty()) return observed;
         float projected = ShieldSuppressionService.projected(subject, POOL, stored);
         return Float.isFinite(projected) ? projected : observed;
     }

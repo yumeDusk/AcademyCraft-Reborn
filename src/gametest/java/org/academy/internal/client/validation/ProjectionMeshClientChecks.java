@@ -145,11 +145,11 @@ public final class ProjectionMeshClientChecks {
             var input = block.renderState();
             var local = block.localPosition();
             var model = minecraft.getModelManager().getBlockStateModelSet().get(input.blockState);
-            renderer.tesselateBlock((x, y, z, quad, instance) -> {
-                expected.put(quadKey(quad, local.getX() + x, local.getY() + y, local.getZ() + z),
-                        new int[]{instance.getLightCoords(0), instance.getLightCoords(1),
-                                instance.getLightCoords(2), instance.getLightCoords(3)});
-            }, 0, 0, 0, input, local, input.blockState, model, input.blockState.getSeed(local));
+            renderer.tesselateBlock((x, y, z, quad, instance) ->
+                    expected.put(quadKey(quad, local.getX() + x, local.getY() + y, local.getZ() + z),
+                            new int[]{instance.getLightCoords(0), instance.getLightCoords(1),
+                                    instance.getLightCoords(2), instance.getLightCoords(3)}),
+                    0, 0, 0, input, local, input.blockState, model, input.blockState.getSeed(local));
         }
         var batches = new ArrayList<>(state.solidBatches);
         batches.addAll(state.cutoutBatches);

@@ -48,7 +48,7 @@ public final class DarkmatterSixWingsVfxClient {
     public static ActiveEffect attach(LivingEntity actor) {
         return WINGS.computeIfAbsent(actor, Wings::new).effect;
     }
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
         WINGS.entrySet().removeIf(entry -> {
             var actor = entry.getKey();
             var wings = entry.getValue();

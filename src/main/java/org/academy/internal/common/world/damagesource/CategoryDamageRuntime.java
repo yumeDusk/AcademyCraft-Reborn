@@ -404,7 +404,7 @@ public final class CategoryDamageRuntime {
     }
 
     @SubscribeEvent
-    public static void stop(ServerStoppedEvent event) {
+    public static void stop(ServerStoppedEvent ignored) {
         CHARGES.values().forEach(state -> {
             var target = state.target.get();
             if (target != null) {

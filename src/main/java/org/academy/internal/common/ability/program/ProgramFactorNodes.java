@@ -599,7 +599,7 @@ public final class ProgramFactorNodes {
     private record Measured(ProgramFactor factor, double distance) {
     }
 
-    static record Entry<C>(String path, Codec<C> configurationCodec, C defaultValue,
+    record Entry<C>(String path, Codec<C> configurationCodec, C defaultValue,
                             Function<C, ProgramNodeSchema> schemas, ProgramNodeRole role, ProgramNodePurity purity,
                             ProgramNodeExecutor<C> executor, ProgramNodeScope scope) implements ProgramNodeType<C> {
         Entry(String path, Codec<C> configurationCodec, C defaultValue,

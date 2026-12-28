@@ -49,7 +49,7 @@ public final class SixWingsBlockClientSmoke {
     private static float expectedYaw, expectedPitch;
     private static boolean rotationSample;
 
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.sixWingsBlockSmoke") || finished) return;
         if (failure != null) throw new IllegalStateException("Wing block scenario failed", failure);
         if (++total > 2500) throw new IllegalStateException("Wing block scenario timed out");
@@ -169,7 +169,7 @@ public final class SixWingsBlockClientSmoke {
     }
 
     /** Drive known tick poses through the real render loop, including both sides of the yaw seam. */
-    @SubscribeEvent public static void beforeFrame(RenderFrameEvent.Pre event) {
+    @SubscribeEvent public static void beforeFrame(RenderFrameEvent.Pre ignored) {
         rotationSample = false;
         if (!Boolean.getBoolean("academy.sixWingsBlockSmoke") || ticks < 155 || ticks >= 215) return;
         var mc = Minecraft.getInstance();
@@ -193,7 +193,7 @@ public final class SixWingsBlockClientSmoke {
         rotationSample = partialTick > .05f && partialTick < .95f;
     }
 
-    @SubscribeEvent public static void afterFrame(RenderFrameEvent.Post event) {
+    @SubscribeEvent public static void afterFrame(RenderFrameEvent.Post ignored) {
         if (!rotationSample) return;
         rotationSample = false;
         int stage = (ticks - 155) / 20;

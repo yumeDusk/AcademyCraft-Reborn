@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -143,6 +143,6 @@ class ChunkSwapServiceValidationTest {
         assertNotNull(lShape);
         assertEquals(5, lShape.count());
         assertEquals(9, lShape.bounds().chunkCount());
-        assertFalse(lShape.bounds().chunkCount() == lShape.count());
+        assertNotEquals(lShape.bounds().chunkCount(), lShape.count());
     }
 }

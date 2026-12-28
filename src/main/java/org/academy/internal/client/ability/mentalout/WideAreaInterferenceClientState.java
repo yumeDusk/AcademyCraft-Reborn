@@ -705,7 +705,7 @@ public final class WideAreaInterferenceClientState {
         }
 
         @SubscribeEvent
-        public static void onLevelRendered(RenderLevelStageEvent.AfterLevel event) {
+        public static void onLevelRendered(RenderLevelStageEvent.AfterLevel ignored) {
             var minecraft = Minecraft.getInstance();
             if (minecraft.gui.screen() instanceof WideAreaInterferenceScreen) captureCurrentFrame();
         }

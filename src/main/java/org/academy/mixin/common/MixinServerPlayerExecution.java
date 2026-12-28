@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerPlayer.class)
 public abstract class MixinServerPlayerExecution {
     @Inject(method = "die", at = @At("HEAD"), cancellable = true)
-    private void academy$observeExecutionDeath(DamageSource source, CallbackInfo ci) {
+    private void academy$observeExecutionDeath(DamageSource ignoredSource, CallbackInfo ci) {
         var player = (ServerPlayer) (Object) this;
         if (VectorReflectionRuntime.preventDeath(player)) {
             ci.cancel();
@@ -26,17 +26,16 @@ public abstract class MixinServerPlayerExecution {
         }
         if (!EntityExecutionService.tryBeginDeathProcedure(player)) {
             ci.cancel();
-            return;
         }
     }
 
     @Inject(method = "die", at = @At(value = "NEW", target = "net/minecraft/network/protocol/game/ClientboundPlayerCombatKillPacket"))
-    private void academy$endVectorMirror(DamageSource source, CallbackInfo ci) {
+    private void academy$endVectorMirror(DamageSource ignoredSource, CallbackInfo ignoredCi) {
         VectorHealthSnapshot.endForDeath((ServerPlayer) (Object) this);
     }
 
     @Inject(method = "die", at = @At("TAIL"))
-    private void academy$confirmPlayerCutDeath(DamageSource source, CallbackInfo ci) {
+    private void academy$confirmPlayerCutDeath(DamageSource ignoredSource, CallbackInfo ignoredCi) {
         EntityDeathRuntime.onVanillaDeathCompleted((ServerPlayer) (Object) this);
     }
 

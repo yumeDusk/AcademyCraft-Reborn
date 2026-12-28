@@ -54,6 +54,7 @@ import org.academy.internal.common.ability.accelerator.skills.lv3.VectorDeviatio
 import org.academy.internal.common.attribute.PlayerAttributeRuntime;
 import org.academy.internal.common.entitycontrol.EntityControlApi;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.skilldata.SkillData;
 import org.academy.internal.common.sounds.SoundEvents;
 import org.academy.internal.common.world.damagesource.ReflectedSkillDamageSource;
 import org.apache.commons.lang3.tuple.Pair;
@@ -103,7 +104,7 @@ public class VectorReflection extends Skill {
         InputSystem.markTimeIndependentKeyBinding(Client.KEY_NAME_TOGGLE,
                 () -> AbilitySystemClient.canToggleSkill(Skills.VECTOR_REFLECTION.get())
                         || AbilitySystemClient.getSkillData(Skills.VECTOR_REFLECTION.get())
-                        .map(data -> data.isEnabled()).orElse(false));
+                        .map(SkillData::isEnabled).orElse(false));
     }
 
     @Override

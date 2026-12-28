@@ -13,7 +13,6 @@ import org.academy.api.client.render.vfxgraph.runtime.VfxGraphManager;
 import org.academy.api.client.render.vfxgraph.shape.FeatheredWingGeometry;
 import org.academy.api.client.render.vfxgraph.shape.HumanoidSurfacePose;
 import org.academy.api.common.arc.ArcPath;
-import org.academy.api.common.arc.PathModifier;
 import org.academy.api.common.arc.modifier.TaperModifier;
 import org.academy.api.common.arc.modifier.TransformModifier;
 import org.academy.api.common.arc.path.CirclePath;
@@ -296,7 +295,7 @@ public final class WhiteWingVfxClient {
     private static List<ArcPath> transform(List<ArcPath> source, Matrix4f transform, float widthScale) {
         var result = new ArrayList<ArcPath>(source.size());
         for (var path : source) {
-            var modifiers = new ArrayList<PathModifier>(path.modifiers());
+            var modifiers = new ArrayList<>(path.modifiers());
             modifiers.add(new TransformModifier(transform));
             modifiers.add(new TaperModifier(UNIFORM_WIDTH, widthScale));
             result.add(new ArcPath(path.path(), modifiers, path.resolution(), path.branches()));

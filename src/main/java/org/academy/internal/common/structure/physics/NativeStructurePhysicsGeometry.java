@@ -120,9 +120,9 @@ public final class NativeStructurePhysicsGeometry {
      * their audited geometry. The result is sorted by center to keep snapshots and digests stable.
      */
     static List<PhysicsBox> mergeFullBlocks(List<PhysicsBox> boxes) {
-        var remaining = new TreeSet<BlockPos>(Comparator
+        var remaining = new TreeSet<>(Comparator
                 .comparingInt((BlockPos pos) -> pos.getY())
-                .thenComparingInt(pos -> pos.getX()).thenComparingInt(pos -> pos.getZ()));
+                .thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ));
         var others = new ArrayList<PhysicsBox>();
         for (var box : boxes) {
             if (isFullBlock(box)) {
@@ -263,7 +263,7 @@ public final class NativeStructurePhysicsGeometry {
     }
 
     static void requireTerrainBudget(int boxes, int reads, int maxBoxes) {
-        if (maxBoxes < 0 || maxBoxes > NativePhysicsWorld.MAX_BOXES || boxes < 0 || boxes > maxBoxes
+        if (maxBoxes > NativePhysicsWorld.MAX_BOXES || boxes < 0 || boxes > maxBoxes
                 || reads < 0 || reads > MAX_READS) {
             throw denied(Failure.LIMIT_EXCEEDED, "Combined terrain exceeds the collision or read budget");
         }

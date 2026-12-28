@@ -238,7 +238,7 @@ public class BallLightning extends Skill {
             }
 
             @SubscribeEvent
-            public void onTick(ServerTickEvent.Post event) {
+            public void onTick(ServerTickEvent.Post ignored) {
                 if (player.hasDisconnected() || !player.isAlive()
                         || !Skills.BALL_LIGHTNING.get().isEnabled(player)
                         || existedTicks++ >= MAX_DURATION_TICKS || visualEntity.isRemoved()) {
@@ -463,7 +463,7 @@ public class BallLightning extends Skill {
                 }
 
                 @SubscribeEvent
-                public void onTick(ServerTickEvent.Post event) {
+                public void onTick(ServerTickEvent.Post ignored) {
                     if (ended || player.hasDisconnected() || !player.isAlive() || ticks++ >= 100) {
                         endMini();
                         return;

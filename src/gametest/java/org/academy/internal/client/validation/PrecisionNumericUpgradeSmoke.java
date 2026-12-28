@@ -61,7 +61,7 @@ public final class PrecisionNumericUpgradeSmoke {
     private static volatile boolean screenshotDone;
     private static volatile Throwable screenshotFailure;
 
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
         if (!ENABLED || finished) return;
         var client = Minecraft.getInstance();
         if (client.player == null || client.level == null || client.getSingleplayerServer() == null) return;
@@ -186,7 +186,7 @@ public final class PrecisionNumericUpgradeSmoke {
         } catch (Throwable failure) { finish(client, failure); }
     }
 
-    @SubscribeEvent public static void render(RenderFrameEvent.Post event) {
+    @SubscribeEvent public static void render(RenderFrameEvent.Post ignored) {
         if (!ENABLED || screenshotRequested == null) return;
         var client = Minecraft.getInstance(); if (client.gui.overlay() != null) return;
         if (screenshotFrames++ == 0) { client.gui.toastManager().clear(); return; }

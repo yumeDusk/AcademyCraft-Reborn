@@ -439,7 +439,7 @@ public final class KineticThrow extends Skill {
         }
 
         @SubscribeEvent
-        public static void onServerStopped(ServerStoppedEvent event) {
+        public static void onServerStopped(ServerStoppedEvent ignored) {
             VectorStructureService.clearAll();
             Server.CHARGES.clear();
             Server.LAST_PRESS_TICKS.clear();

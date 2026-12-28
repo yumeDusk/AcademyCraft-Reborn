@@ -61,12 +61,12 @@ public final class LocationTeleportData extends SkillData {
         return true;
     }
 
-    @Deprecated(forRemoval = false)
+    @Deprecated
     public int getSelectedMarkIndex() {
         return getQuickMarkIndex();
     }
 
-    @Deprecated(forRemoval = false)
+    @Deprecated
     public void setSelectedMarkIndex(int selectedMarkIndex) {
         this.selectedMarkIndex = selectedMarkIndex;
         quickMarkIndex = selectedMarkIndex;

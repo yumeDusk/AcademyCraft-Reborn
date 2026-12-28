@@ -212,7 +212,7 @@ public final class SubLevelRestoreService {
     @SuppressWarnings("unchecked")
     private static boolean registered(ServerLevel level, Entity entity) {
         var manager = ((ServerLevelEntityManagerAccessor) level).academy$getEntityManager();
-        var access = (PersistentEntitySectionManagerAccessor<Entity>) (Object) manager;
+        var access = (PersistentEntitySectionManagerAccessor<Entity>) manager;
         var section = access.academy$getSectionStorage().getSection(SectionPos.asLong(entity.blockPosition()));
         return section != null && section.getEntities().anyMatch(candidate -> candidate == entity);
     }

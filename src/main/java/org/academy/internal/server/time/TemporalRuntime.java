@@ -1458,7 +1458,7 @@ public final class TemporalRuntime implements TemporalService {
                     && existing.channel == channel) {
                 return existing;
             }
-            var binding = new ScheduledQueueBinding<T>(
+            var binding = new ScheduledQueueBinding<>(
                     this,
                     level,
                     queue,

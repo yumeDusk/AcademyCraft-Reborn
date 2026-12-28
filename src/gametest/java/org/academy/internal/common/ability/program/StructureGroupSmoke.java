@@ -392,7 +392,7 @@ public final class StructureGroupSmoke {
         try { if (player!=null) { if (key!=null) ServerProgramScheduler.cancel(player.level().getServer(),key); cleanup(); restore(); } } catch (Throwable cleanup) { error.addSuppressed(cleanup); }
         if (output!=null) write(false,error.toString());
     }
-    @SubscribeEvent public static void clientTick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void clientTick(ClientTickEvent.Post ignored) {
         if (!ENABLED || closing) return;
         var client=Minecraft.getInstance();
         if (finished || failed) {

@@ -48,7 +48,7 @@ public final class MindDestructionClientSmoke {
     private static int ticks, total;
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.mindDestructionSmoke") || finished) return;
         var mc = Minecraft.getInstance();
         if (failure != null) throw new IllegalStateException("Mind Destruction server smoke failed", failure);

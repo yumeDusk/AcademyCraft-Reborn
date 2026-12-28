@@ -273,7 +273,7 @@ public final class StructurePathDamageSmoke {
     private static void verify() {
         var state=domain.storage().getBlockState(domain.position(BlockPos.ZERO));
         boolean preserved=Set.of("simulate","hollow","slab_gap","rotated_slab_gap","tier_blocker","world_blocker","cancel","replace","locked","scan_budget","outbound_blocker","return_blocker","restricted_mining").contains(name());
-        check(preserved?!state.isAir():state.isAir(),"unexpected source: "+state);
+        check(preserved != state.isAir(),"unexpected source: "+state);
         if(name().equals("replace")) check(state.is(Blocks.GOLD_BLOCK),"callback replacement overwritten");
         var items=player.level().getEntitiesOfClass(ItemEntity.class,new AABB(center,center).inflate(6));
         ToIntFunction<Item> count=item->items.stream().filter(entity->entity.getItem().is(item)).mapToInt(entity->entity.getItem().getCount()).sum();
@@ -350,7 +350,7 @@ public final class StructurePathDamageSmoke {
         try {Files.writeString(directory.resolve("structure-path-damage-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(Map.of("passed",!failed,"failure",failure,"cases",RESULTS,"ticks",age)));}
         catch(Exception error) {AcademyCraft.LOGGER.error("Path report failed",error);}
     }
-    @SubscribeEvent public static void client(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void client(ClientTickEvent.Post ignored) {
         if(!ENABLED||closing) return;
         var minecraft=Minecraft.getInstance();
         if(done||failed) {closing=true;minecraft.stop();return;}

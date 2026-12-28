@@ -57,7 +57,7 @@ public final class MentalWorkClientSmoke {
                 || event.getEntity().entityTags().contains("academy_area_smoke"))) event.setCanceled(true);
     }
 
-    @SubscribeEvent public static void client(ClientTickEvent.Post event) throws Exception {
+    @SubscribeEvent public static void client(ClientTickEvent.Post ignored) throws Exception {
         if (!Boolean.getBoolean("academy.mentalWorkSmoke")) return;
         var mc = Minecraft.getInstance();
         if (failure != null) {
@@ -147,7 +147,7 @@ public final class MentalWorkClientSmoke {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void beginServerTick(ServerTickEvent.Pre event) {
+    public static void beginServerTick(ServerTickEvent.Pre ignored) {
         if (Boolean.getBoolean("academy.mentalWorkSmoke")) tickStart = System.nanoTime();
     }
 

@@ -596,7 +596,7 @@ public final class ChunkSwapService {
     }
 
     @SubscribeEvent
-    public static void onEntityTeleportStop(ServerStoppingEvent event) {
+    public static void onEntityTeleportStop(ServerStoppingEvent ignored) {
         ENTITY_PRELOADS.forEach(ChunkSwapService::releaseEntityPreload);
     }
 

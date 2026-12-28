@@ -2,6 +2,7 @@ package org.academy.internal.common.ability.accelerator.skills.lv5.wing;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import org.academy.internal.common.skilldata.SkillData;
 import org.academy.internal.common.sounds.SkillSounds;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -65,7 +66,7 @@ public final class WingFlightSupport {
                 active = false;
             }
         }
-        if (!active && skill.getRuntimeData(player).map(data -> data.isEnabled()).orElse(false)) {
+        if (!active && skill.getRuntimeData(player).map(SkillData::isEnabled).orElse(false)) {
             forceDeactivateSkill(player, skill);
         }
         sync(player, attachment, active);

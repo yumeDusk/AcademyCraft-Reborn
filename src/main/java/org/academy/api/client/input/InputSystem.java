@@ -993,11 +993,6 @@ public final class InputSystem {
         return config;
     }
 
-    private static void markConfigDirty(boolean saveNow) {
-        AcademyCraftClient.Config.INSTANCE.setConfig(CONFIG_KEY, config());
-        if (saveNow) AcademyCraftClient.Config.INSTANCE.save();
-    }
-
     private static boolean matches(KeyCombination combo, InputType eventType, int input, int action, int modifiers) {
         if (combo.unbound || combo.type != eventType) return false;
         return matches(combo, eventType, input, action, modifiers,

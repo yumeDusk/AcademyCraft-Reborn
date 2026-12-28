@@ -78,7 +78,7 @@ public final class WorldSurfaceMasks {
                 new Matrix3f(pose.last().normal()), member));
     }
 
-    @SubscribeEvent public static void afterOpaque(RenderLevelStageEvent.AfterOpaqueFeatures event) {
+    @SubscribeEvent public static void afterOpaque(RenderLevelStageEvent.AfterOpaqueFeatures ignored) {
         if (!active()) return;
         ensureTargets();
         var main = Minecraft.getInstance().gameRenderer.mainRenderTarget();

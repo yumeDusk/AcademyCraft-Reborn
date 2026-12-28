@@ -22,6 +22,7 @@ import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.upgrade.StructureGridRestoration;
 import org.academy.api.common.structure.upgrade.StructureOperation;
 import org.academy.internal.common.structure.space.NativeStructureTickets;
+import org.academy.internal.common.structure.space.NativeStructureView;
 import org.academy.internal.common.structure.transaction.StructureTransactionJournal;
 import org.academy.internal.common.structure.transaction.SubLevelCaptureTarget;
 import org.academy.internal.common.sublevel.*;
@@ -144,7 +145,7 @@ public final class LocalStructureRestorationBatch {
                 // derived from all three axis spans. Vertical clearance uses these same columns.
                 var area = body.worldBounds();
                 if (!image.isEmpty()) {
-                    var alignment = RestorationGrid.align(body.pose(), image.stream().map(cell -> cell.position()).toList());
+                    var alignment = RestorationGrid.align(body.pose(), image.stream().map(NativeStructureView.Cell::position).toList());
                     for (var cell : image) area = area.minmax(new AABB(alignment.target(cell.position())));
                 }
                 area = area.inflate(2);
@@ -166,7 +167,7 @@ public final class LocalStructureRestorationBatch {
             }
             var manager = ((ServerLevelEntityManagerAccessor) host).academy$getEntityManager();
             @SuppressWarnings("unchecked")
-            var managerAccess = (PersistentEntitySectionManagerAccessor<Entity>) (Object) manager;
+            var managerAccess = (PersistentEntitySectionManagerAccessor<Entity>) manager;
             int queued = 0;
             for (var chunk : job.chunks) if (!manager.areEntitiesLoaded(chunk.pack())) {
                 managerAccess.academy$ensureChunkQueuedForLoad(chunk.pack());

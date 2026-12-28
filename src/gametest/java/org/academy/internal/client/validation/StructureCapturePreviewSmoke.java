@@ -442,7 +442,7 @@ public final class StructureCapturePreviewSmoke {
     }
 
     @SubscribeEvent
-    public static void clientTick(ClientTickEvent.Post event) {
+    public static void clientTick(ClientTickEvent.Post ignored) {
         if (!ENABLED || closing) return;
         var minecraft = Minecraft.getInstance();
         if (failed || complete) { closing = true; minecraft.stop(); return; }

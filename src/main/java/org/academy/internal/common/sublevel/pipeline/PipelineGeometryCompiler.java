@@ -65,10 +65,10 @@ public final class PipelineGeometryCompiler {
 
     /** Deterministic greedy 3D merge of adjacent full cells with one material. */
     private static void mergeFullCells(Map<BlockPos, Integer> full, List<StructurePipeline.ShapePart> parts) {
-        var positions = new ArrayList<BlockPos>(full.keySet());
+        var positions = new ArrayList<>(full.keySet());
         positions.sort(Comparator.comparingInt((BlockPos position) -> position.getY())
-                .thenComparingInt(position -> position.getZ())
-                .thenComparingInt(position -> position.getX()));
+                .thenComparingInt(BlockPos::getZ)
+                .thenComparingInt(BlockPos::getX));
         var used = new HashSet<BlockPos>();
         var mutable = new BlockPos.MutableBlockPos();
         for (var origin : positions) {

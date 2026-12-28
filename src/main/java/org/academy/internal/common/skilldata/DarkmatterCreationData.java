@@ -22,7 +22,7 @@ public final class DarkmatterCreationData extends SkillData {
      * Kept only to safely dismantle pre-blueprint beetles.
      */
     @SerializedName("ownedBeetles")
-    private List<String> legacyOwnedBeetles = new ArrayList<>();
+    private @Nullable List<String> legacyOwnedBeetles = new ArrayList<>();
     @SerializedName("legacyMigrated")
     private boolean legacyMigrated;
     @SerializedName("selectedSlot")
@@ -227,13 +227,13 @@ public final class DarkmatterCreationData extends SkillData {
         @SerializedName("uuid")
         private String uuid;
         @SerializedName("name")
-        private String name;
+        private @Nullable String name;
         @SerializedName("investment")
         private int investment;
         @SerializedName("slot")
         private int slot;
         @SerializedName("dimension")
-        private String dimension;
+        private @Nullable String dimension;
         @SerializedName("x")
         private double x;
         @SerializedName("y")

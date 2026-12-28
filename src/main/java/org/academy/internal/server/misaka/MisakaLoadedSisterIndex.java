@@ -122,12 +122,8 @@ public final class MisakaLoadedSisterIndex {
         if (byUuid != null) {
             return byUuid;
         }
-        var bySerial = getBySerial(serial);
-        if (bySerial == null) {
-            return null;
-        }
         // Serial hit with a different live uuid: still return so callers can rebind to roster.
-        return bySerial;
+        return getBySerial(serial);
     }
 
     public static Collection<MisakaSisterEntity> all() {

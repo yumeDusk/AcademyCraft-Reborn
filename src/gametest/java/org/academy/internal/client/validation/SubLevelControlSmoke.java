@@ -117,8 +117,7 @@ final class SubLevelControlSmoke {
             check(!StructureDirectControl.submit(player.level(), reference.reference(), player, control.controlId(),
                     new StructurePhysicsControl.Force(new Vec3(1_000_000, 0, 0), new Vec3(1, 0, 0))),
                     "out-of-body force point accepted");
-            var center = body.pose().localToWorldPoint(body.localBounds().getCenter());
-            rotationCenter = center;
+            rotationCenter = body.pose().localToWorldPoint(body.localBounds().getCenter());
             beginRotation();
             wait = 0;
             phase = 10;

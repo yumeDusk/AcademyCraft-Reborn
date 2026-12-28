@@ -2,6 +2,7 @@ package org.academy.internal.common.ability.program;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
+import org.academy.api.common.ability.program.ProgramPortDefinition;
 import org.academy.api.common.structure.StructureDynamics;
 import org.academy.api.common.structure.StructurePose;
 import org.academy.api.common.structure.StructureRef;
@@ -139,7 +140,7 @@ class CommonProgramNodesTest {
         var scaleSchema = catalog.schema(CommonProgramNodeIds.VEC3_OPERATION, vectorScale);
         assertNotNull(scaleSchema);
         assertEquals(List.of(ProgramValueTypes.VECTOR, ProgramValueTypes.FLOAT),
-                scaleSchema.inputs().stream().map(port -> port.type()).toList());
+                scaleSchema.inputs().stream().map(ProgramPortDefinition::type).toList());
         assertEquals(ProgramValueTypes.VECTOR, scaleSchema.outputs().getFirst().type());
 
         var normalize = new JsonObject();
@@ -206,7 +207,7 @@ class CommonProgramNodesTest {
                         node(1, PrecisionProgramNodeIds.ON_CAST),
                         scalarNode(2, "integer", "7"),
                         scalarNode(3, "integer", "5"),
-                        numericComparisonNode(4, "integer", "greater"),
+                        numericComparisonNode(4),
                         variableNode(5, CommonProgramNodeIds.VARIABLE_SET, "accepted",
                                 ProgramValueTypes.BOOLEAN.id()),
                         node(6, CommonProgramNodeIds.STOP)
@@ -418,7 +419,7 @@ class CommonProgramNodesTest {
         randomNodes.add(node(74, CommonProgramNodeIds.STOP));
         edges.add(edge(73, "flow", 74, "flow"));
         var variables = run(new ProgramGraph(randomNodes, edges), null).variables();
-        var unique = new HashSet<Object>();
+        var unique = new HashSet<>();
         for (int i = 0; i < 24; i++) {
             var value = variables.get("a" + i).value();
             assertEquals(value, variables.get("b" + i).value());
@@ -545,7 +546,7 @@ class CommonProgramNodesTest {
         var builderSchema = catalog.schema(builderId, builderConfiguration);
         assertNotNull(builderSchema);
         assertEquals(List.of("value_1", "value_2"), builderSchema.inputs().stream()
-                .map(port -> port.name()).toList());
+                .map(ProgramPortDefinition::name).toList());
         assertTrue(builderSchema.inputs().stream()
                 .allMatch(port -> port.type().equals(ProgramValueTypes.DIRECTION)));
 
@@ -621,7 +622,7 @@ class CommonProgramNodesTest {
                 List.of(
                         node(1, PrecisionProgramNodeIds.ON_CAST),
                         node(2, CommonProgramNodeIds.CASTER),
-                        entityPositionNode(3, "center"),
+                        entityPositionNode(3),
                         variableNode(4, CommonProgramNodeIds.VARIABLE_SET, "position",
                                 ProgramValueTypes.WORLD_POSITION.id()),
                         node(5, CommonProgramNodeIds.STOP)
@@ -666,7 +667,7 @@ class CommonProgramNodesTest {
                         node(14, CommonProgramNodeCatalog.CollectionDomain.WORLD_POSITION.id("singleton")),
                         node(15, CommonProgramNodeCatalog.CollectionDomain.WORLD_POSITION.id("union")),
                         worldPositionNode(16, OVERWORLD, 0.0, 64.0, 0.0),
-                        distanceSortNode(17, "world_position", "ascending"),
+                        distanceSortNode(17),
                         variableNode(18, CommonProgramNodeIds.VARIABLE_SET, "sorted",
                                 ProgramValueTypes.WORLD_POSITION_SET.id()),
                         node(19, CommonProgramNodeIds.STOP)
@@ -839,7 +840,7 @@ class CommonProgramNodesTest {
         var domain = CommonProgramNodeCatalog.CollectionDomain.WORLD_POSITION;
         var nodes = new ArrayList<>(List.of(node(1, PrecisionProgramNodeIds.ON_CAST),
                 worldPositionNode(2, dimension, 8, 64, 0), node(3, domain.id("singleton")),
-                worldPositionNode(7, OVERWORLD, 0, 64, 0), distanceSortNode(8, "world_position", "ascending"),
+                worldPositionNode(7, OVERWORLD, 0, 64, 0), distanceSortNode(8),
                 variableNode(9, CommonProgramNodeIds.VARIABLE_SET, "sorted", ProgramValueTypes.WORLD_POSITION_SET.id())));
         var edges = new ArrayList<>(List.of(edge(1, "flow", 9, "flow"), edge(2, "position", 3, "value"),
                 edge(7, "position", 8, "origin"), edge(8, "values", 9, "value")));
@@ -974,7 +975,7 @@ class CommonProgramNodesTest {
         var graph = new ProgramGraph(
                 List.of(
                         node(1, PrecisionProgramNodeIds.ON_CAST),
-                        lookTargetNode(2, "block"),
+                        lookTargetNode(2),
                         variableNode(3, CommonProgramNodeIds.VARIABLE_SET, "look_block",
                                 ProgramValueTypes.BLOCK_POSITION.id()),
                         node(4, CommonProgramNodeIds.STOP)
@@ -1644,14 +1645,10 @@ class CommonProgramNodesTest {
         return new ProgramGraph.Node(id, CommonProgramNodeIds.SCALAR_CONSTANT, 1, configuration);
     }
 
-    private static ProgramGraph.Node numericComparisonNode(
-            int id,
-            String type,
-            String operator
-    ) {
+    private static ProgramGraph.Node numericComparisonNode(int id) {
         var configuration = new JsonObject();
-        configuration.addProperty("type", type);
-        configuration.addProperty("operator", operator);
+        configuration.addProperty("type", "integer");
+        configuration.addProperty("operator", "greater");
         return new ProgramGraph.Node(id, CommonProgramNodeIds.NUMERIC_COMPARE, 1, configuration);
     }
 
@@ -1723,14 +1720,10 @@ class CommonProgramNodesTest {
                 id, CommonProgramNodeIds.RANDOM_NUMBER, 1, configuration);
     }
 
-    private static ProgramGraph.Node distanceSortNode(
-            int id,
-            String type,
-            String order
-    ) {
+    private static ProgramGraph.Node distanceSortNode(int id) {
         var configuration = new JsonObject();
-        configuration.addProperty("type", type);
-        configuration.addProperty("order", order);
+        configuration.addProperty("type", "world_position");
+        configuration.addProperty("order", "ascending");
         return new ProgramGraph.Node(
                 id, CommonProgramNodeIds.SORT_POINTS_BY_DISTANCE, 1, configuration);
     }
@@ -1795,15 +1788,15 @@ class CommonProgramNodesTest {
         return new ProgramGraph.Node(id, type, 1, configuration);
     }
 
-    private static ProgramGraph.Node entityPositionNode(int id, String anchor) {
+    private static ProgramGraph.Node entityPositionNode(int id) {
         var configuration = new JsonObject();
-        configuration.addProperty("anchor", anchor);
+        configuration.addProperty("anchor", "center");
         return new ProgramGraph.Node(id, CommonProgramNodeIds.ENTITY_POSITION, 1, configuration);
     }
 
-    private static ProgramGraph.Node lookTargetNode(int id, String targetType) {
+    private static ProgramGraph.Node lookTargetNode(int id) {
         var configuration = new JsonObject();
-        configuration.addProperty("target_type", targetType);
+        configuration.addProperty("target_type", "block");
         return new ProgramGraph.Node(id, CommonProgramNodeIds.LOOK_TARGET, 1, configuration);
     }
 

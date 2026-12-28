@@ -86,7 +86,7 @@ public final class NativeStructureClientSmoke {
     }
 
     @SubscribeEvent
-    public static void clientTick(ClientTickEvent.Post event) {
+    public static void clientTick(ClientTickEvent.Post ignored) {
         if (MODE.isEmpty() || finished) return;
         require(MODE.equals("write") || MODE.equals("read"),
                 "academy.nativeStructureSmoke must be write or read");

@@ -1251,7 +1251,7 @@ public final class ProgramAdvancedTaskGameTests {
             destination.setNoGravity(true);
             var remoteChunk = new ChunkPos(destination.getBlockX() >> 4, destination.getBlockZ() >> 4);
             var manager = ((ServerLevelEntityManagerAccessor) other).academy$getEntityManager();
-            var sections = ((PersistentEntitySectionManagerAccessor<?>) (Object) manager)
+            var sections = ((PersistentEntitySectionManagerAccessor<?>) manager)
                     .academy$getSectionStorage();
             var section = SectionPos.asLong(destination.blockPosition());
             var previousVisibility = sections.getOrCreateSection(section).getStatus();

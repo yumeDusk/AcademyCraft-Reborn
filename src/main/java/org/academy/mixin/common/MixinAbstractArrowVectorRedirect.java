@@ -25,7 +25,7 @@ public abstract class MixinAbstractArrowVectorRedirect {
     }
 
     @Inject(method = "tick", at = @At("RETURN"))
-    private void academy$captureTemporalArrow(CallbackInfo ci) {
+    private void academy$captureTemporalArrow(CallbackInfo ignoredCi) {
         TemporalEntityTracking.afterMove((AbstractArrow) (Object) this);
     }
 

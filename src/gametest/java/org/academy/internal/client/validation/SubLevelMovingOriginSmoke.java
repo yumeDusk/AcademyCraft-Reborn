@@ -59,7 +59,7 @@ public final class SubLevelMovingOriginSmoke {
     }
 
     @SubscribeEvent
-    public static void client(ClientTickEvent.Post event) {
+    public static void client(ClientTickEvent.Post ignored) {
         if (!ENABLED || finished) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;

@@ -82,7 +82,7 @@ public final class DarkmatterFeatherVfxClient {
         }
     }
 
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
         var mc = Minecraft.getInstance();
         CANDIDATES.removeIf(entity -> {
             if (!entity.isRemoved() && entity.level() == mc.level) return false;

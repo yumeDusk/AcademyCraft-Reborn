@@ -34,7 +34,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
     @Shadow private float getMaxZoom(float distance) { throw new AssertionError(); }
 
     @Inject(method = "getCameraEntityPartialTicks", at = @At("RETURN"), cancellable = true)
-    private void academy$sampleTemporalCamera(DeltaTracker deltaTracker, CallbackInfoReturnable<Float> cir) {
+    private void academy$sampleTemporalCamera(DeltaTracker ignoredDeltaTracker, CallbackInfoReturnable<Float> cir) {
         cir.setReturnValue(TemporalClientRuntime.cameraPhase(cir.getReturnValueF(), (Camera) (Object) this));
     }
 
@@ -104,7 +104,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
     // Apply the same interpolated base as the body before vanilla offsets the third-person camera.
     @Inject(method = "alignWithEntity", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/Camera;setPosition(DDD)V", shift = At.Shift.AFTER))
-    private void academy$alignReplayCamera(float partialTick, CallbackInfo ci) {
+    private void academy$alignReplayCamera(float partialTick, CallbackInfo ignoredCi) {
         academy$applyReplay(partialTick);
     }
 
@@ -124,7 +124,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void academy$sampleReplayCamera(CameraRenderState renderState, float partialTick, CallbackInfo ci) {
+    private void academy$sampleReplayCamera(CameraRenderState renderState, float partialTick, CallbackInfo ignoredCi) {
         academy$finishProtected(renderState, partialTick);
     }
 
@@ -162,7 +162,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
                     shift = At.Shift.AFTER
             )
     )
-    private void academy$applyControlledPlayerView(DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void academy$applyControlledPlayerView(DeltaTracker ignoredDeltaTracker, CallbackInfo ignoredCi) {
         academy$applyControl();
     }
 
@@ -177,7 +177,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
     }
 
     @Inject(method = "update", at = @At("TAIL"))
-    private void academy$applySkyStrikeShake(DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void academy$applySkyStrikeShake(DeltaTracker ignoredDeltaTracker, CallbackInfo ignoredCi) {
         academy$shake();
     }
 
@@ -194,7 +194,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
     }
 
     @Inject(method = "update", at = @At("TAIL"))
-    private void academy$alignWithAbilityDeveloperPod(DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void academy$alignWithAbilityDeveloperPod(DeltaTracker deltaTracker, CallbackInfo ignoredCi) {
         academy$applyPod(deltaTracker);
     }
 
@@ -213,7 +213,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
 
     @Inject(method = "update", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/Camera;alignWithEntity(F)V", shift = At.Shift.AFTER))
-    private void academy$applyWideAreaInterferenceCamera(DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void academy$applyWideAreaInterferenceCamera(DeltaTracker ignoredDeltaTracker, CallbackInfo ignoredCi) {
         academy$applyInterference();
     }
 
@@ -240,7 +240,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
      */
     @Inject(method = "update", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/Camera;alignWithEntity(F)V", shift = At.Shift.AFTER))
-    private void academy$applyChunkLeapGodView(DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void academy$applyChunkLeapGodView(DeltaTracker ignoredDeltaTracker, CallbackInfo ignoredCi) {
         academy$applyGodView();
     }
 

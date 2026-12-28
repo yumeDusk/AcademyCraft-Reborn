@@ -84,7 +84,7 @@ public final class PrecisionPerformanceSmoke {
     private PrecisionPerformanceSmoke() {}
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!ENABLED || finished) return;
         var client = Minecraft.getInstance();
         if (client.level == null || client.player == null || client.getSingleplayerServer() == null) return;
@@ -166,7 +166,7 @@ public final class PrecisionPerformanceSmoke {
     }
 
     @SubscribeEvent
-    public static void beforeFrame(RenderFrameEvent.Pre event) {
+    public static void beforeFrame(RenderFrameEvent.Pre ignored) {
         if (!ENABLED || finished || !frameWindow || Minecraft.getInstance().gui.screen() != screen) return;
         frameAllocated = allocated();
         frameCpuStarted = cpuTime();
@@ -174,7 +174,7 @@ public final class PrecisionPerformanceSmoke {
     }
 
     @SubscribeEvent
-    public static void afterFrame(RenderFrameEvent.Post event) {
+    public static void afterFrame(RenderFrameEvent.Post ignored) {
         if (!ENABLED || finished) return;
         if (frameWindow && frameStart != 0) {
             FRAME_ELAPSED.add(System.nanoTime() - frameStart);

@@ -544,7 +544,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
         public Diagnostics diagnostics() {
             requireThread();
             return new Diagnostics(sessionId, steps, geometryEpoch, terrainEpoch,
-                    (int) members.values().stream().filter(member -> member.hasBody()).count(),
+                    (int) members.values().stream().filter(Member::hasBody).count(),
                     terrainBoxes.size(), rebuilds, terrainCache.diagnostics());
         }
 
@@ -887,7 +887,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
                         || members.values().stream().anyMatch(member -> member.invalidated) || !normalTime()) {
                     pause("geometry_changed_before_step"); return;
                 }
-                if (members.values().stream().noneMatch(member -> member.hasBody())) {
+                if (members.values().stream().noneMatch(Member::hasBody)) {
                     publish(Map.of());
                     status = Status.READY;
                     diagnostic = "empty_collision_geometry";

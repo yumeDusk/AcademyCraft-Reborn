@@ -21,10 +21,10 @@ public abstract class MixinServerAdvancementManager {
             at = @At("TAIL")
     )
     private void alignAbilityAdvancementBranches(
-            Map<Identifier, Advancement> advancements,
-            ResourceManager resourceManager,
-            ProfilerFiller profiler,
-            CallbackInfo ci
+            Map<Identifier, Advancement> ignoredAdvancements,
+            ResourceManager ignoredResourceManager,
+            ProfilerFiller ignoredProfiler,
+            CallbackInfo ignoredCi
     ) {
         var manager = (ServerAdvancementManager) (Object) this;
         var root = manager.get(AbilityAdvancements.ROOT);

@@ -237,7 +237,7 @@ public class MagneticWeapon extends Skill {
 
 
         @SubscribeEvent
-        public void onTick(ServerTickEvent.Pre event) {
+        public void onTick(ServerTickEvent.Pre ignored) {
             var skill = Skills.MAGNETIC_WEAPON.get();
             if (!skill.isEnabled(player)
                     || !player.isAlive()
@@ -366,9 +366,9 @@ public class MagneticWeapon extends Skill {
             var weapon = player.getInventory().getItem(pending.weaponSlot);
             var syntheticFallDistance = weapon.is(ItemTags.MACE_ENCHANTABLE)
                     ? maceFallDistance(player.distanceTo(target)) : -1.0f;
-            try (var playerState = MagneticWeaponPlayerState.open(
+            try (var _ = MagneticWeaponPlayerState.open(
                     player, pending.weaponSlot, syntheticFallDistance);
-                 var attackContext = MagneticWeaponAttackContext.open(
+                 var _ = MagneticWeaponAttackContext.open(
                          player,
                          target,
                          system.getPlayerDamageMultiplier(player.getUUID())

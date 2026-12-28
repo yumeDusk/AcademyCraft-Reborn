@@ -671,7 +671,7 @@ public final class WideAreaInterference extends Skill {
         }
 
         @SubscribeEvent
-        public static void onServerStopped(ServerStoppedEvent event) {
+        public static void onServerStopped(ServerStoppedEvent ignored) {
             Server.clearPositioning();
         }
     }

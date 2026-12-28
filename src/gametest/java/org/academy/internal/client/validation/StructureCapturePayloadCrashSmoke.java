@@ -101,7 +101,7 @@ public final class StructureCapturePayloadCrashSmoke {
     @SubscribeEvent public static void noSettlement(StructureRestorationEvent event) {
         if (MODE.equals("verify")) event.setCanceled(true);
     }
-    @SubscribeEvent public static void client(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void client(ClientTickEvent.Post ignored) {
         if (MODE.isEmpty() || closing) return;
         var minecraft = Minecraft.getInstance();
         if (done) { closing=true; minecraft.stop(); return; }

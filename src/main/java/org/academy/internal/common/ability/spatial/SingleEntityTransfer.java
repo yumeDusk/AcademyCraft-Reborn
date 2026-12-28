@@ -90,7 +90,7 @@ public final class SingleEntityTransfer {
             return result(Status.TARGET_STALE, null);
         }
         if (!supported(entity, admission)) return result(Status.UNSUPPORTED, entity);
-        try (var cooperation = EntityMotionGuard.cooperativeMotion(caster, entity, admission.cooperative())) {
+        try (var _ = EntityMotionGuard.cooperativeMotion(caster, entity, admission.cooperative())) {
             if (!admitted(caster, entity, admission)
                     || !EntityMotionGuard.canApplyMotionFrom(caster, entity)
                     || EntityMotionGuard.callWithMotionSource(caster, () -> EntityMotionGuard.shouldBlockTeleport(entity))) {
@@ -135,7 +135,7 @@ public final class SingleEntityTransfer {
                 var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, source.registryAccess());
                 entity.saveWithoutId(output);
                 var snapshot = output.buildResult();
-                try (var vitalState = EntityVitalTransfers.begin((LivingEntity) entity, targetLevel)) {
+                try (var _ = EntityVitalTransfers.begin((LivingEntity) entity, targetLevel)) {
                     Entity arrived = null;
                     try {
                         arrived = EntityMotionGuard.callWithMotionSource(caster, () ->

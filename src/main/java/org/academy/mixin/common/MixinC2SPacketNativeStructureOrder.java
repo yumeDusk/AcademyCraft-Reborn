@@ -19,7 +19,7 @@ public abstract class MixinC2SPacketNativeStructureOrder {
     @Shadow @Final private int id;
 
     @Inject(method = "handle(Lnet/minecraft/server/network/ServerGamePacketListenerImpl;)V", at = @At("HEAD"))
-    private void academy$orderNativeStructureUse(ServerGamePacketListenerImpl listener, CallbackInfo callback) {
+    private void academy$orderNativeStructureUse(ServerGamePacketListenerImpl listener, CallbackInfo ignoredCallback) {
         var type = MisakaNetworkRegistries.PACKET_TYPES.byId(id);
         if (id == PacketTypes.NATIVE_STRUCTURE_USE.get().getPacketId()
                 || id == PacketTypes.NATIVE_STRUCTURE_MINE.get().getPacketId()

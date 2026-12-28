@@ -66,7 +66,7 @@ public final class ElectromasterExtensionClientSmoke {
     private static LivingEntity inside, outside, weaponTarget;
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.electromasterExtensionSmoke")) return;
         var mc = Minecraft.getInstance();
         if (++total > 2400) throw new IllegalStateException("Electric arc smoke timed out");

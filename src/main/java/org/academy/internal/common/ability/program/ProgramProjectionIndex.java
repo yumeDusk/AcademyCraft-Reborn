@@ -80,7 +80,7 @@ public final class ProgramProjectionIndex {
     }
 
     @SubscribeEvent
-    public static void stop(ServerStoppedEvent event) {
+    public static void stop(ServerStoppedEvent ignored) {
         LOADED.clear();
         BY_CLASS.values().forEach(Map::clear);
         NOZZLES.clear();

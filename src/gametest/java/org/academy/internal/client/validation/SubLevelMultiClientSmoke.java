@@ -51,7 +51,7 @@ public final class SubLevelMultiClientSmoke {
     }
 
     @SubscribeEvent
-    public static void clientTick(ClientTickEvent.Post event) {
+    public static void clientTick(ClientTickEvent.Post ignored) {
         if (!ENABLED || failure != null) return;
         var minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null) return;
@@ -93,7 +93,7 @@ public final class SubLevelMultiClientSmoke {
     }
 
     @SubscribeEvent
-    public static void frame(RenderFrameEvent.Pre event) {
+    public static void frame(RenderFrameEvent.Pre ignored) {
         if (!ENABLED) return;
         long now = System.nanoTime();
         if (sampling && lastFrame != 0) frameMillis.add((now - lastFrame) / 1_000_000.0);

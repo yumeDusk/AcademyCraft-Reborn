@@ -99,9 +99,9 @@ class GraphEditorApp(private val environment: DesktopEnvironment) : EditorApp {
     private val viewport: ViewportPanel
     private val projectBrowser = ProjectBrowser(::graphDir, ::loadGraph) { listOf(packagedGraphDir()) }
     private val recentFiles: RecentFiles
-    private lateinit var shaderWatcher: ShaderHotReload
-    private lateinit var graphWatcher: GraphHotReload
-    private lateinit var mcpBridge: VfxGraphMcpBridge
+    private val shaderWatcher: ShaderHotReload
+    private val graphWatcher: GraphHotReload
+    private val mcpBridge: VfxGraphMcpBridge
     private var mode: GraphMode = GraphMode.SHADER
 
     /** 右键弹窗目标节点 id：弹窗打开期间跨帧存活（contextRequest 每帧被清空）。 */

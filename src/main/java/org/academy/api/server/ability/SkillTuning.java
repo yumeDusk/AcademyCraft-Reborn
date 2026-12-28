@@ -463,7 +463,7 @@ public final class SkillTuning {
     }
 
     private static @Nullable AbilityConfig config(@Nullable Level level) {
-        return config(level instanceof ServerLevel serverLevel ? serverLevel.getServer() : (MinecraftServer) null);
+        return config(level instanceof ServerLevel serverLevel ? serverLevel.getServer() : null);
     }
 
     private static @Nullable AbilityConfig config(@Nullable MinecraftServer server) {

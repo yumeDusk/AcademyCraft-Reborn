@@ -109,7 +109,7 @@ public final class ShaderRegressionClientSmoke {
     private ShaderRegressionClientSmoke() {}
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!ENABLED || phase == Phase.DONE) return;
         var client = Minecraft.getInstance();
         try {
@@ -288,7 +288,7 @@ public final class ShaderRegressionClientSmoke {
     }
 
     @SubscribeEvent
-    public static void capture(RenderFrameEvent.Post event) {
+    public static void capture(RenderFrameEvent.Post ignored) {
         if (!ENABLED || phase != Phase.CAPTURE) return;
         var client = Minecraft.getInstance();
         if (client.gui.overlay() != null || client.gui.screen() != null || ++frames < 5) return;

@@ -264,7 +264,7 @@ public final class StructureDefaultProvenanceSmoke {
         try { cleanupBody(); restorePlayer(); } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
         write(false, failure.toString());
     }
-    @SubscribeEvent public static void clientTick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void clientTick(ClientTickEvent.Post ignored) {
         if (!ENABLED || closing) return;
         var minecraft = Minecraft.getInstance();
         if (complete || failed) { closing = true; minecraft.stop(); return; }

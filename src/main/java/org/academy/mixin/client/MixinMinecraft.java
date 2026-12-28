@@ -54,17 +54,17 @@ public abstract class MixinMinecraft {
     }
 
     @Inject(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/ClientHooks;onClickInput"))
-    private void academy$attackReached(CallbackInfoReturnable<Boolean> cir) {
+    private void academy$attackReached(CallbackInfoReturnable<Boolean> ignoredCir) {
         ActionReplay.markAttack();
     }
 
     @Inject(method = "continueAttack", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/ClientHooks;onClickInput"))
-    private void academy$mineReached(CallbackInfo ci) {
+    private void academy$mineReached(CallbackInfo ignoredCi) {
         ActionReplay.markAttack();
     }
 
     @Inject(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/ClientHooks;onClickInput"))
-    private void academy$useReached(CallbackInfo ci) {
+    private void academy$useReached(CallbackInfo ignoredCi) {
         ActionReplay.markUse();
     }
     @Shadow @Final private DeltaTracker.Timer deltaTracker;
@@ -152,7 +152,7 @@ public abstract class MixinMinecraft {
     }
 
     @Inject(method = "runTick", at = @At("HEAD"))
-    private void runTick(CallbackInfo info) {
+    private void runTick(CallbackInfo ignoredInfo) {
         AbilityAttackInput.tick((Minecraft) (Object) this);
         NeoForge.EVENT_BUS.post(new MainLoopEvent());
         VectorReflectionClientRuntime.tick((Minecraft) (Object) this);
@@ -163,12 +163,12 @@ public abstract class MixinMinecraft {
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
-    private void academy$tickSubLevelContact(CallbackInfo ci) {
+    private void academy$tickSubLevelContact(CallbackInfo ignoredCi) {
         SubLevelClientState.tick();
     }
 
     @Inject(method = "close", at = @At("HEAD"), require = 0)
-    private void close(CallbackInfo ci) {
+    private void close(CallbackInfo ignoredCi) {
         VectorReflectionClientRuntime.shutdown();
         AcademyCraftClient.closeClientResources();
         MentalIntrusionClientState.clearLocal();
@@ -180,7 +180,7 @@ public abstract class MixinMinecraft {
      * For ResizeDisplayEvent
      */
     @Inject(method = "resizeGui", at = @At("TAIL"))
-    private void resize(CallbackInfo ci) {
+    private void resize(CallbackInfo ignoredCi) {
         var event = new ResizeDisplayEvent(window.getWidth(), window.getHeight());
         NeoForge.EVENT_BUS.post(event);
     }

@@ -41,7 +41,7 @@ public final class TargetedChunkDurability {
             for (var pos : chunks) {
                 LevelChunk chunk = cache.getChunkNow(pos.x(), pos.z());
                 if (chunk == null) return false;
-                ((ChunkMapAccessor) (Object) cache.chunkMap).academy$save(chunk);
+                ((ChunkMapAccessor) cache.chunkMap).academy$save(chunk);
             }
             // ChunkMap.save queues region writes; join the same synchronize barrier used by
             // ServerChunkCache.save(true) before the journal retires the transaction.

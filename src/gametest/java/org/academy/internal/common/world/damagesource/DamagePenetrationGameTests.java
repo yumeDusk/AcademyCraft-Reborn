@@ -352,7 +352,7 @@ public final class DamagePenetrationGameTests {
                 closeTo(helper, target.getHealth(), 10, "Invulnerability must preserve health");
             }
             target.setInvulnerable(false);
-            try (var defense = SurvivalDefense.acquire(target,
+            try (var _ = SurvivalDefense.acquire(target,
                     SurvivalDefenseProfile.absolute(target.getHealth()))) {
                 for (var enabled : new boolean[]{true, false}) {
                     settings.paralysisDamageEnabled = enabled;
@@ -471,7 +471,7 @@ public final class DamagePenetrationGameTests {
         var cow = helper.spawn(EntityTypes.COW, 3, 2, 5);
         cow.setNoAi(true);
         try {
-            for (var target : List.<LivingEntity>of(cow, defender)) {
+            for (LivingEntity target : List.of(cow, defender)) {
                 verifyPenetration(helper, attacker, target);
                 verifyAirRoute(helper, attacker, target);
             }

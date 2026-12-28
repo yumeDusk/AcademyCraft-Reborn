@@ -68,7 +68,7 @@ class ProgramClipboardCodecTest {
                                 new ProgramGraph.Node(0, entryId, 1, new JsonObject()),
                                 new ProgramGraph.Node(
                                         1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, 1,
-                                        blockPosition(10, 64, 10)),
+                                        blockPosition()),
                                 new ProgramGraph.Node(
                                         2, AeromanipProgramNodeIds.LAUNCH_BLOCK_STRUCTURE, 1,
                                         legacyConfiguration),
@@ -122,12 +122,12 @@ class ProgramClipboardCodecTest {
                         && edge.to().nodeId() == toNode && edge.to().port().equals(toPort));
     }
 
-    private static JsonObject blockPosition(int x, int y, int z) {
+    private static JsonObject blockPosition() {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
-        configuration.addProperty("x", x);
-        configuration.addProperty("y", y);
-        configuration.addProperty("z", z);
+        configuration.addProperty("x", 10);
+        configuration.addProperty("y", 64);
+        configuration.addProperty("z", 10);
         return configuration;
     }
 

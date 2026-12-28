@@ -74,7 +74,7 @@ public final class AeromanipAreaClientSmoke {
                 && event.getEntity().entityTags().contains("academy_area_smoke")) event.setCanceled(true);
     }
 
-    @SubscribeEvent public static void client(ClientTickEvent.Post event) throws Exception {
+    @SubscribeEvent public static void client(ClientTickEvent.Post ignored) throws Exception {
         if (!Boolean.getBoolean("academy.aeromanipAreaSmoke")) return;
         if (failure != null) throw new IllegalStateException("Area smoke failed", failure);
         if (++total > 5000) throw new IllegalStateException("Area smoke timed out: " + ticks);

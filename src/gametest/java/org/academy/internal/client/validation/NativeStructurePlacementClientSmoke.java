@@ -113,7 +113,7 @@ public final class NativeStructurePlacementClientSmoke {
     private NativeStructurePlacementClientSmoke() {}
 
     @SubscribeEvent
-    public static void clientTick(ClientTickEvent.Post event) {
+    public static void clientTick(ClientTickEvent.Post ignored) {
         if (!ENABLED || finished) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;

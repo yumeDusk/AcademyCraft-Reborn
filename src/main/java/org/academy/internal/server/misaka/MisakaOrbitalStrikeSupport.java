@@ -210,10 +210,6 @@ public final class MisakaOrbitalStrikeSupport {
         };
     }
 
-    private static float orbitalStrikeMskCost(MinecraftServer server) {
-        return MisakaOrbitalCharge.chargeRate(server);
-    }
-
     public static void tickAll(MinecraftServer server) {
         var registry = MisakaRelayRegistry.get(server);
         // Walk registry once; skip pure-idle sats (no cooldown, no strike).

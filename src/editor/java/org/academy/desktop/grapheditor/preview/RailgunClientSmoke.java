@@ -49,7 +49,7 @@ public final class RailgunClientSmoke {
     private static boolean awaitingHandCast;
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.railgunSmoke")) return;
         var mc = Minecraft.getInstance();
         if (++totalTicks > 2400) throw new IllegalStateException("Railgun smoke timed out");

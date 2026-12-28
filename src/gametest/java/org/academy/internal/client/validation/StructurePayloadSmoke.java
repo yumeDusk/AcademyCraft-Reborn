@@ -226,7 +226,7 @@ public final class StructurePayloadSmoke {
                 Map.of("passed", !failed, "failure", failure, "cases", RESULTS, "server_ticks", age))); }
         catch (Exception error) { AcademyCraft.LOGGER.error("Payload report failed",error); }
     }
-    @SubscribeEvent public static void clientTick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void clientTick(ClientTickEvent.Post ignored) {
         if (!ENABLED || closing) return;
         var minecraft = Minecraft.getInstance();
         if (complete || failed) { closing = true; minecraft.stop(); return; }

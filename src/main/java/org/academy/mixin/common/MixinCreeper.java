@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Creeper.class)
 public abstract class MixinCreeper {
     @Inject(method = "tick", at = @At("HEAD"))
-    private void academy$pauseMentalStuporFuse(CallbackInfo ci) {
+    private void academy$pauseMentalStuporFuse(CallbackInfo ignoredCi) {
         var creeper = (Creeper) (Object) this;
         if (MentalControlRuntime.isFrozen(creeper)) {
             creeper.setSwellDir(0);

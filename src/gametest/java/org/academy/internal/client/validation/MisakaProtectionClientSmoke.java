@@ -57,7 +57,7 @@ public final class MisakaProtectionClientSmoke {
     private MisakaProtectionClientSmoke() {}
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!ENABLED || finished) return;
         var mc = Minecraft.getInstance();
         try {

@@ -3,6 +3,7 @@ package org.academy.internal.server.ability;
 import org.academy.api.common.data.AbilityData;
 import org.academy.internal.server.world.level.storage.Player;
 import org.academy.internal.server.world.level.storage.WorldData;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -123,7 +124,7 @@ class NativeCpRecoveryTest {
     void removesMalformedEntriesWithoutCreatingNonFiniteCpOrRefundingTwice() {
         var data = new AbilityData();
         data.setAvailableCP(10);
-        var occupations = new ArrayList<AbilityData.CpOccupationData>();
+        var occupations = new ArrayList<AbilityData.@Nullable CpOccupationData>();
         occupations.add(null);
         occupations.add(new AbilityData.CpOccupationData(Float.NaN, 0, "unknown", true));
         occupations.add(new AbilityData.CpOccupationData(-20, 0, "unknown", true));

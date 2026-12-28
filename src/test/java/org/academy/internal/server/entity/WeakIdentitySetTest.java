@@ -13,7 +13,7 @@ class WeakIdentitySetTest {
     @Test
     @SuppressWarnings({"rawtypes", "unchecked"})
     void collidingBucketEntriesAreComparedByReferenceAndUnlinkedIndependently() throws Exception {
-        var values = new WeakIdentitySet<Object>();
+        var values = new WeakIdentitySet<>();
         var target = new Object();
         var other = new Object();
         values.add(target);
@@ -65,7 +65,7 @@ class WeakIdentitySetTest {
 
     @Test
     void queuedReferencesAreRemovedWithoutCollectingOtherInstances() throws Exception {
-        var values = new WeakIdentitySet<Object>();
+        var values = new WeakIdentitySet<>();
         var first = new Object();
         var other = new Object();
         values.add(first);
@@ -85,7 +85,7 @@ class WeakIdentitySetTest {
 
     @Test
     void readersSeePublishedMembershipWhileWriterLockIsHeld() throws Exception {
-        var values = new WeakIdentitySet<Object>();
+        var values = new WeakIdentitySet<>();
         var value = new Object();
         synchronized (values) {
             values.add(value);

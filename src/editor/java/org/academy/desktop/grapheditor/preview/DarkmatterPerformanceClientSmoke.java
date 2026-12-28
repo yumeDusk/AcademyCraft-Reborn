@@ -95,7 +95,7 @@ public final class DarkmatterPerformanceClientSmoke {
     private static boolean enabled() { return Boolean.getBoolean("academy.darkmatterPerformanceSmoke"); }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!enabled() || finished) return;
         var mc = Minecraft.getInstance();
         if (serverFailure != null) throw new IllegalStateException("Performance fixture server failed", serverFailure);
@@ -264,7 +264,7 @@ public final class DarkmatterPerformanceClientSmoke {
     }
 
     @SubscribeEvent
-    public static void serverTick(ServerTickEvent.Post event) {
+    public static void serverTick(ServerTickEvent.Post ignored) {
         if (!enabled() || !stageReady || stage == null) return;
         var current = stage;
         try {
@@ -300,7 +300,7 @@ public final class DarkmatterPerformanceClientSmoke {
     }
 
     @SubscribeEvent
-    public static void beforeFrame(RenderFrameEvent.Pre event) {
+    public static void beforeFrame(RenderFrameEvent.Pre ignored) {
         if (!enabled() || window == null || window.samples.size() >= SAMPLE_FRAMES) return;
         window.observeAdmissions();
         if (window.initialInstancing == null) window.initialInstancing = VfxGraphManager.INSTANCE.instancingStatistics();
@@ -313,7 +313,7 @@ public final class DarkmatterPerformanceClientSmoke {
     }
 
     @SubscribeEvent
-    public static void afterFrame(RenderFrameEvent.Post event) {
+    public static void afterFrame(RenderFrameEvent.Post ignored) {
         if (!enabled() || window == null || window.recording < 0) return;
         RenderSystem.getDevice().createCommandEncoder().writeTimestamp(window.queries, window.recording + 1);
         double cpuMs = (System.nanoTime() - window.startedNanos) / 1_000_000.0;

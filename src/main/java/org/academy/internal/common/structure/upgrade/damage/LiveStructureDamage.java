@@ -406,7 +406,7 @@ public final class LiveStructureDamage implements StructureDamage {
         prepare(operation);
         return new StructureOperation.Result<>(!operation.active() ? StructureOperation.Status.BLOCKED
                 : operation.batch == null ? StructureOperation.Status.RUNNING : StructureOperation.Status.READY,
-                "damage_query", Optional.of(operation.id), Optional.<Batch>ofNullable(operation.batch));
+                "damage_query", Optional.of(operation.id), Optional.ofNullable(operation.batch));
     }
 
     @Override public StructureOperation.Result<Receipt> apply(Authority authority, Batch batch) {
@@ -566,7 +566,6 @@ public final class LiveStructureDamage implements StructureDamage {
                     target.domain.origin(), target.domain.localBounds().move(Vec3.atLowerCornerOf(target.domain.origin())).inflate(2));
         }
         try {
-            var scope = drops;
             boolean changed;
             if (target.payload.state().getDestroySpeed(level, position) < 0 || target.payload.state().isAir()
                     || op.path != null && op.path.includeFluids() && target.payload.state().getBlock() instanceof LiquidBlock) {
@@ -586,7 +585,7 @@ public final class LiveStructureDamage implements StructureDamage {
                         }), op.path == null ? null : op.path.loot(), op.path == null || op.path.silentNeighbors(), erosionLoot);
             }
             if (!changed) op.rejected++;
-            if (scope != null) scope.publish();
+            if (drops != null) drops.publish();
             if (changed && op.path != null && op.path.spawnParticles()
                     && (op.cut == null && !op.path.perforate() || op.broken <= 8)) {
                 var world = target.domain == null ? position : BlockPos.containing(target.pose.localToWorldPoint(Vec3.atCenterOf(target.local)));

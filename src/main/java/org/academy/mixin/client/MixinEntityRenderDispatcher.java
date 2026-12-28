@@ -84,17 +84,17 @@ public abstract class MixinEntityRenderDispatcher {
     @Inject(method = "submit", at = @At("HEAD"))
     private void academy$captureSurfaceEntity(EntityRenderState state,
             CameraRenderState camera, double x, double y, double z,
-            PoseStack pose, SubmitNodeCollector collector,
-            CallbackInfo ci) {
+            PoseStack pose, SubmitNodeCollector ignoredCollector,
+            CallbackInfo ignoredCi) {
         WorldSurfaceMasks.capture(state, camera, x, y, z, pose);
     }
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
     private <E extends Entity> void academy$hideMentalPerceptionTarget(
             E entity,
-            Frustum culler,
-            double camX,
-            double camY,
-            double camZ,
+            Frustum ignoredCuller,
+            double ignoredCamX,
+            double ignoredCamY,
+            double ignoredCamZ,
             CallbackInfoReturnable<Boolean> cir
     ) {
         if (MentalIntrusionClientState.isHidden(entity)) cir.setReturnValue(false);

@@ -96,7 +96,7 @@ public final class EntityControlApi {
         });
     }
 
-    public static String describeTrueHealthLocator(LivingEntity entity) {
+    public static String describeTrueHealthLocator(@Nullable LivingEntity entity) {
         var adapter = entity == null ? null : CombatHealthAdapters.resolve(entity);
         if (adapter != null) return "adapter:" + adapter.id();
         if (entity == null) return "none";
@@ -197,7 +197,7 @@ public final class EntityControlApi {
         return Math.max(0.0f, value);
     }
 
-    public static String describeTrueMaxHealthLocator(LivingEntity entity) {
+    public static String describeTrueMaxHealthLocator(@Nullable LivingEntity entity) {
         return entity == null ? "none" : MAX_HEALTH_ACCESSORS.get(entity.getClass()).description;
     }
 
@@ -293,7 +293,7 @@ public final class EntityControlApi {
         if (entity != null) state(entity).protectedFromRemoval = false;
     }
 
-    public static boolean shouldPreventRemoval(LivingEntity entity) {
+    public static boolean shouldPreventRemoval(@Nullable LivingEntity entity) {
         var state = entity == null ? null : STATES.get(entity.getUUID());
         return state != null && state.protectedFromRemoval;
     }
@@ -337,7 +337,7 @@ public final class EntityControlApi {
         return state.healthCapActive ? Math.min(original, (float) state.healthCap) : original;
     }
 
-    public static float applyMaxHealthReadGuard(LivingEntity entity, float original) {
+    public static float applyMaxHealthReadGuard(@Nullable LivingEntity entity, float original) {
         var state = entity == null ? null : STATES.get(entity.getUUID());
         return state != null && state.trueMaxHealthLocked ? (float) state.trueMaxHealthLock : original;
     }

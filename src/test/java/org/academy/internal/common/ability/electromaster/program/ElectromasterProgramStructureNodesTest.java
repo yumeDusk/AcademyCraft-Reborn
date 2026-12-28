@@ -90,13 +90,13 @@ class ElectromasterProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 ElectromasterProgramNodeCatalog.ELECTROMASTER), new JsonObject()),
-                        blockPositionNode(1, 10, 64, 10),
+                        blockPositionNode(1),
                         node(2, ElectromasterProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(64, true)),
                         node(3, ElectromasterProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
-                        node(4, ElectromasterProgramNodeIds.STRUCTURE_MOVE, moveConfiguration(1.0f)),
+                        node(4, ElectromasterProgramNodeIds.STRUCTURE_MOVE, moveConfiguration()),
                         node(6, ElectromasterProgramNodeIds.STRUCTURE_RELEASE, new JsonObject()),
                         node(7, ElectromasterProgramNodeIds.STRUCTURE_RELEASE, new JsonObject()),
-                        worldPositionNode(8, 12.5, 70.0, 10.5)
+                        worldPositionNode(8)
                 ),
                 List.of(
                         edge(0, "flow", 2, "flow"),
@@ -141,10 +141,10 @@ class ElectromasterProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 ElectromasterProgramNodeCatalog.ELECTROMASTER), new JsonObject()),
-                        blockPositionNode(1, 10, 64, 10),
+                        blockPositionNode(1),
                         node(2, ElectromasterProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(64, true)),
                         node(3, ElectromasterProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
-                        node(4, ElectromasterProgramNodeIds.STRUCTURE_MOVE, moveConfiguration(1.0f)),
+                        node(4, ElectromasterProgramNodeIds.STRUCTURE_MOVE, moveConfiguration()),
                         node(5, ElectromasterProgramNodeIds.STRUCTURE_ROTATE, new JsonObject()),
                         node(8, ElectromasterProgramNodeIds.STRUCTURE_RELEASE, new JsonObject())
                 ),
@@ -189,12 +189,12 @@ class ElectromasterProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 ElectromasterProgramNodeCatalog.ELECTROMASTER), new JsonObject()),
-                        blockPositionNode(1, 10, 64, 10),
+                        blockPositionNode(1),
                         node(2, ElectromasterProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(64, true)),
                         node(3, ElectromasterProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
-                        node(4, ElectromasterProgramNodeIds.STRUCTURE_MOVE, moveConfiguration(1.0f)),
+                        node(4, ElectromasterProgramNodeIds.STRUCTURE_MOVE, moveConfiguration()),
                         node(5, ElectromasterProgramNodeIds.STRUCTURE_ROTATE, new JsonObject()),
-                        worldPositionNode(8, 12.5, 70.0, 10.5)
+                        worldPositionNode(8)
                 ),
                 List.of(
                         edge(0, "flow", 2, "flow"),
@@ -231,7 +231,7 @@ class ElectromasterProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 ElectromasterProgramNodeCatalog.ELECTROMASTER), new JsonObject()),
-                        blockPositionNode(1, 10, 64, 10),
+                        blockPositionNode(1),
                         node(2, ElectromasterProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(64, true)),
                         node(3, ElectromasterProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
                         node(6, ElectromasterProgramNodeIds.STRUCTURE_RELEASE, new JsonObject()),
@@ -277,11 +277,11 @@ class ElectromasterProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 ElectromasterProgramNodeCatalog.ELECTROMASTER), new JsonObject()),
-                        blockPositionNode(1, 10, 64, 10),
+                        blockPositionNode(1),
                         node(2, ElectromasterProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(0, true)),
                         node(3, ElectromasterProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
                         node(4, ElectromasterProgramNodeIds.STRUCTURE_LAUNCH, powerConfiguration(1.0f)),
-                        directionNode(6, 0.0, 1.0, 0.0)
+                        directionNode(6)
                 ),
                 List.of(
                         edge(0, "flow", 2, "flow"),
@@ -320,13 +320,13 @@ class ElectromasterProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 ElectromasterProgramNodeCatalog.ELECTROMASTER), new JsonObject()),
-                        blockPositionNode(1, 10, 64, 10),
+                        blockPositionNode(1),
                         node(2, ElectromasterProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(0, true)),
                         node(3, ElectromasterProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
                         node(4, ElectromasterProgramNodeIds.STRUCTURE_LAUNCH, powerConfiguration(1.0f)),
                         node(5, ElectromasterProgramNodeIds.STRUCTURE_RELEASE, new JsonObject()),
                         node(6, ElectromasterProgramNodeIds.STRUCTURE_RELEASE, new JsonObject()),
-                        directionNode(7, 0.0, 1.0, 0.0)
+                        directionNode(7)
                 ),
                 List.of(
                         edge(0, "flow", 2, "flow"),
@@ -376,7 +376,7 @@ class ElectromasterProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 ElectromasterProgramNodeCatalog.ELECTROMASTER), new JsonObject()),
-                        blockPositionNode(1, 10, 64, 10),
+                        blockPositionNode(1),
                         node(2, ElectromasterProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(0, false))
                 ),
                 List.of(
@@ -409,12 +409,12 @@ class ElectromasterProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 ElectromasterProgramNodeCatalog.ELECTROMASTER), new JsonObject()),
-                        blockPositionNode(1, 10, 64, 10),
+                        blockPositionNode(1),
                         node(2, ElectromasterProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(0, true)),
                         node(3, ElectromasterProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
                         node(4, ElectromasterProgramNodeIds.STRUCTURE_LAUNCH, powerConfiguration(2.0f)),
                         node(5, ElectromasterProgramNodeIds.STRUCTURE_STATICIZE, new JsonObject()),
-                        directionNode(6, 0.0, 1.0, 0.0)
+                        directionNode(6)
                 ),
                 List.of(
                         edge(0, "flow", 2, "flow"),
@@ -460,7 +460,7 @@ class ElectromasterProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 ElectromasterProgramNodeCatalog.ELECTROMASTER), new JsonObject()),
-                        blockPositionNode(1, 10, 64, 10),
+                        blockPositionNode(1),
                         node(2, ElectromasterProgramNodeIds.STRUCTURE_EXTRACT,
                                 extractConfiguration(0, true)),
                         node(3, ElectromasterProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
@@ -505,7 +505,7 @@ class ElectromasterProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 ElectromasterProgramNodeCatalog.ELECTROMASTER), new JsonObject()),
-                        blockPositionNode(1, 10, 64, 10),
+                        blockPositionNode(1),
                         node(2, ElectromasterProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(0, true))
                 ),
                 List.of(
@@ -801,9 +801,9 @@ class ElectromasterProgramStructureNodesTest {
         return configuration;
     }
 
-    private static JsonObject moveConfiguration(float durationSeconds) {
+    private static JsonObject moveConfiguration() {
         var configuration = new JsonObject();
-        configuration.addProperty("duration_seconds", durationSeconds);
+        configuration.addProperty("duration_seconds", 1.0f);
         return configuration;
     }
 
@@ -831,29 +831,29 @@ class ElectromasterProgramStructureNodesTest {
         return new ProgramGraph.Node(id, type, nodeType.schemaVersion(), configuration);
     }
 
-    private static ProgramGraph.Node worldPositionNode(int id, double x, double y, double z) {
+    private static ProgramGraph.Node worldPositionNode(int id) {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
-        configuration.addProperty("x", x);
-        configuration.addProperty("y", y);
-        configuration.addProperty("z", z);
+        configuration.addProperty("x", 12.5);
+        configuration.addProperty("y", 70.0);
+        configuration.addProperty("z", 10.5);
         return node(id, CommonProgramNodeIds.WORLD_POSITION_CONSTANT, configuration);
     }
 
-    private static ProgramGraph.Node blockPositionNode(int id, int x, int y, int z) {
+    private static ProgramGraph.Node blockPositionNode(int id) {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
-        configuration.addProperty("x", x);
-        configuration.addProperty("y", y);
-        configuration.addProperty("z", z);
+        configuration.addProperty("x", 10);
+        configuration.addProperty("y", 64);
+        configuration.addProperty("z", 10);
         return node(id, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, configuration);
     }
 
-    private static ProgramGraph.Node directionNode(int id, double x, double y, double z) {
+    private static ProgramGraph.Node directionNode(int id) {
         var configuration = new JsonObject();
-        configuration.addProperty("x", x);
-        configuration.addProperty("y", y);
-        configuration.addProperty("z", z);
+        configuration.addProperty("x", 0.0);
+        configuration.addProperty("y", 1.0);
+        configuration.addProperty("z", 0.0);
         return node(id, CommonProgramNodeIds.DIRECTION_CONSTANT, configuration);
     }
 

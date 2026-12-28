@@ -242,7 +242,7 @@ public final class StructureTeleportSmoke {
         try { Files.writeString(output, new GsonBuilder().setPrettyPrinting().create().toJson(Map.of("passed", passed, "failure", failure, "checks", RESULTS))); }
         catch (Exception error) { AcademyCraft.LOGGER.error("Could not write teleport result", error); }
     }
-    @SubscribeEvent public static void clientTick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void clientTick(ClientTickEvent.Post ignored) {
         if (!ENABLED || closing) return;
         var client = Minecraft.getInstance();
         if (finished || failed) { closing = true; client.stop(); return; }

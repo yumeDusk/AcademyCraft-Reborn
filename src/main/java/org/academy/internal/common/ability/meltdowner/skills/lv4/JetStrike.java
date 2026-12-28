@@ -271,7 +271,7 @@ public final class JetStrike extends Skill {
         }
 
         @SubscribeEvent
-        public void onTick(ServerTickEvent.Pre event) {
+        public void onTick(ServerTickEvent.Pre ignored) {
             if (player.level() != initialLevel || player.hasDisconnected() || !player.isAlive() || ticks-- <= 0) {
                 unregister();
                 return;

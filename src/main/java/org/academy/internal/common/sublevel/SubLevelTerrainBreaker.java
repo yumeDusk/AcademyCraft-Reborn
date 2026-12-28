@@ -47,7 +47,7 @@ public final class SubLevelTerrainBreaker {
 
     /** Records the actor that currently owns this structure's motion. */
     public static void remember(ServerLevel host, SubLevelId id, Entity actor) {
-        if (host == null || id == null || actor == null || !(actor instanceof Player)) return;
+        if (host == null || id == null || !(actor instanceof Player)) return;
         GRANTS.put(id, new Grant(actor.getUUID(), host.dimension(), host.getGameTime() + GRANT_TICKS));
         HOSTS.put(host, Boolean.TRUE);
     }

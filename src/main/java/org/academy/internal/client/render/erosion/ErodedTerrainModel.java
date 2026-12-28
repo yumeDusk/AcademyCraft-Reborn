@@ -43,7 +43,7 @@ public final class ErodedTerrainModel extends DelegateBlockStateModel {
     private static final ConcurrentMap<Active, Long> COOLING = new ConcurrentHashMap<>();
     private ErodedTerrainModel(BlockStateModel original) { super(original); }
 
-    @SubscribeEvent public static void cool(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void cool(ClientTickEvent.Post ignored) {
         var current = Minecraft.getInstance().level;
         if (COOLING.isEmpty()) return;
         COOLING.forEach((active, until) -> {

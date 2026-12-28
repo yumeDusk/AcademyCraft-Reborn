@@ -60,7 +60,7 @@ public final class SpacialExcisionMath {
         }
         var opening = Math.min(1.0, (now - createdTick) / (double) TRANSITION_TICKS);
         var closing = Math.min(1.0, (endTick - now) / (double) TRANSITION_TICKS);
-        return (float) Math.max(0.0, Math.min(1.0, Math.min(opening, closing)));
+        return (float) Math.clamp(Math.min(opening, closing), 0.0, 1.0);
     }
 
     public static boolean isFinite(Vec3 vector) {

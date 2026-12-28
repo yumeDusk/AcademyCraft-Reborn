@@ -375,7 +375,7 @@ public class HighSpeedElectronBeam extends RenderOnlyEntity {
         return currentChargerTicks < getAttackDelayTicks();
     }
 
-    public void setIgnoredTarget(Entity target) {
+    public void setIgnoredTarget(@Nullable Entity target) {
         ignoredTargetId = target == null ? null : target.getUUID();
     }
 

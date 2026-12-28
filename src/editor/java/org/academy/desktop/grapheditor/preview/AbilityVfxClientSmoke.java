@@ -69,7 +69,7 @@ public final class AbilityVfxClientSmoke {
     private static LivingEntity hostile, friendly;
     private static volatile boolean gameplayPassed;
 
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.abilityVfxSmoke")) return;
         var mc = Minecraft.getInstance();
         if (++total > 2800) throw new IllegalStateException("Ability VFX smoke timed out at " + ticks

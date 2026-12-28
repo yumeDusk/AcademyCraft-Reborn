@@ -1,5 +1,6 @@
 package org.academy.api.server.ability;
 
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -834,7 +835,7 @@ public final class AbilitySystemServer {
     public void removePlayerSkill(UUID uuid, String skillKey) {
         var skillId = Identifier.tryParse(skillKey);
         var skill = skillId == null ? null : Registries.SKILLS.get(skillId)
-                .map(reference -> reference.value())
+                .map(Holder.Reference::value)
                 .orElse(null);
         if (skill == null
                 || !isStateMutationCallerAllowed("removePlayerSkill", skill.getClass())) return;
@@ -849,7 +850,7 @@ public final class AbilitySystemServer {
     public void toggleSkill(UUID uuid, String skillId) {
         var id = Identifier.tryParse(skillId);
         var skill = id == null ? null : Registries.SKILLS.get(id)
-                .map(reference -> reference.value())
+                .map(Holder.Reference::value)
                 .orElse(null);
         if (skill == null || !isStateMutationCallerAllowed("toggleSkill", skill.getClass())) return;
         skillDataManager.toggleSkill(uuid, skillId);
@@ -916,7 +917,7 @@ public final class AbilitySystemServer {
     public void releaseMaintenanceOccupation(UUID uuid, String skillId) {
         var id = Identifier.tryParse(skillId);
         var skill = id == null ? null : Registries.SKILLS.get(id)
-                .map(reference -> reference.value())
+                .map(Holder.Reference::value)
                 .orElse(null);
         if (skill != null
                 && !isStateMutationCallerAllowed("releaseMaintenanceOccupation", skill.getClass())) return;
@@ -1669,14 +1670,13 @@ public final class AbilitySystemServer {
                 AcademyProfiler.runZone("academy.server.dev", () -> tickDevelopments(server));
 
                 var playerList = server.getPlayerList().getPlayers();
-                AcademyProfiler.runZone("academy.server.players", () -> {
-                    playerList.forEach(serverPlayer -> {
-                        AcademyProfiler.runZone("academy.server.ability.tick", () ->
-                                SubsystemRegistry.getSubsystems().forEach(abilitySubsystem -> abilitySubsystem.tick(serverPlayer)));
-                        AcademyProfiler.runZone("academy.server.sync.tick", () ->
-                                instance.getSyncManager().tick(serverPlayer));
-                    });
-                });
+                AcademyProfiler.runZone("academy.server.players", () ->
+                        playerList.forEach(serverPlayer -> {
+                            AcademyProfiler.runZone("academy.server.ability.tick", () ->
+                                    SubsystemRegistry.getSubsystems().forEach(abilitySubsystem -> abilitySubsystem.tick(serverPlayer)));
+                            AcademyProfiler.runZone("academy.server.sync.tick", () ->
+                                    instance.getSyncManager().tick(serverPlayer));
+                        }));
 
                 AcademyProfiler.runZone("academy.server.dev.sync", () -> {
                     // Send DevSyncPacket for all developing/completed players

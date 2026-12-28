@@ -7,6 +7,7 @@ import org.academy.api.common.ability.program.ProgramDirection;
 import org.academy.api.common.ability.program.ProgramStructureReference;
 import org.academy.api.common.ability.program.ProgramVector;
 import org.academy.api.common.ability.program.ProgramWorldPosition;
+import org.jspecify.annotations.Nullable;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ public final class ProgramDebugFormatter {
     private ProgramDebugFormatter() {
     }
 
-    public static String render(String text, Object value) {
+    public static String render(@Nullable String text, Object value) {
         var formatted = formatValue(value);
         var template = text == null ? "" : text.replace('\r', ' ').replace('\n', ' ');
         var result = template.contains("{value}")

@@ -190,7 +190,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
                     if (origin instanceof ProgramProjection prior) {
                         if (prior.level() != target.level()) throw ProgramProjection.unavailable();
                         start = prior.requireEntity(player).getBoundingBox().getCenter();
-                    } else if (origin != null && origin != player && origin instanceof Entity source) {
+                    } else if (origin != player && origin instanceof Entity source) {
                         if (source.level() != target.level() || !source.isAlive() || source.isRemoved()
                                 || !(source.level() instanceof ServerLevel sourceLevel)
                                 || ProgramProjection.loaded(sourceLevel, source.blockPosition()) == null
@@ -505,7 +505,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
                 return StructureOperation.result(operationResult(result));
             }
             pendingExtraction = MagneticStructureService.programSession(player)
-                    .map(state -> state.reference()).orElse(null);
+                    .map(MagneticStructureService.Session::reference).orElse(null);
             pendingCaptureOperation = MagneticStructureService.pendingProgramCapture(player).orElse(null);
             captureMonitor.track(Optional.ofNullable(pendingCaptureOperation));
             extractionHost = player.level();
@@ -1290,7 +1290,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
     }
 
     @SubscribeEvent
-    public static void onServerStopped(ServerStoppedEvent event) {
+    public static void onServerStopped(ServerStoppedEvent ignored) {
         MagneticStructureService.clearProgramsAll();
     }
 
@@ -1385,11 +1385,6 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
 
     private static float arcCost(float power) {
         return ProgramPowerScale.cost(10.0f, power);
-    }
-
-    private static double magneticMoveRange(float power) {
-        ProgramPowerScale.require(power);
-        return MAX_ACTION_RANGE;
     }
 
     private static double magneticMoveSpeed(float power) {

@@ -396,9 +396,9 @@ public final class StructureProgramOrientationSmoke {
             default -> HighSpeedJetStructureService.pendingProgramCapture(player);
         };
         var observed = switch (categoryIndex) {
-            case 0 -> VectorStructureService.diagnostic(player).map(state -> state.reference());
-            case 1 -> MagneticStructureService.programSession(player).map(state -> state.reference());
-            default -> HighSpeedJetStructureService.diagnostic(player).map(state -> state.reference());
+            case 0 -> VectorStructureService.diagnostic(player).map(VectorStructureService.Diagnostic::reference);
+            case 1 -> MagneticStructureService.programSession(player).map(MagneticStructureService.Session::reference);
+            default -> HighSpeedJetStructureService.diagnostic(player).map(HighSpeedJetStructureService.Diagnostic::reference);
         };
         if (cpDebit > .001) extractionCpDebitCount++;
         if (first) {
@@ -434,9 +434,9 @@ public final class StructureProgramOrientationSmoke {
     private static void observePublishedCapture(long now) {
         if (capturePublishedAt >= 0) return;
         var observed = switch (categoryIndex) {
-            case 0 -> VectorStructureService.diagnostic(player).map(state -> state.reference());
-            case 1 -> MagneticStructureService.programSession(player).map(state -> state.reference());
-            default -> HighSpeedJetStructureService.diagnostic(player).map(state -> state.reference());
+            case 0 -> VectorStructureService.diagnostic(player).map(VectorStructureService.Diagnostic::reference);
+            case 1 -> MagneticStructureService.programSession(player).map(MagneticStructureService.Session::reference);
+            default -> HighSpeedJetStructureService.diagnostic(player).map(HighSpeedJetStructureService.Diagnostic::reference);
         };
         observed.ifPresent(candidate -> {
             var handle = StructureSpaces.resolve(player.level().getServer(), candidate).orElse(null);
@@ -664,7 +664,7 @@ public final class StructureProgramOrientationSmoke {
         write(false, error.toString());
     }
     @SubscribeEvent
-    public static void clientTick(ClientTickEvent.Post event) {
+    public static void clientTick(ClientTickEvent.Post ignored) {
         if (!ENABLED || closing) return;
         var client = Minecraft.getInstance();
         if (finished || failed) {

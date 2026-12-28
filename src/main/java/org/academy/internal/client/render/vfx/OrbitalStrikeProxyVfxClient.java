@@ -77,7 +77,7 @@ public final class OrbitalStrikeProxyVfxClient {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(ClientTickEvent.Post ignored) {
         var level = Minecraft.getInstance().level;
         if (level == null) {
             stopAll();

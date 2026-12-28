@@ -454,14 +454,13 @@ public final class ProgramTaskTemplates {
             case STRUCTURE_SPIN -> List.of(kind.action, LOOK_FACTOR, VECTOR_OPERATION, CommonProgramNodeIds.FLOAT_CONSTANT,
                     CommonProgramNodeIds.VECTOR_CONSTRUCT);
             case MINING -> List.of(kind.action);
-            case BLOCK_TARGET, ENTITY_TARGET -> List.of(kind.action, LOOK_FACTOR, SINGLE_FACTOR);
+            case BLOCK_TARGET, ENTITY_TARGET, ENTITY_SET_TARGET -> List.of(kind.action, LOOK_FACTOR, SINGLE_FACTOR);
             case LOOK_DIRECTION -> List.of(kind.action, CASTER, LOOK_DIRECTION);
             case CUT_INTERFERENCE -> List.of(kind.action, CommonProgramNodeIds.CASTER,
                     CommonProgramNodeIds.ENTITY_LOOK_DIRECTION, DarkmatterProgramNodeIds.DARKMATTER_CUT);
             case VORTEX_COMPRESSION -> List.of(kind.action, AeromanipProgramNodeIds.VORTEX_PULL,
                     CommonProgramNodeIds.LOOK_TARGET, CommonProgramNodeIds.ENTITY_POSITION,
                     CommonProgramNodeIds.SAMPLE_VALUE);
-            case ENTITY_SET_TARGET -> List.of(kind.action, LOOK_FACTOR, SINGLE_FACTOR);
             case TELEPORT -> List.of(kind.action, CASTER, ENTITY_POSITION, LOOK_DIRECTION,
                     CommonProgramNodeIds.FLOAT_CONSTANT, VECTOR_OPERATION);
             case OWNED_STRUCTURE_SET, NOZZLE_STRUCTURE_SET -> {

@@ -45,7 +45,7 @@ public final class BeetlePerformanceCaptureMain {
         var order = new ArrayList<PoseCase>(324);
         for (var i = 0; i < styles.getFirst().size(); i++) for (var torso : new int[]{1, 2, 0}) order.add(styles.get(torso).get(i));
         for (var pass = 0; pass < 250; pass++) exercise(model, order);
-        var batches = new ArrayList<Object>();
+        var batches = new ArrayList<>();
         var collector = ManagementFactory.getGarbageCollectorMXBeans();
         var gcBefore = collector.stream().mapToLong(b -> Math.max(0, b.getCollectionCount())).sum();
         var means = new double[6];

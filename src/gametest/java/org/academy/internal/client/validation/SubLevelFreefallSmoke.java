@@ -221,7 +221,7 @@ public final class SubLevelFreefallSmoke {
     }
 
     @SubscribeEvent
-    public static void clientTick(ClientTickEvent.Post event) {
+    public static void clientTick(ClientTickEvent.Post ignored) {
         if (!ENABLED) return;
         var minecraft = Minecraft.getInstance();
         if (finished || failed) { minecraft.stop(); return; }

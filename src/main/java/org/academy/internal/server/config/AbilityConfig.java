@@ -137,7 +137,7 @@ public class AbilityConfig {
     }
 
     /** Returns the group for a category, creating it on demand. */
-    public Map<String, SkillSettings> group(String category) {
+    public Map<String, SkillSettings> group(@Nullable String category) {
         return skills.computeIfAbsent(category == null ? UNCATEGORIZED : category, _ -> new TreeMap<>());
     }
 
@@ -567,11 +567,11 @@ public class AbilityConfig {
                             blockGates.contains(skillPath),
                             maxHealthGates.contains(skillPath),
                             disarmGates.contains(skillPath));
-                    if (settingsJson.size() > 0) groupJson.add(skillPath, settingsJson);
+                    if (!settingsJson.isEmpty()) groupJson.add(skillPath, settingsJson);
                 }
-                if (groupJson.size() > 0) skills.add(groupName, groupJson);
+                if (!groupJson.isEmpty()) skills.add(groupName, groupJson);
             }
-            if (skills.size() > 0) root.add("skills", skills);
+            if (!skills.isEmpty()) root.add("skills", skills);
             return root;
         }
 
@@ -611,7 +611,7 @@ public class AbilityConfig {
             if (disarmGate || settings.advanced.disarmPlayers) {
                 advanced.addProperty("disarmPlayers", settings.advanced.disarmPlayers);
             }
-            if (advanced.size() > 0) json.add("advanced", advanced);
+            if (!advanced.isEmpty()) json.add("advanced", advanced);
 
             if (!settings.booleanMap.isEmpty()) json.add("booleanMap", gson.toJsonTree(settings.booleanMap));
             if (!settings.floatMap.isEmpty()) json.add("floatMap", gson.toJsonTree(settings.floatMap));

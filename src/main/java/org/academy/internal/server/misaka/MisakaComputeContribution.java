@@ -576,18 +576,6 @@ public final class MisakaComputeContribution {
         return reachable;
     }
 
-    private static void mergeFloatMap(Map<String, Float> target, Map<String, Float> source) {
-        if (source == null) {
-            return;
-        }
-        for (var entry : source.entrySet()) {
-            float add = entry.getValue() == null ? 0.0f : entry.getValue();
-            if (add != 0.0f) {
-                target.merge(entry.getKey(), add, Float::sum);
-            }
-        }
-    }
-
     /** Scale group supply so a direct network burn is removed before CP allocation. */
     private static List<MisakaComputeSettle.GroupBucket> applyNetworkBurn(
             List<MisakaComputeSettle.GroupBucket> groups,

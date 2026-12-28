@@ -99,7 +99,7 @@ public final class ProgramProjection {
     }
 
     @SubscribeEvent
-    public static void stopped(ServerStoppedEvent event) {
+    public static void stopped(ServerStoppedEvent ignored) {
         GENERATIONS.clear();
     }
 

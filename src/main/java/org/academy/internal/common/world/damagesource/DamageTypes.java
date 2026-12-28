@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.registries.Registries;
 import org.academy.api.common.ability.Skill;
+import org.academy.api.common.damage.AbilityDamageProfile;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.AcademyCraft;
 import org.academy.api.common.damage.DamageSettlement;
@@ -67,7 +68,7 @@ public final class DamageTypes {
 
     public static boolean bypassesAbsorption(DamageSource source) {
         return source != null && (source.is(SPACE_DAMAGE) || source.is(MENTAL_DAMAGE)
-                || AbilityDamageProfiles.find(source).map(profile -> profile.bypassAbsorption()).orElse(false));
+                || AbilityDamageProfiles.find(source).map(AbilityDamageProfile::bypassAbsorption).orElse(false));
     }
 
     public static boolean usesDirectActuallyHurt(ResourceKey<DamageType> type) {

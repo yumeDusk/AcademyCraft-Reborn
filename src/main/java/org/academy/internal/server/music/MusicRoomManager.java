@@ -311,16 +311,15 @@ public final class MusicRoomManager {
         }
         switch (pending.kind()) {
             case APPLY -> {
-                ServerPlayer clicker = player;
                 synchronized (room) {
-                    if (!clicker.getUUID().equals(room.host)) {
-                        sendError(clicker, "message.academy.music_room.not_host");
+                    if (!player.getUUID().equals(room.host)) {
+                        sendError(player, "message.academy.music_room.not_host");
                         return;
                     }
                 }
                 var applicant = server.getPlayerList().getPlayer(pending.subjectUuid());
                 if (applicant == null) {
-                    sendError(clicker, "message.academy.music_room.player_not_found");
+                    sendError(player, "message.academy.music_room.player_not_found");
                     return;
                 }
                 addMember(room, applicant);

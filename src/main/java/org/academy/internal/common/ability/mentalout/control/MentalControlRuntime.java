@@ -1400,11 +1400,6 @@ public final class MentalControlRuntime {
         removeEmptyState(server, state);
     }
 
-    private static boolean isLeaseActive(MinecraftServer server, UUID leaseId) {
-        var state = stateIfPresent(server);
-        return state != null && state.leases.isActive(leaseId);
-    }
-
     private static void recordFailures(
             ServerState state,
             Iterable<UUID> leaseIds,
@@ -2350,10 +2345,6 @@ public final class MentalControlRuntime {
 
             private DomainState domain(ControlDomain domain) {
                 return domains.computeIfAbsent(domain, ignored -> new DomainState());
-            }
-
-            private Optional<DomainState> domainIfPresent(ControlDomain domain) {
-                return Optional.ofNullable(domains.get(domain));
             }
 
             private void removeEmptyDomains() {

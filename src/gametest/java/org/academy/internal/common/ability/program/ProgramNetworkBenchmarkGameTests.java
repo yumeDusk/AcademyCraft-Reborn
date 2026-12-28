@@ -171,7 +171,7 @@ public final class ProgramNetworkBenchmarkGameTests {
         else throw new IllegalArgumentException("Expected clientbound packet");
     }
     @SuppressWarnings("unchecked") private static StreamCodec<ByteBuf, Packet<?, ?>> codec(Packet<?, ?> packet) {
-        return (StreamCodec<ByteBuf, Packet<?, ?>>) (StreamCodec<?, ?>) packet.getPacketType().codec();
+        return (StreamCodec<ByteBuf, Packet<?, ?>>) packet.getPacketType().codec();
     }
     private static byte[] encode(Packet<?, ?> packet) {
         return ProgramNetworkMetrics.observeUnprofiled(() -> {

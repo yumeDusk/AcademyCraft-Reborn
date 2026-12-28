@@ -43,10 +43,7 @@ public final class PlatinumExecutionVfxClient {
         var target = level.getEntity(entityId);
         if (target != null) target.setInvisible(true);
 
-        var previous = ACTIVE.remove(executionId);
-        if (previous != null) {
-            VfxGraphManager.INSTANCE.stop(previous.effect);
-        }
+        stop(executionId);
         float safeWidth = Math.max(0.3f, width);
         float safeHeight = Math.max(0.5f, height);
         int safeDuration = Math.max(1, durationTicks);
@@ -83,7 +80,7 @@ public final class PlatinumExecutionVfxClient {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(ClientTickEvent.Post ignored) {
         var level = Minecraft.getInstance().level;
         if (level == null) {
             for (var state : ACTIVE.values()) {

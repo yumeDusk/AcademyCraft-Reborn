@@ -1008,10 +1008,9 @@ public final class MentaloutGameTests {
                         "Impression riding request"
                 );
 
-                helper.runAtTickTime(3L, () -> {
-                    helper.assertTrue(controller.getVehicle() == allay,
-                            "Controller did not mount the impression target after releasing Shift");
-                });
+                helper.runAtTickTime(3L, () ->
+                        helper.assertTrue(controller.getVehicle() == allay,
+                                "Controller did not mount the impression target after releasing Shift"));
                 for (long tick = 4; tick < 25; tick++) {
                     helper.runAtTickTime(tick, () -> {
                         controller.setYRot(0.0f);
@@ -1724,12 +1723,12 @@ public final class MentaloutGameTests {
                             controller.getHealth() < previousHealth,
                             "Controller damage event did not inflict health damage"
                     );
-                }).thenWaitUntil(() -> {
-                    helper.assertTrue(
-                            MentalControlRuntime.getForcedTarget(guardian) == controllerAggressor,
-                            "Controller damage did not trigger guardian hostility"
-                    );
-                }).thenExecute(() -> {
+                }).thenWaitUntil(() ->
+                        helper.assertTrue(
+                                MentalControlRuntime.getForcedTarget(guardian) == controllerAggressor,
+                                "Controller damage did not trigger guardian hostility"
+                        ))
+                .thenExecute(() -> {
                     controllerTarget[0] = forceTarget(
                             controller,
                             targetingAggressor,
@@ -1740,12 +1739,12 @@ public final class MentaloutGameTests {
                             targetingAggressor.getTarget() == controller,
                             "Aggressor could not establish the controller as its final target"
                     );
-                }).thenWaitUntil(() -> {
-                    helper.assertTrue(
-                            MentalControlRuntime.getForcedTarget(guardian) == targetingAggressor,
-                            "Controller target event did not replace the guardian target"
-                    );
-                }).thenExecute(() -> {
+                }).thenWaitUntil(() ->
+                        helper.assertTrue(
+                                MentalControlRuntime.getForcedTarget(guardian) == targetingAggressor,
+                                "Controller target event did not replace the guardian target"
+                        ))
+                .thenExecute(() -> {
                     controllerTarget[0].close();
                     explicitTarget[0] = forceTarget(controller, guardian, villager, 40L);
                     newerGuardTarget[0] = impressionGuardTarget(
@@ -1768,9 +1767,8 @@ public final class MentaloutGameTests {
                             guardian.getTarget() == villager,
                             "Guardian did not adopt the explicit ForceTarget"
                     );
-                }).thenExecute(() -> {
-                    explicitTarget[0].close();
-                }).thenWaitUntil(() -> {
+                }).thenExecute(() -> explicitTarget[0].close())
+                .thenWaitUntil(() -> {
                     helper.assertTrue(
                             MentalControlRuntime.getForcedTarget(guardian) == controllerAggressor,
                             "Newer low-priority impression guard did not resume after explicit target release"
@@ -1797,12 +1795,12 @@ public final class MentaloutGameTests {
                             AttackDecision.PASS,
                             "Released impression retained a hostility restriction"
                     );
-                }).thenWaitUntil(() -> {
-                    helper.assertTrue(
-                            guardian.getTarget() == villager,
-                            "Zombie target selector did not autonomously recover after impression release"
-                    );
-                }).thenExecute(() -> {
+                }).thenWaitUntil(() ->
+                        helper.assertTrue(
+                                guardian.getTarget() == villager,
+                                "Zombie target selector did not autonomously recover after impression release"
+                        ))
+                .thenExecute(() -> {
                     villager.setInvulnerable(true);
                     newerGuardTarget[0].close();
                     helper.getLevel().getServer().getPlayerList().remove(controller);

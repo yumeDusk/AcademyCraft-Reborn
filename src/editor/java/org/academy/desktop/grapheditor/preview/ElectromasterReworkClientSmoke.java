@@ -62,7 +62,7 @@ public final class ElectromasterReworkClientSmoke {
     private static double holdDistanceBefore;
     private static double pushedDistance;
 
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.electromasterReworkSmoke")) return;
         var mc = Minecraft.getInstance();
         if (++total > 1800) throw new IllegalStateException("Rework smoke timed out");

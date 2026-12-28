@@ -64,7 +64,7 @@ public final class SkillRepairClientSmoke {
     private static ControlHandle relation;
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.skillRepairSmoke")) return;
         var mc = Minecraft.getInstance();
         if (failure != null) throw new IllegalStateException("Skill repair smoke failed", failure);

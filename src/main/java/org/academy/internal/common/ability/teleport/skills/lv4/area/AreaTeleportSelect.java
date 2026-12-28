@@ -156,7 +156,7 @@ public final class AreaTeleportSelect extends Skill {
         }
 
         @SubscribeEvent
-        public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut ignored) {
             previews = List.of();
         }
 

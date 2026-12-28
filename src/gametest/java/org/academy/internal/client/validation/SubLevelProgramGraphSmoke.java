@@ -113,7 +113,7 @@ final class SubLevelProgramGraphSmoke {
     }
 
     @SubscribeEvent
-    public static void clientTick(ClientTickEvent.Post event) {
+    public static void clientTick(ClientTickEvent.Post ignored) {
         var minecraft = Minecraft.getInstance();
         if (minecraft.getConnection() == null) return;
         if (started && !complete && minecraft.player != null) {
@@ -172,9 +172,9 @@ final class SubLevelProgramGraphSmoke {
         scheduled |= running;
         check(scheduled || ++executionWait < 40, "execute packet never produced a resumable graph; inspect node failure above");
         var observed = switch (run % 3) {
-            case 0 -> VectorStructureService.diagnostic(player).map(state -> state.reference());
-            case 1 -> HighSpeedJetStructureService.diagnostic(player).map(state -> state.reference());
-            default -> MagneticStructureService.programSession(player).map(state -> state.reference());
+            case 0 -> VectorStructureService.diagnostic(player).map(VectorStructureService.Diagnostic::reference);
+            case 1 -> HighSpeedJetStructureService.diagnostic(player).map(HighSpeedJetStructureService.Diagnostic::reference);
+            default -> MagneticStructureService.programSession(player).map(MagneticStructureService.Session::reference);
         };
         observed.ifPresent(value -> {
             check(SubLevelStructureRefs.isSubLevel(value), "default graph selected legacy backend " + value.backend());

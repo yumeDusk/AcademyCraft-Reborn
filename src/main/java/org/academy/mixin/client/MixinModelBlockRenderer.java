@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ModelBlockRenderer.class)
 public abstract class MixinModelBlockRenderer {
     @Inject(method = "shouldRenderFace(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;)Z", at = @At("HEAD"), cancellable = true)
-    private void academy$faceThroughBore(BlockAndTintGetter level, BlockPos pos, BlockState state, Direction direction,
+    private void academy$faceThroughBore(BlockAndTintGetter level, BlockPos ignoredPos, BlockState ignoredState, Direction ignoredDirection,
             BlockPos neighbor, CallbackInfoReturnable<Boolean> result) {
         if (WideAreaInterferenceClientState.isBlockHidden(neighbor)
                 || ErodedTerrainModel.cell(neighbor, level.getBlockState(neighbor)) != null)
@@ -26,15 +26,15 @@ public abstract class MixinModelBlockRenderer {
     }
     @Inject(method = "tesselateBlock", at = @At("HEAD"), cancellable = true)
     private void academy$hideWideAreaBlock(
-            BlockQuadOutput output,
-            float offsetX,
-            float offsetY,
-            float offsetZ,
-            BlockAndTintGetter level,
+            BlockQuadOutput ignoredOutput,
+            float ignoredOffsetX,
+            float ignoredOffsetY,
+            float ignoredOffsetZ,
+            BlockAndTintGetter ignoredLevel,
             BlockPos pos,
-            BlockState state,
-            BlockStateModel model,
-            long seed,
+            BlockState ignoredState,
+            BlockStateModel ignoredModel,
+            long ignoredSeed,
             CallbackInfo ci
     ) {
         if (WideAreaInterferenceClientState.isBlockHidden(pos)) ci.cancel();

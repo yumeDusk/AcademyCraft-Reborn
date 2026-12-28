@@ -63,7 +63,7 @@ public final class MineDetectClientSmoke {
         throw new IllegalStateException("Stress fixture has too few positions");
     }
 
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.mineDetectSmoke")) return;
         var mc = Minecraft.getInstance();
         if (serverFailure != null) throw new IllegalStateException("Mine detect fixture failed", serverFailure);
@@ -184,7 +184,7 @@ public final class MineDetectClientSmoke {
         }
     }
 
-    @SubscribeEvent public static void beforeFrame(RenderFrameEvent.Pre event) {
+    @SubscribeEvent public static void beforeFrame(RenderFrameEvent.Pre ignored) {
         if (!Boolean.getBoolean("academy.mineDetectSmoke")) return;
         boolean baseline = ticks >= 525 && ticks < 549 && baselineFrames < 120;
         boolean enabled = ticks >= 390 && ticks < 430 && enabledFrames < 120;
@@ -197,7 +197,7 @@ public final class MineDetectClientSmoke {
         device.createCommandEncoder().writeTimestamp(queries, recording);
     }
 
-    @SubscribeEvent public static void afterFrame(RenderFrameEvent.Post event) {
+    @SubscribeEvent public static void afterFrame(RenderFrameEvent.Post ignored) {
         if (recording < 0) return;
         RenderSystem.getDevice().createCommandEncoder().writeTimestamp(queries, recording + 1);
         recording = -1;

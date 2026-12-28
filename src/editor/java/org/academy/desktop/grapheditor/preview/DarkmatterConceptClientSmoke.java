@@ -83,7 +83,7 @@ public final class DarkmatterConceptClientSmoke {
     private static boolean sawWingImpulse, sawTrail, sawCreatureContact;
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.darkmatterConceptSmoke")) return;
         var mc = Minecraft.getInstance();
         if (serverFailure != null) throw new IllegalStateException("Real skill scenario failed", serverFailure);
@@ -370,7 +370,7 @@ public final class DarkmatterConceptClientSmoke {
     }
 
     @SubscribeEvent
-    public static void serverTick(ServerTickEvent.Post event) {
+    public static void serverTick(ServerTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.darkmatterConceptSmoke") || swimmingFixture == null
                 || swimmingFixture.isRemoved() || swimmingFixture.tickCount > 100) return;
         var creature = swimmingFixture;

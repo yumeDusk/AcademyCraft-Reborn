@@ -48,7 +48,7 @@ public final class MineDetectSettingsSmoke {
     private static SeekBarWidget slider;
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) throws Exception {
+    public static void tick(ClientTickEvent.Post ignored) throws Exception {
         if (!Boolean.getBoolean("academy.mineDetectSettingsSmoke")) return;
         var mc = Minecraft.getInstance();
         if (serverFailure != null) throw new IllegalStateException("Settings fixture failed", serverFailure);

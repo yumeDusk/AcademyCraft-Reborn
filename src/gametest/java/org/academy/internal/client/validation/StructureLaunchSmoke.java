@@ -312,7 +312,7 @@ public final class StructureLaunchSmoke {
                 .toJson(Map.of("passed",!failed,"failure",failure,"cases",RESULTS,"ticks",age,"mode",MODE))); }
         catch(Exception error) { AcademyCraft.LOGGER.error("Launch report failed",error); }
     }
-    @SubscribeEvent public static void client(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void client(ClientTickEvent.Post ignored) {
         if(!ENABLED || closing) return; var minecraft=Minecraft.getInstance();
         if(done || failed) { closing=true; minecraft.stop(); return; }
         if(minecraft.player==null || minecraft.level==null) return;

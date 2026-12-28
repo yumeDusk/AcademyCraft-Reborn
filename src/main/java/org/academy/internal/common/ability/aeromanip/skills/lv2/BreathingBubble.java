@@ -179,7 +179,7 @@ public final class BreathingBubble extends Skill {
         @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) Server.stop(player);
         }
-        @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
+        @SubscribeEvent public static void stopped(ServerStoppedEvent ignored) {
             Server.ACTIVE.clear(); Server.PROTECTION.clear();
         }
         @SubscribeEvent public static void moved(EntityEvent.EnteringSection event) {

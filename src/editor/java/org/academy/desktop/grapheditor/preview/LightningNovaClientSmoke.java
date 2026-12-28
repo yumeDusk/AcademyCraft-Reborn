@@ -41,7 +41,7 @@ public final class LightningNovaClientSmoke {
     private static float outwardHealth;
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.lightningNovaSmoke")) return;
         var mc = Minecraft.getInstance();
         if (serverFailure != null) throw new IllegalStateException("Nova server assertion failed", serverFailure);

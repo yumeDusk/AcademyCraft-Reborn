@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Mob.class)
 public abstract class MixinMob implements MentalControlMobAccess {
     @Inject(method = "doHurtTarget", at = @At("HEAD"), cancellable = true)
-    private void academy$blockElectricalAttack(ServerLevel level, Entity target,
+    private void academy$blockElectricalAttack(ServerLevel ignoredLevel, Entity ignoredTarget,
                                                CallbackInfoReturnable<Boolean> cir) {
         if (CategoryDamageRuntime.blocksMobAttack((Mob) (Object) this)) {
             cir.setReturnValue(false);
@@ -101,7 +101,7 @@ public abstract class MixinMob implements MentalControlMobAccess {
     }
 
     @Inject(method = "serverAiStep", at = @At("TAIL"))
-    private void academy$applyMentalControlAfterAi(CallbackInfo ci) {
+    private void academy$applyMentalControlAfterAi(CallbackInfo ignoredCi) {
         var mob = (Mob) (Object) this;
         MentalControlRuntime.enforceTargetWhitelist(mob);
         academy$clearSuppressedCombatPose(mob);
@@ -230,7 +230,7 @@ public abstract class MixinMob implements MentalControlMobAccess {
                     shift = At.Shift.BEFORE
             )
     )
-    private void academy$reassertMentalNavigation(CallbackInfo ci) {
+    private void academy$reassertMentalNavigation(CallbackInfo ignoredCi) {
         MentalControlRuntime.beforeNavigationTick((Mob) (Object) this);
     }
 
@@ -242,7 +242,7 @@ public abstract class MixinMob implements MentalControlMobAccess {
                     shift = At.Shift.BEFORE
             )
     )
-    private void academy$reassertMentalMovementAfterSpecialBrain(CallbackInfo ci) {
+    private void academy$reassertMentalMovementAfterSpecialBrain(CallbackInfo ignoredCi) {
         MentalControlRuntime.beforeMoveControlTick((Mob) (Object) this);
     }
 
@@ -254,7 +254,7 @@ public abstract class MixinMob implements MentalControlMobAccess {
                     shift = At.Shift.BEFORE
             )
     )
-    private void academy$reassertMentalViewAfterSpecialBrain(CallbackInfo ci) {
+    private void academy$reassertMentalViewAfterSpecialBrain(CallbackInfo ignoredCi) {
         MentalControlRuntime.beforeLookControlTick((Mob) (Object) this);
     }
 }

@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(PlayerModel.class)
 public abstract class MixinPlayerModel {
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("RETURN"))
-    private void captureHands(AvatarRenderState state, CallbackInfo ci) {
+    private void captureHands(AvatarRenderState state, CallbackInfo ignoredCi) {
         WingAvatarRegistry.captureHands(state, (PlayerModel) (Object) this);
     }
 
@@ -28,10 +28,10 @@ public abstract class MixinPlayerModel {
             at = @At("RETURN")
     )
     private void academy$applyCurvedWristToHand(
-            AvatarRenderState state,
+            AvatarRenderState ignoredState,
             HumanoidArm arm,
             PoseStack poseStack,
-            CallbackInfo ci
+            CallbackInfo ignoredCi
     ) {
         var model = (PlayerModel) (Object) this;
         var armPart = arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;

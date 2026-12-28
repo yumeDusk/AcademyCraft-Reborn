@@ -22,7 +22,7 @@ public final class GenericCombatClientSmoke {
 
     private GenericCombatClientSmoke() {}
 
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
         if (!Boolean.getBoolean("academy.genericCombatSmoke") || finished) return;
         var client = Minecraft.getInstance();
         var server = client.getSingleplayerServer();

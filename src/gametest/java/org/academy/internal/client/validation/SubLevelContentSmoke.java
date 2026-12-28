@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.entity.EntitySection;
 import net.minecraft.world.level.entity.EntitySectionStorage;
 import net.minecraft.world.level.entity.Visibility;
 import net.minecraft.world.phys.AABB;
@@ -94,10 +95,10 @@ final class SubLevelContentSmoke {
             var restored = SubLevelRestoreService.staticize(host, runtime, capture.id(), target);
             check(restored.succeeded() && restored.blocks() == 3, "staticize failed: " + restored.detail());
             migrated = entitySections(host).getExistingSectionsInChunk(hostChunk.pack())
-                    .flatMap(section -> section.getEntities())
+                    .flatMap(EntitySection::getEntities)
                     .filter(entity -> entity.getUUID().equals(itemId)).findFirst().orElse(null);
             check(entitySections(plotLevel).getExistingSectionsInChunk(plotChunk.pack())
-                    .flatMap(section -> section.getEntities()).noneMatch(entity -> entity.getUUID().equals(itemId)),
+                    .flatMap(EntitySection::getEntities).noneMatch(entity -> entity.getUUID().equals(itemId)),
                     "entity remains in hidden released plot");
         } finally {
             plotManager.updateChunkStatus(plotChunk, plotStatus);
@@ -136,7 +137,7 @@ final class SubLevelContentSmoke {
     @SuppressWarnings("unchecked")
     private static EntitySectionStorage<Entity> entitySections(ServerLevel level) {
         var manager = ((ServerLevelEntityManagerAccessor) level).academy$getEntityManager();
-        return ((PersistentEntitySectionManagerAccessor<Entity>) (Object) manager).academy$getSectionStorage();
+        return ((PersistentEntitySectionManagerAccessor<Entity>) manager).academy$getSectionStorage();
     }
 
     private static void captureAllocationFailure(MinecraftServer server) {

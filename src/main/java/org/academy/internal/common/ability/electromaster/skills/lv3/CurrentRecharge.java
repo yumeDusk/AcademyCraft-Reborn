@@ -373,7 +373,7 @@ public final class CurrentRecharge extends Skill {
         }
 
         @SubscribeEvent
-        public void onTick(ServerTickEvent.Pre event) {
+        public void onTick(ServerTickEvent.Pre ignored) {
             var skill = Skills.CURRENT_RECHARGE.get();
             if (player.hasDisconnected()
                     || !player.isAlive()
@@ -467,7 +467,7 @@ public final class CurrentRecharge extends Skill {
         }
 
         @SubscribeEvent
-        public void tick(ServerTickEvent.Pre event) {
+        public void tick(ServerTickEvent.Pre ignored) {
             SkillSounds.CURRENT_RECHARGE_POWER.loop(player);
             if (level.getGameTime() >= expires || player.hasDisconnected() || !player.isAlive()
                     || (projections.isEmpty() ? player.level() != level
@@ -518,7 +518,7 @@ public final class CurrentRecharge extends Skill {
         }
 
         @SubscribeEvent
-        public void onTick(ServerTickEvent.Pre event) {
+        public void onTick(ServerTickEvent.Pre ignored) {
             if (player.hasDisconnected()
                     || !player.isAlive()
                     || !targetAvailable()

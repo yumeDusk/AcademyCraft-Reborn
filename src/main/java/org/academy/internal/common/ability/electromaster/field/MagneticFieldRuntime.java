@@ -109,7 +109,7 @@ public final class MagneticFieldRuntime {
             if (phase == Phase.SUPPORTED) MagneticSupportPacket.broadcast(player, null);
         }
 
-        @SubscribeEvent public void tick(ServerTickEvent.Pre event) {
+        @SubscribeEvent public void tick(ServerTickEvent.Pre ignored) {
             if (ended) return;
             var skill = Skills.MAGNET_MANIPULATION.get();
             if (player.hasDisconnected() || !player.isAlive() || player.isSpectator() || player.isPassenger()

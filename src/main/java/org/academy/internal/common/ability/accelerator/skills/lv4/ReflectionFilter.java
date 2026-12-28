@@ -589,7 +589,7 @@ public final class ReflectionFilter extends Skill {
         );
         private final String fieldId;
 
-        public RestoreFieldPacket(String fieldId) {
+        public RestoreFieldPacket(@Nullable String fieldId) {
             this.fieldId = fieldId == null ? "" : fieldId;
         }
 
@@ -646,7 +646,7 @@ public final class ReflectionFilter extends Skill {
                 List<String> blacklist,
                 boolean forcedMovementProtection,
                 List<String> externalFields,
-                String restoredField
+                @Nullable String restoredField
         ) {
             this.mode = mode;
             this.whitelist = List.copyOf(whitelist);

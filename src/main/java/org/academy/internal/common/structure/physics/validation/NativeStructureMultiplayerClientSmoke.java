@@ -74,7 +74,7 @@ public final class NativeStructureMultiplayerClientSmoke {
 
     private NativeStructureMultiplayerClientSmoke() {}
 
-    @SubscribeEvent(priority = EventPriority.LOWEST) public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent(priority = EventPriority.LOWEST) public static void tick(ClientTickEvent.Post ignored) {
         if (!ENABLED || "server".equals(role()) || stopped) return;
         try { advance(); }
         catch (Throwable error) {
@@ -262,7 +262,7 @@ public final class NativeStructureMultiplayerClientSmoke {
                     require(oldMenuId > 0, "Missing real closed menu identity");
                     mc.getConnection().send(new ServerboundContainerClickPacket(oldMenuId, oldMenuStateId,
                             (short) 0, (byte) 0, ContainerInput.QUICK_MOVE,
-                            new Int2ObjectOpenHashMap<HashedStack>(), HashedStack.EMPTY));
+                            new Int2ObjectOpenHashMap<>(), HashedStack.EMPTY));
                     sent = true; menuReplayAge = age;
                     AcademyCraft.LOGGER.info("NATIVE_STRUCTURE_MULTIPLAYER_STALE_MENU_SENT role={} oldMenu={} state={}",
                             role, oldMenuId, oldMenuStateId);

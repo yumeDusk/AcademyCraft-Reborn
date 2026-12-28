@@ -129,7 +129,7 @@ public final class BeamMeltClient {
         effect.setGameTimeLifetimeSeconds(.55f);
     }
 
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+    @SubscribeEvent public static void tick(ClientTickEvent.Post ignored) {
         updateScene();
         if (scene == null || Minecraft.getInstance().isPaused()) return;
         long now = scene.getGameTime();

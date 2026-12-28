@@ -467,7 +467,7 @@ public final class StructureRestorationSmoke {
         check(player.level().setBlock(pos, state, 3), "fixture placement failed: " + pos); PLACED.add(pos.immutable());
     }
     private static void record(Map<String, Object> details) {
-        var row = new LinkedHashMap<String, Object>(details); row.put("case", name()); row.put("passed", true); RESULTS.add(row);
+        var row = new LinkedHashMap<>(details); row.put("case", name()); row.put("passed", true); RESULTS.add(row);
         AcademyCraft.LOGGER.info("STRUCTURE_RESTORATION_CASE_PASSED {}", row);
     }
     private static void restorePlayer() {
@@ -509,7 +509,7 @@ public final class StructureRestorationSmoke {
     }
 
     @SubscribeEvent
-    public static void clientTick(ClientTickEvent.Post event) {
+    public static void clientTick(ClientTickEvent.Post ignored) {
         if (!ENABLED || closing) return;
         var minecraft = Minecraft.getInstance();
         if (complete || failed) { closing = true; minecraft.stop(); return; }

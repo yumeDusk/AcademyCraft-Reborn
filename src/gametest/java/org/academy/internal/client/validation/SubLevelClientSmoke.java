@@ -208,7 +208,7 @@ public final class SubLevelClientSmoke {
     }
 
     @SubscribeEvent
-    public static void clientTick(ClientTickEvent.Post event) {
+    public static void clientTick(ClientTickEvent.Post ignored) {
         if (!ENABLED || failed) return;
         var minecraft = Minecraft.getInstance();
         if (screenshotSaved) {

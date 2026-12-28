@@ -270,7 +270,7 @@ public final class QqLoginService {
 
         var formBody = new StringBuilder();
         for (var entry : formData.entrySet()) {
-            if (formBody.length() > 0) {
+            if (!formBody.isEmpty()) {
                 formBody.append('&');
             }
             formBody.append(URLEncoder.encode(entry.getKey(), StandardCharsets.UTF_8));
@@ -907,7 +907,7 @@ public final class QqLoginService {
     }
 
     private static String buildXloginUrl() {
-        var builder = XLOGIN_URL + "?appid=" + APPID +
+        return XLOGIN_URL + "?appid=" + APPID +
                 "&daid=383" +
                 "&style=33" +
                 "&login_text=" + URLEncoder.encode("登录", StandardCharsets.UTF_8) +
@@ -919,7 +919,6 @@ public final class QqLoginService {
                 "&pt_feedback_link=" +
                 URLEncoder.encode("https://support.qq.com/products/77942?customInfo=.appid" + THIRD_APPID, StandardCharsets.UTF_8) +
                 "&theme=2&verify_theme=";
-        return builder;
     }
 
     private static void updateStatus(String text) {
@@ -1034,7 +1033,7 @@ public final class QqLoginService {
     }
 
     private static void appendFormField(StringBuilder builder, String key, String value) {
-        if (builder.length() > 0) {
+        if (!builder.isEmpty()) {
             builder.append('&');
         }
         builder.append(URLEncoder.encode(key, StandardCharsets.UTF_8));
@@ -1113,7 +1112,7 @@ public final class QqLoginService {
             if (entry.getKey() == null || entry.getKey().isBlank() || entry.getValue() == null || entry.getValue().isBlank()) {
                 continue;
             }
-            if (builder.length() > 0) {
+            if (!builder.isEmpty()) {
                 builder.append("; ");
             }
             builder.append(entry.getKey()).append('=').append(entry.getValue());
@@ -1130,7 +1129,7 @@ public final class QqLoginService {
             if (part == null || part.isBlank()) {
                 continue;
             }
-            if (builder.length() > 0) {
+            if (!builder.isEmpty()) {
                 builder.append("; ");
             }
             builder.append(part);

@@ -70,11 +70,11 @@ public final class ProgramAutomaticBenchmarkGameTests {
                 Rotation.NONE, false, 1, 1, false, 16)));
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST) private static void beforeTick(ServerTickEvent.Pre event) {
+    @SubscribeEvent(priority = EventPriority.HIGHEST) private static void beforeTick(ServerTickEvent.Pre ignored) {
         if (active != null) active.beforeTick();
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST) private static void afterTick(ServerTickEvent.Post event) {
+    @SubscribeEvent(priority = EventPriority.LOWEST) private static void afterTick(ServerTickEvent.Post ignored) {
         if (active != null) active.guarded(active::afterTick);
     }
 
@@ -280,7 +280,7 @@ public final class ProgramAutomaticBenchmarkGameTests {
                 AcademyProfiler.stopZoneCapture();
                 row.put("production_network_metrics_profiled", ProgramNetworkMetrics.snapshot());
                 ProgramNetworkMetrics.resetCapture(false);
-                var zones = new ArrayList<Object>();
+                var zones = new ArrayList<>();
                 AcademyProfiler.snapshot().getZones().values().forEach(snapshot -> zones.addAll(snapshot.topSlices(Integer.MAX_VALUE, true)));
                 row.put("separate_profile_zones", zones);
                 row.put("profile_network", new LinkedHashMap<>(profileNetwork));
@@ -315,7 +315,7 @@ public final class ProgramAutomaticBenchmarkGameTests {
         private void finishCase() {
             check(runningSessions() == 0, "normal workload sessions must all finish after removing triggers");
             long completed = 0;
-            var signature = new ArrayList<Object>();
+            var signature = new ArrayList<>();
             for (var peer : peers) {
                 var player = peer.player();
                 var resolver = new ServerProgramTargetResolver(player, 64, 256);

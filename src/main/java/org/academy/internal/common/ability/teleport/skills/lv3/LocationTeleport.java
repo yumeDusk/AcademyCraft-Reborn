@@ -320,7 +320,7 @@ public final class LocationTeleport extends Skill {
             return Skills.LOCATION_TELEPORT.get().<LocationTeleportData>getRuntimeData(player).orElse(null);
         }
 
-        @Deprecated(forRemoval = false)
+        @Deprecated
         public static @Nullable Mark getSelectedMark(ServerPlayer player) {
             return getQuickMark(player);
         }

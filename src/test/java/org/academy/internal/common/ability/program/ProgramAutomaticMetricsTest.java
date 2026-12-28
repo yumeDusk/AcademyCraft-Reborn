@@ -39,11 +39,11 @@ class ProgramAutomaticMetricsTest {
             var expected = new IllegalStateException("business failure");
             try (var ignored = ProgramAutomaticMetrics.dispatch(outer, ProgramTriggers.Type.LOOP)) {
                 var actual = assertThrows(IllegalStateException.class, () -> {
-                    try (var nested = ProgramAutomaticMetrics.dispatch(inner, ProgramTriggers.Type.HEALTH)) { throw expected; }
+                    try (var _ = ProgramAutomaticMetrics.dispatch(inner, ProgramTriggers.Type.HEALTH)) { throw expected; }
                 });
                 assertSame(expected, actual);
                 ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.ACCEPTED_IMMEDIATE);
-                try (var unowned = ProgramAutomaticMetrics.dispatch(UUID.randomUUID(), ProgramTriggers.Type.LOOP)) {
+                try (var _ = ProgramAutomaticMetrics.dispatch(UUID.randomUUID(), ProgramTriggers.Type.LOOP)) {
                     ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.LOCKED);
                 }
                 ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.ACCEPTED_IMMEDIATE);
@@ -75,7 +75,7 @@ class ProgramAutomaticMetricsTest {
             }
             assertThrows(IllegalStateException.class, () -> {
                 try (var ignored = ProgramAutomaticMetrics.dispatch(owner, ProgramTriggers.Type.HEALTH);
-                     var stage = ProgramAutomaticMetrics.stage(ProgramAutomaticMetrics.Stage.BOOK)) {
+                     var _ = ProgramAutomaticMetrics.stage(ProgramAutomaticMetrics.Stage.BOOK)) {
                     ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.LOCKED);
                     throw new IllegalStateException("fixture failure");
                 }

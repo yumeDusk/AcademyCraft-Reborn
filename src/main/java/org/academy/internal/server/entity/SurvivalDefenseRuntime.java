@@ -344,7 +344,7 @@ public final class SurvivalDefenseRuntime {
         }
     }
 
-    static record EffectiveDefense(
+    record EffectiveDefense(
             Map<SurvivalDefenseAspect, Integer> strengths,
             float minimumHealth
     ) {

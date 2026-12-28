@@ -202,7 +202,7 @@ public final class WingVfx implements Vfx {
             if (phase >= 1) return next;
             var nearest = phase < 0.5F ? this : next;
             if (this == OFF || next == OFF) return nearest;
-            double time = Mth.lerp((double) phase, tick, next.tick);
+            double time = Mth.lerp(phase, tick, next.tick);
             return new MeshFrame(time, nearest.storm, nearest.platinum, nearest.darkmatter,
                     nearest.stormSweeps, nearest.platinumSweeps);
         }
@@ -299,10 +299,9 @@ public final class WingVfx implements Vfx {
             if (!(minecraft.level.getEntity(entry.getKey()) instanceof LivingEntity player))
                 return playback.entitySeen || now - playback.receivedAt > 0.5;
             playback.entitySeen = true;
-            if (!player.isAlive()) return true;
             // The ordered state packet owns cancellation. A delayed attachment must not
             // permanently tombstone an otherwise valid epoch; pending events expire independently.
-            return false;
+            return !player.isAlive();
         });
         for (var timeline : SWEEP_ANIMATIONS.values()) {
             timeline.prune(

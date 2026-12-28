@@ -263,7 +263,7 @@ public final class PvpSetting {
         }
 
         @SubscribeEvent
-        public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        public static void onLogout(ClientPlayerNetworkEvent.LoggingOut ignored) {
             resetClientState();
         }
     }

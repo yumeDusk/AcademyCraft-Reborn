@@ -284,7 +284,7 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
         double dot = Math.abs(previous.rotationX() * current.rotationX() + previous.rotationY() * current.rotationY()
                 + previous.rotationZ() * current.rotationZ() + previous.rotationW() * current.rotationW());
         double arc = 2.0 * Math.acos(Math.min(1.0, dot)) * radius;
-        return Math.max(1, Math.min(MAX_SAMPLES, (int) Math.ceil((travel + arc) / SAMPLE_SPACING)));
+        return Math.clamp((int) Math.ceil((travel + arc) / SAMPLE_SPACING), 1, MAX_SAMPLES);
     }
 
     private static Vec3 localCenter(List<AABB> boxes) {

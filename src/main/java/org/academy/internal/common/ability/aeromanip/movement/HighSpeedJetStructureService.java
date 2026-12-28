@@ -1984,7 +1984,7 @@ public final class HighSpeedJetStructureService {
         }
     }
 
-    static record LaunchPlan(
+    record LaunchPlan(
             List<BlockPos> positions,
             List<HighSpeedJetNozzle> nozzles,
             HighSpeedJetNozzle targetNozzle,

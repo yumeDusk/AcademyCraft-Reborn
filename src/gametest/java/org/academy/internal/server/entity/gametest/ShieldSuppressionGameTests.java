@@ -223,8 +223,8 @@ public final class ShieldSuppressionGameTests {
         @Override public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float amount) {
             notifications++;
             float before = getAbsorptionAmount();
-            try (var direct = ShieldSuppressionService.beginDamage(this, source, ShieldSuppressionService.ABSORPTION, amount);
-                 var canonical = ShieldSuppressionService.beginDamage(alias, source, CUSTOM_POOL, amount)) {
+            try (var _ = ShieldSuppressionService.beginDamage(this, source, ShieldSuppressionService.ABSORPTION, amount);
+                 var _ = ShieldSuppressionService.beginDamage(alias, source, CUSTOM_POOL, amount)) {
                 setAbsorptionAmount(before - amount);
                 ShieldSuppressionService.declareDamage(this, ShieldSuppressionService.ABSORPTION, source, amount);
                 ShieldSuppressionService.declareDamage(this, ShieldSuppressionService.ABSORPTION, source, before, amount);

@@ -453,14 +453,6 @@ public final class AddonFactorNodes {
         return new BlockPos(position.x(), position.y(), position.z());
     }
 
-    private static Vec3 point(NodeContext context, ProgramInputView inputs, String port) {
-        var position = (ProgramVector) inputs.requireCompatible(port, VECTOR).value();
-        if (position.dimension() != null && !position.dimension().equals(caster(context).level().dimension().identifier())) {
-            throw PROGRAM_RUNTIME.unavailable();
-        }
-        return new Vec3(position.x(), position.y(), position.z());
-    }
-
     private static Vec3 combatPoint(ProgramInputView inputs, String port, Identifier dimension) {
         var p = (ProgramVector) inputs.require(port, VECTOR).value();
         if (p.dimension() != null && !p.dimension().equals(dimension))

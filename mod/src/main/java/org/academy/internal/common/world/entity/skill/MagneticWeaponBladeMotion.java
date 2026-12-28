@@ -94,11 +94,11 @@ public final class MagneticWeaponBladeMotion {
         if (elapsedTicks <= timing.strikeTicks()) {
             var span = timing.strikeTicks() - PREP_TICKS;
             var fraction = span > 0 ? (elapsedTicks - PREP_TICKS) / span : 1.0;
-            return Mth.lerp(easeIn(fraction, STRIKE_EASE), prepMark, impactMark);
+            return Mth.lerp(easeIn(fraction), prepMark, impactMark);
         }
         var after = elapsedTicks - timing.strikeTicks();
         if (after <= timing.returnTicks()) {
-            return Mth.lerp(easeOut(after / timing.returnTicks(), RETURN_EASE), impactMark, endMark);
+            return Mth.lerp(easeOut(after / timing.returnTicks()), impactMark, endMark);
         }
         return endMark;
     }
@@ -406,12 +406,12 @@ public final class MagneticWeaponBladeMotion {
         return value * value * value * (value * (value * 6.0 - 15.0) + 10.0);
     }
 
-    private static double easeIn(double t, double power) {
-        return Math.pow(Math.clamp(t, 0.0, 1.0), power);
+    private static double easeIn(double t) {
+        return Math.pow(Math.clamp(t, 0.0, 1.0), STRIKE_EASE);
     }
 
-    private static double easeOut(double t, double power) {
-        return 1.0 - Math.pow(1.0 - Math.clamp(t, 0.0, 1.0), power);
+    private static double easeOut(double t) {
+        return 1.0 - Math.pow(1.0 - Math.clamp(t, 0.0, 1.0), RETURN_EASE);
     }
 
     private static Vec3 rotateAboutAxis(Vec3 vector, Vec3 axis, double radians) {

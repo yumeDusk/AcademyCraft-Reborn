@@ -201,7 +201,7 @@ class AcceleratorProgramExecutionBridgeTest {
                         node(8, CommonProgramNodeIds.VECTOR_CONSTRUCT, new JsonObject()),
                         node(9, CommonProgramNodeIds.VECTOR_CONSTRUCT, new JsonObject()),
                         node(10, AcceleratorProgramNodeIds.OBSERVATION_INVERSE, new JsonObject()),
-                        directionNode(11, 0.0, 0.0, 1.0),
+                        directionNode(11, 0.0, 1.0),
                         node(12, AcceleratorProgramNodeIds.VECTOR_REFLECTION, new JsonObject()),
                         node(13, AcceleratorProgramNodeIds.REWRITE_MOTION, rewrite)
                 ),
@@ -247,7 +247,7 @@ class AcceleratorProgramExecutionBridgeTest {
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 AcceleratorProgramNodeCatalog.ACCELERATOR), new JsonObject()),
                         node(1, AcceleratorProgramNodeIds.INCOMING_PROJECTILES, new JsonObject()),
-                        directionNode(2, 0.0, 0.0, 1.0),
+                        directionNode(2, 0.0, 1.0),
                         node(3, foreach, new JsonObject()),
                         node(4, AcceleratorProgramNodeIds.REDIRECT_PROJECTILE, new JsonObject())
                 ),
@@ -288,11 +288,11 @@ class AcceleratorProgramExecutionBridgeTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 AcceleratorProgramNodeCatalog.ACCELERATOR), new JsonObject()),
-                        directionNode(2, 0.0, 1.0, 0.0),
-                        worldPositionNode(3),
+                        directionNode(2, 1.0, 0.0),
+                        node(3, CommonProgramNodeIds.WORLD_POSITION_CONSTANT, worldPositionConfiguration()),
                         floatNode(4, 0),
                         floatNode(5, 7),
-                        shockwaveNode(6),
+                        node(6, AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE, shockwaveConfiguration()),
                         node(7, CommonProgramNodeIds.VECTOR_CONSTRUCT, new JsonObject()),
                         strengthNode(8, AcceleratorProgramNodeIds.DISPLACE_TARGET, 0)
                 ),
@@ -380,22 +380,21 @@ class AcceleratorProgramExecutionBridgeTest {
         return node(id, type, configuration);
     }
 
-    private static ProgramGraph.Node shockwaveNode(int id) {
+    private static JsonObject shockwaveConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("power", 1.5f);
         configuration.addProperty("destroy_blocks", true);
         configuration.addProperty("radius", 4);
-        return node(id, AcceleratorProgramNodeIds.KINETIC_SHOCKWAVE, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Node directionNode(
             int id,
-            double x,
             double y,
             double z
     ) {
         var configuration = new JsonObject();
-        configuration.addProperty("x", x);
+        configuration.addProperty("x", 0.0);
         configuration.addProperty("y", y);
         configuration.addProperty("z", z);
         return node(id, CommonProgramNodeIds.DIRECTION_CONSTANT, configuration);
@@ -407,13 +406,13 @@ class AcceleratorProgramExecutionBridgeTest {
         return node(id, CommonProgramNodeIds.FLOAT_CONSTANT, configuration);
     }
 
-    private static ProgramGraph.Node worldPositionNode(int id) {
+    private static JsonObject worldPositionConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
         configuration.addProperty("x", 4.5);
         configuration.addProperty("y", 65.0);
         configuration.addProperty("z", -2.5);
-        return node(id, CommonProgramNodeIds.WORLD_POSITION_CONSTANT, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Edge edge(

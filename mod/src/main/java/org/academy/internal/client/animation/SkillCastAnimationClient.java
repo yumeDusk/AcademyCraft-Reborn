@@ -112,7 +112,7 @@ public final class SkillCastAnimationClient {
                 && !charging
                 && now < existing.expiresAtTick) {
             existing.pendingResume = new PendingLoop(
-                    packet.pose, mirrorHand, Math.max(1, packet.durationTicks),
+                    packet.pose, mirrorHand, packet.durationTicks,
                     nowNanos + leaseNanos, packet.rollRadians
             );
             return;
@@ -154,7 +154,7 @@ public final class SkillCastAnimationClient {
                 charging,
                 mirrorHand,
                 now,
-                Math.max(1, packet.durationTicks),
+                packet.durationTicks,
                 now + packet.durationTicks,
                 nowNanos + leaseNanos,
                 packet.rollRadians,

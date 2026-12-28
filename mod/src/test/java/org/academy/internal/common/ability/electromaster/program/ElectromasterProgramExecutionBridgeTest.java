@@ -83,7 +83,7 @@ class ElectromasterProgramExecutionBridgeTest {
         var graph = new ProgramGraph(
                 List.of(
                         node(1, ElectromasterProgramNodeIds.LOOK_TARGET, new JsonObject()),
-                        powerNode(2, ElectromasterProgramNodeIds.ARC_DISCHARGE)
+                        node(2, ElectromasterProgramNodeIds.ARC_DISCHARGE, powerConfiguration())
                 ),
                 List.of(edge(1, "entity", 2, "entity"))
         );
@@ -144,7 +144,7 @@ class ElectromasterProgramExecutionBridgeTest {
         var graph = new ProgramGraph(
                 List.of(
                         worldPositionNode(1, 0.0, 64.0, 0.0),
-                        floatNode(2),
+                        node(2, CommonProgramNodeIds.FLOAT_CONSTANT, floatConfiguration()),
                         node(3, ElectromasterProgramNodeIds.MAGNETIC_ENTITIES,
                                 new JsonObject()),
                         node(4, ElectromasterProgramNodeIds.CHAIN_DISCHARGE, chain)
@@ -183,10 +183,10 @@ class ElectromasterProgramExecutionBridgeTest {
         return new ProgramGraph.Node(id, type, nodeType.schemaVersion(), configuration);
     }
 
-    private static ProgramGraph.Node powerNode(int id, Identifier type) {
+    private static JsonObject powerConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("power", 2);
-        return node(id, type, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Node worldPositionNode(
@@ -203,10 +203,10 @@ class ElectromasterProgramExecutionBridgeTest {
         return node(id, CommonProgramNodeIds.WORLD_POSITION_CONSTANT, configuration);
     }
 
-    private static ProgramGraph.Node floatNode(int id) {
+    private static JsonObject floatConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("value", 12.0);
-        return node(id, CommonProgramNodeIds.FLOAT_CONSTANT, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Edge edge(

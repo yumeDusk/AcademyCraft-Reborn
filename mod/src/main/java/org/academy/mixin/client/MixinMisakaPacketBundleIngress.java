@@ -17,7 +17,7 @@ public abstract class MixinMisakaPacketBundleIngress {
             at = @At("RETURN"))
     private void academy$recordReceivedLifecycle(ChannelHandlerContext context, Packet<?> ignoredInput, List<Object> output, CallbackInfo ignoredCi) {
         if (output.size() == 1 && output.getFirst() instanceof Packet<?> packet) {
-            MisakaClientLifecycleGuard.received((PacketBundlePacker) (Object) this, context, packet);
+            MisakaClientLifecycleGuard.received(PacketBundlePacker.class.cast(this), context, packet);
         }
     }
 }

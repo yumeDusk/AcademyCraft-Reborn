@@ -179,7 +179,7 @@ class CommonProgramNodesTest {
                         node(1, PrecisionProgramNodeIds.ON_CAST),
                         scalarNode(2, "integer", "7"),
                         scalarNode(3, "integer", "5"),
-                        numericComparisonNode(4),
+                        new ProgramGraph.Node(4, CommonProgramNodeIds.NUMERIC_COMPARE, 1, numericComparisonConfiguration()),
                         variableNode(5, CommonProgramNodeIds.VARIABLE_SET, "accepted",
                                 ProgramValueTypes.BOOLEAN.id()),
                         node(6, CommonProgramNodeIds.STOP)
@@ -594,7 +594,7 @@ class CommonProgramNodesTest {
                 List.of(
                         node(1, PrecisionProgramNodeIds.ON_CAST),
                         node(2, CommonProgramNodeIds.CASTER),
-                        entityPositionNode(3),
+                        new ProgramGraph.Node(3, CommonProgramNodeIds.ENTITY_POSITION, 1, entityPositionConfiguration()),
                         variableNode(4, CommonProgramNodeIds.VARIABLE_SET, "position",
                                 ProgramValueTypes.WORLD_POSITION.id()),
                         node(5, CommonProgramNodeIds.STOP)
@@ -946,7 +946,7 @@ class CommonProgramNodesTest {
         var graph = new ProgramGraph(
                 List.of(
                         node(1, PrecisionProgramNodeIds.ON_CAST),
-                        lookTargetNode(2),
+                        new ProgramGraph.Node(2, CommonProgramNodeIds.LOOK_TARGET, 1, lookTargetConfiguration()),
                         variableNode(3, CommonProgramNodeIds.VARIABLE_SET, "look_block",
                                 ProgramValueTypes.BLOCK_POSITION.id()),
                         node(4, CommonProgramNodeIds.STOP)
@@ -1539,11 +1539,11 @@ class CommonProgramNodesTest {
         return new ProgramGraph.Node(id, CommonProgramNodeIds.SCALAR_CONSTANT, 1, configuration);
     }
 
-    private static ProgramGraph.Node numericComparisonNode(int id) {
+    private static JsonObject numericComparisonConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("type", "integer");
         configuration.addProperty("operator", "greater");
-        return new ProgramGraph.Node(id, CommonProgramNodeIds.NUMERIC_COMPARE, 1, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Node numericArithmeticNode(
@@ -1682,16 +1682,16 @@ class CommonProgramNodesTest {
         return new ProgramGraph.Node(id, type, 1, configuration);
     }
 
-    private static ProgramGraph.Node entityPositionNode(int id) {
+    private static JsonObject entityPositionConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("anchor", "center");
-        return new ProgramGraph.Node(id, CommonProgramNodeIds.ENTITY_POSITION, 1, configuration);
+        return configuration;
     }
 
-    private static ProgramGraph.Node lookTargetNode(int id) {
+    private static JsonObject lookTargetConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("target_type", "block");
-        return new ProgramGraph.Node(id, CommonProgramNodeIds.LOOK_TARGET, 1, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Edge edge(int from, String output, int to, String input) {

@@ -146,7 +146,7 @@ public final class TeleportProgramExecutionBridge {
                             .map(value -> (Integer) value.value())
                             .orElse(0);
                     stage(context, runtime(context).teleportBlockOrItem(
-                            blockPosition(inputs, "position"), slot, configuration.mode(), configuration.damage(),
+                            blockPosition(inputs), slot, configuration.mode(), configuration.damage(),
                             configuration.power(), optionalDirection(inputs, "direction")));
                     return ProgramNodeStep.next("flow");
                 });
@@ -154,7 +154,7 @@ public final class TeleportProgramExecutionBridge {
                 "result",
                 ProgramValueTypes.BOOLEAN,
                 runtime(context).isSpaceSafe(
-                        entity(inputs, "entity"), worldPosition(inputs, "position"))));
+                        entity(inputs), worldPosition(inputs, "position"))));
         return Map.copyOf(result);
     }
 
@@ -174,8 +174,8 @@ public final class TeleportProgramExecutionBridge {
                 action, "Teleport runtime returned a null action"));
     }
 
-    private static Object entity(ProgramInputView inputs, String port) {
-        return inputs.requireCompatible(port, ProgramValueTypes.ENTITY_REFERENCE).value();
+    private static Object entity(ProgramInputView inputs) {
+        return inputs.requireCompatible("entity", ProgramValueTypes.ENTITY_REFERENCE).value();
     }
 
     private static ProgramWorldPosition worldPosition(ProgramInputView inputs, String port) {
@@ -184,11 +184,10 @@ public final class TeleportProgramExecutionBridge {
     }
 
     private static ProgramBlockPosition blockPosition(
-            ProgramInputView inputs,
-            String port
+            ProgramInputView inputs
     ) {
         return (ProgramBlockPosition)
-                inputs.requireCompatible(port, ProgramValueTypes.BLOCK_POSITION).value();
+                inputs.requireCompatible("position", ProgramValueTypes.BLOCK_POSITION).value();
     }
 
     private static @Nullable ProgramDirection optionalDirection(ProgramInputView inputs, String port) {

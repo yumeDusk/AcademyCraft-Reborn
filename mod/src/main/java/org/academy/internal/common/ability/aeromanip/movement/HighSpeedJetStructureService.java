@@ -197,7 +197,7 @@ public final class HighSpeedJetStructureService {
         var plan = plan(player, request).orElse(null);
         if (plan == null) return ProgramResult.rejected("plan_unavailable");
         var effectiveBudget = budget == 0
-                ? cellBudget() : Math.min(budget, cellBudget());
+                ? NATIVE_CELL_BUDGET : Math.min(budget, NATIVE_CELL_BUDGET);
         var positions = cropToBudget(plan.positions, seed, effectiveBudget);
         if (positions.isEmpty() || !positions.contains(seed)) {
             return ProgramResult.rejected("budget_excludes_seed");
@@ -591,7 +591,7 @@ public final class HighSpeedJetStructureService {
         }
         var plan = plan(player, request).orElse(null);
         if (plan == null) return Optional.empty();
-        var budget = cellBudget();
+        var budget = NATIVE_CELL_BUDGET;
         var positions = cropToBudget(plan.positions, request.seed, budget);
         if (positions.isEmpty() || !positions.contains(request.seed)) return Optional.empty();
         var origin = minimumCorner(positions);
@@ -1760,10 +1760,6 @@ public final class HighSpeedJetStructureService {
 
     private static BiPredicate<ServerLevel, BlockPos> capturePermission(ServerPlayer player) {
         return (level, position) -> level.mayInteract(player, position);
-    }
-
-    private static int cellBudget() {
-        return NATIVE_CELL_BUDGET;
     }
 
     private static void rebaseMounts(List<NozzleMount> mounts, BlockPos oldOrigin, BlockPos newOrigin) {

@@ -32,7 +32,7 @@ public final class VfxOperators {
         for (var attribute : ParticleAttribute.values()) {
             var typeId = "vfx.op.attr_" + attribute.name().toLowerCase(Locale.ROOT);
             var type = new NodeType(typeId, "attribute", "Attribute " + attribute.name(),
-                    List.of(out("out", "Out", attribute.valueType(), defaultOf(attribute))),
+                    List.of(out(attribute.valueType(), defaultOf(attribute))),
                     List.of());
             metadata.register(type);
             ops.register(typeId, (node, inputs) -> ctx -> {
@@ -44,7 +44,7 @@ public final class VfxOperators {
         // ==================== constant ====================
 
         metadata.register(new NodeType("vfx.op.constant", "math", "Constant",
-                List.of(out("out", "Out", ValueType.FLOAT, Value.of(0f))),
+                List.of(out(ValueType.FLOAT, Value.of(0f))),
                 List.of(prop("value", "Value", ValueType.FLOAT, Value.of(0f)))));
         ops.register("vfx.op.constant", (node, inputs) -> ctx -> {
             var value = propFloat(node, "value", 0f);
@@ -55,7 +55,7 @@ public final class VfxOperators {
         // ==================== param（黑板/存活参数） ====================
 
         metadata.register(new NodeType("vfx.op.param_float", "param", "Float Parameter",
-                List.of(out("out", "Out", ValueType.FLOAT, Value.of(0f))),
+                List.of(out(ValueType.FLOAT, Value.of(0f))),
                 List.of(prop("param", "Parameter", ValueType.STRING, Value.string("")),
                         prop("value", "Value", ValueType.FLOAT, Value.of(0f)))));
         ops.register("vfx.op.param_float", (node, inputs) -> ctx -> {
@@ -65,7 +65,7 @@ public final class VfxOperators {
         });
 
         metadata.register(new NodeType("vfx.op.param_vec3", "param", "Vec3 Parameter",
-                List.of(out("out", "Out", ValueType.VEC3, Value.of(new Vector3f()))),
+                List.of(out(ValueType.VEC3, Value.of(new Vector3f()))),
                 List.of(prop("param", "Parameter", ValueType.STRING, Value.string("")),
                         prop("x", "X", ValueType.FLOAT, Value.of(0f)),
                         prop("y", "Y", ValueType.FLOAT, Value.of(0f)),
@@ -83,7 +83,7 @@ public final class VfxOperators {
         });
 
         metadata.register(new NodeType("vfx.op.param_color", "param", "Color Parameter",
-                List.of(out("out", "Out", ValueType.COLOR, Value.color(1f, 1f, 1f, 1f))),
+                List.of(out(ValueType.COLOR, Value.color(1f, 1f, 1f, 1f))),
                 List.of(prop("param", "Parameter", ValueType.STRING, Value.string("")),
                         prop("r", "R", ValueType.FLOAT, Value.of(1f)),
                         prop("g", "G", ValueType.FLOAT, Value.of(1f)),
@@ -114,7 +114,7 @@ public final class VfxOperators {
 
         metadata.register(new NodeType("vfx.op.curve", "curve", "Sample Curve",
                 List.of(in("t", "T", ValueType.FLOAT, Value.of(0f)),
-                        out("out", "Out", ValueType.FLOAT, Value.of(0f))),
+                        out(ValueType.FLOAT, Value.of(0f))),
                 List.of(prop("curve", "Curve", ValueType.STRING, Value.string("")))));
         ops.register("vfx.op.curve", (node, inputs) -> {
             var curveId = propString(node, "curve");
@@ -130,7 +130,7 @@ public final class VfxOperators {
 
         metadata.register(new NodeType("vfx.op.gradient", "curve", "Sample Gradient",
                 List.of(in("t", "T", ValueType.FLOAT, Value.of(0f)),
-                        out("out", "Out", ValueType.COLOR, Value.color(1f, 1f, 1f, 1f))),
+                        out(ValueType.COLOR, Value.color(1f, 1f, 1f, 1f))),
                 List.of(prop("gradient", "Gradient", ValueType.STRING, Value.string("")))));
         ops.register("vfx.op.gradient", (node, inputs) -> {
             var gradientId = propString(node, "gradient");
@@ -148,7 +148,7 @@ public final class VfxOperators {
         // ==================== param curve/gradient（复制黑板源到引用参数 id，供 over-life 按 param 引用采样） ====================
 
         metadata.register(new NodeType("vfx.op.param_curve", "param", "Curve Parameter",
-                List.of(out("out", "Out", ValueType.CURVE, Value.curve(new Curve(
+                List.of(out(ValueType.CURVE, Value.curve(new Curve(
                         List.of(new Curve.Keyframe(0f, 0f, 0f, 0f,
                                 Curve.Interpolation.LINEAR)))))),
                 List.of(prop("param", "Parameter", ValueType.STRING, Value.string("")),
@@ -168,7 +168,7 @@ public final class VfxOperators {
         });
 
         metadata.register(new NodeType("vfx.op.param_gradient", "param", "Gradient Parameter",
-                List.of(out("out", "Out", ValueType.GRADIENT, Value.gradient(new Gradient(
+                List.of(out(ValueType.GRADIENT, Value.gradient(new Gradient(
                         List.of(new Gradient.ColorStop(0f, 1f, 1f, 1f, 1f)))))),
                 List.of(prop("param", "Parameter", ValueType.STRING, Value.string("")),
                         prop("gradient", "Source Gradient", ValueType.STRING, Value.string("")))));
@@ -197,7 +197,7 @@ public final class VfxOperators {
                 List.of(
                         in("a", "A", ValueType.FLOAT, Value.of(0f)),
                         in("b", "B", ValueType.FLOAT, Value.of(0f)),
-                        out("out", "Out", ValueType.FLOAT, Value.of(0f))),
+                        out(ValueType.FLOAT, Value.of(0f))),
                 List.of()));
         ops.register(typeId, (node, inputs) -> {
             var a = inputs.get("a");
@@ -259,8 +259,8 @@ public final class VfxOperators {
         return new PortSpec(id, name, PortDirection.INPUT, type, def);
     }
 
-    private static PortSpec out(String id, String name, ValueType type, Value def) {
-        return new PortSpec(id, name, PortDirection.OUTPUT, type, def);
+    private static PortSpec out(ValueType type, Value def) {
+        return new PortSpec("out", "Out", PortDirection.OUTPUT, type, def);
     }
 
     private static PropertySpec prop(String id, String name, ValueType type, Value def) {

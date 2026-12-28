@@ -30,7 +30,7 @@ public abstract class MixinWitherBoss implements DirectMobMovementAccess {
 
     @Override
     public void academy$moveDirectly(Vec3 destination, double speedModifier) {
-        var wither = (WitherBoss) (Object) this;
+        var wither = WitherBoss.class.cast(this);
         wither.getNavigation().stop();
         wither.getMoveControl().setWantedPosition(
                 destination.x, destination.y, destination.z, speedModifier);
@@ -42,25 +42,25 @@ public abstract class MixinWitherBoss implements DirectMobMovementAccess {
 
     @Override
     public void academy$stopDirectMovement() {
-        var wither = (WitherBoss) (Object) this;
+        var wither = WitherBoss.class.cast(this);
         wither.getMoveControl().setWantedPosition(wither.getX(), wither.getY(), wither.getZ(), 0.0);
         wither.setDeltaMovement(wither.getDeltaMovement().scale(0.2));
     }
 
     @Inject(method = "customServerAiStep", at = @At("HEAD"))
     private void academy$filterMentalControlHeadsBeforeAttack(ServerLevel level, CallbackInfo ignoredCi) {
-        clearDeniedHeads((WitherBoss) (Object) this, level);
+        clearDeniedHeads(WitherBoss.class.cast(this), level);
     }
 
     @Inject(method = "aiStep", at = @At("HEAD"))
     private void academy$prepareMentalStupor(CallbackInfo ignoredCi) {
-        var wither = (WitherBoss) (Object) this;
+        var wither = WitherBoss.class.cast(this);
         if (MentalControlRuntime.isFrozen(wither)) clearHeads(wither);
     }
 
     @Inject(method = "aiStep", at = @At("TAIL"))
     private void academy$finishMentalStupor(CallbackInfo ignoredCi) {
-        var wither = (WitherBoss) (Object) this;
+        var wither = WitherBoss.class.cast(this);
         if (MentalControlRuntime.isFrozen(wither)) {
             clearHeads(wither);
             wither.setDeltaMovement(0.0, 0.0, 0.0);
@@ -69,7 +69,7 @@ public abstract class MixinWitherBoss implements DirectMobMovementAccess {
 
     @Inject(method = "customServerAiStep", at = @At("TAIL"))
     private void academy$maintainMentalControlHeads(ServerLevel level, CallbackInfo ignoredCi) {
-        var wither = (WitherBoss) (Object) this;
+        var wither = WitherBoss.class.cast(this);
         if (MentalControlRuntime.isFrozen(wither)) {
             clearHeads(wither);
             return;

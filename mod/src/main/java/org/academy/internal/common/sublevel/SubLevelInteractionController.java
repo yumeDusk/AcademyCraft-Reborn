@@ -322,7 +322,7 @@ public final class SubLevelInteractionController implements StructureInteraction
         var state = servers.get(server);
         if (state == null) return;
         var session = state.active.get(actor);
-        if (session != null) end(session, statusFor(reason), feedback);
+        if (session != null) end(session, MiningStatus.ABORTED, feedback);
         closeMenu(actor, state);
 
         state.highest.remove(actor);
@@ -337,7 +337,7 @@ public final class SubLevelInteractionController implements StructureInteraction
         if (state == null) return;
         for (var session : new ArrayList<>(state.active.values())) {
             if (session.reference.equals(reference) && session.runtimeId.equals(runtimeId)) {
-                end(session, statusFor(reason), feedback);
+                end(session, MiningStatus.ABORTED, feedback);
             }
         }
         SubLevelStructureRefs.id(reference).ifPresent(id -> closeMenusFor(server, id, null));
@@ -676,10 +676,6 @@ public final class SubLevelInteractionController implements StructureInteraction
         return new Target(hit.block(), hit.runtimeId(), hit.geometryRevision());
     }
 
-    private static MiningStatus statusFor(CancelReason reason) {
-        return MiningStatus.ABORTED;
-    }
-
     private ServerSessions servers(MinecraftServer server) {
         return servers.computeIfAbsent(server, ignored -> new ServerSessions());
     }
@@ -722,7 +718,7 @@ public final class SubLevelInteractionController implements StructureInteraction
         private double progress;
         private int stage;
         private long lastHoldTick;
-        private long lastPublished;
+        private final long lastPublished;
         private long sequence;
         private boolean finished;
         private String detail = "";

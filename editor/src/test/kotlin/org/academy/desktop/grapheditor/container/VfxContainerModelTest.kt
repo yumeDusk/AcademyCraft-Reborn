@@ -197,7 +197,7 @@ class VfxContainerModelTest {
         val i2 = model.addBlock(init.id, "vfx.block.init_color")
         assertFalse(model.connectBlockFlow(i.id, i2.id))
         // 撤销 flow 连线（栈顶可能还有 addBlock，需撤到 flow 为止）
-        while (model.blockFlows.size > 0) {
+        while (model.blockFlows.isNotEmpty()) {
             model.undo()
         }
         assertEquals(0, model.blockFlows.size)

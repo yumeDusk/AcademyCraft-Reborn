@@ -22,7 +22,7 @@ public final class MisakaComputeWindowMath {
         }
         if (calls.size() == 1) {
             var call = calls.getFirst();
-            float grant = Math.min(Math.max(0.0f, call.want()), remaining);
+            float grant = Math.clamp(call.want(), 0.0f, remaining);
             if (grant > 0.0f) {
                 out.add(new Grant(call.id(), grant));
             }

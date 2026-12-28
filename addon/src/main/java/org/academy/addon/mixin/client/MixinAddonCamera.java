@@ -60,7 +60,7 @@ public abstract class MixinAddonCamera implements CameraSmoothingBridge, ClientA
     @Override
     public void academy$applyAddonView() {
         if (PlayerControlClientState.hasControllerView()) {
-            ((Camera) (Object) this).setRotation(
+            Camera.class.cast(this).setRotation(
                     PlayerControlClientState.controllerViewYaw(),
                     PlayerControlClientState.controllerViewPitch()
             );
@@ -69,8 +69,8 @@ public abstract class MixinAddonCamera implements CameraSmoothingBridge, ClientA
         if (WideAreaInterferenceClientState.isRtsView()) {
             depthFar = Math.max(depthFar, (float) WideAreaInterferenceClientState.pickDistance());
         }
-        ((Camera) (Object) this).setPosition(WideAreaInterferenceClientState.cameraPosition());
-        ((Camera) (Object) this).setRotation(
+        Camera.class.cast(this).setPosition(WideAreaInterferenceClientState.cameraPosition());
+        Camera.class.cast(this).setRotation(
                 WideAreaInterferenceClientState.cameraYaw(),
                 WideAreaInterferenceClientState.cameraPitch()
         );

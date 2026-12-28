@@ -23,7 +23,7 @@ public abstract class MixinAddonServerGamePacketListenerImpl {
             ServerboundMovePlayerPacket packet,
             CallbackInfo ci
     ) {
-        var listener = (ServerGamePacketListenerImpl) (Object) this;
+        var listener = ServerGamePacketListenerImpl.class.cast(this);
         var player = listener.player;
         if (PlayerControlSessionManager.validateMovePlayer(player, packet)) {
             ci.cancel();

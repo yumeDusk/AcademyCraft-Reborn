@@ -24,7 +24,7 @@ public abstract class MixinPlayerModel {
             PoseStack poseStack,
             CallbackInfo ignoredCi
     ) {
-        var model = (PlayerModel) (Object) this;
+        var model = PlayerModel.class.cast(this);
         var armPart = arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;
         if ((Object) armPart instanceof ArticulatedPartAccess access) {
             JointBendField field = access.academy$getBendField();

@@ -64,8 +64,8 @@ public final class MagneticMovement {
         if (!Double.isFinite(input) || !Double.isFinite(clearance) || tuning == null) return 0.0;
         var ceiling = Double.isFinite(maxClearance) && maxClearance >= MIN_CLEARANCE
                 ? maxClearance : Double.POSITIVE_INFINITY;
-        var target = Math.min(ceiling, Math.max(MIN_CLEARANCE,
-                tuning.restClearance() + Math.clamp(input, -1.0, 1.0) * tuning.inputClearanceOffset()));
+        var target = Math.clamp(tuning.restClearance() + Math.clamp(input, -1.0, 1.0) * tuning.inputClearanceOffset(),
+                MIN_CLEARANCE, ceiling);
         var error = target - clearance;
         return Math.clamp(error * tuning.followGain(), -tuning.maxDescentSpeed(), tuning.maxClimbSpeed());
     }

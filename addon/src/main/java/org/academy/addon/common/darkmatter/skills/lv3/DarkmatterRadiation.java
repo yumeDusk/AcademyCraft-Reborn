@@ -611,7 +611,7 @@ public final class DarkmatterRadiation extends Skill {
             var spawned = false;
             for (var index = 0; index < count; index++) {
                 var target = targets.isEmpty() ? null : targets.get(index % targets.size());
-                var angle = Math.PI * 2.0 * index / Math.max(1, count);
+                var angle = Math.PI * 2.0 * index / count;
                 var direction = target == null
                         ? new Vec3(Math.cos(angle), 0.05, Math.sin(angle))
                         : target.getBoundingBox().getCenter().subtract(player.getEyePosition());

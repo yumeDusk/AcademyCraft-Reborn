@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinNativeStructureBoundary {
     @Unique
     private boolean academy$isOutsideStructureSpace(BlockPos position) {
-        var level = (Level) (Object) this;
+        var level = Level.class.cast(this);
         return NativeStructureDimensions.isStorageLevel(level.dimension())
                 && !NativeStructureDimensions.isPlotLevel(level.dimension())
                 && (!NativeStructureDimensions.contains(position) || level.isOutsideBuildHeight(position));

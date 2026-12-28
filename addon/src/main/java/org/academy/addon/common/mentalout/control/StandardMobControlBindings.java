@@ -730,7 +730,6 @@ final class StandardMobControlBindings {
                     : navigation.createPath(targetBlock, reachRange);
             nextPathAttemptTime = gameTime + REPATH_INTERVAL_TICKS;
             if (activePath == null) {
-                activePath = null;
                 if (isCubeMob()) return advanceDirect(target, speed);
                 if (hasClearDirectApproach(target.position())) {
                     return advanceDirect(target, speed);

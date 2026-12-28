@@ -704,7 +704,7 @@ public final class SubLevelServer {
         private static HostRuntime open(ServerLevel host, PlotStorage storage, SubLevelManifest manifest) throws IOException {
             var library = NativePhysicsRuntime.openConfigured();
             try {
-                var world = library.createWorld(PhysicsVector.ZERO, new PhysicsVector(0, -9.81, 0));
+                var world = library.createOnDemandWorld(PhysicsVector.ZERO, new PhysicsVector(0, -9.81, 0));
                 var universe = new SubLevelPhysicsUniverse(world);
                 var terrain = new TerrainColliderCache(host, world);
                 var runtime = new SubLevelRuntime(host, storage, universe, manifest, terrain);

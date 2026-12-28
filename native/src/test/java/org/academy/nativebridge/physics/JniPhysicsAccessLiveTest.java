@@ -8,6 +8,7 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Objects;
@@ -68,6 +69,49 @@ class JniPhysicsAccessLiveTest {
             access.destroyWorld(world);
         }
         assertEquals(2, assertThrows(NativePhysicsException.class, () -> access.destroyWorld(world)).status());
+    }
+
+    @Test
+    void idleDimensionsShareWorldCapacityAndCanReactivateAfterExhaustion() throws IOException {
+        var origin = PhysicsVector.ZERO;
+        var gravity = new PhysicsVector(0, -9.81, 0);
+        try (var library = NativePhysicsLibrary.openConfigured();
+             var otherHost = NativePhysicsLibrary.openConfigured()) {
+            var dimensions = new ArrayList<NativePhysicsWorld>();
+            for (int index = 0; index < 26; index++) {
+                var world = library.createOnDemandWorld(origin, gravity);
+                world.step(0.05, 3);
+                assertFalse(world.isAllocated());
+                dimensions.add(world);
+            }
+            var bodies = new ArrayList<NativePhysicsBody>();
+            for (int index = 0; index < NativePhysicsLibrary.MAX_WORLDS; index++) {
+                bodies.add(create(dimensions.get(index), BodyType.DYNAMIC, origin));
+            }
+            var overflow = otherHost.createOnDemandWorld(origin, gravity);
+            try (var terrain = create(dimensions.getFirst(), BodyType.FIXED, origin)) {
+                bodies.getFirst().close();
+                assertTrue(dimensions.getFirst().isAllocated());
+                assertEquals(3, assertThrows(NativePhysicsException.class,
+                        () -> create(overflow, BodyType.DYNAMIC, origin)).status());
+                assertEquals(0, terrain.mass());
+            }
+            assertFalse(dimensions.getFirst().isAllocated());
+            try (var body = create(overflow, BodyType.DYNAMIC, origin)) {
+                assertTrue(body.mass() > 0);
+            }
+            for (int index = NativePhysicsLibrary.MAX_WORLDS; index < dimensions.size(); index++) {
+                var world = dimensions.get(index);
+                try (var body = create(world, BodyType.DYNAMIC, origin)) {
+                    world.step(0.05, 3);
+                    assertTrue(body.linearVelocity().y() < 0);
+                }
+                assertFalse(world.isAllocated());
+            }
+            create(dimensions.getFirst(), BodyType.DYNAMIC, origin);
+            assertThrows(IllegalStateException.class, bodies.getFirst()::state);
+            assertTrue(bodies.getLast().mass() > 0);
+        }
     }
 
     @Test

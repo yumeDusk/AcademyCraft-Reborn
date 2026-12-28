@@ -17,6 +17,7 @@ import org.academy.internal.common.structure.StructureBackendRouter;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -299,7 +300,7 @@ final class LiveExtractionMotion {
                 return;
             }
             finish(registry, entry, clearance == OrientationSweep.Status.STALE ? StructureOperation.Status.STALE
-                    : StructureOperation.Status.BLOCKED, StructureExtraction.Phase.BLOCKED, "extraction_" + clearance.name().toLowerCase(java.util.Locale.ROOT));
+                    : StructureOperation.Status.BLOCKED, StructureExtraction.Phase.BLOCKED, "extraction_" + clearance.name().toLowerCase(Locale.ROOT));
             return;
         }
         if (!world.current() || authorized(entry.context, entry.control()).filter(current ->

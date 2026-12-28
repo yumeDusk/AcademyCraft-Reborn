@@ -105,7 +105,7 @@ public final class VectorEnvironmentalFeedbackController {
             DamageSource source,
             VectorRedirectKind redirectKind
     ) {
-        if (defender == null || source == null || redirectKind == null) return false;
+        if (defender == null || source == null) return false;
         var damageTypeId = VectorCompatProfile.damageTypeId(source);
         var environmentKind = EnvironmentKind.fromDamageType(damageTypeId);
         if (environmentKind == null) return false;

@@ -14,6 +14,7 @@ import org.academy.internal.common.music.SharedPlaybackChannel;
 import org.academy.internal.common.music.SharedTrackEntry;
 import org.academy.internal.common.music.provider.MusicProviders;
 import org.academy.internal.common.network.MusicRoomPackets;
+import org.academy.internal.server.config.MusicConfig;
 import org.academy.internal.server.util.ChatConfirmLinks;
 import org.misaka.MisakaNetworkServer;
 
@@ -21,7 +22,9 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -57,7 +60,7 @@ public final class MusicRoomManager {
     private MusicRoomManager() {
     }
 
-    public static void initServer(MinecraftServer minecraftServer, org.academy.internal.server.config.MusicConfig config) {
+    public static void initServer(MinecraftServer minecraftServer, MusicConfig config) {
         server = minecraftServer;
         roomEnabled = config.room.enabled;
         maxRooms = config.room.maxRooms;
@@ -350,7 +353,7 @@ public final class MusicRoomManager {
         } else {
             var room = ROOMS.get(pending.roomCode());
             if (room != null) {
-                ServerPlayer inviter = null;
+                ServerPlayer inviter;
                 synchronized (room) {
                     inviter = server.getPlayerList().getPlayer(room.host);
                 }
@@ -537,9 +540,9 @@ public final class MusicRoomManager {
      * 只读查询：玩家所在房间的当前播放时间线（未入房或房间空闲时为空）。
      * 供诊断/测试与后续精密操作接口查询房间播放状态喵。
      */
-    public static java.util.Optional<PlaybackTimeline> timelineOf(ServerPlayer player) {
+    public static Optional<PlaybackTimeline> timelineOf(ServerPlayer player) {
         var room = roomOf(player);
-        return room == null ? java.util.Optional.empty() : room.channel.timeline();
+        return room == null ? Optional.empty() : room.channel.timeline();
     }
 
     /**
@@ -665,7 +668,7 @@ public final class MusicRoomManager {
     }
 
     private static String normalizeCode(String raw) {
-        return raw == null ? "" : raw.trim().toUpperCase(java.util.Locale.ROOT);
+        return raw == null ? "" : raw.trim().toUpperCase(Locale.ROOT);
     }
 
     static String sanitizeName(String raw) {

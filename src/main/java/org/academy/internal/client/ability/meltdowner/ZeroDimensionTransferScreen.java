@@ -2,6 +2,7 @@ package org.academy.internal.client.ability.meltdowner;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -429,7 +430,7 @@ public final class ZeroDimensionTransferScreen extends UiScreen {
     private static String number(double value) { return value == Math.rint(value) ? Long.toString((long) value) : Double.toString(value); }
     private static Component text(String key, Object... args) { return Component.translatable("screen.academy.zero_transfer." + key, args); }
     private static Component name(String key, Enum<?> value) { return text(key + "." + value.name().toLowerCase(Locale.ROOT)); }
-    private static String coordinate(Point p) { return p == null ? "—" : p.dimension() + "  " + number(p.x()) + ", " + number(p.y()) + ", " + number(p.z()); }
+    private static String coordinate(@Nullable Point p) { return p == null ? "—" : p.dimension() + "  " + number(p.x()) + ", " + number(p.y()) + ", " + number(p.z()); }
 
     private int cell(int columns) { return Math.max(12, (contentWidth - 16) / columns); }
     private int x(int column, int columns) { return contentLeft + column * cell(columns); }
@@ -506,7 +507,7 @@ public final class ZeroDimensionTransferScreen extends UiScreen {
             control.active = control.visible && control.available && pending == null;
             if (control.symbol != null) control.active &= control.symbol.equals("▴") ? scroll > 0 : scroll < maxScroll();
         }
-        if (getFocused() instanceof net.minecraft.client.gui.components.AbstractWidget widget && !widget.visible) setFocused(null);
+        if (getFocused() instanceof AbstractWidget widget && !widget.visible) setFocused(null);
     }
 
     private boolean visible(int row) { return row >= scroll && row < scroll + visibleRows(); }

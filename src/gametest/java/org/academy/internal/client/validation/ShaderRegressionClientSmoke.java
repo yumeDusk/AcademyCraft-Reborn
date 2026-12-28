@@ -44,6 +44,7 @@ import org.academy.internal.common.ability.darkmatter.skills.lv5.DarkmatterSixWi
 import org.academy.internal.common.ability.meltdowner.skills.lv3.Cloudroom;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Files;
 import java.util.Locale;
@@ -375,7 +376,7 @@ public final class ShaderRegressionClientSmoke {
         if (!passed) throw new AssertionError("Unexpected rendered pixels in " + scene);
     }
 
-    private static void finish(Minecraft client, Throwable failure) {
+    private static void finish(Minecraft client, @Nullable Throwable failure) {
         if (failure == null) AcademyCraft.LOGGER.info("SHADER_REGRESSION_SMOKE_PASSED run={} scenes={}", RUN, Scene.values().length);
         else AcademyCraft.LOGGER.error("SHADER_REGRESSION_SMOKE_FAILED scene=" + scene + " phase=" + phase, failure);
         phase = Phase.DONE;

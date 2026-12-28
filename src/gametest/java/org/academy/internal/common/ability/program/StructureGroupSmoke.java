@@ -19,19 +19,21 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.ability.program.*;
+import org.academy.api.common.data.AbilityData;
 import org.academy.api.common.structure.*;
 import org.academy.api.common.structure.upgrade.*;
 import org.academy.api.server.ability.AbilitySystemServer;
 import org.academy.api.server.ability.SkillTuning;
+import org.academy.internal.client.validation.StructureGroupEditorSmoke;
 import org.academy.internal.common.ability.*;
 import org.academy.internal.common.ability.accelerator.program.ServerAcceleratorProgramRuntime;
 import org.academy.internal.common.ability.electromaster.program.ServerElectromasterProgramRuntime;
 import org.academy.internal.common.ability.aeromanip.program.ServerAeromanipProgramRuntime;
 import org.academy.internal.common.ability.program.registry.*;
 import org.academy.internal.common.structure.upgrade.control.OrientationTargets;
-import org.academy.internal.common.sublevel.SubLevelStructureRefs;
 import org.academy.internal.common.world.entity.EntityTypes;
 import org.academy.internal.common.world.entity.skill.HighSpeedJetNozzle;
+import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.*;
 import java.util.*;
@@ -93,7 +95,7 @@ public final class StructureGroupSmoke {
         category = ability.getKey(); var system = AbilitySystemServer.getSystem(player);
         system.setPlayerAbilityCategory(player.getUUID(), ability); system.setPlayerLevel(player.getUUID(), 5);
         system.setPlayerBaseMaxCP(player.getUUID(), 100_000); system.setPlayerAvailableCP(player.getUUID(), 100_000);
-        system.setPlayerStatus(player.getUUID(), org.academy.api.common.data.AbilityData.Status.NORMAL);
+        system.setPlayerStatus(player.getUUID(), AbilityData.Status.NORMAL);
         system.addPlayerSkill(player, skill.getKeyString()); if (!skill.isEnabled(player)) system.toggleSkill(player.getUUID(), skill.getKeyString());
         if (categoryIndex == 2) { system.getAeromanipResourceManager().onPlayerLogin(player); system.setPlayerCurrMP(player.getUUID(), system.getAeromanipResourceManager().getCapacity(player)); }
         seed = new BlockPos((int) Math.floor(oldPosition.x) + 6, player.level().getMaxY() - 48, (int) Math.floor(oldPosition.z));
@@ -166,7 +168,7 @@ public final class StructureGroupSmoke {
         try { runtime.spinStructures(TARGETS, spinRequest()); throw new IllegalStateException("unpaid group accepted"); }
         catch (IllegalStateException expected) { check(!expected.getMessage().equals("unpaid group accepted"), expected.getMessage()); }
         check(!occupied(), "CP rejection leaked group");
-        system.setPlayerStatus(player.getUUID(), org.academy.api.common.data.AbilityData.Status.NORMAL); system.setPlayerAvailableCP(player.getUUID(), before);
+        system.setPlayerStatus(player.getUUID(), AbilityData.Status.NORMAL); system.setPlayerAvailableCP(player.getUUID(), before);
         // No physics tick occurs between these adversarial submission/cleanup checks.
         var started = runtime.spinStructures(TARGETS, spinRequest());
         check(started.result().status() == ProgramStructureOperationResult.Status.PENDING && ServerStructureGroupControl.members(player).size() == 2, "group did not acquire both members: " + started);
@@ -394,7 +396,7 @@ public final class StructureGroupSmoke {
         if (!ENABLED || closing) return;
         var client=Minecraft.getInstance();
         if (finished || failed) {
-            if (!failed) try { if (!org.academy.internal.client.validation.StructureGroupEditorSmoke.tick(client,editorProgram)) return; }
+            if (!failed) try { if (!StructureGroupEditorSmoke.tick(client,editorProgram)) return; }
             catch (RuntimeException error) { failed=true; write(false,error.toString()); }
             closing=true; client.stop(); return;
         }
@@ -403,7 +405,7 @@ public final class StructureGroupSmoke {
         if (!directory.getFileName().toString().startsWith("native-sublevel-direct-smoke")) { fail(new IllegalStateException("Group fixture requires isolated run directory")); return; }
         output=directory.resolve(TRANSLATION ? "structure-group-move-result.json" : "structure-group-result.json");
         client.player.setNoGravity(true); client.player.setDeltaMovement(Vec3.ZERO); client.player.resetFallDistance();
-        if (!ready) org.lwjgl.glfw.GLFW.glfwIconifyWindow(client.getWindow().handle()); ready=true;
+        if (!ready) GLFW.glfwIconifyWindow(client.getWindow().handle()); ready=true;
     }
     private static void check(boolean condition,String detail) { if (!condition) throw new IllegalStateException(detail); }
 }

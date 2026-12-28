@@ -3,9 +3,13 @@ package org.academy.internal.common.entitycontrol;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import org.academy.api.server.damage.HealthLossGuards;
+import org.academy.api.server.entity.CombatHealthAdapters;
 import org.academy.api.server.entity.EntityExecutionService;
 import org.academy.api.server.entity.VitalSuppressionService;
 import org.academy.internal.common.ability.accelerator.skills.lv3.VectorDeviation;
+import org.academy.internal.common.world.entity.misaka.protection.MisakaVitalState;
+import org.academy.mixin.common.LivingHealthDataAccessor;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Field;
@@ -75,13 +79,13 @@ public final class EntityControlApi {
 
     public static float getAuthoritativeHealth(LivingEntity entity) {
         if (entity == null) return 0.0f;
-        if (org.academy.internal.common.world.entity.misaka.protection.MisakaVitalState.protects(entity)) {
-            return org.academy.internal.common.world.entity.misaka.protection.MisakaVitalState.health(entity, 1.0f);
+        if (MisakaVitalState.protects(entity)) {
+            return MisakaVitalState.health(entity, 1.0f);
         }
         return VitalSuppressionService.rawRead(entity, () -> {
-            var adapter = org.academy.api.server.entity.CombatHealthAdapters.resolve(entity);
+            var adapter = CombatHealthAdapters.resolve(entity);
             if (adapter != null) {
-                float accepted = org.academy.api.server.entity.CombatHealthAdapters.current(adapter, entity);
+                float accepted = CombatHealthAdapters.current(adapter, entity);
                 if (Float.isFinite(accepted) && accepted >= 0) return accepted;
             }
             var reader = HEALTH_ACCESSORS.get(entity.getClass());
@@ -93,7 +97,7 @@ public final class EntityControlApi {
     }
 
     public static String describeTrueHealthLocator(LivingEntity entity) {
-        var adapter = entity == null ? null : org.academy.api.server.entity.CombatHealthAdapters.resolve(entity);
+        var adapter = entity == null ? null : CombatHealthAdapters.resolve(entity);
         if (adapter != null) return "adapter:" + adapter.id();
         if (entity == null) return "none";
         var reader = HEALTH_ACCESSORS.get(entity.getClass());
@@ -124,15 +128,15 @@ public final class EntityControlApi {
                 target = VectorDeviation.Server.limitHealthWrite(
                         player, getAuthoritativeHealth(entity), target);
             }
-            return org.academy.api.server.damage.HealthLossGuards.commit(
+            return HealthLossGuards.commit(
                     entity, getAuthoritativeHealth(entity), target, protectedHealth ->
                     VitalSuppressionService.commitHealthWrite(entity, (float) protectedHealth, boundedHealth -> {
                 var writeTarget = (float) boundedHealth;
-                var adapter = org.academy.api.server.entity.CombatHealthAdapters.resolve(entity);
+                var adapter = CombatHealthAdapters.resolve(entity);
                 if (adapter != null) {
-                    Boolean accepted = org.academy.api.server.entity.CombatHealthAdapters.write(adapter, entity, writeTarget);
+                    Boolean accepted = CombatHealthAdapters.write(adapter, entity, writeTarget);
                     if (accepted != null) {
-                        float actual = org.academy.api.server.entity.CombatHealthAdapters.current(adapter, entity);
+                        float actual = CombatHealthAdapters.current(adapter, entity);
                         return accepted && Float.isFinite(actual) && Math.abs(actual - writeTarget) <= EPSILON;
                     }
                 }
@@ -167,7 +171,7 @@ public final class EntityControlApi {
                 // A replaced constant getter cannot acknowledge its setter. Verify the actual
                 // vanilla data item before issuing any receipt; custom pools retain their locator.
                 var stored = entity.getEntityData().get(
-                        org.academy.mixin.common.LivingHealthDataAccessor.academy$healthAccessor());
+                        LivingHealthDataAccessor.academy$healthAccessor());
                 return Float.isFinite(stored) && Math.abs(stored - writeTarget) <= EPSILON;
             }));
         } finally {
@@ -177,8 +181,8 @@ public final class EntityControlApi {
 
     public static float getTrueMaxHealth(LivingEntity entity) {
         if (entity == null) return 0.0f;
-        if (org.academy.internal.common.world.entity.misaka.protection.MisakaVitalState.protects(entity)) {
-            return org.academy.internal.common.world.entity.misaka.protection.MisakaVitalState.maximum(entity, 20.0f);
+        if (MisakaVitalState.protects(entity)) {
+            return MisakaVitalState.maximum(entity, 20.0f);
         }
         var value = MAX_HEALTH_ACCESSORS.get(entity.getClass()).read(entity, Float.NaN);
         if (!Float.isFinite(value) || value <= 0.0f) {

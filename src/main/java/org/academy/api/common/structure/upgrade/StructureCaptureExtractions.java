@@ -1,6 +1,8 @@
 package org.academy.api.common.structure.upgrade;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -12,10 +14,13 @@ import org.academy.api.common.structure.StructureCaptureResult;
 import org.academy.api.common.structure.StructureDirectControl;
 import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.StructureTransactions;
+import org.academy.internal.common.structure.StructureBackendRouter;
 import org.academy.internal.common.structure.upgrade.control.CapturePreparationPolicy;
 import org.academy.internal.common.structure.upgrade.control.CaptureSoftClearance;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -122,7 +127,7 @@ public final class StructureCaptureExtractions {
         var actor = preparation.actor;
         if (!preparation.active()) return preparation.finish(rejected("extraction_preparation_cancelled"));
         if (actor == null || !actor.isAlive() || actor.isRemoved() || actor.level() != host
-                || actor instanceof net.minecraft.server.level.ServerPlayer player && player.hasDisconnected()) {
+                || actor instanceof ServerPlayer player && player.hasDisconnected()) {
             return preparation.finish(rejected("capture_actor_unavailable"));
         }
         long now = host.getGameTime();
@@ -144,7 +149,7 @@ public final class StructureCaptureExtractions {
             if (!selection.current(host)) return preparation.finish(rejected("capture_source_changed_during_preparation"));
             capture = selection.request();
         }
-        var backend = org.academy.internal.common.structure.StructureBackendRouter
+        var backend = StructureBackendRouter
                 .captureTarget(host, capture.physical()).orElse(null);
         if (backend == null) return preparation.finish(rejected("extraction_backend_unavailable"));
         double mass = backend.estimateMass(host, capture.positions());
@@ -203,7 +208,7 @@ public final class StructureCaptureExtractions {
     public static boolean tracked(StructureRef reference) { return SESSIONS.containsKey(reference); }
 
     /** The actual immutable source grid after soft clearance, for counts, anchors and attachments. */
-    public static Optional<java.util.List<net.minecraft.core.BlockPos>> sourcePositions(Entity actor, StructureRef reference) {
+    public static Optional<List<BlockPos>> sourcePositions(Entity actor, StructureRef reference) {
         var session = SESSIONS.get(reference);
         if (session == null) return Optional.empty();
         requireThread(session.host);
@@ -297,7 +302,7 @@ public final class StructureCaptureExtractions {
         stop(session);
     }
 
-    static boolean owns(Object expectedHost, UUID expectedActor, UUID expectedControl,
+    static boolean owns(@Nullable Object expectedHost, UUID expectedActor, UUID expectedControl,
                         Object host, UUID actor, UUID control) {
         return expectedHost != null && expectedHost == host && expectedActor.equals(actor) && expectedControl.equals(control);
     }
@@ -349,7 +354,7 @@ public final class StructureCaptureExtractions {
             if (preparation.host.getServer() != event.getServer()) continue;
             long now = preparation.host.getGameTime();
             if (!preparation.actor.isAlive() || preparation.actor.isRemoved() || preparation.actor.level() != preparation.host
-                    || preparation.actor instanceof net.minecraft.server.level.ServerPlayer player && player.hasDisconnected()) {
+                    || preparation.actor instanceof ServerPlayer player && player.hasDisconnected()) {
                 preparation.cancelled = true;
             }
             if (preparation.result != null && preparation.result.pending()) {
@@ -416,7 +421,7 @@ public final class StructureCaptureExtractions {
 
         boolean actorValid() {
             return actor != null && actor.isAlive() && !actor.isRemoved() && actor.level() == host
-                    && !(actor instanceof net.minecraft.server.level.ServerPlayer player && player.hasDisconnected());
+                    && !(actor instanceof ServerPlayer player && player.hasDisconnected());
         }
 
         boolean active() { return !cancelled && actorValid() && PREPARATIONS.get(id) == this; }

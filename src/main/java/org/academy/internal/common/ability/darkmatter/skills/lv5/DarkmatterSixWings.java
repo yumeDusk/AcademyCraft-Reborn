@@ -62,6 +62,7 @@ import org.misaka.api.common.network.packet.PacketType;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class DarkmatterSixWings extends Skill {
@@ -173,7 +174,7 @@ public final class DarkmatterSixWings extends Skill {
     }
 
     public static final class Server {
-        private static final Map<ServerPlayer, SixWingFlightState.Tracker> FLIGHT_TRACKERS = new java.util.WeakHashMap<>();
+        private static final Map<ServerPlayer, SixWingFlightState.Tracker> FLIGHT_TRACKERS = new WeakHashMap<>();
         private Server() {
         }
 

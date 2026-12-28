@@ -4,6 +4,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import org.academy.api.common.ability.program.ProgramBlockPosition;
 import org.academy.api.common.ability.program.ProgramDirection;
+import org.academy.api.common.ability.program.ProgramStructureReference;
 import org.academy.api.common.ability.program.ProgramVector;
 import org.academy.api.common.ability.program.ProgramWorldPosition;
 
@@ -34,7 +35,7 @@ public final class ProgramDebugFormatter {
     }
 
     public static String formatValue(Object value) {
-        if (value instanceof org.academy.api.common.ability.program.ProgramStructureReference structure) {
+        if (value instanceof ProgramStructureReference structure) {
             return structure.reference().backend() + " [" + structure.reference().id()
                     + ", " + structure.reference().dimension() + ", runtime=" + structure.runtimeId() + "]";
         }

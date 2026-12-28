@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -23,6 +24,7 @@ import org.academy.api.common.profiler.AcademyProfiler;
 import org.academy.api.common.registries.Registries;
 import org.academy.api.common.util.MathUtil;
 import org.academy.api.common.wireless.WirelessUser;
+import org.academy.api.server.ability.electromaster.IronSandResourceService;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.accelerator.skills.lv4.VectorReflection;
@@ -619,7 +621,7 @@ public final class AbilitySystemServer {
 
     public IronSandResourceManager getIronSandResourceManager() { return ironSandResourceManager; }
 
-    public org.academy.api.server.ability.electromaster.IronSandResourceService getIronSandResourceService() {
+    public IronSandResourceService getIronSandResourceService() {
         return ironSandResourceManager;
     }
 
@@ -1586,7 +1588,7 @@ public final class AbilitySystemServer {
         return playerCPManager.mpAccount(player);
     }
 
-    public AbilityResourceAccount itemCpAccount(ServerPlayer player, net.minecraft.world.item.Item item, int iterationPoints) {
+    public AbilityResourceAccount itemCpAccount(ServerPlayer player, Item item, int iterationPoints) {
         return playerCPManager.itemCpAccount(player, item, iterationPoints);
     }
 

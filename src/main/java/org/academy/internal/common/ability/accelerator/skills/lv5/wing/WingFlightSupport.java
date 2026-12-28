@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.accelerator.skills.lv5.wing;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.academy.internal.common.sounds.SkillSounds;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,6 +29,8 @@ import org.academy.internal.common.world.damagesource.CtaFriendlyFireWhitelist;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
 import org.misaka.MisakaNetworkServer;
+
+import java.util.function.Predicate;
 
 public final class WingFlightSupport {
 
@@ -120,8 +123,8 @@ public final class WingFlightSupport {
     }
 
     public static int fanAttack(LivingEntity player, Skill skill, int milestone, float multiplier, double rangeScale,
-                                java.util.function.Predicate<LivingEntity> permitted) {
-        var level = (net.minecraft.server.level.ServerLevel) player.level();
+                                Predicate<LivingEntity> permitted) {
+        var level = (ServerLevel) player.level();
         var origin = player.getEyePosition();
         var forward = player.getLookAngle().normalize();
         var advancedBlackSweep = skill == Skills.BLACK_WING.get()

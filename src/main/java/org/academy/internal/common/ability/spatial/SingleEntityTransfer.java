@@ -15,6 +15,7 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.academy.AcademyCraft;
+import org.academy.api.server.ability.program.PrecisionTarget;
 import org.academy.api.server.ability.spatial.EntitySpatialTransfers;
 import org.academy.api.server.team.TeamRelations;
 import org.academy.api.server.entity.EntityVitalTransfers;
@@ -23,6 +24,7 @@ import org.academy.internal.common.ability.teleport.chunk.ChunkLeapRegion;
 import org.academy.internal.common.ability.teleport.targeting.TeleportSync;
 import org.academy.internal.common.ability.teleport.targeting.TeleportEntityLookup;
 import org.academy.internal.common.entitycontrol.EntityMotionGuard;
+import org.academy.internal.common.structure.StructureBackendRouter;
 import org.academy.internal.common.world.damagesource.FriendlyFireSetting;
 import org.academy.mixin.common.EntityStateAccessor;
 import org.jspecify.annotations.Nullable;
@@ -46,7 +48,7 @@ public final class SingleEntityTransfer {
     /** Read-only admission for an already resident same-level movement. Never settles defenses. */
     public static @Nullable Status residentRejection(LivingEntity caster, LivingEntity target, AABB destination,
                                                      EntitySpatialTransfers.Admission admission) {
-        var binding = org.academy.api.server.ability.program.PrecisionTarget.current(caster);
+        var binding = PrecisionTarget.current(caster);
         if (!(target.level() instanceof ServerLevel level) || caster.level() != level
                 && (binding == null || binding.entity() != target || !binding.valid())
                 || !supported(target, admission)) return Status.UNSUPPORTED;
@@ -59,7 +61,7 @@ public final class SingleEntityTransfer {
     /** Same transfer and recovery guarantees without creating a chunk lease or requesting a chunk. */
     public static EntitySpatialTransfers.Result transferResident(LivingEntity caster, LivingEntity target,
             Vec3 destination, EntitySpatialTransfers.Admission admission) {
-        var binding = org.academy.api.server.ability.program.PrecisionTarget.current(caster);
+        var binding = PrecisionTarget.current(caster);
         if (target.level() != caster.level() && (binding == null || binding.entity() != target || !binding.valid()))
             return result(Status.DENIED, null);
         var dimension = target.level().dimension();
@@ -198,7 +200,7 @@ public final class SingleEntityTransfer {
                 * (max.getZ() - min.getZ() + 1);
         if (cells <= 0 || cells > 512) return false;
         for (var position : BlockPos.betweenClosed(min, max)) {
-            if (org.academy.internal.common.structure.StructureBackendRouter.privateBlockPosition(level, position)
+            if (StructureBackendRouter.privateBlockPosition(level, position)
                     || !caster.mayInteract(level, position) || !level.mayInteract(caster, position)) return false;
         }
         return true;

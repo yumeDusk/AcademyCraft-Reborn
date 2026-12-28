@@ -137,9 +137,9 @@ public final class MisakaRelayEntry {
     /** Dimension of the aerospace cabin that launched this satellite. */
     public ResourceKey<Level> cabinDimension;
     public @Nullable UUID entityUuid;
-    public Phase phase = Phase.ORBIT;
+    public Phase phase;
     /** False after the bound energy laser tower is destroyed until a new unused tower is rebound. */
-    public boolean laserBound = true;
+    public boolean laserBound;
     /** Null only for old saves that have not yet observed their bound tower. */
     @Nullable Boolean lastLaserFeed = false;
     /** Runtime: orbital maintenance is supplied by a live or remembered feed. */

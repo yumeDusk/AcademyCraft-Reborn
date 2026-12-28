@@ -2,6 +2,7 @@ package org.academy.internal.common.structure.physics.validation;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
@@ -239,7 +240,7 @@ final class NativeStructurePhysicsEntityControlSmokeChecks implements AutoClosea
         var bound = acquire(player, zeroForce());
         var destination = server.getLevel(Level.NETHER);
         require(destination != null, "Missing ordinary Nether for player transfer fixture");
-        destination.getChunkAt(net.minecraft.core.BlockPos.containing(fixturePosition));
+        destination.getChunkAt(BlockPos.containing(fixturePosition));
         require(player.teleport(new TeleportTransition(destination, fixturePosition, Vec3.ZERO, 0, 0,
                 TeleportTransition.DO_NOTHING)) == player, "Player dimension transfer failed");
         NativeStructurePhysicsLeaseSmokeChecks.assertInvalidated(bound);

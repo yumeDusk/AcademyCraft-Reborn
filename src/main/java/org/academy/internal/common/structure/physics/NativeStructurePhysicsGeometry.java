@@ -22,11 +22,13 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.IntConsumer;
 
 /** Server-thread, bounded collision observations; never drains the presentation dirty-cell queue. */
@@ -118,7 +120,7 @@ public final class NativeStructurePhysicsGeometry {
      * their audited geometry. The result is sorted by center to keep snapshots and digests stable.
      */
     static List<PhysicsBox> mergeFullBlocks(List<PhysicsBox> boxes) {
-        var remaining = new java.util.TreeSet<BlockPos>(java.util.Comparator
+        var remaining = new TreeSet<BlockPos>(Comparator
                 .comparingInt((BlockPos pos) -> pos.getY())
                 .thenComparingInt(pos -> pos.getX()).thenComparingInt(pos -> pos.getZ()));
         var others = new ArrayList<PhysicsBox>();
@@ -147,17 +149,17 @@ public final class NativeStructurePhysicsGeometry {
                     new PhysicsVector((maxX - start.getX() + 1) / 2.0, (maxY - start.getY() + 1) / 2.0,
                             (maxZ - start.getZ() + 1) / 2.0)));
         }
-        others.sort(java.util.Comparator.comparingDouble((PhysicsBox box) -> box.center().x())
+        others.sort(Comparator.comparingDouble((PhysicsBox box) -> box.center().x())
                 .thenComparingDouble(box -> box.center().y()).thenComparingDouble(box -> box.center().z()));
         return List.copyOf(others);
     }
 
-    private static boolean columnOfFullBlocks(java.util.Set<BlockPos> remaining, int minX, int maxX, int y, int z) {
+    private static boolean columnOfFullBlocks(Set<BlockPos> remaining, int minX, int maxX, int y, int z) {
         for (int x = minX; x <= maxX; x++) if (!remaining.contains(new BlockPos(x, y, z))) return false;
         return true;
     }
 
-    private static boolean slabOfFullBlocks(java.util.Set<BlockPos> remaining, int minX, int maxX,
+    private static boolean slabOfFullBlocks(Set<BlockPos> remaining, int minX, int maxX,
                                             int minZ, int maxZ, int y) {
         for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
             if (!remaining.contains(new BlockPos(x, y, z))) return false;

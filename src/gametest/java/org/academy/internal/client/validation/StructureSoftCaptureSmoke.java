@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -22,6 +22,7 @@ import org.academy.AcademyCraft;
 import org.academy.api.common.structure.*;
 import org.academy.api.common.structure.upgrade.StructureCaptureExtractions;
 import org.academy.internal.common.world.damagesource.DestroyBlocksSetting;
+import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -71,7 +72,7 @@ public final class StructureSoftCaptureSmoke {
             } else {
                 check(breaks > 0 && drops > 0, "soft cell bypassed break/drop events");
                 check(player.level().getEntitiesOfClass(ItemEntity.class,
-                        new net.minecraft.world.phys.AABB(seed).inflate(6)).stream()
+                        new AABB(seed).inflate(6)).stream()
                         .anyMatch(item -> item.getItem().is(Items.DIAMOND)), "drop listener addition did not spawn");
             }
             var motion = StructureDynamics.motion(player.level(), reference).orElseThrow();
@@ -188,7 +189,7 @@ public final class StructureSoftCaptureSmoke {
         if (!directory.getFileName().toString().startsWith("native-sublevel-direct-smoke")) {
             throw new IllegalStateException("Soft capture smoke requires an isolated fixture directory");
         }
-        if (!ready) org.lwjgl.glfw.GLFW.glfwIconifyWindow(minecraft.getWindow().handle());
+        if (!ready) GLFW.glfwIconifyWindow(minecraft.getWindow().handle());
         ready = true;
     }
 

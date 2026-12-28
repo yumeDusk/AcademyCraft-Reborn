@@ -8,6 +8,7 @@ import org.academy.internal.common.ability.program.compile.CompiledProgram;
 import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
 import org.academy.internal.common.ability.program.registry.ProgramExecutorLookup;
 import org.academy.internal.common.ability.program.registry.ProgramNodeExecutor;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -49,7 +50,7 @@ public final class DarkmatterProgramExecutionBridge {
             CompiledProgram program,
             ServerPlayer player,
             float costMultiplier,
-            ProgramInvocationContext invocation
+            @Nullable ProgramInvocationContext invocation
     ) {
         Objects.requireNonNull(player, "player");
         var transaction = ProgramActionTransaction.sequential();
@@ -130,7 +131,7 @@ public final class DarkmatterProgramExecutionBridge {
                     var runtime = runtime(context);
                     stage(context, runtime instanceof ServerDarkmatterProgramRuntime server
                             ? server.disassemble(targets, configuration.power(),
-                            phase -> org.academy.internal.common.ability.program.ProgramProjection.resolve(context, phase))
+                            phase -> ProgramProjection.resolve(context, phase))
                             : runtime.disassemble(targets, configuration.power()));
                     return ProgramNodeStep.next("flow");
                 });

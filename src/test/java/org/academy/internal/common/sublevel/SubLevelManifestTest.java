@@ -1,6 +1,5 @@
 package org.academy.internal.common.sublevel;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.academy.api.common.structure.StructurePose;

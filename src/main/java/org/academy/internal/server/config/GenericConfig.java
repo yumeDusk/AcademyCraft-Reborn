@@ -1,10 +1,16 @@
 package org.academy.internal.server.config;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.TypeAdapter;
 import com.google.gson.annotations.SerializedName;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonWriter;
 import org.academy.api.common.gson.TypeHandler;
 import org.jspecify.annotations.Nullable;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -201,19 +207,19 @@ public class GenericConfig {
         }
 
         @Override
-        public com.google.gson.TypeAdapter<GenericConfig> getAdapter(com.google.gson.Gson gson) {
+        public TypeAdapter<GenericConfig> getAdapter(Gson gson) {
             var delegate = gson.getAdapter(GenericConfig.class);
-            return new com.google.gson.TypeAdapter<>() {
+            return new TypeAdapter<>() {
                 @Override
-                public void write(com.google.gson.stream.JsonWriter out, GenericConfig value)
-                        throws java.io.IOException {
+                public void write(JsonWriter out, GenericConfig value)
+                        throws IOException {
                     delegate.write(out, value);
                 }
 
                 @Override
-                public GenericConfig read(com.google.gson.stream.JsonReader in)
-                        throws java.io.IOException {
-                    var element = com.google.gson.JsonParser.parseReader(in);
+                public GenericConfig read(JsonReader in)
+                        throws IOException {
+                    var element = JsonParser.parseReader(in);
                     var config = delegate.fromJsonTree(element);
                     if (config != null && element.isJsonObject()) {
                         config.migrateLegacyKeys(element.getAsJsonObject());

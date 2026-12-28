@@ -4,8 +4,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.academy.api.common.structure.StructurePose;
+import org.academy.api.common.structure.StructureRef;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -38,7 +41,7 @@ class SubLevelStructureRefsTest {
 
     @Test
     void rejectsForeignBackend() {
-        var foreign = new org.academy.api.common.structure.StructureRef(java.util.UUID.randomUUID(),
+        var foreign = new StructureRef(UUID.randomUUID(),
                 OVERWORLD, Identifier.fromNamespaceAndPath("academy", "native"), 1);
         assertFalse(SubLevelStructureRefs.isSubLevel(foreign));
         assertTrue(SubLevelStructureRefs.id(foreign).isEmpty());

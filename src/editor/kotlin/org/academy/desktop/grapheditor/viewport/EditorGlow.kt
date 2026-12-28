@@ -4,6 +4,7 @@ import com.mojang.blaze3d.GpuFormat
 import com.mojang.blaze3d.buffers.GpuBuffer
 import com.mojang.blaze3d.buffers.Std140Builder
 import com.mojang.blaze3d.pipeline.TextureTarget
+import com.mojang.blaze3d.systems.GpuDevice
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.textures.FilterMode
 import com.mojang.blaze3d.textures.GpuTexture
@@ -21,6 +22,7 @@ import org.academy.api.client.render.vfxgraph.render.WorldTransform
 import org.academy.api.client.render.vfxgraph.sim.ParticleBuffer
 import org.joml.Vector4f
 import org.lwjgl.system.MemoryStack
+import java.nio.ByteBuffer
 
 /**
  * 编辑器视口 glow 复用（M21）：把 glow 混合效果的发光主体（GLOW 输出规格）渲进离屏输入，
@@ -103,14 +105,14 @@ class EditorGlow(
         }
     }
 
-    private fun ensureBlack(device: com.mojang.blaze3d.systems.GpuDevice): GpuTextureView {
+    private fun ensureBlack(device: GpuDevice): GpuTextureView {
         blackView?.let { return it }
         val texture = device.createTexture(
             { "EditorGlow Black" }, GpuTexture.USAGE_COPY_DST or GpuTexture.USAGE_TEXTURE_BINDING,
             GpuFormat.RGBA8_UNORM, 1, 1, 1, 1,
         )
         val bytes =
-            java.nio.ByteBuffer.allocateDirect(4).put(0.toByte()).put(0.toByte()).put(0.toByte()).put(0.toByte())
+            ByteBuffer.allocateDirect(4).put(0.toByte()).put(0.toByte()).put(0.toByte()).put(0.toByte())
         bytes.flip()
         device.createCommandEncoder().writeToTexture(texture, bytes, 0, 0, 0, 0, 1, 1)
         blackTexture = texture

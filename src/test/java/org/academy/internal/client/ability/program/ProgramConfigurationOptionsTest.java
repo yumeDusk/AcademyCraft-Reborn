@@ -1,6 +1,7 @@
 package org.academy.internal.client.ability.program;
 
 import com.google.gson.JsonPrimitive;
+import net.minecraft.resources.Identifier;
 import org.academy.api.common.ability.program.ProgramValueTypes;
 import org.academy.internal.common.ability.accelerator.program.AcceleratorProgramNodeCatalog;
 import org.academy.internal.common.ability.accelerator.program.AcceleratorProgramNodeIds;
@@ -74,11 +75,11 @@ class ProgramConfigurationOptionsTest {
     void structureOrientationModesUseStableFiniteOptionsInAllThreeCategories() {
         for (var category : List.of("accelerator", "electromaster", "aeromanip")) {
             var catalog = AbilityProgramDefinitions.require(
-                    net.minecraft.resources.Identifier.parse("academy:" + category)).editorCatalog();
-            var reset = catalog.entry(net.minecraft.resources.Identifier.parse(
+                    Identifier.parse("academy:" + category)).editorCatalog();
+            var reset = catalog.entry(Identifier.parse(
                     "academy:program/" + category + "/action/structure/reset_orientation"));
             assertNotNull(reset);
-            var spin = catalog.entry(net.minecraft.resources.Identifier.parse(
+            var spin = catalog.entry(Identifier.parse(
                     "academy:program/" + category + "/action/structure/spin"));
             assertNotNull(spin);
             assertEquals(List.of("capture_baseline", "world_up_keep_yaw", "nearest_grid_yaw"),

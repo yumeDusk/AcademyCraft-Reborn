@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,7 +36,9 @@ import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.common.data.AbilityData;
 import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.server.ability.AbilitySystemServer;
+import org.academy.api.server.ability.EntityAbilityService;
 import org.academy.api.server.ability.VectorDefenseProtection;
+import org.academy.api.server.damage.HealthDamageObservations;
 import org.academy.api.server.vfx.SkillVfxService;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.common.ability.AbilityCategories;
@@ -168,7 +169,7 @@ public class VectorReflection extends Skill {
                 }
 
                 @Override
-                public VectorReflection.Client.Config getDefault() {
+                public Config getDefault() {
                     return new Config();
                 }
 
@@ -390,7 +391,7 @@ public class VectorReflection extends Skill {
                     serverPlayer, source, originalDamage);
             boolean stillFullyProtected = usesFullInstanceProtection(serverPlayer);
             if (wasFullyProtected || stillFullyProtected || coordinated.handled()) {
-                org.academy.api.server.damage.HealthDamageObservations.recordVectorAdmission(serverPlayer, source,
+                HealthDamageObservations.recordVectorAdmission(serverPlayer, source,
                         stillFullyProtected ? 0.0f : coordinated.remainingDamage());
             }
             return Pair.of(coordinated.handled(), coordinated.remainingDamage());
@@ -653,7 +654,7 @@ public class VectorReflection extends Skill {
             if (!ActorVectorReflection.active(entity) || !Float.isFinite(amount) || amount <= 0) return;
             float remaining = Math.max(0, entity.getHealth() - amount);
             if (remaining <= 0) {
-                org.academy.api.server.ability.EntityAbilityService.stop(entity, Skills.VECTOR_REFLECTION.get().getKey());
+                EntityAbilityService.stop(entity, Skills.VECTOR_REFLECTION.get().getKey());
                 entity.kill((ServerLevel) entity.level());
             } else VectorHealthLedger.writeAuthorized(entity, remaining, () -> setOriginalHealth(entity, remaining));
         }

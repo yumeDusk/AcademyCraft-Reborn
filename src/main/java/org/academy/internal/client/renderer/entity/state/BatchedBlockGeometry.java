@@ -14,6 +14,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.config.NeoForgeClientConfig;
 import net.neoforged.neoforge.client.model.quad.BakedColors;
 import org.academy.internal.common.structure.space.NativeStructureView;
 import org.joml.Vector3f;
@@ -136,7 +137,7 @@ final class BatchedBlockGeometry {
     private static @Nullable Map<BakedQuad, LightQuad> lightingInputs(List<BlockStateModelPart> parts,
                                                            boolean ambientOcclusion, boolean nonEmissive) {
         var result = new IdentityHashMap<BakedQuad, LightQuad>();
-        boolean perPart = net.neoforged.neoforge.client.config.NeoForgeClientConfig.INSTANCE
+        boolean perPart = NeoForgeClientConfig.INSTANCE
                 .handleAmbientOcclusionPerPart.getAsBoolean();
         boolean modelAo = !parts.isEmpty() && switch (parts.getFirst().ambientOcclusion()) {
             case TRUE -> true;

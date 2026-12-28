@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
@@ -22,7 +23,6 @@ import org.academy.AcademyCraftConfig;
 import org.academy.api.client.ability.AbilitySystemClient;
 import org.academy.api.client.config.KeyBindingConfig;
 import org.academy.api.client.input.InputSystem;
-import org.academy.api.client.render.vfxgraph.runtime.VfxGraphManager;
 import org.academy.api.client.resources.R;
 import org.academy.api.common.ability.AbilityLevel;
 import org.academy.api.common.ability.DevCondition;
@@ -54,6 +54,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 public class DirStrike extends Skill {
     public static final int EFFECT_RADIUS = 12;
@@ -227,8 +228,8 @@ public class DirStrike extends Skill {
             });
         }
 
-        public static void strike(LivingEntity player, net.minecraft.server.level.ServerLevel level, boolean airborne,
-                                  int milestone, float rangeScale, float damage, java.util.function.Predicate<LivingEntity> permitted) {
+        public static void strike(LivingEntity player, ServerLevel level, boolean airborne,
+                                  int milestone, float rangeScale, float damage, Predicate<LivingEntity> permitted) {
                 var skill = Skills.DIR_STRIKE.get();
                 var playerPos = player.blockPosition();
                 var baseRadius = milestone >= 2 ? 14 : ATTACK_RADIUS;

@@ -1,6 +1,7 @@
 package org.academy.internal.common.entitycontrol;
 
 import org.academy.api.common.ability.sovereignty.ControlSovereignty;
+import org.academy.internal.common.ability.accelerator.reflection.ActorVectorReflection;
 import org.academy.internal.common.authority.CallerAuthority;
 import net.minecraft.world.entity.player.Player;
 import org.academy.internal.common.sounds.SkillSounds;
@@ -151,7 +152,7 @@ public final class EntityMotionGuard {
         return shouldBlockMotion(entity);
     }
 
-    public static boolean canApplyMotionFrom(Entity source, Entity target) {
+    public static boolean canApplyMotionFrom(Entity source, @Nullable Entity target) {
         if (target == null) return false;
         if (target.level().isClientSide()) return true;
         if (source instanceof ServerPlayer player
@@ -282,7 +283,7 @@ public final class EntityMotionGuard {
     }
 
     static int visibleEffectDuration(long durationTicks) {
-        return (int) Math.clamp(durationTicks, MIN_VISIBLE_EFFECT_DURATION_TICKS,
+        return Math.clamp(durationTicks, MIN_VISIBLE_EFFECT_DURATION_TICKS,
                 Integer.MAX_VALUE);
     }
 
@@ -381,7 +382,7 @@ public final class EntityMotionGuard {
         }
     }
 
-    public static <T> T callWithMotionSource(Entity source, Supplier<T> action) {
+    public static <T extends @Nullable Object> T callWithMotionSource(Entity source, Supplier<T> action) {
         if (action == null) return null;
         if (source == null) return action.get();
         var sources = MOTION_SOURCES.get();
@@ -425,7 +426,7 @@ public final class EntityMotionGuard {
     }
 
     private static boolean hasForcedMovementProtection(Entity entity) {
-        if (entity instanceof LivingEntity living && org.academy.internal.common.ability.accelerator.reflection.ActorVectorReflection.active(living)) return true;
+        if (entity instanceof LivingEntity living && ActorVectorReflection.active(living)) return true;
         return entity instanceof ServerPlayer player
                 && VectorDefenseProtection.usesFilterBackedProtection(player)
                 && ReflectionFilter.isForcedMovementProtectionEnabled(player);
@@ -443,7 +444,7 @@ public final class EntityMotionGuard {
 
     private static void settleForcedMovementProtection(Entity entity) {
         if (!(entity instanceof ServerPlayer player)) {
-            if (entity instanceof LivingEntity living) org.academy.internal.common.ability.accelerator.reflection.ActorVectorReflection.settleMovement(living);
+            if (entity instanceof LivingEntity living) ActorVectorReflection.settleMovement(living);
             return;
         }
         // The external action was classified while protection was active, so this attempt must
@@ -459,7 +460,7 @@ public final class EntityMotionGuard {
     }
 
     private static boolean ignoresImprisonment(LivingEntity entity) {
-        if (org.academy.internal.common.ability.accelerator.reflection.ActorVectorReflection.active(entity)) return true;
+        if (ActorVectorReflection.active(entity)) return true;
         return entity instanceof ServerPlayer player
                 && (VectorReflection.Server.isActive(player)
                 || VectorDeviation.Server.isActive(player));

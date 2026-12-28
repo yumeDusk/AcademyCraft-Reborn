@@ -77,8 +77,8 @@ class CurveToMeshBuilderTest {
         var size = CurveToMeshBuilder.measure(arc, 8);
         assertEquals(50, size.vertices());
         assertEquals(144, size.indices());
-        var vertices = java.nio.ByteBuffer.allocate(size.vertices() * 48);
-        var indices = java.nio.ByteBuffer.allocate(size.indices() * 4);
+        var vertices = ByteBuffer.allocate(size.vertices() * 48);
+        var indices = ByteBuffer.allocate(size.indices() * 4);
         assertEquals(size.vertices(), CurveToMeshBuilder.append(arc, 8, 1, 1, 1, 1, 1,
                 vertices, indices, 100));
         assertEquals(vertices.capacity(), vertices.position());

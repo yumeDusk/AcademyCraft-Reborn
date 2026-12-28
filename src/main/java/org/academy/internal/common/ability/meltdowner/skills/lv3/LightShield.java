@@ -41,6 +41,7 @@ import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.server.ability.AbilitySystemServer;
 import org.academy.api.server.ability.ServerContext;
+import org.academy.api.server.ability.meltdowner.MeltdownerProjectileEffects;
 import org.academy.api.server.team.TeamRelations;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.client.renderer.effect.LightShieldEffectRenderer;
@@ -55,7 +56,6 @@ import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.skilldata.SkillData;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.sounds.SoundEvents;
-import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -324,14 +324,14 @@ public final class LightShield extends Skill {
             for (var projectile : initialLevel.getEntitiesOfClass(
                     Projectile.class,
                     player.getBoundingBox().inflate(4.0),
-                    projectile -> org.academy.api.server.ability.meltdowner.MeltdownerProjectileEffects.canDissolve(player, projectile)
+                    projectile -> MeltdownerProjectileEffects.canDissolve(player, projectile)
             )) {
                 var delta = projectile.position().subtract(origin);
                 var forwardDistance = delta.dot(forward);
                 var sideDistance = Math.abs(delta.dot(right));
                 if (forwardDistance >= 0.0 && forwardDistance <= 3.0
                         && sideDistance <= 1.0 && Math.abs(delta.y) <= 1.5) {
-                    if (!org.academy.api.server.ability.meltdowner.MeltdownerProjectileEffects.dissolve(player, projectile, false)) {
+                    if (!MeltdownerProjectileEffects.dissolve(player, projectile, false)) {
                         continue;
                     }
                     SkillSounds.LIGHT_SHIELD_DEFLECT.pulse(player, projectile.position(), 3);

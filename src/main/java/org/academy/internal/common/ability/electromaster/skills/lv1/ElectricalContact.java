@@ -171,7 +171,7 @@ public class ElectricalContact extends Skill {
                             && !TeamRelations.areAllied(player, e)
                             && !PvpSetting.shouldPrevent(player, e));
 
-            if (!(level instanceof ServerLevel serverLevel)) return;
+            if (!(level instanceof ServerLevel)) return;
             var damageSource = SkillDamageSource.of(player, skill,
                     DamageTypes.ELECTRO_DAMAGE);
             var system = AbilitySystemServer.getSystem(player);
@@ -199,24 +199,23 @@ public class ElectricalContact extends Skill {
             if (attacker instanceof LivingEntity livingAttacker && livingAttacker != player
                     && !TeamRelations.areAllied(player, livingAttacker)
                     && !PvpSetting.shouldPrevent(player, livingAttacker)) {
-                if (player.level() instanceof ServerLevel serverLevel) {
-                    DamageRecursionGuard.runGuarded(RETALIATION_RECURSION_GUARD, () -> {
-                        var system = AbilitySystemServer.getSystem(player);
-                        var damage = calculateDamage(
-                                system.getPlayerAbilityPowerMultiplier(player.getUUID()),
-                                system.getPlayerDamageMultiplier(player.getUUID())
-                        );
-                        SkillSounds.ELECTRICAL_CONTACT_COUNTER.pulse(player, livingAttacker.position(), 3);
-                        livingAttacker.hurtServer(serverLevel,
-                                SkillDamageSource.of(player, skill,
-                                        DamageTypes.ELECTRO_DAMAGE),
-                                damage);
-                        if (skill.hasProficiencyMilestone(player, 3)) {
-                            TimedSkillEffectRuntime.put(player, livingAttacker.getUUID(), skill,
-                                    "conductive", 80, 1.0f);
-                        }
-                    });
-                }
+                var serverLevel = player.level();
+                DamageRecursionGuard.runGuarded(RETALIATION_RECURSION_GUARD, () -> {
+                    var system = AbilitySystemServer.getSystem(player);
+                    var damage = calculateDamage(
+                            system.getPlayerAbilityPowerMultiplier(player.getUUID()),
+                            system.getPlayerDamageMultiplier(player.getUUID())
+                    );
+                    SkillSounds.ELECTRICAL_CONTACT_COUNTER.pulse(player, livingAttacker.position(), 3);
+                    livingAttacker.hurtServer(serverLevel,
+                            SkillDamageSource.of(player, skill,
+                                    DamageTypes.ELECTRO_DAMAGE),
+                            damage);
+                    if (skill.hasProficiencyMilestone(player, 3)) {
+                        TimedSkillEffectRuntime.put(player, livingAttacker.getUUID(), skill,
+                                "conductive", 80, 1.0f);
+                    }
+                });
             }
         }
 
@@ -229,7 +228,7 @@ public class ElectricalContact extends Skill {
             var markSkill = Skills.ELECTRICAL_CONTACT.get();
             if (TimedSkillEffectRuntime.consume(attacker.getUUID(), target.getUUID(), markSkill,
                     "conductive", attacker.level().getGameTime()).isEmpty()) return;
-            if (!(attacker.level() instanceof ServerLevel level)) return;
+            var level = attacker.level();
             var chained = level.getEntitiesOfClass(LivingEntity.class,
                             target.getBoundingBox().inflate(markSkill.scaledRange(attacker, 4.0f)),
                             candidate -> candidate != target && candidate != attacker && candidate.isAlive()

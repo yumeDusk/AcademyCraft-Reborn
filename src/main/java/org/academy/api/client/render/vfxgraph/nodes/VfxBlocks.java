@@ -1,7 +1,5 @@
 package org.academy.api.client.render.vfxgraph.nodes;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.util.Mth;
 import org.academy.api.client.render.graph.model.PortDirection;

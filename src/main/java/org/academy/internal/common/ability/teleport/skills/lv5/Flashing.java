@@ -42,6 +42,7 @@ import org.academy.api.common.ability.DevCondition;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.server.ability.AbilitySystemServer;
+import org.academy.api.server.ability.CoordinatedEmpowermentQuery;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.client.render.vfx.TeleportCursorRenderer;
 import org.academy.internal.client.time.TemporalEntityPresentation;
@@ -365,7 +366,7 @@ public final class Flashing extends Skill {
                     && ProficiencySkillSettings.isEnabled(player, ProficiencySkillSettings.FLASHING_AUTO_ESCAPE);
             boolean sharedFromCoordinated = false;
             if (!ownEnabled) {
-                var linked = org.academy.api.server.ability.CoordinatedEmpowermentQuery.coordinatedTargetOf(player);
+                var linked = CoordinatedEmpowermentQuery.coordinatedTargetOf(player);
                 if (linked instanceof ServerPlayer teleportPlayer && skill.isEnabled(teleportPlayer)
                         && ProficiencySkillSettings.isEnabled(teleportPlayer, ProficiencySkillSettings.FLASHING_AUTO_ESCAPE)) {
                     sharedFromCoordinated = true;
@@ -375,7 +376,7 @@ public final class Flashing extends Skill {
 
             var playerId = player.getUUID();
             var now = player.level().getGameTime();
-            long cooldown = (sharedFromCoordinated || org.academy.api.server.ability.CoordinatedEmpowermentQuery.isCoordinated(player))
+            long cooldown = (sharedFromCoordinated || CoordinatedEmpowermentQuery.isCoordinated(player))
                     ? COORDINATED_AUTO_ESCAPE_COOLDOWN_TICKS
                     : AUTO_ESCAPE_COOLDOWN_TICKS;
             if (!isAutoEscapeReady(playerId, now, cooldown)) return false;

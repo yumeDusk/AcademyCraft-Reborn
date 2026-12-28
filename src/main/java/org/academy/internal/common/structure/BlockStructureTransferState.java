@@ -5,9 +5,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.academy.internal.common.structure.transaction.PayloadIsolation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -58,7 +60,7 @@ public final class BlockStructureTransferState {
         if (rollbackBlocked || imageVersion != IMAGE_VERSION) return false;
         try {
             for (var cell : attempted) {
-                if (!cell.writeCompleted || cell.rolledBack || cell.after == null
+                if (!cell.writeCompleted || cell.rolledBack
                         || !matches(level, cell.position, cell.after)) return false;
             }
             return true;
@@ -160,13 +162,13 @@ public final class BlockStructureTransferState {
 
     private static void writePrepared(ServerLevel level, BlockPos position, PreparedWrite prepared,
                                        int flags) {
-        org.academy.internal.common.structure.transaction.PayloadIsolation.write(level, position,
+        PayloadIsolation.write(level, position,
                 () -> writePermitted(level, position, prepared, flags));
     }
 
     private static void writePermitted(ServerLevel level, BlockPos position, PreparedWrite prepared, int flags) {
         var old = level.getBlockEntity(position);
-        if (old instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity container) {
+        if (old instanceof RandomizableContainerBlockEntity container) {
             container.setLootTable(null);
             container.clearContent();
         }

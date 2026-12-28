@@ -207,7 +207,7 @@ public final class DirStrikeGroundEffect implements Vfx {
         var requiredBytes = (long) requiredVertices * DirStrikeGroundData.VERTEX_STRIDE;
         if (vertexData.capacity() >= requiredBytes) return;
         var newCapacity = Math.max(requiredVertices,
-                (int) (vertexData.capacity() / DirStrikeGroundData.VERTEX_STRIDE) * 2);
+                (vertexData.capacity() / DirStrikeGroundData.VERTEX_STRIDE) * 2);
         vertexData = BufferUtils.createByteBuffer(Math.toIntExact((long) newCapacity * DirStrikeGroundData.VERTEX_STRIDE));
     }
 

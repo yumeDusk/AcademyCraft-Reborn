@@ -62,6 +62,7 @@ import kotlin.concurrent.Volatile
 import kotlin.math.abs
 import kotlin.math.sign
 import kotlin.math.tan
+import net.minecraft.client.input.KeyEvent as VanillaKeyEvent
 
 class TerminalHud private constructor() {
     private var context: Context = Context()
@@ -413,7 +414,7 @@ class TerminalHud private constructor() {
             return
         }
         if (event.action == InputConstants.PRESS) {
-            val vanillaEvent = net.minecraft.client.input.KeyEvent(
+            val vanillaEvent = VanillaKeyEvent(
                 event.key,
                 event.scanCode,
                 event.modifiers
@@ -462,7 +463,7 @@ class TerminalHud private constructor() {
     }
 
     @SubscribeEvent
-    fun onScreenChange(@Suppress("unused") event: ScreenEvent.Opening) {
+    fun onScreenChange(event: ScreenEvent.Opening) {
         InputSystem.cancelPendingTaps()
         if (isActive) toggleActive()
     }

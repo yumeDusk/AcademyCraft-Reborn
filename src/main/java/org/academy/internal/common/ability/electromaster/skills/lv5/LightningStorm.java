@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
@@ -254,46 +253,45 @@ public class LightningStorm extends Skill {
             var strikeX = center.x + r * Math.cos(theta);
             var strikeZ = center.z + r * Math.sin(theta);
 
-            if (level() instanceof ServerLevel serverLevel) {
-                var strikeIndex = STRIKE_COUNT - strikesLeft;
-                if (milestone >= 3 && strikeIndex % 3 == 0) {
-                    var fresh = serverLevel.getEntitiesOfClass(LivingEntity.class,
-                                    new AABB(center, center).inflate(radius), target -> target != player
-                                            && target.isAlive() && !TeamRelations.areAllied(player, target)
-                                            && !PvpSetting.shouldPrevent(player, target)
-                                            && !struckTargets.contains(target.getUUID()))
-                            .stream().min(Comparator.comparingDouble(target -> target.distanceToSqr(center)))
-                            .orElse(null);
-                    if (fresh != null) {
-                        strikeX = fresh.getX();
-                        strikeZ = fresh.getZ();
-                    }
+            var serverLevel = level();
+            var strikeIndex = STRIKE_COUNT - strikesLeft;
+            if (milestone >= 3 && strikeIndex % 3 == 0) {
+                var fresh = serverLevel.getEntitiesOfClass(LivingEntity.class,
+                                new AABB(center, center).inflate(radius), target -> target != player
+                                        && target.isAlive() && !TeamRelations.areAllied(player, target)
+                                        && !PvpSetting.shouldPrevent(player, target)
+                                        && !struckTargets.contains(target.getUUID()))
+                        .stream().min(Comparator.comparingDouble(target -> target.distanceToSqr(center)))
+                        .orElse(null);
+                if (fresh != null) {
+                    strikeX = fresh.getX();
+                    strikeZ = fresh.getZ();
                 }
-                skill.reportActivity(player, true);
-                var strikePos = new BlockPos((int) strikeX, (int) center.y, (int) strikeZ);
-                var topPos = serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, strikePos);
-                var impact = Vec3.atBottomCenterOf(topPos);
-                ElectromasterArcEffects.spawnSkyStrike(serverLevel, impact, SkyStrikeProfile.LIGHTNING_STORM);
-                if (strikesLeft == 0) SkillSounds.LIGHTNING_STORM_TAIL.play(serverLevel, impact);
-                VanillaLightningEffects.trigger(serverLevel, impact, player, ignite);
+            }
+            skill.reportActivity(player, true);
+            var strikePos = new BlockPos((int) strikeX, (int) center.y, (int) strikeZ);
+            var topPos = serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, strikePos);
+            var impact = Vec3.atBottomCenterOf(topPos);
+            ElectromasterArcEffects.spawnSkyStrike(serverLevel, impact, SkyStrikeProfile.LIGHTNING_STORM);
+            if (strikesLeft == 0) SkillSounds.LIGHTNING_STORM_TAIL.play(serverLevel, impact);
+            VanillaLightningEffects.trigger(serverLevel, impact, player, ignite);
 
-                var targets = AreaEffectTargets.inSphere(serverLevel, impact,
-                        skill.scaledRange(player, SkyStrikeProfile.LIGHTNING_STORM.ringEndRadius()),
-                        entity -> entity != player);
-                var system = AbilitySystemServer.getSystem(player);
-                var damageMultiplier = system.getPlayerDamageMultiplier(player.getUUID());
-                var source = SkillDamageSource.of(
-                        player,
-                        skill,
-                        DamageTypes.ELECTRO_DAMAGE
-                );
-                for (var target : targets) {
-                    if (PvpSetting.shouldPrevent(player, target)) continue;
-                    var damage = Server.calculateDamage(target.getMaxHealth(), 1.0f, damageMultiplier);
-                    if (AbilityDamageService.applySource(
-                            serverLevel, target, source, damage, target.getMaxHealth() * 0.02f).applied()) {
-                        struckTargets.add(target.getUUID());
-                    }
+            var targets = AreaEffectTargets.inSphere(serverLevel, impact,
+                    skill.scaledRange(player, SkyStrikeProfile.LIGHTNING_STORM.ringEndRadius()),
+                    entity -> entity != player);
+            var system = AbilitySystemServer.getSystem(player);
+            var damageMultiplier = system.getPlayerDamageMultiplier(player.getUUID());
+            var source = SkillDamageSource.of(
+                    player,
+                    skill,
+                    DamageTypes.ELECTRO_DAMAGE
+            );
+            for (var target : targets) {
+                if (PvpSetting.shouldPrevent(player, target)) continue;
+                var damage = Server.calculateDamage(target.getMaxHealth(), 1.0f, damageMultiplier);
+                if (AbilityDamageService.applySource(
+                        serverLevel, target, source, damage, target.getMaxHealth() * 0.02f).applied()) {
+                    struckTargets.add(target.getUUID());
                 }
             }
         }

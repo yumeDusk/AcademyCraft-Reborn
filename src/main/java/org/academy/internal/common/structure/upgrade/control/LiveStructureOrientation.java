@@ -2,6 +2,7 @@ package org.academy.internal.common.structure.upgrade.control;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -10,6 +11,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.common.structure.StructureDirectControl;
+import org.academy.api.common.structure.StructurePose;
 import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.upgrade.StructureOperation;
 import org.academy.api.common.structure.upgrade.StructureOrientation;
@@ -69,7 +71,7 @@ public final class LiveStructureOrientation implements StructureOrientation {
     }
 
     private StructureOperation.Result<Snapshot> submit(StructureOperation.Context context, UUID control,
-            Kind kind, BaselineSource baseline, Optional<org.academy.api.common.structure.StructurePose> target,
+            Kind kind, BaselineSource baseline, Optional<StructurePose> target,
             Optional<SpinRequest> spin, Limits limits) {
         requireThread(context.host());
         if (LiveStructureExtraction.controls(context.host(), context.reference())) {
@@ -297,7 +299,7 @@ public final class LiveStructureOrientation implements StructureOrientation {
 
     private static boolean actorAvailable(ServerLevel host, Entity actor) {
         return actor != null && actor.isAlive() && !actor.isRemoved() && actor.level() == host
-                && !(actor instanceof net.minecraft.server.level.ServerPlayer player && player.hasDisconnected());
+                && !(actor instanceof ServerPlayer player && player.hasDisconnected());
     }
 
     private static void requireThread(ServerLevel host) {

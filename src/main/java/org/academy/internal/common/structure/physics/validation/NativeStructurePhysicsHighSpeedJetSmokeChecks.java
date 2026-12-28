@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.academy.AcademyCraft;
+import org.academy.api.common.ability.Skill;
 import org.academy.api.common.ability.SyncTypes;
 import org.academy.api.common.ability.aeromanip.JetStructureControl;
 import org.academy.api.common.data.AbilityData;
@@ -458,7 +459,7 @@ final class NativeStructurePhysicsHighSpeedJetSmokeChecks implements AutoCloseab
         system.setPlayerAvailableCP(id, 100_000);
         target.setGameMode(GameType.SURVIVAL);
         system.setPlayerStatus(id, AbilityData.Status.NORMAL);
-        for (var skill : new org.academy.api.common.ability.Skill[]{
+        for (var skill : new Skill[]{
                 Skills.AIRFLOW_JET.get(), Skills.HIGH_SPEED_JET.get()}) {
             system.addPlayerSkill(target, skill.getKeyString());
             if (!skill.isEnabled(target)) system.toggleSkill(id, skill.getKeyString());

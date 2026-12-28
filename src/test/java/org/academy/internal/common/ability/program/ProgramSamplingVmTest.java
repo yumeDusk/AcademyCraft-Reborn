@@ -19,12 +19,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertCompiled;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramSamplingVmTest {
@@ -302,13 +302,11 @@ class ProgramSamplingVmTest {
         }
 
         private CompiledProgram compile(ProgramGraph graph) {
-            var compiled = ProgramCompiler.compile(graph,
+            return assertCompiled(ProgramCompiler.compile(graph,
                     new ProgramCompileContext(CATEGORY, Set.of(), ProgramLimits.DEFAULT), id -> {
                         var testType = types.get(id);
                         return testType == null ? CommonProgramNodeCatalog.INSTANCE.find(id) : testType;
-                    });
-            assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-            return Objects.requireNonNull(compiled.program());
+                    }));
         }
 
         private @Nullable ProgramNodeExecutor<?> executor(Identifier id) {

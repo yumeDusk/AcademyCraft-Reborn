@@ -1,12 +1,15 @@
 package org.academy.internal.common.structure.transaction;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.academy.api.common.structure.StructureHandle;
@@ -18,6 +21,7 @@ import org.academy.internal.common.structure.space.NativeStructureStorageErrors;
 import org.academy.internal.common.sublevel.PlotGeometry;
 import org.academy.internal.common.sublevel.SubLevel;
 import org.academy.internal.common.sublevel.SubLevelCaptureService;
+import org.academy.internal.common.sublevel.SubLevelGrowth;
 import org.academy.internal.common.sublevel.SubLevelId;
 import org.academy.internal.common.sublevel.SubLevelRuntime;
 import org.academy.internal.common.sublevel.SubLevelServer;
@@ -27,6 +31,8 @@ import org.academy.internal.common.sublevel.SubLevelStructureRefs;
 import org.academy.internal.common.sublevel.TargetedChunkDurability;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -76,9 +82,9 @@ public final class SubLevelCaptureTarget implements CaptureTarget {
         var body = runtime == null ? null : runtime.get(new SubLevelId(target.id())).orElse(null);
         if (body == null || !runtime.storage().loadedEntities(body.plot()).map(List::isEmpty).orElse(false)) return Optional.empty();
         var bounds = body.localBounds();
-        if (!org.academy.internal.common.sublevel.SubLevelGrowth.valid(bounds,
+        if (!SubLevelGrowth.valid(bounds,
                 runtime.storage().level().getMinY(), runtime.storage().level().getMaxY())) return Optional.empty();
-        var cells = new java.util.ArrayList<RestorationCell>();
+        var cells = new ArrayList<RestorationCell>();
         for (var position : BlockPos.betweenClosed((int) Math.floor(bounds.minX), (int) Math.floor(bounds.minY),
                 (int) Math.floor(bounds.minZ), (int) Math.ceil(bounds.maxX) - 1,
                 (int) Math.ceil(bounds.maxY) - 1, (int) Math.ceil(bounds.maxZ) - 1)) {
@@ -94,12 +100,12 @@ public final class SubLevelCaptureTarget implements CaptureTarget {
     }
 
     @Override
-    public Optional<net.minecraft.nbt.CompoundTag> restorationEvidence(StructureRef target) {
+    public Optional<CompoundTag> restorationEvidence(StructureRef target) {
         var runtime = runtime(target);
         var cells = restorationCells(target).orElse(null);
         if (runtime == null || cells == null) return Optional.empty();
-        var tag = new net.minecraft.nbt.CompoundTag();
-        var images = new net.minecraft.nbt.ListTag();
+        var tag = new CompoundTag();
+        var images = new ListTag();
         for (var cell : cells) {
             var image = StructureCellPayload.encode(runtime.host(), cell.data());
             image.putInt("x", cell.localPosition().getX()); image.putInt("y", cell.localPosition().getY()); image.putInt("z", cell.localPosition().getZ());
@@ -125,7 +131,7 @@ public final class SubLevelCaptureTarget implements CaptureTarget {
     }
 
     @Override
-    public boolean retireRestored(StructureRef target, net.minecraft.nbt.CompoundTag evidence) {
+    public boolean retireRestored(StructureRef target, CompoundTag evidence) {
         // Recovery follows persistent identity even when reactivation changed its generation.
         for (var level : server.getAllLevels()) {
             if (!level.dimension().identifier().equals(target.dimension())) continue;
@@ -137,9 +143,9 @@ public final class SubLevelCaptureTarget implements CaptureTarget {
             // until its manifest ownership is actually retired, rather than losing cleanup.
             if (body == null) return !runtime.hasPersisted(id);
             var images = evidence.getList("cells").orElseThrow();
-            var cells = new java.util.LinkedHashMap<BlockPos, StructureBlockData>();
+            var cells = new LinkedHashMap<BlockPos, StructureBlockData>();
             for (var item : images) {
-                if (!(item instanceof net.minecraft.nbt.CompoundTag image)) return false;
+                if (!(item instanceof CompoundTag image)) return false;
                 var local = new BlockPos(image.getInt("x").orElseThrow(), image.getInt("y").orElseThrow(), image.getInt("z").orElseThrow());
                 cells.put(local, StructureCellPayload.decode(runtime.host(), image));
             }
@@ -151,7 +157,7 @@ public final class SubLevelCaptureTarget implements CaptureTarget {
             }
             for (var cell : cells.entrySet()) {
                 var position = runtime.storage().worldPosition(body.plot(), cell.getKey());
-                var area = new net.minecraft.world.level.levelgen.structure.BoundingBox(position);
+                var area = new BoundingBox(position);
                 runtime.storage().level().getBlockTicks().clearArea(area);
                 runtime.storage().level().getFluidTicks().clearArea(area);
                 if (!runtime.storage().blockState(body.plot(), cell.getKey()).isAir())

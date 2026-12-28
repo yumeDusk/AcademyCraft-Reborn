@@ -10,6 +10,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
+import org.academy.api.server.ability.GravityControl;
 import org.academy.api.server.entity.EntityExecutionService;
 import org.academy.internal.common.world.entity.misaka.MisakaSisterEntity;
 import org.academy.api.common.entitycontrol.AttackDecision;
@@ -41,7 +42,7 @@ public abstract class MixinEntity {
     @ModifyExpressionValue(method = "saveWithoutId", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/Entity;isNoGravity()Z"))
     private boolean academy$saveGravityBaseline(boolean current) {
-        return org.academy.api.server.ability.GravityControl.savedNoGravity((Entity) (Object) this, current);
+        return GravityControl.savedNoGravity((Entity) (Object) this, current);
     }
 
     @ModifyExpressionValue(

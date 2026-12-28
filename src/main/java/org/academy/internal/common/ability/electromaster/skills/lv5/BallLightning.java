@@ -211,7 +211,7 @@ public class BallLightning extends Skill {
             private Entity targetEntity = null;
 
             private BehaviorState currentState;
-            private int stateTimer = 0;
+            private int stateTimer;
             private boolean ended;
 
             public Context(ServerPlayer player, int proficiencyMilestone) {

@@ -11,6 +11,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -124,7 +125,7 @@ public final class NativeStructureMining {
                             initial.toolBefore.copy(), harvest, storage.getFluidState(position));
                     var replacement = storage.getBlockState(position);
                     if (!removed || !replacement.isAir()
-                            && !(replacement.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) {
+                            && !(replacement.getBlock() instanceof LiquidBlock)) {
                         throw new IllegalStateException("Native mining removal did not produce its expected empty cell");
                     }
                     outcome.removed = true;

@@ -72,6 +72,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 
 /** Maintained aimed compression field with exact movement suppression and unbounded damage stacks. */
 public final class AdiabaticCompression extends Skill {
@@ -230,13 +231,13 @@ public final class AdiabaticCompression extends Skill {
         }
 
         public static @Nullable Runnable startAt(ServerPlayer player, Vec3 center, int durationTicks,
-                                                java.util.function.Predicate<Vec3> reachable) {
+                                                Predicate<Vec3> reachable) {
             if (durationTicks < 20 || durationTicks > 60 || !reachable.test(center) || !pointVisible(player, center)) return null;
             var context = start(player, center, durationTicks, reachable);
             return context == null ? null : context::end;
         }
 
-        private static java.util.function.Predicate<Vec3> manualReach(ServerPlayer player) {
+        private static Predicate<Vec3> manualReach(ServerPlayer player) {
             return point -> {
                 var range = BloodflowReverse.targetRange(player, 0.0);
                 return point.distanceToSqr(player.getEyePosition()) <= range * range + 1.0e-6;
@@ -244,7 +245,7 @@ public final class AdiabaticCompression extends Skill {
         }
 
         private static @Nullable Context start(ServerPlayer player, @Nullable Vec3 center, int durationTicks,
-                                               java.util.function.Predicate<Vec3> reachable) {
+                                               Predicate<Vec3> reachable) {
             return start(player, center, durationTicks, reachable, null);
         }
 
@@ -255,7 +256,7 @@ public final class AdiabaticCompression extends Skill {
         }
 
         private static @Nullable Context start(ServerPlayer player, @Nullable Vec3 center, int durationTicks,
-                java.util.function.Predicate<Vec3> reachable, @Nullable ProgramProjection projection) {
+                Predicate<Vec3> reachable, @Nullable ProgramProjection projection) {
             var skill = Skills.ADIABATIC_COMPRESSION.get();
             if (ACTIVE.containsKey(player) || !skill.isEnabled(player)) return null;
             if (center != null && !OutputControl.callWithoutOutputAdjustment(() -> payMaintenance(player, skill))) {
@@ -295,7 +296,7 @@ public final class AdiabaticCompression extends Skill {
             private final Vec3 lockedPoint;
             private final int durationTicks;
             private final AeromanipResourceManager.UsageLease usageLease;
-            private final java.util.function.Predicate<Vec3> reachable;
+            private final Predicate<Vec3> reachable;
             private final @Nullable ProgramProjection projection;
             private final ProgramDamage.@Nullable Origin origin = ProgramDamage.capture();
             private final Map<UUID, DamageStack> damageStacks = new HashMap<>();
@@ -303,7 +304,7 @@ public final class AdiabaticCompression extends Skill {
             private boolean ended;
 
             private Context(ServerPlayer player, @Nullable Vec3 center, int durationTicks,
-                            java.util.function.Predicate<Vec3> reachable, @Nullable ProgramProjection projection) {
+                            Predicate<Vec3> reachable, @Nullable ProgramProjection projection) {
                 super(player);
                 this.projection = projection;
                 dimension = player.level().dimension();
@@ -471,7 +472,7 @@ public final class AdiabaticCompression extends Skill {
                 new SlowState(new WeakReference<>(target), serverTicks + DEBUFF_DURATION_TICKS));
     }
 
-    private static void syncSlowModifier(AttributeInstance attribute, Identifier id) {
+    private static void syncSlowModifier(@Nullable AttributeInstance attribute, Identifier id) {
         if (attribute == null) return;
         var current = attribute.getModifier(id);
         var amount = movementModifierAmount();

@@ -37,7 +37,7 @@ public final class FriendlyFireSetting {
     private FriendlyFireSetting() {
     }
 
-    public static boolean isFriendlyFireEnabled(Player player) {
+    public static boolean isFriendlyFireEnabled(@Nullable Player player) {
         return player == null || player.getData(AttachmentTypes.FRIENDLY_FIRE_ENABLED.get());
     }
 
@@ -55,7 +55,7 @@ public final class FriendlyFireSetting {
         MisakaNetworkServer.NETWORK_MANAGER.register(Server.class);
     }
 
-    public static boolean shouldPrevent(@Nullable Player attacker, LivingEntity target) {
+    public static boolean shouldPrevent(@Nullable Player attacker, @Nullable LivingEntity target) {
         if (attacker == null || target == null) return false;
         if (PvpSetting.shouldPrevent(attacker, target)) return true;
         if (isFriendlyFireEnabled(attacker)) return false;

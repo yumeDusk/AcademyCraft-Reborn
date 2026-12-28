@@ -13,6 +13,7 @@ import org.academy.api.client.render.vfx.VfxManager;
 import org.academy.internal.client.ability.aeromanip.HighSpeedJetHighlightClient;
 import org.academy.internal.client.ability.mentalout.MentaloutRosterClientState;
 import org.academy.internal.client.ability.mentalout.WideAreaInterferenceClientState;
+import org.academy.internal.client.render.vfx.InterferenceFieldClient;
 import org.academy.internal.client.render.vfx.WorldLineOverlayPass;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinLevelRenderer {
     @Inject(method = "render", at = @At("HEAD"))
     private void academy$beginDirectionalFields(CallbackInfo ci) {
-        org.academy.internal.client.render.vfx.InterferenceFieldClient.beginFrame();
+        InterferenceFieldClient.beginFrame();
     }
 
     @Inject(method = "submitEntities", at = @At("HEAD"))

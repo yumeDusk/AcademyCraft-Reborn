@@ -14,7 +14,6 @@ import org.academy.api.common.ability.program.AbilityProgram
 import org.academy.api.common.entitycontrol.ControlCapability
 import org.academy.internal.client.gui.chrome.SkillChromeDraw
 import org.academy.internal.client.gui.layout.ProgramEditorLayout
-import org.academy.internal.client.gui.layout.ProgramEditorVariant
 import org.academy.internal.client.gui.layout.buildProgramEditorLayout
 import org.academy.internal.common.ability.mentalout.precision.PrecisionGraph
 import org.academy.internal.common.ability.mentalout.precision.PrecisionOperationManager
@@ -143,7 +142,6 @@ class PrecisionOperationScreen(
         }
     }
 
-    @Suppress("DuplicatedCode")
     private fun syncLayout() {
         if (!::layout.isInitialized || layout.panel.width <= 0.0f || layout.root.isLayoutDirty) return
         val panel = rect(layout.panel)

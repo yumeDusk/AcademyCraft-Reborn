@@ -815,6 +815,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
                     rebuildRequired = true;
                 }
             }
+            var handles = new ArrayList<StructureHandle>(members.size());
             for (var member : List.copyOf(members.values())) {
                 var current = runtime.resolve(member.reference).orElse(null);
                 if (current == null || current.lifecycle() != StructureLifecycle.ACTIVE) {
@@ -827,6 +828,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
                     runtime.invalidateInteractionHistory(member.reference);
                 }
                 if (!runtime.physicsAvailable(current)) { pause("structure_busy"); return; }
+                handles.add(current);
             }
             if (members.isEmpty()) {
                 try { disposeWorld(); }
@@ -838,7 +840,6 @@ public final class NativeStructurePhysics implements AutoCloseable {
             if (server.getLevel(host.dimension()) != host || !host.tickRateManager().runsNormally()) {
                 pause("host_unavailable_or_tick_freeze"); return;
             }
-            var handles = members.values().stream().map(member -> member.handle).toList();
             if (!runtime.beginPhysicsStep(handles)) { pause("structure_busy"); return; }
             busy = true;
             try {
@@ -1080,7 +1081,7 @@ public final class NativeStructurePhysics implements AutoCloseable {
                     member.geometry.sourceRevision(), geometryEpoch);
         }
 
-        private NativeStructurePhysicsAttachment attachment(Member member, StructureMotionState motion) {
+        private NativeStructurePhysicsAttachment attachment(Member member, @Nullable StructureMotionState motion) {
             var saved = motion == null ? null : new NativeStructurePhysicsAttachment.Motion(
                     motion.linearVelocity(), motion.angularVelocity(), motion.localCenterOfMass(), motion.sleeping(),
                     NativeStructurePhysicsGeometryDigest.of(member.geometry.boxes()));

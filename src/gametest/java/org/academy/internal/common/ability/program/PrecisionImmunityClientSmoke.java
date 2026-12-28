@@ -41,10 +41,13 @@ import org.academy.internal.common.ability.accelerator.skills.lv4.VectorReflecti
 import org.academy.internal.common.ability.darkmatter.modifier.DarkmatterModifierRuntime;
 import org.academy.internal.common.ability.program.registry.*;
 import org.academy.internal.common.ability.teleport.program.*;
+import org.academy.internal.common.ability.teleport.targeting.TeleportSync;
 import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.academy.internal.common.world.item.ItemDataComponents;
 import org.jspecify.annotations.NonNull;
+import org.lwjgl.glfw.GLFW;
 
+import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -78,8 +81,8 @@ public final class PrecisionImmunityClientSmoke {
             if (pending == null) {
                 client.options.pauseOnLostFocus = false;
                 client.getWindow().setWindowed(1600, 900);
-                org.lwjgl.glfw.GLFW.glfwRestoreWindow(client.getWindow().handle());
-                org.lwjgl.glfw.GLFW.glfwFocusWindow(client.getWindow().handle());
+                GLFW.glfwRestoreWindow(client.getWindow().handle());
+                GLFW.glfwFocusWindow(client.getWindow().handle());
                 var server = client.getSingleplayerServer();
                 var id = client.player.getUUID();
                 pending = CompletableFuture.runAsync(() -> verifyServer(Objects.requireNonNull(server.getPlayerList().getPlayer(id))), server);
@@ -120,14 +123,14 @@ public final class PrecisionImmunityClientSmoke {
         if (!ENABLED || finished || sceneTicks < 25 || captureRequested) return;
         var client = Minecraft.getInstance();
         if (client.getWindow().getWidth() < 800 || client.getWindow().getHeight() < 600) {
-            org.lwjgl.glfw.GLFW.glfwRestoreWindow(client.getWindow().handle());
+            GLFW.glfwRestoreWindow(client.getWindow().handle());
             return;
         }
         captureRequested = true;
         var name = "immunity-filter-" + scene + ".png";
         Screenshot.grab(client.gameDirectory, name, client.gameRenderer.mainRenderTarget(), 1, _ -> {
             try {
-                var png = java.nio.ByteBuffer.wrap(Files.readAllBytes(client.gameDirectory.toPath().resolve("screenshots").resolve(name)));
+                var png = ByteBuffer.wrap(Files.readAllBytes(client.gameDirectory.toPath().resolve("screenshots").resolve(name)));
                 check(png.getInt(16) >= 800 && png.getInt(20) >= 600, "full-size editor screenshot");
                 captured = true;
             } catch (Throwable failure) {
@@ -253,7 +256,7 @@ public final class PrecisionImmunityClientSmoke {
                     List.of(normal, protectedMob, defender), new ServerTeleportProgramRuntime(player));
             check(spatialAfter.outputs().get("entities").value().equals(List.of(normal)), "spatial filter excludes both defenses");
             var oldPosition = protectedMob.position();
-            check(!org.academy.internal.common.ability.teleport.targeting.TeleportSync.teleportInstantly(protectedMob, oldPosition.add(1, 0, 0)), "actual teleport respects suppression");
+            check(!TeleportSync.teleportInstantly(protectedMob, oldPosition.add(1, 0, 0)), "actual teleport respects suppression");
             check(protectedMob.position().equals(oldPosition), "suppressed target stays in place");
             CHECKS.add("darkmatter_suppression_filtered_and_enforced");
             verifyFilteredLoop(player, TeleportProgramNodeCatalog.TELEPORT,

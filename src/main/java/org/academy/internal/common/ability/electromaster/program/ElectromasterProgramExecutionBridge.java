@@ -255,19 +255,19 @@ public final class ElectromasterProgramExecutionBridge {
                         request -> runtime(context).moveStructure(request.control(), request.target(),
                                 request.anchor(), request.seconds()).result()));
         put(result, ElectromasterProgramNodeIds.STRUCTURE_MOVE_GROUP,
-                org.academy.internal.common.ability.program.ProgramStructureGroupExecutors::move);
+                ProgramStructureGroupExecutors::move);
         put(result, ElectromasterProgramNodeIds.STRUCTURE_ROTATE_GROUP,
-                org.academy.internal.common.ability.program.ProgramStructureGroupExecutors::rotate);
+                ProgramStructureGroupExecutors::rotate);
         put(result, ElectromasterProgramNodeIds.STRUCTURE_RESET_GROUP,
-                org.academy.internal.common.ability.program.ProgramStructureGroupExecutors::reset);
+                ProgramStructureGroupExecutors::reset);
         put(result, ElectromasterProgramNodeIds.STRUCTURE_SPIN_GROUP,
-                org.academy.internal.common.ability.program.ProgramStructureGroupExecutors::spin);
+                ProgramStructureGroupExecutors::spin);
         put(result, ElectromasterProgramNodeIds.STRUCTURE_RESET_ORIENTATION,
-                org.academy.internal.common.ability.program.ProgramStructureOrientationExecutors::reset);
+                ProgramStructureOrientationExecutors::reset);
         put(result, ElectromasterProgramNodeIds.STRUCTURE_SPIN,
-                org.academy.internal.common.ability.program.ProgramStructureOrientationExecutors::spin);
+                ProgramStructureOrientationExecutors::spin);
         put(result, ElectromasterProgramNodeIds.STRUCTURE_ROTATE,
-                org.academy.internal.common.ability.program.ProgramStructureOrientationExecutors::rotate);
+                ProgramStructureOrientationExecutors::rotate);
         put(result, ElectromasterProgramNodeIds.STRUCTURE_LAUNCH,
                 (ProgramVmContext context,
                  ElectromasterProgramNodeCatalog.PowerConfiguration configuration,

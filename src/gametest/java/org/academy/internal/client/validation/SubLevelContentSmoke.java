@@ -6,10 +6,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.entity.EntitySectionStorage;
@@ -174,8 +176,8 @@ final class SubLevelContentSmoke {
         chest.setChanged();
     }
 
-    private static void checkChest(net.minecraft.world.level.block.entity.BlockEntity entity,
-                                   net.minecraft.world.item.Item item, int count, String label) {
+    private static void checkChest(BlockEntity entity,
+                                   Item item, int count, String label) {
         check(entity instanceof ChestBlockEntity, label + " missing");
         var stack = ((ChestBlockEntity) entity).getItem(0);
         check(stack.is(item) && stack.getCount() == count, label + " inventory changed");

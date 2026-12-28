@@ -12,6 +12,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.academy.AcademyCraft;
 import org.academy.api.common.structure.StructurePose;
+import org.academy.internal.client.renderer.entity.ProjectionBatchVertexChecks;
 import org.academy.internal.client.renderer.entity.state.NativeStructureProjectionRenderState;
 import org.academy.internal.common.structure.space.NativeStructureView;
 import org.joml.Quaterniond;
@@ -86,7 +87,7 @@ public final class ProjectionMeshClientChecks {
         }
         require(grassTinted && leavesTinted && slabSeen, "Expected mixed-material geometry was not compiled");
         verifyVertexLighting(state);
-        org.academy.internal.client.renderer.entity.ProjectionBatchVertexChecks.run(state);
+        ProjectionBatchVertexChecks.run(state);
         verifyExposedFaceLighting(level, origin);
         var geometry = state.solidBatches.getFirst().quads;
         state.updateBlocks(mixed, level, new StructurePose(origin.add(3, 2, 1),

@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.program;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import net.minecraft.resources.Identifier;
@@ -19,6 +20,7 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -155,7 +157,7 @@ class ProgramStoredBookCacheTest {
 
     @Test void concurrentRequestsRetainOnePureDecodePerExactKeyWithinBothBounds() throws Exception {
         var cache = new ProgramStoredBookCache(); var loads = new AtomicInteger();
-        var sources = java.util.stream.IntStream.range(0, 16).mapToObj(i -> encoded(book(i, "7"))).toList();
+        var sources = IntStream.range(0, 16).mapToObj(i -> encoded(book(i, "7"))).toList();
         try (var pool = Executors.newFixedThreadPool(4)) {
             var jobs = new ArrayList<Callable<@Nullable Void>>();
             for (int thread = 0; thread < 4; thread++) jobs.add(() -> {
@@ -179,7 +181,7 @@ class ProgramStoredBookCacheTest {
         return program;
     }
 
-    private static com.google.gson.JsonElement configuration(ProgramBookCodec.DecodeResult result) {
+    private static JsonElement configuration(ProgramBookCodec.DecodeResult result) {
         return storedProgram(result).graph().nodes().getFirst().configuration();
     }
     private static String encoded(ProgramBook book) { return Base64.getEncoder().encodeToString(ProgramBookCodec.encode(book)); }

@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.mentalout.control;
 
+import org.academy.api.server.ability.mentalout.MentaloutEffects;
 import org.academy.internal.common.ability.mentalout.config.MentaloutConfig;
 import org.academy.internal.common.ability.mentalout.network.MentaloutRosterPackets;
 import org.academy.internal.common.ability.mentalout.resistance.MentalResistanceManager;
@@ -8,6 +9,7 @@ import org.academy.internal.common.ability.mentalout.resistance.MentalResistance
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -805,7 +807,7 @@ public final class MentaloutControlContext extends ServerContext {
         var entry = new Entry(subject, costWeight(subject));
         if (subject.level() != player.level()) {
             entry.projection = ProgramProjection.target(player,
-                    (net.minecraft.server.level.ServerLevel) subject.level(), subject.position(), subject);
+                    (ServerLevel) subject.level(), subject.position(), subject);
             if (entry.projection == null) return ToggleResult.INVALID;
         }
         var applyStupor = stuporEnabled
@@ -1286,7 +1288,7 @@ public final class MentaloutControlContext extends ServerContext {
         private MentaloutTargetValidation() {
         }
 
-        private static boolean isValidRosterTarget(ServerPlayer player, LivingEntity subject) {
+        private static boolean isValidRosterTarget(ServerPlayer player, @Nullable LivingEntity subject) {
             if (player == null || subject == null || subject == player) return false;
             if (subject instanceof ServerPlayer targetPlayer) {
                 if (!MentaloutConfig.allowPlayerRoster(player)
@@ -1298,8 +1300,8 @@ public final class MentaloutControlContext extends ServerContext {
             return subject.isAlive()
                     && !subject.isRemoved()
                     && (subject.level() == player.level()
-                    || org.academy.api.server.ability.mentalout.MentaloutEffects.inProgram(player)
-                    && subject.level() instanceof net.minecraft.server.level.ServerLevel level
+                    || MentaloutEffects.inProgram(player)
+                    && subject.level() instanceof ServerLevel level
                     && ProgramProjection.target(player, level, subject.position(), subject) != null);
         }
 

@@ -9,6 +9,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -364,8 +366,8 @@ final class NativeStructurePhysicsKineticThrowSmokeChecks implements AutoCloseab
         require(armor != null, "Zombie armor attribute fixture is unavailable");
         armor.setBaseValue(0.0);
         // Daylight would otherwise add ambient fire ticks that are not a contact settlement.
-        zombie.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 20 * 600));
+        zombie.addEffect(new MobEffectInstance(
+                MobEffects.FIRE_RESISTANCE, 20 * 600));
         zombie.setHealth(1000.0f);
         // Keep the target inside the projectile's side profile, not standing on its top face:
         // a rider on the top is intentionally exempt from contact damage.

@@ -51,7 +51,6 @@ public final class CurveGenerator {
             t1x = 1;
             t1y = 0;
             t1z = 0;
-            t1l = 1;
         } else {
             t1x /= t1l;
             t1y /= t1l;

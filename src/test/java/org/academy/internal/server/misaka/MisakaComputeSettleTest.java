@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -47,13 +48,13 @@ class MisakaComputeSettleTest {
 
         var pooled = MisakaComputeSettle.settle(
                 groups, demand, online, null, new int[]{0, 0, 0, 0}, null, CP_PER_MSK,
-                java.util.Set.of("A", "B")
+                Set.of("A", "B")
         );
         // Integrated: A also drains B's unused 75 + both 25% shares → all 200 MSk.
         assertEquals(200f, total(pooled, "A"), 0.001f);
 
         var dispersed = MisakaComputeSettle.settleUnintegrated(
-                groups, demand, online, null, CP_PER_MSK, java.util.Set.of("A", "B")
+                groups, demand, online, null, CP_PER_MSK, Set.of("A", "B")
         );
         // Dispersed: A only gets sister A's own 100; sister B's output goes idle.
         assertEquals(100f, total(dispersed, "A"), 0.001f);
@@ -282,7 +283,7 @@ class MisakaComputeSettleTest {
                 new int[]{0, 0, 0, 0},
                 null,
                 CP_PER_MSK,
-                java.util.Set.of("A")
+                Set.of("A")
         );
         assertEquals(40f, result.sharedAllocatedMskByName().get("A"), 0.001f);
         assertEquals(0f, result.sharedAllocatedMskByName().getOrDefault("B", 0f), 0.001f);

@@ -9,6 +9,7 @@ import org.academy.api.client.render.vfxgraph.sim.SimContext;
 import org.academy.api.client.render.vfxgraph.sim.SimNode;
 import org.academy.api.common.arc.ArcPath;
 import org.academy.api.common.arc.data.PropertyType;
+import org.academy.api.common.arc.modifier.JaggedModifier;
 import org.academy.api.common.arc.path.LinePath;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -135,7 +136,7 @@ public final class ElectricAttachmentEmitter {
             float a = time * 4 + i * 1.570796f;
             paths.add(new ArcPath(new LinePath(new Vector3f(0, -1, 0),
                     new Vector3f((float) Math.cos(a) * 0.7f, 1, (float) Math.sin(a) * 0.7f)),
-                    List.of(new org.academy.api.common.arc.modifier.JaggedModifier(0.3f, 2, i)), 5, List.of()));
+                    List.of(new JaggedModifier(0.3f, 2, i)), 5, List.of()));
         }
         return paths;
     }

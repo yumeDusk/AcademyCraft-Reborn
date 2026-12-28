@@ -1,6 +1,8 @@
 package org.academy.api.server.ability;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -127,7 +129,7 @@ public final class VectorWingActions {
                 });
                 subject.resetFallDistance();
                 var end = subject.position();
-                if (subject instanceof net.minecraft.server.level.ServerPlayer player) {
+                if (subject instanceof ServerPlayer player) {
                     EntityMotionGuard.runWithMotionSource(player, () -> player.connection.teleport(
                             end.x, end.y, end.z, player.getYRot(), player.getXRot()));
                 }
@@ -197,7 +199,7 @@ public final class VectorWingActions {
         }
     }
 
-    private static boolean valid(AbilityActorContext actor, net.minecraft.server.level.ServerLevel level) {
+    private static boolean valid(AbilityActorContext actor, ServerLevel level) {
         return actor.subject().isAlive() && !actor.subject().isRemoved() && actor.subject().level() == level;
     }
 

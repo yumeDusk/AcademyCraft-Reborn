@@ -15,7 +15,6 @@ import org.academy.api.common.ability.program.ProgramNodeScope;
 import org.academy.api.common.ability.program.ProgramNodeStep;
 import org.academy.api.common.ability.program.ProgramValueTypes;
 import org.academy.internal.common.ability.accelerator.program.AcceleratorProgramNodeIds;
-import org.academy.internal.common.ability.program.editor.ProgramEditorNodeCatalog;
 import org.academy.internal.common.ability.program.editor.ProgramEditorNodeCatalog.Entry;
 import org.academy.internal.common.ability.program.editor.ProgramEditorNodeCatalog.Group;
 import org.academy.internal.common.ability.program.editor.ProgramEditorNodeCatalog.PresentationStatus;

@@ -8,9 +8,11 @@ import org.academy.api.common.ability.program.*;
 import org.academy.api.common.structure.StructureRef;
 import org.academy.internal.common.ability.accelerator.skills.lv3.KineticThrow;
 import org.academy.internal.common.ability.program.ProgramActionTransaction;
+import org.academy.internal.common.ability.program.ProgramExecutionFrame;
 import org.academy.internal.common.ability.program.ProgramVm;
 import org.academy.internal.common.ability.program.ProgramVmDiagnostic;
 import org.academy.internal.common.ability.program.ProgramVmResult;
+import org.academy.internal.common.ability.program.compile.CompiledProgram;
 import org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture;
 import org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition;
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds;
@@ -19,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertCompiled;
 import static org.academy.internal.common.ability.program.ProgramAssertions.assertEntry;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -107,14 +110,13 @@ class AcceleratorProgramStructureNodesTest {
                         edge(3, "control", 7, "control")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
         var transaction = new ProgramActionTransaction();
 
         var result = executeToCompletion(
-                compiled.program(), 400L, runtime, transaction);
+                compiled, 400L, runtime, transaction);
 
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status(),
                 () -> String.valueOf(result.diagnostic()));
@@ -157,13 +159,12 @@ class AcceleratorProgramStructureNodesTest {
                         edge(3, "control", 8, "control")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
 
         var result = executeToCompletion(
-                compiled.program(), 410L, runtime, new ProgramActionTransaction());
+                compiled, 410L, runtime, new ProgramActionTransaction());
 
         assertEquals(ProgramVmResult.Status.FAILED, result.status());
         assertEquals(5, result.nodeId());
@@ -290,13 +291,12 @@ class AcceleratorProgramStructureNodesTest {
                         edge(6, "direction", 4, "direction")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
 
         var result = executeToCompletion(
-                compiled.program(), 420L, runtime, new ProgramActionTransaction());
+                compiled, 420L, runtime, new ProgramActionTransaction());
 
         assertEquals(ProgramVmResult.Status.FAILED, result.status());
         assertEquals(3, result.nodeId(),
@@ -340,13 +340,12 @@ class AcceleratorProgramStructureNodesTest {
                         edge(3, "control", 6, "control")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
 
         var result = executeToCompletion(
-                compiled.program(), 430L, runtime, new ProgramActionTransaction());
+                compiled, 430L, runtime, new ProgramActionTransaction());
 
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status(),
                 () -> String.valueOf(result.diagnostic()));
@@ -391,13 +390,12 @@ class AcceleratorProgramStructureNodesTest {
                         edge(2, "structure", 5, "structure")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
 
         var result = executeToCompletion(
-                compiled.program(), 500L, runtime, new ProgramActionTransaction());
+                compiled, 500L, runtime, new ProgramActionTransaction());
 
         assertEquals(ProgramVmResult.Status.FAILED, result.status());
         assertEquals(5, result.nodeId());
@@ -438,13 +436,12 @@ class AcceleratorProgramStructureNodesTest {
                         edge(2, "structure", 5, "structure")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
 
         var result = executeToCompletion(
-                compiled.program(), 520L, runtime, new ProgramActionTransaction());
+                compiled, 520L, runtime, new ProgramActionTransaction());
 
         assertEquals(ProgramVmResult.Status.FAILED, result.status());
         assertEquals(5, result.nodeId());
@@ -477,13 +474,12 @@ class AcceleratorProgramStructureNodesTest {
                         edge(1, "position", 2, "host")
                 )
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR)
-                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(AcceleratorProgramCapabilities.STRUCTURE)));
 
-        var session = new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
-        var frame = new org.academy.internal.common.ability.program.ProgramExecutionFrame(
+        var session = new ProgramVm.Session(compiled);
+        var frame = new ProgramExecutionFrame(
                 new ProgramActionTransaction(), runtime);
         var executors = DeclaredProgramDefinitionFixture.require(AcceleratorProgramNodeCatalog.ACCELERATOR).executors();
         var result = session.run(600L, 1000, executors, frame);
@@ -501,10 +497,10 @@ class AcceleratorProgramStructureNodesTest {
     }
 
     private static ProgramVmResult executeToCompletion(
-            org.academy.internal.common.ability.program.compile.CompiledProgram program, long start,
+            CompiledProgram program, long start,
             AcceleratorProgramRuntime runtime, ProgramActionTransaction transaction) {
         var session = new ProgramVm.Session(program);
-        var frame = new org.academy.internal.common.ability.program.ProgramExecutionFrame(transaction, runtime);
+        var frame = new ProgramExecutionFrame(transaction, runtime);
         var definition = DeclaredProgramDefinitionFixture.require(AcceleratorProgramNodeCatalog.ACCELERATOR);
         for (long tick = start; tick <= start + 2400; tick++) {
             var result = session.run(tick, 10000, definition.executors(), frame);

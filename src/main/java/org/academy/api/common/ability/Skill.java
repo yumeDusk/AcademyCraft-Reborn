@@ -1,6 +1,5 @@
 package org.academy.api.common.ability;
 
-import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
@@ -15,7 +14,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.academy.AcademyCraft;
@@ -110,7 +108,7 @@ public abstract class Skill {
     private final List<DevCondition> devConditions;
     @Nullable
     private String cachedKeyString;
-    private Set<Skill> dependencies = new HashSet<>();
+    private Set<Skill> dependencies;
 
     protected Skill(Builder builder) {
         recommendedLevel = builder.recommendedLevel;

@@ -3,11 +3,7 @@ package org.academy.internal.common.ability.program;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import org.academy.api.common.ability.program.*;
-import org.academy.api.common.structure.StructureRef;
-import org.academy.api.common.structure.StructureSpaces;
 import org.academy.internal.common.ability.accelerator.program.AcceleratorProgramNodeCatalog;
 import org.academy.internal.common.ability.program.registry.*;
 

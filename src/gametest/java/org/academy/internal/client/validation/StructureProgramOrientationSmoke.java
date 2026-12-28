@@ -3,6 +3,7 @@ package org.academy.internal.client.validation;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -20,6 +21,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.common.ability.program.*;
+import org.academy.api.common.data.AbilityData;
 import org.academy.api.common.structure.*;
 import org.academy.api.common.structure.upgrade.StructureCaptureExtractions;
 import org.academy.api.server.ability.AbilitySystemServer;
@@ -39,6 +41,7 @@ import org.academy.internal.common.sublevel.SubLevelStructureRefs;
 import org.academy.internal.common.world.entity.EntityTypes;
 import org.academy.internal.common.world.entity.skill.HighSpeedJetNozzle;
 import org.academy.mixin.common.MixinServerGamePacketListenerNativeStructureAccess;
+import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -144,7 +147,7 @@ public final class StructureProgramOrientationSmoke {
         system.setPlayerLevel(player.getUUID(), 5);
         system.setPlayerBaseMaxCP(player.getUUID(), 100_000);
         system.setPlayerAvailableCP(player.getUUID(), 100_000);
-        system.setPlayerStatus(player.getUUID(), org.academy.api.common.data.AbilityData.Status.NORMAL);
+        system.setPlayerStatus(player.getUUID(), AbilityData.Status.NORMAL);
         system.addPlayerSkill(player, skill.getKeyString());
         if (!skill.isEnabled(player)) system.toggleSkill(player.getUUID(), skill.getKeyString());
         if (categoryIndex == 2) {
@@ -679,7 +682,7 @@ public final class StructureProgramOrientationSmoke {
             fail(new IllegalStateException("program orientation probe requires isolated native-sublevel-direct-smoke* directory")); return;
         }
         output = directory.resolve("structure-program-orientation-result.json");
-        if (StructurePayloadFixtureSupport.ENABLED && client.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) {
+        if (StructurePayloadFixtureSupport.ENABLED && client.gui.screen() instanceof PauseScreen) {
             client.gui.setScreen(null);
         }
         client.player.setNoGravity(true); client.player.setDeltaMovement(Vec3.ZERO); client.player.resetFallDistance();
@@ -692,7 +695,7 @@ public final class StructureProgramOrientationSmoke {
                     ? setup.generation() : -1;
             client.player.setYRot(setup.yaw()); client.player.setXRot(setup.pitch());
         }
-        if (!ready) org.lwjgl.glfw.GLFW.glfwIconifyWindow(client.getWindow().handle());
+        if (!ready) GLFW.glfwIconifyWindow(client.getWindow().handle());
         ready = true;
     }
     private record ArenaSetup(int generation, Vec3 position, BlockPos seed, float yaw, float pitch) {}

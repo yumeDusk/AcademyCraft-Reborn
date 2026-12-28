@@ -2,12 +2,13 @@ package org.academy.internal.common.ability.mentalout.control;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
@@ -19,12 +20,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.IShearable;
 import org.academy.api.server.ability.AbilityBlockDrops;
 import org.academy.api.server.ability.SectionEntityIndex;
@@ -33,6 +36,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -277,8 +281,8 @@ public final class GroupControlRuntime {
                 returnCargo(server, returning);
                 continue;
             }
-            var level = server.getLevel(net.minecraft.resources.ResourceKey.create(
-                    net.minecraft.core.registries.Registries.DIMENSION, entry.dimension()));
+            var level = server.getLevel(ResourceKey.create(
+                    Registries.DIMENSION, entry.dimension()));
             if (level == null || !(level.getEntity(key.subjectId) instanceof Mob mob) || !mob.isAlive() || mob.isRemoved()
                     || !MentalControlMemory.wasControlledBy(mob, controllerId)) continue;
             if (!budget.spend(WorkBudget.Operation.RESTORE)) break;
@@ -724,11 +728,11 @@ public final class GroupControlRuntime {
                     return;
                 }
             } else {
-                var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(target), Direction.UP, target, false);
-                var context = new net.minecraft.world.item.context.BlockPlaceContext(
+                var hit = new BlockHitResult(Vec3.atCenterOf(target), Direction.UP, target, false);
+                var context = new BlockPlaceContext(
                         level, controller, InteractionHand.MAIN_HAND, material.copy(), hit);
                 if (!context.getClickedPos().equals(target)
-                        || !net.neoforged.neoforge.common.CommonHooks.onPlaceItemIntoWorld(context).consumesAction()) {
+                        || !CommonHooks.onPlaceItemIntoWorld(context).consumesAction()) {
                     finish(GroupControlTaskEvent.Status.PATH_FAILED);
                     return;
                 }
@@ -1296,7 +1300,8 @@ public final class GroupControlRuntime {
                 }
             }
             inventory.setChanged();
-            if (!remainder.isEmpty() && controller.level() instanceof ServerLevel level) {
+            if (!remainder.isEmpty()) {
+                var level = controller.level();
                 Block.popResource(level, controller.blockPosition(), remainder.copy());
                 remainder.setCount(0);
             }
@@ -2046,7 +2051,7 @@ public final class GroupControlRuntime {
                 if (containerScan == null) {
                     containerScan = positions.isEmpty()
                             ? BlockPos.betweenClosed(region.minimum(), region.maximum()).iterator()
-                            : positions.stream().flatMap(pos -> java.util.Arrays.stream(Direction.values()).map(pos::relative))
+                            : positions.stream().flatMap(pos -> Arrays.stream(Direction.values()).map(pos::relative))
                                     .distinct().iterator();
                 }
                 var budget = WorkScheduling.budget(level);

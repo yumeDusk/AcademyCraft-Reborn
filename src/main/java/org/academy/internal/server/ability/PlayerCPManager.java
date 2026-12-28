@@ -5,7 +5,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -32,6 +31,8 @@ import org.academy.internal.server.config.AbilityConfig;
 import org.academy.internal.server.misaka.MisakaComputeIndex;
 import org.academy.internal.server.misaka.MisakaComputeUsageTracker;
 import org.academy.internal.server.misaka.MisakaDeviceQuotaSync;
+import org.academy.internal.server.misaka.MisakaEquipmentRuntime;
+import org.academy.internal.server.misaka.MisakaOrbitalCharge;
 import org.academy.internal.server.misaka.ServerMisakaComputeAccess;
 import org.academy.internal.server.world.level.storage.Player;
 import org.jspecify.annotations.Nullable;
@@ -236,8 +237,8 @@ public class PlayerCPManager implements AbilitySubsystem {
         MisakaComputeIndex.get(player.level().getServer()).removePlayerName(player.getGameProfile().name());
         ServerMisakaComputeAccess.INSTANCE.clearPlayer(player.getUUID());
         MisakaComputeUsageTracker.clearPlayer(player.getUUID());
-        org.academy.internal.server.misaka.MisakaOrbitalCharge.clear(player.getUUID());
-        org.academy.internal.server.misaka.MisakaEquipmentRuntime.clear(player.getUUID());
+        MisakaOrbitalCharge.clear(player.getUUID());
+        MisakaEquipmentRuntime.clear(player.getUUID());
     }
 
     @Override

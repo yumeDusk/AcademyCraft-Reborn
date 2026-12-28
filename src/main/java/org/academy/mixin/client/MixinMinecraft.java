@@ -1,5 +1,6 @@
 package org.academy.mixin.client;
 
+import org.academy.AcademyCraftClient;
 import org.academy.internal.client.ability.ActionReplay;
 import org.academy.internal.client.ability.InputSovereignty;
 import net.minecraft.client.KeyMapping;
@@ -18,8 +19,10 @@ import org.academy.internal.client.ability.AbilityAttackInput;
 import org.academy.internal.client.ability.mentalout.MentalIntrusionClientState;
 import org.academy.internal.client.ability.mentalout.MentalResistanceClientState;
 import org.academy.internal.client.ability.mentalout.PlayerControlClientState;
+import org.academy.internal.client.structure.NativeStructureClientInteraction;
 import org.academy.internal.client.structure.NativeStructureMiningClient;
 import org.academy.internal.client.sublevel.SubLevelClientInteraction;
+import org.academy.internal.client.sublevel.SubLevelClientState;
 import org.academy.internal.client.time.TemporalClientClocks;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -144,7 +147,7 @@ public abstract class MixinMinecraft {
             ci.cancel();
             return;
         }
-        if (org.academy.internal.client.structure.NativeStructureClientInteraction.tryUse(
+        if (NativeStructureClientInteraction.tryUse(
                 (Minecraft) (Object) this)) ci.cancel();
     }
 
@@ -161,13 +164,13 @@ public abstract class MixinMinecraft {
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void academy$tickSubLevelContact(CallbackInfo ci) {
-        org.academy.internal.client.sublevel.SubLevelClientState.tick();
+        SubLevelClientState.tick();
     }
 
     @Inject(method = "close", at = @At("HEAD"), require = 0)
     private void close(CallbackInfo ci) {
         VectorReflectionClientRuntime.shutdown();
-        org.academy.AcademyCraftClient.closeClientResources();
+        AcademyCraftClient.closeClientResources();
         MentalIntrusionClientState.clearLocal();
         MentalResistanceClientState.clearLocal();
         PlayerControlClientState.clearLocal();

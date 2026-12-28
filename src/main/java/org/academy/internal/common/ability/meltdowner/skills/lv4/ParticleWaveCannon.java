@@ -26,6 +26,7 @@ import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.server.ability.AbilitySystemServer;
 import org.academy.api.server.ability.ServerContext;
+import org.academy.api.server.ability.meltdowner.BeamMeltEffects;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
@@ -273,7 +274,7 @@ public final class ParticleWaveCannon extends Skill {
             if (DestroyBlocksSetting.canDestroyBlocks(player, Skills.PARTICLE_WAVE_CANNON.get())) {
                 skill.reportActivity(player, true);
                 var segment = attack.outbound();
-                attack = attack.limitOutboundLength(org.academy.api.server.ability.meltdowner.BeamMeltEffects.perforate(
+                attack = attack.limitOutboundLength(BeamMeltEffects.perforate(
                         initialLevel, player, segment.start(), segment.end(), breakRadius, SkillTuning.miningLevel(initialLevel, skill)));
             }
             LinearAttackExecutor.SegmentExecutionResult outboundResult = null;
@@ -282,7 +283,7 @@ public final class ParticleWaveCannon extends Skill {
             }
             if (attack.isReflected() && DestroyBlocksSetting.canDestroyBlocks(player, Skills.PARTICLE_WAVE_CANNON.get())) {
                 var segment = attack.returnSegment().orElseThrow();
-                attack = attack.limitReturnLength(org.academy.api.server.ability.meltdowner.BeamMeltEffects.perforate(
+                attack = attack.limitReturnLength(BeamMeltEffects.perforate(
                         initialLevel, attack.reflectionCandidate().orElseThrow().terrainActor(player),
                         segment.start(), segment.end(), breakRadius, SkillTuning.miningLevel(initialLevel, skill)));
             }

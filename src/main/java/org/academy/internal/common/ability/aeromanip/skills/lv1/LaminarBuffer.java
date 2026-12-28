@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -62,7 +63,6 @@ import org.misaka.api.common.network.packet.PacketType;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.WeakHashMap;
 
 /** Air-mobility stance, temporary hover, and temporary compressed-air foothold. */
@@ -336,7 +336,7 @@ public final class LaminarBuffer extends Skill {
                 var handle = ProgramProjection.requirePoint(player, address.center());
                 level = handle.level();
                 handle.requireBlock(player);
-                if (!ProgramProjection.loadedArea(level, new net.minecraft.world.phys.AABB(pos).inflate(1))) return false;
+                if (!ProgramProjection.loadedArea(level, new AABB(pos).inflate(1))) return false;
             }
             return tryPlacePlatform(player, level, pos);
         }

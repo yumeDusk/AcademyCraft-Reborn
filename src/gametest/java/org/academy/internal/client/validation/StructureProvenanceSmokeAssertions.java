@@ -7,6 +7,8 @@ import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.upgrade.StructureProvenance;
 import org.academy.internal.common.structure.upgrade.lifecycle.LiveStructureProvenance;
 
+import java.util.UUID;
+
 /** Read-only assertions shared by the real default-skill and program VM fixtures. */
 final class StructureProvenanceSmokeAssertions {
     private StructureProvenanceSmokeAssertions() {}
@@ -16,7 +18,7 @@ final class StructureProvenanceSmokeAssertions {
     }
 
     static StructureProvenance.Metadata requireSkill(ServerPlayer player, StructureRef reference, Identifier skill,
-                                                      java.util.UUID attributedOwner) {
+                                                      UUID attributedOwner) {
         if (!LiveStructureProvenance.healthy(player.level().getServer())) {
             throw new IllegalStateException("Provenance ledger is unavailable");
         }

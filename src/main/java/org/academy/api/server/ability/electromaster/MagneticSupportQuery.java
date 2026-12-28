@@ -8,6 +8,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+
 /**
  * Collision-shape support from any direction, without loading chunks. Keep one cache per mover.
  *
@@ -232,7 +234,7 @@ public final class MagneticSupportQuery {
     }
 
     private static double[][] probeDirections() {
-        var directions = new java.util.ArrayList<double[]>(26);
+        var directions = new ArrayList<double[]>(26);
         for (var x = -1; x <= 1; x++) {
             for (var y = -1; y <= 1; y++) {
                 for (var z = -1; z <= 1; z++) {

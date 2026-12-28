@@ -205,7 +205,7 @@ public final class MentalIntrusionManager {
         return milestone >= 3 ? Math.max(base, Math.round(base * 1.5f)) : base;
     }
 
-    public static void stopPrecision(ServerPlayer player, UUID sessionId) {
+    public static void stopPrecision(@Nullable ServerPlayer player, @Nullable UUID sessionId) {
         if (player == null || sessionId == null) return;
         var session = SESSIONS.get(player.getUUID());
         if (session != null && !session.ownsOccupation && session.id.equals(sessionId)) {
@@ -213,7 +213,7 @@ public final class MentalIntrusionManager {
         }
     }
 
-    public static boolean isPrecisionActive(ServerPlayer player, UUID sessionId) {
+    public static boolean isPrecisionActive(ServerPlayer player, @Nullable UUID sessionId) {
         if (player == null || sessionId == null) return false;
         var session = SESSIONS.get(player.getUUID());
         return session != null && !session.ownsOccupation && session.id.equals(sessionId);

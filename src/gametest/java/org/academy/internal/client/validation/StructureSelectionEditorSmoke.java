@@ -2,6 +2,7 @@ package org.academy.internal.client.validation;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.academy.api.common.ability.program.*;
@@ -9,6 +10,7 @@ import org.academy.internal.client.ability.mentalout.ModularProgramEditorSession
 import org.academy.internal.client.ability.mentalout.ModularProgramScreen;
 import org.academy.internal.common.ability.program.registry.*;
 import org.jspecify.annotations.NonNull;
+import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.Files;
 import java.util.*;
@@ -24,8 +26,8 @@ final class StructureSelectionEditorSmoke {
         if (failure != null) throw failure;
         if (saved) return true;
         if (++ticks == 1) {
-            org.lwjgl.glfw.GLFW.glfwRestoreWindow(client.getWindow().handle());
-            client.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+            GLFW.glfwRestoreWindow(client.getWindow().handle());
+            client.getTutorial().setStep(TutorialSteps.NONE);
             var category = Identifier.parse("academy:accelerator");
             var catalog = AbilityProgramDefinitions.require(category).editorCatalog();
             var types = new ArrayList<>(List.of(CommonProgramNodeIds.NEAREST_STRUCTURE, CommonProgramNodeIds.STRUCTURES_AROUND,

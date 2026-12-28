@@ -21,6 +21,7 @@ import org.academy.api.common.structure.upgrade.*;
 import org.academy.api.common.util.LevelUtil;
 import org.academy.api.server.ability.AbilityEffectPolicy;
 import org.academy.internal.common.structure.upgrade.lifecycle.LiveStructureProvenance;
+import org.academy.internal.common.world.damagesource.DestroyBlocksSetting;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -146,7 +147,7 @@ public final class LiveStructureLaunches {
     private static boolean globalAllowed(ServerLevel host) {
         var decision = AbilityEffectPolicy.blockDestruction(host);
         return decision != AbilityEffectPolicy.Decision.DENY && (decision == AbilityEffectPolicy.Decision.ALLOW
-                || org.academy.internal.common.world.damagesource.DestroyBlocksSetting.isServerBlockDestructionAllowed(host));
+                || DestroyBlocksSetting.isServerBlockDestructionAllowed(host));
     }
     private static boolean present(ServerLevel host, Entity actor) {
         return host.getServer().getLevel(host.dimension()) == host && actor.level() == host && actor.isAlive() && !actor.isRemoved()
@@ -177,7 +178,7 @@ public final class LiveStructureLaunches {
                 }
                 @Override public boolean mayUse(ServerLevel host, StructureLaunches.Grant grant, @Nullable Entity actor) {
                     return actor instanceof ServerPlayer player && present(host, actor) && grant.ownerId().equals(Optional.of(actor.getUUID()))
-                            && org.academy.internal.common.world.damagesource.DestroyBlocksSetting.canDestroyBlocks(player);
+                            && DestroyBlocksSetting.canDestroyBlocks(player);
                 }
                 @Override public boolean mayBreak(ServerLevel host, StructureLaunches.Grant grant, @Nullable Entity actor, BlockPos world, BlockState block) {
                     return actor instanceof ServerPlayer && present(host, actor);

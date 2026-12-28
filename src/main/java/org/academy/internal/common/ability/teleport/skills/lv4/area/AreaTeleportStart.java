@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.LevelTicks;
 import net.minecraft.world.ticks.ScheduledTick;
@@ -41,6 +42,7 @@ import org.academy.internal.common.structure.upgrade.control.TranslationSweep;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.world.level.block.MultiBlock;
 import org.academy.mixin.common.LevelTicksAccessor;
+import org.joml.Quaterniond;
 import org.jspecify.annotations.Nullable;
 import org.misaka.api.common.network.ThreadType;
 import org.misaka.api.common.network.annotation.PacketTarget;
@@ -309,7 +311,7 @@ public final class AreaTeleportStart {
             for (var body : TeleportStructures.intersecting(level, source.box())) {
                 var bounds = body.localBoxes().stream()
                         .map(box -> TranslationSweep.Box.of(box, body.motion().pose()).bounds())
-                        .reduce(net.minecraft.world.phys.AABB::minmax).orElseThrow();
+                        .reduce(AABB::minmax).orElseThrow();
                 if (!bounds.intersects(source.box())) continue;
                 if (bounds.minX < source.box().minX || bounds.maxX > source.box().maxX
                         || bounds.minY < source.box().minY || bounds.maxY > source.box().maxY
@@ -326,7 +328,7 @@ public final class AreaTeleportStart {
                     case ROTATE_270 -> Math.PI / 2;
                     default -> 0;
                 };
-                var rotation = new StructurePose(Vec3.ZERO, new org.joml.Quaterniond().rotationY(angle)
+                var rotation = new StructurePose(Vec3.ZERO, new Quaterniond().rotationY(angle)
                         .mul(body.motion().pose().rotation()));
                 moves.add(new StructureTeleports.Request(body.reference(), body.runtimeId(),
                         transformPosition(center, source, destination, transform), rotation));

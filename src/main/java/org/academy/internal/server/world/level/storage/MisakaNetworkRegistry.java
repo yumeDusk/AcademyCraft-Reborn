@@ -142,7 +142,7 @@ public final class MisakaNetworkRegistry extends SavedData {
      * Resolve a stable network UUID for the wireless component containing {@code anyNodeInComponent}.
      * Creates a new UUID when the component has no prior binding.
      */
-    public UUID resolveOrCreate(ServerLevel level, BlockPos anyNodeInComponent) {
+    public UUID resolveOrCreate(ServerLevel level, @Nullable BlockPos anyNodeInComponent) {
         if (anyNodeInComponent == null) {
             return new UUID(0L, 0L);
         }

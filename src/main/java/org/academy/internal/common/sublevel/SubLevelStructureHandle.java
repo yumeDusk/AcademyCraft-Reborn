@@ -4,8 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import org.academy.api.common.structure.StructureBlockData;
 import org.academy.api.common.structure.StructureBlockSummary;
 import org.academy.api.common.structure.StructureHandle;
@@ -15,6 +13,8 @@ import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.StructureWriteResult;
 import org.academy.api.common.structure.StructureWorldAccess;
 import org.academy.AcademyCraft;
+import org.academy.internal.common.structure.space.StructureBlockSummaries;
+import org.academy.internal.common.structure.transaction.PayloadIsolation;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -121,7 +121,7 @@ public final class SubLevelStructureHandle implements StructureHandle {
         public @NonNull Optional<StructureBlockSummary> summarize(int maximumCells) {
             requireReady();
             var bounds = subLevel.localBounds();
-            return org.academy.internal.common.structure.space.StructureBlockSummaries.scan(
+            return StructureBlockSummaries.scan(
                     BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ),
                     BlockPos.containing(Math.ceil(bounds.maxX) - 1, Math.ceil(bounds.maxY) - 1, Math.ceil(bounds.maxZ) - 1),
                     maximumCells, local -> {
@@ -137,7 +137,7 @@ public final class SubLevelStructureHandle implements StructureHandle {
                                                   @NonNull StructureBlockData replacement) {
             var current = read(localPosition);
             if (storage.resident(subLevel.plot(), localPosition)
-                    && org.academy.internal.common.structure.transaction.PayloadIsolation.denied(storage.level(), storage.worldPosition(subLevel.plot(), localPosition))) return StructureWriteResult.NOT_READY;
+                    && PayloadIsolation.denied(storage.level(), storage.worldPosition(subLevel.plot(), localPosition))) return StructureWriteResult.NOT_READY;
             if (!same(current, expected)) return StructureWriteResult.CONFLICT;
             if (same(current, replacement)) return StructureWriteResult.APPLIED;
             var runtime = SubLevelServer.runtime(storage.level().getServer(), subLevel.id()).orElse(null);

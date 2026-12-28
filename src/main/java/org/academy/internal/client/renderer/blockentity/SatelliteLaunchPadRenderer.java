@@ -156,6 +156,6 @@ public final class SatelliteLaunchPadRenderer
     }
 
     private static GeoRenderState asGeo(BlockEntityRenderState state) {
-        return (GeoRenderState) (Object) state;
+        return state;
     }
 }

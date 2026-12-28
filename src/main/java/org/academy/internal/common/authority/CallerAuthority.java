@@ -11,12 +11,14 @@ import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.transformer.meta.MixinMerged;
 
+import java.io.IOException;
 import java.lang.invoke.MethodType;
 import java.net.JarURLConnection;
 import java.net.URL;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -250,7 +252,7 @@ public final class CallerAuthority {
                 .getOrDefault(caller.method() + caller.descriptor(), Set.of()).contains(target);
     }
 
-    private static void indexRedirects(String signature, java.util.List<AnnotationNode> annotations,
+    private static void indexRedirects(String signature, List<AnnotationNode> annotations,
                                        Map<String, Set<String>> result) {
         for (var annotation : annotations) {
             if (!annotation.desc.equals("Lorg/spongepowered/asm/mixin/injection/Redirect;")) continue;
@@ -309,7 +311,7 @@ public final class CallerAuthority {
         }
     }
 
-    private static boolean targets(URL resource, String target) throws java.io.IOException {
+    private static boolean targets(URL resource, String target) throws IOException {
         var found = new boolean[1];
         var connection = resource.openConnection();
         connection.setUseCaches(false);

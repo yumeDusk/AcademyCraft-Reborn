@@ -3,11 +3,19 @@ package org.academy.desktop.grapheditor.preview;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -15,6 +23,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.gui.LoadingErrorScreen;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.academy.api.client.render.vfxgraph.runtime.ActiveEffect;
 import org.academy.api.client.render.vfxgraph.runtime.VfxGraphManager;
@@ -79,15 +89,15 @@ public final class DarkmatterConceptClientSmoke {
         if (serverFailure != null) throw new IllegalStateException("Real skill scenario failed", serverFailure);
         if (++total > 3600) throw new IllegalStateException("Darkmatter concept capture timed out");
         if (mc.level == null) {
-            if (mc.gui.screen() instanceof net.neoforged.neoforge.client.gui.LoadingErrorScreen warning) {
-                for (var widget : warning.children()) if (widget instanceof net.minecraft.client.gui.components.Button button
+            if (mc.gui.screen() instanceof LoadingErrorScreen warning) {
+                for (var widget : warning.children()) if (widget instanceof Button button
                         && button.getMessage().getString().equals("Proceed to main menu")) {
-                    button.onPress(new net.minecraft.client.input.MouseButtonEvent(0, 0,
-                            new net.minecraft.client.input.MouseButtonInfo(0, 0)));
+                    button.onPress(new MouseButtonEvent(0, 0,
+                            new MouseButtonInfo(0, 0)));
                     break;
                 }
             }
-            if (!opened && mc.gui.screen() instanceof net.minecraft.client.gui.screens.TitleScreen) {
+            if (!opened && mc.gui.screen() instanceof TitleScreen) {
                 opened = true;
                 mc.createWorldOpenFlows().openWorld("railgun", mc::stop);
             }
@@ -100,7 +110,7 @@ public final class DarkmatterConceptClientSmoke {
         if (!configured) {
             configured = true;
             mc.player.setNoGravity(false);
-            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+            mc.getTutorial().setStep(TutorialSteps.NONE);
             originalFov = mc.options.fov().get();
             mc.options.fov().set(70);
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
@@ -348,9 +358,9 @@ public final class DarkmatterConceptClientSmoke {
         Skills.DARKMATTER_REPAIR.get().toggle(p);
         Skills.DARKMATTER_SIX_WINGS.get().toggle(p);
         refill(p, 100);
-        for (var old : p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(80))) old.discard();
-        for (var old : p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(80))) old.discard();
-        var cow = new Cow(net.minecraft.world.entity.EntityTypes.COW, p.level());
+        for (var old : p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(80))) old.discard();
+        for (var old : p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(80))) old.discard();
+        var cow = new Cow(EntityTypes.COW, p.level());
         cow.setPos(0, 81, 178); cow.setNoAi(true); cow.setNoGravity(true);
         SmokeClient.setMaxHealth(cow, 1000);
         cow.setHealth(1000);
@@ -371,7 +381,7 @@ public final class DarkmatterConceptClientSmoke {
                 + " collision=" + creature.horizontalCollision + "/" + creature.verticalCollision
                 + " ground=" + creature.onGround() + " block=" + creature.level().getBlockState(creature.blockPosition())
                 + " above=" + creature.level().getBlockState(creature.blockPosition().above())
-                + " swimSpeed=" + creature.getAttributeValue(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED)
+                + " swimSpeed=" + creature.getAttributeValue(NeoForgeMod.SWIM_SPEED)
                 + " wantedY=" + creature.getMoveControl().getWantedY());
     }
 

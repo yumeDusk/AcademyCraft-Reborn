@@ -459,7 +459,7 @@ public final class DarkmatterResourceManager implements AbilitySubsystem, Darkma
     }
 
     private static float unitsForOccupation(float occupiedCp, AbilityResourceSpec resource) {
-        if (!Float.isFinite(occupiedCp) || occupiedCp <= 0.0f || resource == null) return 0.0f;
+        if (!Float.isFinite(occupiedCp) || occupiedCp <= 0.0f) return 0.0f;
         return occupiedCp / resource.occupiedCpPerUnit();
     }
 

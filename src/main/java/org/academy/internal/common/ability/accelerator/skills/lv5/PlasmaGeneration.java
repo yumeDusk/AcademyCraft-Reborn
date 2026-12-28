@@ -187,8 +187,8 @@ public class PlasmaGeneration extends Skill {
         public static boolean startCharge(ServerPlayer player) {
             var skill = Skills.PLASMA_GENERATION.get();
             if (!player.isAlive() || player.hasDisconnected() || !skill.isEnabled(player)
-                    || TemporalApi.get(player).effectiveScale(player, TemporalChannel.ENTITY) <= 0.0
-                    || !(player.level() instanceof ServerLevel level)) return false;
+                    || TemporalApi.get(player).effectiveScale(player, TemporalChannel.ENTITY) <= 0.0) return false;
+            var level = player.level();
             clearCharge(player);
             var plasma = new Plasma(EntityTypes.PLASMA.get(), level);
             var focus = chargeFocus(player, level);

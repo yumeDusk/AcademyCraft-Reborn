@@ -4,6 +4,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import org.academy.api.common.damage.AbilityHitEffects;
+import org.academy.api.server.ability.mentalout.MentaloutEffects;
 import org.academy.internal.common.ability.program.ProgramProjection;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -23,6 +25,7 @@ import java.lang.ref.WeakReference;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public final class MentalControlRuntime {
@@ -43,9 +46,9 @@ public final class MentalControlRuntime {
         var controller = request.controller();
         var subject = request.subject();
         var server = controller.level().getServer();
-        var projection = controller.level() != subject.level() && subject.level() instanceof net.minecraft.server.level.ServerLevel level
-                && (request.source().equals(org.academy.AcademyCraft.academy("precision_operation"))
-                || org.academy.api.server.ability.mentalout.MentaloutEffects.inProgram(controller))
+        var projection = controller.level() != subject.level() && subject.level() instanceof ServerLevel level
+                && (request.source().equals(AcademyCraft.academy("precision_operation"))
+                || MentaloutEffects.inProgram(controller))
                 ? ProgramProjection.target(controller, level, subject.position(), subject) : null;
         if (server == null || subject.level().getServer() != server || controller.level() != subject.level() && projection == null
                 && !GroupControlRuntime.ownsWorkScope(controller.getUUID(), subject.getUUID(), request.scopeId())) {
@@ -282,7 +285,7 @@ public final class MentalControlRuntime {
 
     public static boolean isFrozen(LivingEntity subject) {
         // Electrical interruption shares stupor's action/AI gates, without a mental-control lease.
-        if (org.academy.api.common.damage.AbilityHitEffects.electricalInterruptionTicks(subject) > 0) return true;
+        if (AbilityHitEffects.electricalInterruptionTicks(subject) > 0) return true;
         var state = stateIfPresent(subject.level().getServer());
         return state != null && state.leases.isFrozen(subject.getUUID(), subject.level().getGameTime());
     }
@@ -2161,7 +2164,7 @@ public final class MentalControlRuntime {
             return removeAll(Set.copyOf(leasesBySubject.getOrDefault(subjectId, Set.of())));
         }
 
-        synchronized RemovalResult removeBySubject(UUID subjectId, java.util.function.Predicate<LeaseRecord> filter) {
+        synchronized RemovalResult removeBySubject(UUID subjectId, Predicate<LeaseRecord> filter) {
             var matching = new HashSet<UUID>();
             for (var id : leasesBySubject.getOrDefault(subjectId, Set.of())) {
                 var lease = leases.get(id);

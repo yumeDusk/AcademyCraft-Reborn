@@ -25,6 +25,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.academy.AcademyCraft;
 import org.academy.api.common.vfx.DirectionalArea;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -133,7 +134,7 @@ public final class WorldSurfaceMasks {
 
     private static RenderPipeline maskPipeline(RenderPipeline source) {
         return MASK_PIPELINES.computeIfAbsent(source, key -> key.toBuilder()
-                .withLocation(org.academy.AcademyCraft.academy("pipeline/surface_mask/" + key.getLocation().getNamespace() + "/" + key.getLocation().getPath()))
+                .withLocation(AcademyCraft.academy("pipeline/surface_mask/" + key.getLocation().getNamespace() + "/" + key.getLocation().getPath()))
                 .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true)).build());
     }

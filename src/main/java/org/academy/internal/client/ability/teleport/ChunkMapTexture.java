@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import org.academy.AcademyCraft;
 import org.academy.internal.common.ability.teleport.map.MapTileBuilder;
 import org.jspecify.annotations.Nullable;
@@ -125,7 +126,7 @@ public final class ChunkMapTexture {
 
     private void upload(boolean force) {
         if (!dirty && !force) return;
-        var now = net.minecraft.util.Util.getMillis();
+        var now = Util.getMillis();
         if (!force && now - lastUploadMs < UPLOAD_INTERVAL_MS) return;
         dirty = false;
         lastUploadMs = now;

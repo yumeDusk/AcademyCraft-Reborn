@@ -16,6 +16,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.academy.AcademyCraft;
+import org.academy.api.common.vfx.RepairVisualParts;
 import org.academy.api.server.ability.AbilityCastPresentation;
 import org.academy.api.server.ability.DarkmatterGraphEffects;
 import org.academy.AcademyCraftClient;
@@ -235,7 +236,7 @@ public final class DarkmatterRepair extends Skill {
                     boolean healed = HealthRecovery.restore(player, healingAmount(
                             snapshot.alphaRatio(), milestone, outputMultiplier, player.getMaxHealth())) > 0.0f;
                     changed |= healed;
-                    if (healed) visualParts |= org.academy.api.common.vfx.RepairVisualParts.BODY;
+                    if (healed) visualParts |= RepairVisualParts.BODY;
                 }
                 var repaired = false;
                 if (hasAlphaWork) {
@@ -245,7 +246,7 @@ public final class DarkmatterRepair extends Skill {
                         var stack = damagedEquipment.get(index);
                         if (DarkmatterItemUtil.repairIntegrity(stack, fraction)) {
                             repaired = true;
-                            visualParts |= org.academy.api.common.vfx.RepairVisualParts.visibleSlot(player, stack);
+                            visualParts |= RepairVisualParts.visibleSlot(player, stack);
                         }
                     }
                     changed |= repaired;
@@ -262,7 +263,7 @@ public final class DarkmatterRepair extends Skill {
                             ? player.removeEffect(harmful.getEffect())
                             : shortenEffect(player, harmful, effectReductionTicks(phase.beta(), milestone));
                     changed |= cleansed;
-                    if (cleansed) visualParts |= org.academy.api.common.vfx.RepairVisualParts.BODY;
+                    if (cleansed) visualParts |= RepairVisualParts.BODY;
                 }
                 if (!changed) {
                     productive[0] = false;

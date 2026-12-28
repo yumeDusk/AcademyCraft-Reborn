@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.entity.PartEntity;
 import org.academy.AcademyCraft;
 
+import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -77,7 +78,7 @@ public final class AnalyzedShieldPools {
             if (!field.trySetAccessible() || !(field.get(null) instanceof EntityDataAccessor<?> accessor)
                     || accessor.serializer() != EntityDataSerializers.FLOAT) return Optional.empty();
             return Optional.of((EntityDataAccessor<Float>) accessor);
-        } catch (ReflectiveOperationException | java.io.IOException | LinkageError failure) {
+        } catch (ReflectiveOperationException | IOException | LinkageError failure) {
             var cause = failure instanceof InvocationTargetException invocation ? invocation.getCause() : failure;
             AcademyCraft.LOGGER.debug("Could not prove synchronized shield storage for {}", actualType.getName(), cause);
             return Optional.empty();

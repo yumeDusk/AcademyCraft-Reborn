@@ -5,9 +5,11 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -19,9 +21,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.academy.AcademyCraft;
+import org.academy.api.common.ability.program.ProgramStructureReference;
 import org.academy.api.common.data.AbilityData;
+import org.academy.api.common.ability.Skill;
 import org.academy.api.common.ability.SyncTypes;
 import org.academy.api.common.structure.StructureHandle;
+import org.academy.api.common.structure.StructureHit;
 import org.academy.api.common.structure.StructureMotionState;
 import org.academy.api.common.structure.StructurePhysicsControl;
 import org.academy.api.common.structure.StructurePhysicsLease;
@@ -35,6 +40,7 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.aeromanip.config.AeromanipConfig;
 import org.academy.internal.common.ability.aeromanip.skills.lv2.PneumaticGrasp;
+import org.academy.internal.common.ability.program.ServerProgramTargetResolver;
 import org.academy.internal.common.structure.physics.NativeStructurePhysics;
 
 import java.io.IOException;
@@ -109,11 +115,11 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
             server.getPlayerList().placeNewPlayer(connection, player, cookie);
             player.connection.markClientLoaded(); player.setGameMode(GameType.SURVIVAL); player.setNoGravity(true);
             configure(player); aim(player);
-            var resolver = new org.academy.internal.common.ability.program.ServerProgramTargetResolver(player, 32, 32);
+            var resolver = new ServerProgramTargetResolver(player, 32, 32);
             var target = resolver.lookStructureTarget().orElseThrow();
             require(target.matches(handle) && resolver.structureMotion(target).orElseThrow().mass() == motion().mass(),
                     "Program query failed to resolve the independent whole physical body");
-            require(resolver.structureMotion(new org.academy.api.common.ability.program.ProgramStructureReference(
+            require(resolver.structureMotion(new ProgramStructureReference(
                     target.reference(), UUID.randomUUID())).isEmpty(), "Program query accepted an old activation");
             evidence.append("program_whole_body_query=true\nprogram_stale_activation_rejected=true\n");
             initialCom = worldCom(motion()); initialAir = resources(player).getPlayerCurrMP(player.getUUID());
@@ -362,7 +368,7 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
         return inputs.ready() && camera.getUUID().equals(inputs.playerId()) && inputs.customBinding() == custom;
     }
 
-    private void verifyNpcRejections(org.academy.api.common.structure.StructureHit hit) {
+    private void verifyNpcRejections(StructureHit hit) {
         var settings = new StructureTraction.Settings(32, 32, 120, 36, 1000, 3);
         require(StructureTraction.tryAcquire(npc, UUID.randomUUID(), hit, settings, (_, _) -> false).status()
                         == StructureTraction.Status.DENIED && region.control(handle.reference()).isEmpty(),
@@ -453,16 +459,16 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
         system.setPlayerBaseMaxCP(id, 100_000); system.setPlayerAvailableCP(id, 100_000);
         target.setGameMode(GameType.SURVIVAL);
         system.setPlayerStatus(id, AbilityData.Status.NORMAL);
-        for (var skill : new org.academy.api.common.ability.Skill[]{Skills.FLOW_SENSE.get(), Skills.PNEUMATIC_GRASP.get()}) {
+        for (var skill : new Skill[]{Skills.FLOW_SENSE.get(), Skills.PNEUMATIC_GRASP.get()}) {
             system.addPlayerSkill(target, skill.getKeyString());
             if (!skill.isEnabled(target)) system.toggleSkill(id, skill.getKeyString());
         }
         system.getAeromanipResourceManager().onPlayerLogin(target);
         system.setPlayerCurrMP(id, system.getAeromanipResourceManager().getCapacity(target));
-        for (var sync : new net.minecraft.resources.Identifier[]{SyncTypes.ABILITY_CATEGORY, SyncTypes.SKILL_DATA, SyncTypes.CP_DATA})
+        for (var sync : new Identifier[]{SyncTypes.ABILITY_CATEGORY, SyncTypes.SKILL_DATA, SyncTypes.CP_DATA})
             system.schedulePlayerSync(id, sync);
     }
-    private void aim(net.minecraft.world.entity.Entity actor) {
+    private void aim(Entity actor) {
         var point = handle.pose().localToWorldPoint(cellCenter);
         var eye = fixtureEye;
         var direction = point.subtract(eye).normalize();

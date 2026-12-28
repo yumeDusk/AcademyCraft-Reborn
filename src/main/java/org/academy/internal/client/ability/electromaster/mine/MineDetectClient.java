@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +24,7 @@ import org.academy.AcademyCraft;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.joml.Matrix4fc;
 
+import java.awt.Color;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -78,7 +80,7 @@ public final class MineDetectClient {
         instance.scan.scan(instance.source, level.getGameTime(), start + 1_250_000, System::nanoTime);
         if (!instance.signaledOre && instance.scan.cells().stream().anyMatch(cell -> cell.count() > 0)) {
                 instance.signaledOre = true;
-                level.playLocalSound(center, SkillSounds.MINE_DETECT_ORE.event(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.0f, false);
+                level.playLocalSound(center, SkillSounds.MINE_DETECT_ORE.event(), SoundSource.PLAYERS, 0.8f, 1.0f, false);
             }
         instance.submitMeshes();
         instance.lastTickNanos = System.nanoTime() - start;
@@ -166,7 +168,7 @@ public final class MineDetectClient {
         if (path.contains("coal")) return 0x939DA7;
         if (path.contains("quartz")) return 0xDCD5C5;
         if (path.contains("debris")) return 0xB79589;
-        return java.awt.Color.HSBtoRGB(Math.floorMod(path.hashCode(), 360) / 360f, 0.35f, 0.8f) & 0xFFFFFF;
+        return Color.HSBtoRGB(Math.floorMod(path.hashCode(), 360) / 360f, 0.35f, 0.8f) & 0xFFFFFF;
     }
 
     public static void reset() {

@@ -539,7 +539,7 @@ public final class QqLoginService {
         return object.getAsJsonObject(key);
     }
 
-    private static String getString(JsonObject object, String key) {
+    private static String getString(@Nullable JsonObject object, String key) {
         if (object == null || !object.has(key) || object.get(key).isJsonNull()) {
             return "";
         }
@@ -561,7 +561,7 @@ public final class QqLoginService {
         }
     }
 
-    private static long getLong(JsonObject object, String key, long fallback) {
+    private static long getLong(@Nullable JsonObject object, String key, long fallback) {
         if (object == null || !object.has(key) || object.get(key).isJsonNull()) {
             return fallback;
         }
@@ -993,7 +993,7 @@ public final class QqLoginService {
     }
 
     private static @Nullable String extractNumericField(String body, String fieldName) {
-        if (body == null || body.isBlank() || fieldName == null || fieldName.isBlank()) {
+        if (body == null || body.isBlank()) {
             return null;
         }
         var quotedPattern = Pattern.compile(Pattern.quote(fieldName) + "[\"']?\\s*[:=]\\s*[\"']?(\\d+)");

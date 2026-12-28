@@ -2,10 +2,12 @@ package org.academy.internal.common.ability.program.registry;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.Identifier;
 import org.academy.AcademyCraft;
 import org.academy.api.common.ability.program.*;
 import org.academy.internal.client.ability.program.ProgramConfigurationOptions;
+import org.academy.internal.common.ability.program.ProgramPackageNodes;
 import org.academy.internal.common.ability.program.editor.ProgramEditorNodeCatalog;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
@@ -76,8 +78,8 @@ class ProgramFactorNodeContractTest {
                 for (var id : IDS) {
                     var entry = definition.editorCatalog().entry(id);
                     assertNotNull(entry, id.toString());
-                    var packageNode = org.academy.internal.common.ability.program.ProgramPackageNodes.isBoundary(id)
-                            || org.academy.internal.common.ability.program.ProgramPackageNodes.isCall(id);
+                    var packageNode = ProgramPackageNodes.isBoundary(id)
+                            || ProgramPackageNodes.isCall(id);
                     var retired = Set.of(id("action/vector_kinetic_strike"), id("action/factor_airflow_push")).contains(id);
                     assertEquals(!packageNode && !retired && entry.type().scope().allowsCategory(definition.category()),
                             entry.visible(), id.toString());
@@ -149,31 +151,31 @@ class ProgramFactorNodeContractTest {
     @Test
     void legacyTemplateBridgeHasOnlyExplicitTypedPairsAndIsNotAuthorable() {
         var bridge = id("compat/template_factor");
-        var pairs = java.util.Map.of(
-                "block", java.util.List.of(ProgramValueTypes.BLOCK_POSITION, ProgramValueTypes.VECTOR),
-                "position", java.util.List.of(ProgramValueTypes.WORLD_POSITION, ProgramValueTypes.VECTOR),
-                "entities", java.util.List.of(ProgramValueTypes.ENTITY_SET, ProgramValueTypes.FACTOR_COLLECTION));
+        var pairs = Map.of(
+                "block", List.of(ProgramValueTypes.BLOCK_POSITION, ProgramValueTypes.VECTOR),
+                "position", List.of(ProgramValueTypes.WORLD_POSITION, ProgramValueTypes.VECTOR),
+                "entities", List.of(ProgramValueTypes.ENTITY_SET, ProgramValueTypes.FACTOR_COLLECTION));
         for (var definition : AbilityProgramDefinitions.all()) {
             var entry = definition.editorCatalog().entry(bridge);
             assertNotNull(entry);
-            assertEquals(org.academy.internal.common.ability.program.editor.ProgramEditorNodeCatalog.PresentationStatus.RETIRED,
+            assertEquals(ProgramEditorNodeCatalog.PresentationStatus.RETIRED,
                     entry.presentationStatus());
             assertEquals("block", entry.defaultConfiguration().getAsJsonObject().get("kind").getAsString());
             for (var pair : pairs.entrySet()) {
-                var json = new com.google.gson.JsonObject();
+                var json = new JsonObject();
                 json.addProperty("kind", pair.getKey());
                 assertBridgePorts(entry.type(), json, pair.getValue());
             }
-            var invalid = new com.google.gson.JsonObject();
+            var invalid = new JsonObject();
             invalid.addProperty("kind", "implicit");
-            assertFalse(entry.type().configurationCodec().parse(com.mojang.serialization.JsonOps.INSTANCE, invalid).result().isPresent());
+            assertFalse(entry.type().configurationCodec().parse(JsonOps.INSTANCE, invalid).result().isPresent());
         }
     }
 
-    private static <C> void assertBridgePorts(org.academy.api.common.ability.program.ProgramNodeType<C> type,
-                                          com.google.gson.JsonObject json,
-                                          java.util.List<org.academy.api.common.ability.program.ProgramValueType> expected) {
-        var config = type.configurationCodec().parse(com.mojang.serialization.JsonOps.INSTANCE, json).result().orElseThrow();
+    private static <C> void assertBridgePorts(ProgramNodeType<C> type,
+                                          JsonObject json,
+                                          List<ProgramValueType> expected) {
+        var config = type.configurationCodec().parse(JsonOps.INSTANCE, json).result().orElseThrow();
         var schema = type.resolvedSchema(config);
         assertEquals(expected.get(0), schema.input("value").orElseThrow().type());
         assertEquals(expected.get(1), schema.output("value").orElseThrow().type());

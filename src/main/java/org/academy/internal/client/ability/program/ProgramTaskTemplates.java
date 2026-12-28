@@ -20,13 +20,16 @@ import org.academy.internal.common.ability.program.registry.AbilityProgramDefini
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds;
 import org.academy.internal.common.ability.program.registry.PrecisionProgramNodeIds;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /** Editable task examples made only from existing, entitled node types. Creation has no runtime side effects. */
 public final class ProgramTaskTemplates {
@@ -462,7 +465,7 @@ public final class ProgramTaskTemplates {
             case TELEPORT -> List.of(kind.action, CASTER, ENTITY_POSITION, LOOK_DIRECTION,
                     CommonProgramNodeIds.FLOAT_CONSTANT, VECTOR_OPERATION);
             case OWNED_STRUCTURE_SET, NOZZLE_STRUCTURE_SET -> {
-                var types = new java.util.ArrayList<>(List.of(kind.action, CommonProgramNodeIds.CASTER,
+                var types = new ArrayList<>(List.of(kind.action, CommonProgramNodeIds.CASTER,
                         CommonProgramNodeIds.ENTITY_POSITION, CommonProgramNodeIds.SCALAR_CONSTANT,
                         CommonProgramNodeIds.STRUCTURES_AROUND, CommonProgramNodeIds.FILTER_STRUCTURE_SOURCE,
                         CommonProgramNodeIds.SAMPLE_VALUE, CommonProgramNodeIds.collection("structure", "size"),
@@ -499,7 +502,7 @@ public final class ProgramTaskTemplates {
     private static Identifier manualEntry(AbilityProgramDefinition definition) {
         return definition.categoryNodeTypes().entrySet().stream()
                 .filter(entry -> entry.getValue().role() == ProgramNodeRole.ENTRY)
-                .map(java.util.Map.Entry::getKey).findFirst()
+                .map(Map.Entry::getKey).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Task template requires a manual program entry"));
     }
 
@@ -524,7 +527,7 @@ public final class ProgramTaskTemplates {
             var configuration = entry.defaultConfiguration().getAsJsonObject();
             configure.accept(configuration);
             var before = document.program().graph().nodes().stream().map(ProgramGraph.Node::id)
-                    .collect(java.util.stream.Collectors.toSet());
+                    .collect(Collectors.toSet());
             var updated = document.addNode(type, x, y, configuration).document();
             if (updated == null) throw new IllegalStateException("Task template node could not be added: " + type);
             document = updated;

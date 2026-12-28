@@ -8,6 +8,7 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.academy.internal.common.music.PlaybackTimeline;
 import org.academy.internal.common.music.QueueSnapshot;
 import org.academy.internal.common.music.SharedTrackEntry;
+import org.academy.internal.server.music.MusicRoomManager;
 import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -420,7 +421,7 @@ public final class MusicRoomPackets {
 
         @SubscribePacket
         public static void onAction(ActionPacket packet) {
-            org.academy.internal.server.music.MusicRoomManager.handleAction(packet);
+            MusicRoomManager.handleAction(packet);
         }
     }
 }

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -53,7 +54,7 @@ public final class PvpSetting {
     private PvpSetting() {
     }
 
-    public static boolean isPvpEnabled(Player player) {
+    public static boolean isPvpEnabled(@Nullable Player player) {
         return player == null || player.getData(AttachmentTypes.PVP_ENABLED.get());
     }
 
@@ -90,7 +91,7 @@ public final class PvpSetting {
         return PvpCooldownData.get(player.level().getServer()).remainingTicks(player.getUUID());
     }
 
-    public static void startSwitchCooldown(ServerPlayer player) {
+    public static void startSwitchCooldown(@Nullable ServerPlayer player) {
         if (player == null || player.level().getServer() == null) return;
         PvpCooldownData.get(player.level().getServer()).startOrRefresh(
                 player.getUUID(), SWITCH_COOLDOWN_TICKS);
@@ -148,7 +149,7 @@ public final class PvpSetting {
     }
 
     /** Server-wide master gate; when false no player-vs-player skill effect is admitted. */
-    public static boolean isServerPvpAllowed(net.minecraft.world.level.Level level) {
+    public static boolean isServerPvpAllowed(Level level) {
         try {
             var server = level.getServer();
             if (server == null || !server.hasAcademyCraftServer()) return true;

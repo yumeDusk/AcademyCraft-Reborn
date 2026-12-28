@@ -15,6 +15,7 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.permissions.PermissionSet;
@@ -460,7 +461,7 @@ public final class NativeStructureGameTests {
             var previousSaveFailure = NativeStructureStorageErrors.failed(Objects.requireNonNull(failedSave));
             var position = new ChunkPos(0, 0);
             AcademyCraft.LOGGER.info("NATIVE_STRUCTURE_SYNTHETIC_IO_REPORTS_BEGIN slots=2,3");
-            var control = net.minecraft.resources.ResourceKey.create(Registries.DIMENSION,
+            var control = ResourceKey.create(Registries.DIMENSION,
                     AcademyCraft.academy("synthetic_host_control"));
             server.reportChunkSaveFailure(new IOException("Synthetic native-space GameTest host control"),
                     new RegionStorageInfo("native_space_gametest", control, "chunk"), position);

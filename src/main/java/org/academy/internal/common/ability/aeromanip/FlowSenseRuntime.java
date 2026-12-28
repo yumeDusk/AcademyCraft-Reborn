@@ -1,6 +1,7 @@
 package org.academy.internal.common.ability.aeromanip;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -46,7 +47,7 @@ public final class FlowSenseRuntime {
     private record Sent(FlowSensePacket.Sample sample, long tick) { }
     private static final class Observation implements AreaQueryService.Effect {
         final ServerPlayer owner;
-        final net.minecraft.server.level.ServerLevel dimension;
+        final ServerLevel dimension;
         final long session = ++nextSession;
         final AreaQueryService.Session query;
         final Int2ObjectOpenHashMap<Sent> sent = new Int2ObjectOpenHashMap<>();
@@ -80,7 +81,7 @@ public final class FlowSenseRuntime {
             var removed = new ArrayList<Integer>();
             var cursor = removals.iterator();
             while (cursor.hasNext() && removed.size() < FlowSensePacket.MAX_BATCH) { removed.add(cursor.next()); cursor.remove(); }
-            int lease = (int) Math.clamp(Math.max(60, query.maximumDelayTicks() * 2 + 40
+            int lease = Math.clamp(Math.max(60, query.maximumDelayTicks() * 2 + 40
                     + (long) query.trackedCount() * interval * 2 / maximum), 60, 600);
             new FlowSensePacket(dimension.dimension().identifier(), session, tick, lease, (float) range,
                     false, updates, removed).sendTo(owner);

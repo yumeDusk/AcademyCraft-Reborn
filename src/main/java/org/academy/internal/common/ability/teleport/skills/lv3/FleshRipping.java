@@ -3,6 +3,7 @@ package org.academy.internal.common.ability.teleport.skills.lv3;
 import org.academy.api.client.resources.sounds.SkillSoundClient;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.server.ability.AbilityCastPresentation;
+import org.academy.api.server.ability.CoordinatedEmpowermentQuery;
 
 import org.academy.api.common.damage.DamageComposition;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -19,7 +20,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import org.academy.AcademyCraft;
 import org.academy.AcademyCraftClient;
@@ -218,7 +218,7 @@ public final class FleshRipping extends Skill {
         public static void handle(CastPacket packet) {
             var player = packet.getPacketListener().getPlayer();
             var skill = Skills.FLESH_RIPPING.get();
-            boolean coordinated = org.academy.api.server.ability.CoordinatedEmpowermentQuery.isCoordinated(player);
+            boolean coordinated = CoordinatedEmpowermentQuery.isCoordinated(player);
             var range = coordinated ? 128.0 : skill.scaledRange(player, MAX_RANGE);
             if (!(player.level().getEntity(packet.getTargetEntityId()) instanceof LivingEntity target)
                     || target == player || !target.isAlive()
@@ -234,7 +234,7 @@ public final class FleshRipping extends Skill {
                         e -> e != player && e.isAlive() && !e.isRemoved()
                                 && e.getBoundingBox().getCenter().distanceToSqr(target.getBoundingBox().getCenter()) <= 25.0
                                 && !CtaFriendlyFireWhitelist.shouldProtect(player, e)
-                                && !org.academy.api.server.ability.CoordinatedEmpowermentQuery.isCoordinatedAlly(player, e))
+                                && !CoordinatedEmpowermentQuery.isCoordinatedAlly(player, e))
                         : List.of(target);
                 if (victims.isEmpty()) victims = List.of(target);
                 player.level().playSound(null, target.blockPosition(), SoundEvents.FLESH_RIPPING.get(),

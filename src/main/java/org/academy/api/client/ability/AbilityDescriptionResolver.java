@@ -11,7 +11,10 @@ import org.academy.api.common.attribute.PlayerAttributes;
 import org.academy.api.server.ability.SkillTuning;
 import org.academy.internal.common.ability.AbilityCategoryNames;
 import org.academy.internal.common.ability.proficiency.ProficiencyPolicy;
+import org.academy.internal.server.config.AbilityConfig;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
 
 /**
  * Client-side resolver that formats localized skill, proficiency, and program-node descriptions
@@ -105,8 +108,8 @@ public final class AbilityDescriptionResolver {
                 1.0f,
                 1.0f,
                 true,
-                org.academy.internal.server.config.AbilityConfig.SkillSettings.USE_DEFAULT,
-                java.util.Map.of(),
+                AbilityConfig.SkillSettings.USE_DEFAULT,
+                Map.of(),
                 SkillTuning.clientCategoryTuning(),
                 ProficiencyPolicy.client(),
                 localPrecisionRangeMultiplier(),

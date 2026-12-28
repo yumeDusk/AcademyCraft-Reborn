@@ -80,7 +80,7 @@ public final class ExternalAttachmentFields {
                            Map<String, String> keys, Map<String, Number> defaults) {
     }
 
-    public static void enterBypass(Object holder) {
+    public static void enterBypass(@Nullable Object holder) {
         if (holder == null) return;
         var list = BYPASS_HOLDERS.get();
         if (list == null) {
@@ -144,10 +144,9 @@ public final class ExternalAttachmentFields {
         return computed.values;
     }
 
-    @SuppressWarnings("unchecked")
     private static @Nullable Function<IAttachmentHolder, ?> defaultValueSupplier(AttachmentType<?> type) {
         if ((Object) type instanceof AttachmentTypeAccessor<?> accessor) {
-            return (Function<IAttachmentHolder, ?>) accessor.academy$getDefaultValueSupplier();
+            return accessor.academy$getDefaultValueSupplier();
         }
         return null;
     }
@@ -164,7 +163,7 @@ public final class ExternalAttachmentFields {
             if (supplier != null) {
                 try {
                     var fresh = supplier.apply(PROBE_HOLDER);
-                    if (fresh != null && storageClass.isInstance(fresh)) {
+                    if (storageClass.isInstance(fresh)) {
                         return new DefaultSnapshot(readNumericFields(fresh, declared), true);
                     }
                 } catch (RuntimeException ignored) {
@@ -173,7 +172,7 @@ public final class ExternalAttachmentFields {
                 if (owner != null) {
                     try {
                         var fresh = supplier.apply(owner);
-                        if (fresh != null && storageClass.isInstance(fresh)) {
+                        if (storageClass.isInstance(fresh)) {
                             return new DefaultSnapshot(readNumericFields(fresh, declared), false);
                         }
                     } catch (RuntimeException ignored) {
@@ -286,7 +285,8 @@ public final class ExternalAttachmentFields {
      */
     public static RestoreOutcome restoreField(ServerPlayer player, String fieldId) {
         if (player == null || fieldId == null || fieldId.isBlank()) return RestoreOutcome.UNAVAILABLE;
-        if (!(player.level() instanceof ServerLevel level) || !level.getServer().isSameThread()) {
+        var level = player.level();
+        if (!level.getServer().isSameThread()) {
             return RestoreOutcome.UNAVAILABLE;
         }
         var parsed = Identifier.tryParse(fieldId.strip());

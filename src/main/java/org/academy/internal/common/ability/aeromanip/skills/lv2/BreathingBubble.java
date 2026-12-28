@@ -12,7 +12,9 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.academy.AcademyCraft;
 import org.academy.AcademyCraftClient;
@@ -29,6 +31,7 @@ import org.academy.api.common.data.AbilityData;
 import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.server.ability.AbilityCastPresentation;
 import org.academy.api.server.ability.AbilitySystemServer;
+import org.academy.api.server.ability.SectionEntityIndex;
 import org.academy.api.server.team.TeamRelations;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.api.server.world.WaterSuppression;
@@ -47,6 +50,7 @@ import org.misaka.api.common.network.annotation.SubscribePacket;
 import org.misaka.api.common.network.packet.Packet;
 import org.misaka.api.common.network.packet.PacketType;
 
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -175,13 +179,13 @@ public final class BreathingBubble extends Skill {
         @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) Server.stop(player);
         }
-        @SubscribeEvent public static void stopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
             Server.ACTIVE.clear(); Server.PROTECTION.clear();
         }
-        @SubscribeEvent public static void moved(net.neoforged.neoforge.event.entity.EntityEvent.EnteringSection event) {
+        @SubscribeEvent public static void moved(EntityEvent.EnteringSection event) {
             if (event.getEntity() instanceof ServerPlayer player && Server.ACTIVE.get(player) == player.level()) {
                 var eye = player.getEyePosition();
-                Server.PROTECTION.computeIfAbsent(player.level(), _ -> new org.academy.api.server.ability.SectionEntityIndex<>())
+                Server.PROTECTION.computeIfAbsent(player.level(), _ -> new SectionEntityIndex<>())
                         .update(player.getId(), eye.x, eye.y, eye.z, player);
             }
         }
@@ -189,7 +193,7 @@ public final class BreathingBubble extends Skill {
 
     public static final class Server {
         private static final Map<ServerPlayer, ServerLevel> ACTIVE = new WeakHashMap<>();
-        private static final Map<ServerLevel, org.academy.api.server.ability.SectionEntityIndex<ServerPlayer>> PROTECTION = new java.util.IdentityHashMap<>();
+        private static final Map<ServerLevel, SectionEntityIndex<ServerPlayer>> PROTECTION = new IdentityHashMap<>();
 
         private Server() {
         }
@@ -214,7 +218,7 @@ public final class BreathingBubble extends Skill {
             }
             if (!system.ensurePermanentOccupation(player.getUUID(), skill.getMaintenanceCost(player)
 , skill)) {
-                player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.academy.breathing_bubble.cp_required"));
+                player.sendSystemMessage(Component.translatable("message.academy.breathing_bubble.cp_required"));
                 return;
             }
             // No sustained-use lease: a dry pocket allows recovery at half the normal rate.
@@ -265,7 +269,7 @@ public final class BreathingBubble extends Skill {
 
         private static void refresh(ServerPlayer player, BreathingBubble skill) {
             var eye = player.getEyePosition();
-            PROTECTION.computeIfAbsent(player.level(), _ -> new org.academy.api.server.ability.SectionEntityIndex<>())
+            PROTECTION.computeIfAbsent(player.level(), _ -> new SectionEntityIndex<>())
                     .update(player.getId(), eye.x, eye.y, eye.z, player);
             var radius = activeRadius(skill.getEffectiveProficiencyMilestone(player));
             WaterSuppression.refresh(player.level(), player.getUUID(), player.getEyePosition(), radius);

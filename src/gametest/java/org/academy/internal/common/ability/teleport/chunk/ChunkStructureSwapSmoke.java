@@ -6,6 +6,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import org.academy.api.common.ability.program.ProgramStructureReference;
 import org.academy.api.common.structure.*;
 import org.academy.api.server.ability.AbilitySystemServer;
@@ -16,6 +17,7 @@ import org.academy.internal.common.structure.StructureBackendRouter;
 import org.academy.internal.common.structure.upgrade.control.TranslationSweep;
 
 import java.util.*;
+import java.util.function.Consumer;
 
 /** Actual map request service and queued entity-teleport commit, then the real atomic chunk swap. */
 public final class ChunkStructureSwapSmoke {
@@ -25,7 +27,7 @@ public final class ChunkStructureSwapSmoke {
     private static BlockPos platform;
     private static StructurePose expectedRotation;
     private static StructureBlockSummary summary;
-    private static java.util.function.Consumer<StructureTeleportedEvent> listener;
+    private static Consumer<StructureTeleportedEvent> listener;
     private static StructureTeleportedEvent.Relocation mapRelocation;
     private ChunkStructureSwapSmoke() {}
 
@@ -38,7 +40,7 @@ public final class ChunkStructureSwapSmoke {
             if (!skill.isEnabled(player)) system.toggleSkill(player.getUUID(), skill.getKeyString());
             listener = event -> event.relocations().stream().filter(move -> move.reference().equals(target.reference())
                     && move.runtimeId().equals(target.runtimeId())).findFirst().ifPresent(move -> mapRelocation = move);
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(listener);
+            NeoForge.EVENT_BUS.addListener(listener);
             var body = motion(player, target); var center = center(body);
             summary = handle(player, target).world().summarize(4096).orElseThrow();
             landingChunk = new ChunkPos((int) Math.floor(center.x) >> 4, (int) Math.floor(center.z) >> 4);
@@ -117,7 +119,7 @@ public final class ChunkStructureSwapSmoke {
 
     public static Map<String,Object> results() { return Map.copyOf(RESULTS); }
     public static void cleanup(ServerPlayer player) {
-        if (listener != null) { net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(listener); listener = null; }
+        if (listener != null) { NeoForge.EVENT_BUS.unregister(listener); listener = null; }
         ChunkMapViewService.releasePlayer(player);
         if (platform == null) return;
         // The successful pair carried the platform +48 X; clean only the known fixture image.

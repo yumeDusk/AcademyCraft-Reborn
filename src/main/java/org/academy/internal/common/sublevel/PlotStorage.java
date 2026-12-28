@@ -7,15 +7,19 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import org.academy.AcademyCraft;
 import org.academy.internal.common.structure.space.NativeStructureDimensions;
 import org.academy.internal.common.structure.space.NativeStructureTickets;
+import org.academy.internal.common.structure.transaction.CaptureTimings;
 import org.academy.mixin.common.PersistentEntitySectionManagerAccessor;
 import org.academy.mixin.common.ServerLevelEntityManagerAccessor;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -102,20 +106,20 @@ public final class PlotStorage {
     }
 
     private Optional<Lease> allocateFresh() {
-        long allocatorStarted = org.academy.internal.common.structure.transaction.CaptureTimings.begin();
+        long allocatorStarted = CaptureTimings.begin();
         var plot = allocateAnchor();
-        org.academy.internal.common.structure.transaction.CaptureTimings.record("plot-storage",
+        CaptureTimings.record("plot-storage",
                 "plot_allocator", allocatorStarted);
         if (plot.isEmpty()) return Optional.empty();
-        long openStarted = org.academy.internal.common.structure.transaction.CaptureTimings.begin();
+        long openStarted = CaptureTimings.begin();
         var lease = open(plot.get());
-        org.academy.internal.common.structure.transaction.CaptureTimings.record("plot-storage",
+        CaptureTimings.record("plot-storage",
                 "plot_open", openStarted);
         if (lease.isEmpty()) return Optional.empty();
         try {
-            long clearStarted = org.academy.internal.common.structure.transaction.CaptureTimings.begin();
+            long clearStarted = CaptureTimings.begin();
             clearUnusedContent(lease.get());
-            org.academy.internal.common.structure.transaction.CaptureTimings.record("plot-storage",
+            CaptureTimings.record("plot-storage",
                     "plot_clear", clearStarted);
             return lease;
         } catch (RuntimeException | Error failure) {
@@ -129,7 +133,7 @@ public final class PlotStorage {
         clearChunks(lease.chunks());
     }
 
-    private void clearChunks(java.util.Collection<ChunkPos> chunks) {
+    private void clearChunks(Collection<ChunkPos> chunks) {
         for (var chunkPos : chunks) {
             var chunk = level.getChunk(chunkPos.x(), chunkPos.z());
             var sections = chunk.getSections();
@@ -155,7 +159,7 @@ public final class PlotStorage {
         return open(plot);
     }
 
-    public Optional<Lease> claim(PlotPos plot, net.minecraft.world.phys.AABB bounds) {
+    public Optional<Lease> claim(PlotPos plot, AABB bounds) {
         var lease = claim(plot).orElse(null);
         if (lease == null) return Optional.empty();
         try {
@@ -176,7 +180,7 @@ public final class PlotStorage {
     private Optional<Lease> open(PlotPos plot) {
         var lease = reserve(plot);
         if (lease == null) return Optional.empty();
-        long chunkStarted = org.academy.internal.common.structure.transaction.CaptureTimings.begin();
+        long chunkStarted = CaptureTimings.begin();
         try {
             for (var chunk : lease.chunks()) level.getChunk(chunk.x(), chunk.z());
         } catch (RuntimeException failure) {
@@ -184,7 +188,7 @@ public final class PlotStorage {
             AcademyCraft.LOGGER.error("Could not open plot {}", plot, failure);
             return Optional.empty();
         }
-        org.academy.internal.common.structure.transaction.CaptureTimings.record("plot-storage",
+        CaptureTimings.record("plot-storage",
                 "plot_chunk_load", chunkStarted);
         return Optional.of(lease);
     }
@@ -239,7 +243,7 @@ public final class PlotStorage {
         var pending = pendingPrewarm;
         if (pending.next < pending.lease.chunks().size()) {
             var chunk = pending.lease.chunks().get(pending.next++);
-            long started = org.academy.internal.common.structure.transaction.CaptureTimings.begin();
+            long started = CaptureTimings.begin();
             try {
                 level.getChunk(chunk.x(), chunk.z());
             } catch (RuntimeException failure) {
@@ -247,7 +251,7 @@ public final class PlotStorage {
                 AcademyCraft.LOGGER.warn("Could not prewarm plot chunk {}", chunk, failure);
                 return;
             }
-            org.academy.internal.common.structure.transaction.CaptureTimings.record("plot-storage",
+            CaptureTimings.record("plot-storage",
                     "prewarm_chunk", started);
             return;
         }
@@ -453,11 +457,11 @@ public final class PlotStorage {
     }
 
     /** Loads only the chunks containing the edited image, never the whole reserved virtual slot. */
-    public boolean ensureBounds(PlotPos plot, net.minecraft.world.phys.AABB bounds) {
+    public boolean ensureBounds(PlotPos plot, AABB bounds) {
         return ensureBounds(plot, bounds, true);
     }
 
-    private boolean ensureBounds(PlotPos plot, net.minecraft.world.phys.AABB bounds, boolean clearNewChunks) {
+    private boolean ensureBounds(PlotPos plot, AABB bounds, boolean clearNewChunks) {
         var lease = leases.get(plot);
         if (lease == null || !SubLevelGrowth.valid(bounds, level.getMinY(), level.getMaxY())
                 || !layout.containsLocal(plot, (int) Math.floor(bounds.minX), (int) Math.floor(bounds.minZ))
@@ -487,11 +491,11 @@ public final class PlotStorage {
     public static final class Lease {
         private final long serial;
         private final PlotPos plot;
-        private final java.util.LinkedHashSet<ChunkPos> chunks;
+        private final LinkedHashSet<ChunkPos> chunks;
         public Lease(long serial, PlotPos plot, List<ChunkPos> chunks) {
             this.serial = serial;
             this.plot = Objects.requireNonNull(plot, "plot");
-            this.chunks = new java.util.LinkedHashSet<>(chunks);
+            this.chunks = new LinkedHashSet<>(chunks);
             if (chunks.isEmpty()) throw new IllegalArgumentException("A plot lease requires chunks");
         }
         public long serial() { return serial; }

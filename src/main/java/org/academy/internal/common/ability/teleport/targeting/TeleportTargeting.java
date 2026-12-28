@@ -1,7 +1,5 @@
 package org.academy.internal.common.ability.teleport.targeting;
 
-import org.academy.internal.common.ability.teleport.Teleport;
-
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;

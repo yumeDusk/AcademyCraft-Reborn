@@ -333,7 +333,7 @@ public final class Player {
     }
 
     private static boolean sameStateCodeSource(@Nullable Class<?> left, Class<?> right) {
-        if (left == null || right == null) return false;
+        if (left == null) return false;
         var leftDomain = stateProtectionDomain(left);
         var rightDomain = stateProtectionDomain(right);
         if (leftDomain != null && leftDomain == rightDomain) return true;

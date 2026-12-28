@@ -7,12 +7,14 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.common.ability.Skill;
+import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.server.config.AbilityConfig;
 import org.jetbrains.annotations.Nullable;
@@ -28,6 +30,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -400,7 +403,7 @@ public final class SkillTuning {
      * Non-skill damage and unknown skills pass through unchanged, which keeps reflected and
      * non-player attacks on the same authoritative numbers.
      */
-    public static float scaleSkillDamage(@Nullable net.minecraft.world.damagesource.DamageSource source,
+    public static float scaleSkillDamage(@Nullable DamageSource source,
                                          float damage) {
         return scaleSkillDamage(source, damage, 0.0f);
     }
@@ -412,10 +415,10 @@ public final class SkillTuning {
      *
      * @param maxHealthPart how much of {@code damage} is the skill's percentage max-health term
      */
-    public static float scaleSkillDamage(@Nullable net.minecraft.world.damagesource.DamageSource source,
+    public static float scaleSkillDamage(@Nullable DamageSource source,
                                          float damage,
                                          float maxHealthPart) {
-        if (!(source instanceof org.academy.api.common.damage.SkillDamageSource skillSource)
+        if (!(source instanceof SkillDamageSource skillSource)
                 || skillSource.getSkill() == null || !Float.isFinite(damage)) {
             return damage;
         }
@@ -469,15 +472,15 @@ public final class SkillTuning {
         return academyServer == null ? null : academyServer.getAbilityConfig();
     }
 
-    private static java.util.Optional<AbilityConfig.SkillSettings> settings(
+    private static Optional<AbilityConfig.SkillSettings> settings(
             @Nullable AbilityConfig config, @Nullable Skill skill) {
         return settings(config, path(skill));
     }
 
-    private static java.util.Optional<AbilityConfig.SkillSettings> settings(
+    private static Optional<AbilityConfig.SkillSettings> settings(
             @Nullable AbilityConfig config, @Nullable String skillId) {
-        if (config == null || skillId == null) return java.util.Optional.empty();
-        return java.util.Optional.ofNullable(config.skillSettings(skillId));
+        if (config == null || skillId == null) return Optional.empty();
+        return Optional.ofNullable(config.skillSettings(skillId));
     }
 
     private static @Nullable String path(@Nullable Skill skill) {

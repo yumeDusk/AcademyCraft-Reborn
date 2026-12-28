@@ -250,19 +250,19 @@ public final class AeromanipProgramExecutionBridge {
                         request -> runtime(context).moveStructure(request.control(), request.target(),
                                 request.anchor(), request.seconds()).result()));
         put(result, AeromanipProgramNodeIds.STRUCTURE_MOVE_GROUP,
-                org.academy.internal.common.ability.program.ProgramStructureGroupExecutors::move);
+                ProgramStructureGroupExecutors::move);
         put(result, AeromanipProgramNodeIds.STRUCTURE_ROTATE_GROUP,
-                org.academy.internal.common.ability.program.ProgramStructureGroupExecutors::rotate);
+                ProgramStructureGroupExecutors::rotate);
         put(result, AeromanipProgramNodeIds.STRUCTURE_RESET_GROUP,
-                org.academy.internal.common.ability.program.ProgramStructureGroupExecutors::reset);
+                ProgramStructureGroupExecutors::reset);
         put(result, AeromanipProgramNodeIds.STRUCTURE_SPIN_GROUP,
-                org.academy.internal.common.ability.program.ProgramStructureGroupExecutors::spin);
+                ProgramStructureGroupExecutors::spin);
         put(result, AeromanipProgramNodeIds.STRUCTURE_RESET_ORIENTATION,
-                org.academy.internal.common.ability.program.ProgramStructureOrientationExecutors::reset);
+                ProgramStructureOrientationExecutors::reset);
         put(result, AeromanipProgramNodeIds.STRUCTURE_SPIN,
-                org.academy.internal.common.ability.program.ProgramStructureOrientationExecutors::spin);
+                ProgramStructureOrientationExecutors::spin);
         put(result, AeromanipProgramNodeIds.STRUCTURE_ROTATE,
-                org.academy.internal.common.ability.program.ProgramStructureOrientationExecutors::rotate);
+                ProgramStructureOrientationExecutors::rotate);
         put(result, AeromanipProgramNodeIds.STRUCTURE_LAUNCH,
                 (ProgramVmContext context,
                  AeromanipProgramNodeCatalog.LaunchStructureConfiguration configuration,

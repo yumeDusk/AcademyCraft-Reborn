@@ -2,7 +2,9 @@ package org.academy.internal.common.ability.aeromanip.skills.lv3;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -71,6 +73,7 @@ import org.academy.internal.common.ability.aeromanip.skills.lv2.PneumaticGrasp;
 import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.sounds.SkillSounds;
+import org.academy.internal.common.structure.upgrade.damage.LiveStructureDamage;
 import org.academy.internal.common.world.damagesource.DestroyBlocksSetting;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
@@ -159,8 +162,8 @@ public final class LaminarCutter extends Skill {
             if (!AbilitySystemClient.canUseSkill(Skills.LAMINAR_CUTTER.get())) return;
             CONFIG.downgrade = !CONFIG.downgrade;
             AcademyCraftClient.Config.INSTANCE.save();
-            var player = net.minecraft.client.Minecraft.getInstance().player;
-            if (player != null) player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
+            var player = Minecraft.getInstance().player;
+            if (player != null) player.sendOverlayMessage(Component.translatable(
                     CONFIG.downgrade ? "message.academy.aeromanip.downgrade_enabled"
                             : "message.academy.aeromanip.downgrade_disabled"));
         }
@@ -461,7 +464,7 @@ public final class LaminarCutter extends Skill {
             var normalizedDirection = direction.normalize();
             if (projection != null && (!projection.validOrigin(player) || !projection.origin().equals(origin)
                     || maximumRange <= 0 || !ProgramProjection.loadedArea(projection.level(),
-                    new net.minecraft.world.phys.AABB(origin, origin.add(normalizedDirection.scale(maximumRange)))
+                    new AABB(origin, origin.add(normalizedDirection.scale(maximumRange)))
                             .inflate(bladeHalfWidth(tier) + 1)))) return false;
             var tierCp = baseCpCost(tier);
             var tierAir = baseAirCost(tier);
@@ -486,7 +489,7 @@ public final class LaminarCutter extends Skill {
                 Vec3 direction,
                 float maximumRange,
                 float damageScale,
-                Skill.SkillContext context,
+                SkillContext context,
                 AeromanipChargeTier tier,
                 @Nullable Vec3 bladePlaneDirection, @Nullable ProgramProjection projection
         ) {
@@ -699,7 +702,7 @@ public final class LaminarCutter extends Skill {
                                 return true;
                             });
             if (projection == null) StructureDamages.service().cut(actor, cut);
-            else org.academy.internal.common.structure.upgrade.damage.LiveStructureDamage
+            else LiveStructureDamage
                     .projectedCut(StructureDamages.service(), actor, cut, projection);
         }
 

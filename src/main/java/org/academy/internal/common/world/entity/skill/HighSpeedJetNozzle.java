@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -25,12 +26,15 @@ import org.academy.api.common.structure.StructureSpaces;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.aeromanip.config.AeromanipConfig;
+import org.academy.internal.common.ability.aeromanip.movement.HighSpeedJetStructureService;
 import org.academy.internal.common.ability.aeromanip.movement.HighSpeedJetThrust;
 import org.academy.internal.common.ability.aeromanip.targeting.AeromanipTargeting;
 import org.academy.internal.common.ability.aeromanip.vfx.AeromanipVfx;
 import org.academy.internal.common.ability.aeromanip.skills.lv4.HighSpeedJet;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 public final class HighSpeedJetNozzle extends Entity {
@@ -66,7 +70,7 @@ public final class HighSpeedJetNozzle extends Entity {
         if (projection == null || !isOwnedBy(player) || !projection.validOrigin(player)
                 || !ProgramProjection.loadedArea(projection.level(), getBoundingBox().inflate(2))) return false;
         if (!isEntityMounted()) return projection.blockAvailable(player, true);
-        return supportEntity() instanceof net.minecraft.world.entity.LivingEntity living
+        return supportEntity() instanceof LivingEntity living
                 && projection.permits(player, living, true);
     }
 
@@ -190,10 +194,10 @@ public final class HighSpeedJetNozzle extends Entity {
     public record StructureMount(StructureRef reference, BlockPos offset, Direction face) {
     }
 
-    public java.util.Optional<StructureMount> structureMount() {
+    public Optional<StructureMount> structureMount() {
         return structureSupport == null || structureSupportOffset == null || structureSupportFace == null
-                ? java.util.Optional.empty()
-                : java.util.Optional.of(new StructureMount(structureSupport, structureSupportOffset, structureSupportFace));
+                ? Optional.empty()
+                : Optional.of(new StructureMount(structureSupport, structureSupportOffset, structureSupportFace));
     }
 
     /** A trusted split may change the support identity, without renewing activation or ownership. */
@@ -205,12 +209,12 @@ public final class HighSpeedJetNozzle extends Entity {
                                   BlockPos childOffset, Direction childFace) {
         if (isRemoved() || !(level() instanceof ServerLevel host)
                 || childOffset == null || childFace == null
-                || !java.util.Objects.equals(expectedOwner, ownerUuid())
+                || !Objects.equals(expectedOwner, ownerUuid())
                 || !structureMount().filter(expected::equals).isPresent()
                 || expected.reference().id().equals(child.id())
                 || !expected.reference().backend().equals(child.backend())
                 || !expected.reference().dimension().equals(child.dimension())
-                || !org.academy.internal.common.ability.aeromanip.movement.HighSpeedJetStructureService
+                || !HighSpeedJetStructureService
                         .resolvesSupportCell(host, child, childOffset)) return false;
         attachToStructure(expectedOwner, child, childOffset, childFace);
         missingSupportTicks = 0;
@@ -343,7 +347,7 @@ public final class HighSpeedJetNozzle extends Entity {
         if (structureSupport != null) {
             // A missing/unloaded local cell never changes the nozzle's content owner.
             return structureSupportOffset != null && level() instanceof ServerLevel serverLevel
-                    && org.academy.internal.common.ability.aeromanip.movement.HighSpeedJetStructureService
+                    && HighSpeedJetStructureService
                     .resolvesSupportCell(serverLevel, structureSupport, structureSupportOffset);
         }
         return hasBlockSupport();

@@ -23,6 +23,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.common.ability.SkillCastPoseId;
+import org.academy.api.common.vfx.DirectionalArea;
 import org.academy.api.server.ability.AbilityCastPresentation;
 import org.academy.api.server.ability.DarkmatterGraphEffects;
 import org.academy.AcademyCraftClient;
@@ -52,6 +53,7 @@ import org.academy.internal.common.ability.darkmatter.skills.lv2.DarkmatterPhase
 import org.academy.internal.common.ability.darkmatter.skills.lv5.DarkmatterSixWings;
 import org.academy.internal.common.ability.level0.skills.OutputControl;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.entity.EntityTypes;
 import org.academy.internal.common.world.entity.projectile.DarkmatterFeatherProjectile;
 import org.jspecify.annotations.NonNull;
@@ -377,9 +379,9 @@ public final class DarkmatterRadiation extends Skill {
             var queryRange = Math.max(alphaRange, betaRange);
             var alphaMinimumDot = Math.cos(Math.toRadians(alphaHalfAngle(phase.alpha())));
             var betaMinimumDot = Math.cos(Math.toRadians(betaHalfAngle(phase.beta())));
-            var volume = new org.academy.api.common.vfx.DirectionalArea(eye, look,
-                    new org.academy.api.common.vfx.DirectionalArea.Cone(alphaRange, alphaMinimumDot),
-                    new org.academy.api.common.vfx.DirectionalArea.Cone(betaRange, betaMinimumDot));
+            var volume = new DirectionalArea(eye, look,
+                    new DirectionalArea.Cone(alphaRange, alphaMinimumDot),
+                    new DirectionalArea.Cone(betaRange, betaMinimumDot));
             DarkmatterGraphEffects.interference(player, volume);
             state.soundActive = true;
             SkillSounds.DARKMATTER_INTERFERENCE_OPEN.pulse(player, player.position(), 12);
@@ -454,7 +456,7 @@ public final class DarkmatterRadiation extends Skill {
                 var betaContact = inBeta && phase.beta() > 0.0f && target.isAlive()
                         && !target.isInvulnerableTo(level, lawSource)
                         && !(target instanceof Player victim
-                        && org.academy.internal.common.world.damagesource.DamageTypes.isImmunePlayer(victim));
+                        && DamageTypes.isImmunePlayer(victim));
                 if (betaContact) {
                     applyExposureEffects(target, phase.beta());
                     SkillSounds.DARKMATTER_INTERFERENCE_PULSE.pulse(player, center, 20);
@@ -618,7 +620,7 @@ public final class DarkmatterRadiation extends Skill {
             var spawned = false;
             for (var index = 0; index < count; index++) {
                 var target = targets.isEmpty() ? null : targets.get(index % targets.size());
-                var angle = Math.PI * 2.0 * index / Math.max(1, count);
+                var angle = Math.PI * 2.0 * index / count;
                 var direction = target == null
                         ? new Vec3(Math.cos(angle), 0.05, Math.sin(angle))
                         : target.getBoundingBox().getCenter().subtract(player.getEyePosition());
@@ -634,11 +636,11 @@ public final class DarkmatterRadiation extends Skill {
             var state = ACTIVE.get(player.getUUID());
             if (state == null) return;
             var skill = Skills.DARKMATTER_RADIATION.get();
-            if (!player.isAlive() || player.hasDisconnected() || !skill.isEnabled(player)
-                    || !(player.level() instanceof ServerLevel level)) {
+            if (!player.isAlive() || player.hasDisconnected() || !skill.isEnabled(player)) {
                 endChannel(player, state);
                 return;
             }
+            var level = player.level();
             var now = level.getGameTime();
             if (now > state.leaseExpiresAt || now >= state.deadline) {
                 endChannel(player, state);

@@ -36,7 +36,6 @@ import org.academy.api.common.structure.StructureBackend;
 import org.academy.api.common.structure.StructureBlockData;
 import org.academy.api.common.structure.StructureCaptureRequest;
 import org.academy.api.common.structure.StructureCaptureResult;
-import org.academy.api.common.structure.StructureHandle;
 import org.academy.api.common.structure.StructureLifecycle;
 import org.academy.api.common.structure.StructurePose;
 import org.academy.api.common.structure.StructureRef;

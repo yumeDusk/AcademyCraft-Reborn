@@ -6,6 +6,9 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.academy.internal.common.music.SharedTrackEntry;
+import org.academy.internal.server.music.PresetPlaylistStore;
+import org.academy.internal.server.music.ResolveService;
+import org.academy.internal.server.music.SharedAccountService;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
 import org.misaka.api.common.network.annotation.PacketTarget;
@@ -331,17 +334,17 @@ public final class MusicAccountPackets {
 
         @SubscribePacket
         public static void onResolveRequest(ResolveRequestPacket packet) {
-            org.academy.internal.server.music.ResolveService.handleRequest(packet, packet.getPacketListener().getPlayer());
+            ResolveService.handleRequest(packet, packet.getPacketListener().getPlayer());
         }
 
         @SubscribePacket
         public static void onAccountAction(AccountActionPacket packet) {
-            org.academy.internal.server.music.SharedAccountService.handleAction(packet, packet.getPacketListener().getPlayer());
+            SharedAccountService.handleAction(packet, packet.getPacketListener().getPlayer());
         }
 
         @SubscribePacket
         public static void onPlaylistRequest(PlaylistRequestPacket packet) {
-            var store = org.academy.internal.server.music.PresetPlaylistStore.getInstance();
+            var store = PresetPlaylistStore.getInstance();
             MisakaNetworkServer.send(
                     packet.getPacketListener().getPlayer(),
                     new ServerPlaylistPacket(store.isEnabled(), store.mode().name(), store.tracks())

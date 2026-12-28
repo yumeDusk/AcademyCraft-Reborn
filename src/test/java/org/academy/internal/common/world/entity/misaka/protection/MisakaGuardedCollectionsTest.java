@@ -21,6 +21,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -327,12 +329,12 @@ class MisakaGuardedCollectionsTest {
         assertFalse(set.add("forged"));
         set.removeIf(value -> true);
         set.clear();
-        assertEquals(java.util.Set.of("protected"), set);
+        assertEquals(Set.of("protected"), set);
     }
 
     @Test
     void authorizingTheOperationAllowsNormalMutation() {
-        var permitted = new java.util.concurrent.atomic.AtomicBoolean(false);
+        var permitted = new AtomicBoolean(false);
         var map = MisakaGuardedCollections.map(new HashMap<>(Map.of(1, "protected")), ignored -> permitted.get());
         map.clear();
         assertEquals(1, map.size());

@@ -1,7 +1,8 @@
 package org.academy.internal.common.ability.electromaster.field;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import org.academy.api.common.ability.SkillCastPoseId;
-import org.academy.api.server.ability.AbilityCastPresentation;
 
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -90,7 +91,7 @@ public final class MagneticFieldRuntime {
         private enum Phase { WAITING, SUPPORTED, GRACE }
 
         private final MagneticLevitation movement = new MagneticLevitation();
-        private final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
+        private final ResourceKey<Level> dimension;
         private int activeTicks;
         private int graceTicks;
         private double graceEntryVerticalVelocity;

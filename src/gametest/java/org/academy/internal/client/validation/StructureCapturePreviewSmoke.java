@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -19,6 +19,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.common.structure.*;
 import org.academy.api.common.structure.upgrade.*;
+import org.academy.internal.common.structure.StructureBackendRouter;
+import org.academy.internal.common.structure.transaction.StructureCaptureCoordinator;
+import org.academy.internal.common.sublevel.SubLevelStructureRefs;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -99,7 +102,7 @@ public final class StructureCapturePreviewSmoke {
                 return;
             }
             if (impostor) {
-                check(org.academy.internal.common.structure.transaction.StructureCaptureCoordinator
+                check(StructureCaptureCoordinator
                         .completedEvidence(event.getServer(), transaction).isEmpty(),
                         "an unpreviewed capture collected extraction evidence");
                 var rejected = service.bindCapture(context.get(), request);
@@ -125,9 +128,9 @@ public final class StructureCapturePreviewSmoke {
                 return;
             }
             var bound = service.bindCapture(context.get(), request);
-            var captureEvidence = org.academy.internal.common.structure.transaction.StructureCaptureCoordinator
+            var captureEvidence = StructureCaptureCoordinator
                     .completedEvidence(event.getServer(), transaction).orElse(null);
-            var actualBody = org.academy.internal.common.structure.StructureBackendRouter
+            var actualBody = StructureBackendRouter
                     .orientationAccess(player.level(), reference)
                     .flatMap(access -> access.observe(player.level(), reference)).orElse(null);
             AcademyCraft.LOGGER.info("STRUCTURE_CAPTURE_PREVIEW_BIND_OBSERVATION tier={} status={} detail={} contextRuntime={} contextContent={} evidenceRuntime={} evidenceContent={} actualRuntime={} actualContent={}",
@@ -212,7 +215,7 @@ public final class StructureCapturePreviewSmoke {
             if (tier == 2) {
                 var world = StructureSpaces.resolve(event.getServer(), reference).orElseThrow().world();
                 var before = world.read(BlockPos.ZERO);
-                if (org.academy.internal.common.sublevel.SubLevelStructureRefs.isSubLevel(reference)) {
+                if (SubLevelStructureRefs.isSubLevel(reference)) {
                     check(world.compareAndSet(BlockPos.ZERO, before, new StructureBlockData(Blocks.GOLD_BLOCK.defaultBlockState()))
                             == StructureWriteResult.APPLIED, "fixture cannot mutate captured content");
                 } else SableContent.change();
@@ -252,7 +255,7 @@ public final class StructureCapturePreviewSmoke {
             player.level().getChunkAt(pos);
             check(player.level().getBlockState(pos).isAir(), "fixture arena not empty: " + pos);
         }
-        boolean sable = org.academy.internal.common.structure.StructureBackendRouter.status(server).mode()
+        boolean sable = StructureBackendRouter.status(server).mode()
                 == StructureBackendStatus.Mode.SABLE;
         check(!DISCONNECTED || sable, "Disconnected-source regression requires the Sable backend");
         if (sable) SableContent.snapshotExisting();
@@ -383,7 +386,7 @@ public final class StructureCapturePreviewSmoke {
                 tier, scenario, receipt.status(), receipt.detail());
     }
 
-    private static void place(BlockPos position, net.minecraft.world.level.block.state.BlockState state) {
+    private static void place(BlockPos position, BlockState state) {
         check(player.level().getBlockState(position).isAir(), "fixture overwrites non-air: " + position);
         check(player.level().setBlock(position, state, 3), "fixture placement failed: " + position);
         PLACED.add(position.immutable());

@@ -3,8 +3,12 @@ package org.academy.internal.common.sublevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -18,9 +22,12 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
 
 /**
  * Bounded soft-terrain sweep for moving structures. The scan samples the real rotation/translation,
@@ -103,7 +110,7 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
         requireHost(host);
         var checked = requireLimits(limits);
         var permitted = new ArrayList<Candidate>();
-        if (sweep == null || actor == null || !SubLevelTerrainBreaker.actorAllowed(host, actor)
+        if (sweep == null || !SubLevelTerrainBreaker.actorAllowed(host, actor)
                 || !host.dimension().identifier().equals(sweep.reference().dimension())) {
             return new BreakPlan(sweep, actor == null ? null : actor.getUUID(), List.of(), dropItems);
         }
@@ -112,7 +119,6 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
             var position = candidate.position();
             var state = host.getBlockState(position);
             if (!state.equals(candidate.observedState()) || !eligible(host, position, state)) continue;
-            var player = playerOrNull(actor);
             if (!mayBreak(host, actor, position)) continue;
             permitted.add(new Candidate(position, state));
         }
@@ -141,7 +147,7 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
     /** Capture preparation can be withdrawn synchronously by a protection/event callback. */
     public static BreakResult applyCandidates(ServerLevel host, Entity actor, List<Candidate> candidates,
                                               boolean dropItems, Limits limits, boolean budgetExhausted,
-                                              java.util.function.BooleanSupplier active) {
+                                              BooleanSupplier active) {
         requireHost(host);
         var checked = requireLimits(limits);
         if (!SubLevelTerrainBreaker.actorAllowed(host, actor)) return new BreakResult(List.of(), List.of(), false);
@@ -206,38 +212,38 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
         if (!SubLevelTerrainBreaker.actorAllowed(host, actor) || !host.isInWorldBounds(position)
                 || !host.getWorldBorder().isWithinBounds(position) || !actor.mayInteract(host, position)
                 || !host.mayInteract(actor, position)) return false;
-        return !(actor instanceof net.minecraft.server.level.ServerPlayer player)
+        return !(actor instanceof ServerPlayer player)
                 || !player.isSpectator() && player.getAbilities().mayBuild;
     }
 
     /** Default eligibility mirrors low-hardness vegetation; the allow tag widens it. */
     private static boolean defaultSoft(BlockState state) {
-        return state.is(net.minecraft.tags.BlockTags.LEAVES)
-                || state.is(net.minecraft.tags.BlockTags.FLOWERS)
-                || state.is(net.minecraft.tags.BlockTags.CROPS)
-                || state.getBlock() instanceof net.minecraft.world.level.block.SaplingBlock
-                || state.is(net.minecraft.world.level.block.Blocks.SHORT_GRASS)
-                || state.is(net.minecraft.world.level.block.Blocks.TALL_GRASS)
-                || state.is(net.minecraft.world.level.block.Blocks.SHORT_DRY_GRASS)
-                || state.is(net.minecraft.world.level.block.Blocks.TALL_DRY_GRASS)
-                || state.is(net.minecraft.world.level.block.Blocks.BUSH)
-                || state.is(net.minecraft.world.level.block.Blocks.LEAF_LITTER)
-                || state.is(net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM)
-                || state.is(net.minecraft.world.level.block.Blocks.RED_MUSHROOM)
-                || state.is(net.minecraft.world.level.block.Blocks.HANGING_ROOTS)
-                || state.is(net.minecraft.world.level.block.Blocks.FERN)
-                || state.is(net.minecraft.world.level.block.Blocks.LARGE_FERN)
-                || state.is(net.minecraft.world.level.block.Blocks.DEAD_BUSH)
-                || state.is(net.minecraft.world.level.block.Blocks.VINE)
-                || state.is(net.minecraft.world.level.block.Blocks.SNOW)
-                || state.is(net.minecraft.world.level.block.Blocks.POWDER_SNOW)
-                || state.is(net.minecraft.world.level.block.Blocks.SUGAR_CANE)
-                || state.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)
-                || state.is(net.minecraft.world.level.block.Blocks.GLOW_LICHEN);
+        return state.is(BlockTags.LEAVES)
+                || state.is(BlockTags.FLOWERS)
+                || state.is(BlockTags.CROPS)
+                || state.getBlock() instanceof SaplingBlock
+                || state.is(Blocks.SHORT_GRASS)
+                || state.is(Blocks.TALL_GRASS)
+                || state.is(Blocks.SHORT_DRY_GRASS)
+                || state.is(Blocks.TALL_DRY_GRASS)
+                || state.is(Blocks.BUSH)
+                || state.is(Blocks.LEAF_LITTER)
+                || state.is(Blocks.BROWN_MUSHROOM)
+                || state.is(Blocks.RED_MUSHROOM)
+                || state.is(Blocks.HANGING_ROOTS)
+                || state.is(Blocks.FERN)
+                || state.is(Blocks.LARGE_FERN)
+                || state.is(Blocks.DEAD_BUSH)
+                || state.is(Blocks.VINE)
+                || state.is(Blocks.SNOW)
+                || state.is(Blocks.POWDER_SNOW)
+                || state.is(Blocks.SUGAR_CANE)
+                || state.is(Blocks.SWEET_BERRY_BUSH)
+                || state.is(Blocks.GLOW_LICHEN);
     }
 
-    private static net.minecraft.world.entity.player.@Nullable Player playerOrNull(Entity actor) {
-        return actor instanceof net.minecraft.world.entity.player.Player player ? player : null;
+    private static @Nullable Player playerOrNull(Entity actor) {
+        return actor instanceof Player player ? player : null;
     }
 
     /**
@@ -263,7 +269,7 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
         double angle = 2.0 * Math.acos(Math.min(1.0, dot));
         // At interpolation t, the rotation differs from the endpoint chord by at most
         // (1-t)*r*angle*t + t*r*angle*(1-t) <= r*angle/2. Origin translation is linear.
-        return java.util.Objects.requireNonNull(result).inflate(radius * angle * 0.5);
+        return Objects.requireNonNull(result).inflate(radius * angle * 0.5);
     }
 
     private static int sampleCount(List<AABB> boxes, StructurePose previous, StructurePose current, Vec3 pivot) {
@@ -397,7 +403,7 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
                 var unit = new AABB(point, point);
                 result = result == null ? unit : result.minmax(unit);
             }
-            return java.util.Objects.requireNonNull(result);
+            return Objects.requireNonNull(result);
         }
 
         private static long key(int x, int y, int z) {
@@ -410,7 +416,7 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
         private int size;
 
         private void add(int value) {
-            if (size == values.length) values = java.util.Arrays.copyOf(values, size * 2);
+            if (size == values.length) values = Arrays.copyOf(values, size * 2);
             values[size++] = value;
         }
     }

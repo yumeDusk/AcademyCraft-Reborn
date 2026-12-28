@@ -195,7 +195,6 @@ final class PlatinumExecutionCleanup {
         }
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
     private static void purgeCollection(Collection<?> collection, PendingCleanup pending) {
         try {
             collection.removeIf(value -> matchesExecution(value, pending));

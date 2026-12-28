@@ -2,17 +2,22 @@ package org.academy.internal.common.structure.upgrade.damage;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -21,13 +26,20 @@ import org.academy.AcademyCraft;
 import org.academy.api.common.structure.*;
 import org.academy.api.common.structure.upgrade.*;
 import org.academy.api.common.geometry.MaterialGrid;
+import org.academy.internal.common.ability.program.ProgramProjection;
 import org.academy.internal.common.erosion.BeamErosion;
 import org.academy.internal.common.erosion.ErodedBlocks;
 import org.academy.api.common.util.LevelUtil;
+import org.academy.internal.common.structure.NativeStructureCollisionBoxes;
+import org.academy.internal.common.structure.PreparedStructureImpactSweep;
 import org.academy.internal.common.structure.StructureBackendRouter;
 import org.academy.internal.common.structure.space.NativeStructureBreakDrops;
+import org.academy.internal.common.structure.transaction.PayloadIsolation;
 import org.academy.internal.common.structure.transaction.StructureCellPayload;
+import org.academy.internal.common.structure.upgrade.lifecycle.LiveStructureProvenance;
+import org.academy.internal.common.sublevel.SubLevelFractures;
 import org.academy.internal.common.sublevel.SubLevelMiningRecovery;
+import org.joml.Quaterniond;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
@@ -46,7 +58,7 @@ public final class LiveStructureDamage implements StructureDamage {
     private static final Map<MinecraftServer, ErosionBudget> EROSION_BUDGETS = new WeakHashMap<>();
     private static final boolean SMALL_CPU = Runtime.getRuntime().availableProcessors() <= 4;
     private static final long EROSION_SLICE_NS = SMALL_CPU ? 1_500_000 : 3_000_000;
-    private static final StructurePose HOST_POSE = new StructurePose(Vec3.ZERO, new org.joml.Quaterniond());
+    private static final StructurePose HOST_POSE = new StructurePose(Vec3.ZERO, new Quaterniond());
     // Vanilla shapes such as fences extend outside their owning unit cell. This margin is
     // only broad phase; the exact shape still uses the skill's unmodified radius.
     private static final double PATH_SHAPE_MARGIN = 1;
@@ -107,7 +119,7 @@ public final class LiveStructureDamage implements StructureDamage {
     }
 
     public static void projectedCut(StructureDamage service, ActiveActor actor, StructureCutDamage.Request request,
-            org.academy.internal.common.ability.program.ProgramProjection projection) {
+            ProgramProjection projection) {
         if (actor.context().host() != projection.level() || !projection.origin().equals(request.start()))
             throw new IllegalArgumentException("Projection must match the cut origin");
         ScopedValue.where(DamageAuthorization.PROJECTION, new DamageAuthorization.Projected(actor, projection))
@@ -145,7 +157,7 @@ public final class LiveStructureDamage implements StructureDamage {
         var op = new Operation(context, new Request(UUID.randomUUID(), path.start(), 0, 0,
                 32768, 1024, path.drops()), List.of());
         op.path = path;
-        op.sweep = path.sweep().map(value -> new org.academy.internal.common.structure.PreparedStructureImpactSweep(
+        op.sweep = path.sweep().map(value -> new PreparedStructureImpactSweep(
                 value.localBoxes(), value.previous(), value.current())).orElse(null);
         op.cut = cut;
         op.cutRegion = cut == null ? null : new DamageCutRegion(cut);
@@ -204,7 +216,7 @@ public final class LiveStructureDamage implements StructureDamage {
                 var position = domain == null ? cell.position() : domain.position(cell.position());
                 try {
                     if (domain == null && StructureBackendRouter.privateBlockPosition(host, position)) continue;
-                    if (org.academy.internal.common.structure.transaction.PayloadIsolation.locked(level, position)
+                    if (PayloadIsolation.locked(level, position)
                             || (domain == null ? !loaded(level, position) : !domain.current() || domain.chunk(position) == null)) {
                         throw new IllegalStateException("damage_path_unavailable_cell");
                     }
@@ -288,15 +300,15 @@ public final class LiveStructureDamage implements StructureDamage {
                     int brokenBefore = op.broken;
                     try {
                         if (target.domain == null && path.perforate()
-                                && org.academy.internal.common.erosion.BeamErosion.supports(host, target.position(), target.payload.state())) {
+                                && BeamErosion.supports(host, target.position(), target.payload.state())) {
                             var pos = target.position();
-                            var erosion = org.academy.internal.common.erosion.BeamErosion.plan(host, pos, target.payload.state(),
+                            var erosion = BeamErosion.plan(host, pos, target.payload.state(),
                                     path.start(), path.start().lerp(path.end(), limit), path.radius());
                             if (erosion != null) {
                                 if (erosion.collapses()) {
                                     mutate(op, target, revisions, true);
                                 } else if (admit(op, target, pos, target.payload.state()) && target.current(op, revisions)
-                                        && allowed(context) && org.academy.internal.common.erosion.ErodedBlocks.at(host, pos) == erosion.previous()) {
+                                        && allowed(context) && ErodedBlocks.at(host, pos) == erosion.previous()) {
                                     if (reheated == null || !reheated.collect(host, pos, erosion))
                                         BeamErosion.apply(host, pos, erosion);
                                 } else op.rejected++;
@@ -359,7 +371,7 @@ public final class LiveStructureDamage implements StructureDamage {
     }
 
     public static StructureOperation.Result<Batch> projectedQuery(StructureDamage service, ActiveActor actor,
-            Request request, org.academy.internal.common.ability.program.ProgramProjection projection) {
+            Request request, ProgramProjection projection) {
         if (!projection.origin().equals(request.center()) || actor.context().host() != projection.level())
             throw new IllegalArgumentException("Projection must match the impact origin");
         return ScopedValue.where(DamageAuthorization.PROJECTION, new DamageAuthorization.Projected(actor, projection))
@@ -394,7 +406,7 @@ public final class LiveStructureDamage implements StructureDamage {
         prepare(operation);
         return new StructureOperation.Result<>(!operation.active() ? StructureOperation.Status.BLOCKED
                 : operation.batch == null ? StructureOperation.Status.RUNNING : StructureOperation.Status.READY,
-                "damage_query", Optional.of(operation.id), Optional.ofNullable(operation.batch));
+                "damage_query", Optional.of(operation.id), Optional.<Batch>ofNullable(operation.batch));
     }
 
     @Override public StructureOperation.Result<Receipt> apply(Authority authority, Batch batch) {
@@ -523,7 +535,7 @@ public final class LiveStructureDamage implements StructureDamage {
         }
         operation.prepared = List.copyOf(result);
         if (result.isEmpty() && operation.finishedScan() && operation.request.targets().descendants()) {
-            if (operation.targetFamily.stream().anyMatch(reference -> org.academy.internal.common.sublevel.SubLevelFractures
+            if (operation.targetFamily.stream().anyMatch(reference -> SubLevelFractures
                     .topologyPending(operation.context.host(), reference))) {
                 operation.familyQuietUntil = now+3;
                 return;
@@ -582,10 +594,10 @@ public final class LiveStructureDamage implements StructureDamage {
                     var state = target.payload.state();
                     var sound = state.getSoundType();
                     var host = op.context.host();
-                    host.playSound(null, world, sound.getBreakSound(), net.minecraft.sounds.SoundSource.BLOCKS,
+                    host.playSound(null, world, sound.getBreakSound(), SoundSource.BLOCKS,
                             (sound.getVolume() + 1) / 2, sound.getPitch() * .8f);
-                    host.sendParticles(new net.minecraft.core.particles.BlockParticleOption(
-                                    net.minecraft.core.particles.ParticleTypes.BLOCK, state),
+                    host.sendParticles(new BlockParticleOption(
+                                    ParticleTypes.BLOCK, state),
                             world.getX()+.5, world.getY()+.5, world.getZ()+.5, 5, .24, .24, .24, .035);
                 } else {
                     op.context.host().levelEvent(2001, world, Block.getId(target.payload.state()));
@@ -605,7 +617,7 @@ public final class LiveStructureDamage implements StructureDamage {
 
     private static boolean admit(Operation op, Observation target, BlockPos position, BlockState state) {
         if (!allowed(op.context) || !sourceCurrent(op) || op.changesLeft <= 0) return false;
-        if (org.academy.internal.common.structure.transaction.PayloadIsolation.locked(target.level(op), position)) return false;
+        if (PayloadIsolation.locked(target.level(op), position)) return false;
         var local = target.domain == null ? position : position.subtract(target.domain.origin());
         if (target.domain != null && (!target.domain.current() || !target.pose.equals(target.domain.handle().pose())
                 || !target.domain.localBounds().contains(Vec3.atCenterOf(local)))) return false;
@@ -684,7 +696,7 @@ public final class LiveStructureDamage implements StructureDamage {
         PATH_BUDGETS.keySet().removeIf(owner -> owner.server() == event.getServer());
     }
 
-    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void beginTick(ServerTickEvent.Pre event) {
         var server = event.getServer();
         var budget = EROSION_BUDGETS.computeIfAbsent(server, ignored -> new ErosionBudget());
@@ -749,7 +761,7 @@ public final class LiveStructureDamage implements StructureDamage {
         long familyQuietUntil;
         int cursor, scansLeft, changesLeft, broken, rejected, deferred;
         int sweepTestsLeft = 2_000_000;
-        org.academy.internal.common.structure.@Nullable PreparedStructureImpactSweep sweep;
+        @Nullable PreparedStructureImpactSweep sweep;
         final Map<AABB, Boolean> sweepIntersections = new HashMap<>();
         boolean limitReached;
         Phase phase = Phase.QUERYING;
@@ -774,7 +786,7 @@ public final class LiveStructureDamage implements StructureDamage {
             // Already separate bodies are independent targets. Only children created during
             // this operation may extend its source ownership selection.
             if (!request.targets().descendants() || initialSources.contains(stable(reference))) return false;
-            var metadata = org.academy.internal.common.structure.upgrade.lifecycle.LiveStructureProvenance
+            var metadata = LiveStructureProvenance
                     .metadata(context.host().getServer(), reference).orElse(null);
             if (metadata != null && metadata.createdGameTime() >= started
                     && metadata.parent().map(value -> targetFamily.contains(stable(value))).orElse(false)) {
@@ -810,7 +822,7 @@ public final class LiveStructureDamage implements StructureDamage {
 
     private record Observation(@Nullable DamageDomain domain, BlockPos local, StructurePose pose,
                                long revision, StructureBlockData payload,
-                               net.minecraft.world.level.block.entity.@Nullable BlockEntity entity) {
+                               @Nullable BlockEntity entity) {
         ServerLevel level(Operation op) { return domain == null ? op.context.host() : domain.storage(); }
         BlockPos position() { return domain == null ? local : domain.position(local); }
         Cell cell() {
@@ -824,13 +836,13 @@ public final class LiveStructureDamage implements StructureDamage {
             if (domain != null && !domain.localBounds().contains(Vec3.atCenterOf(local))) return null;
             var level = domain == null ? op.context.host() : domain.storage();
             var position = domain == null ? local : domain.position(local);
-            if (org.academy.internal.common.structure.transaction.PayloadIsolation.locked(level, position)) { op.deferred++; return null; }
+            if (PayloadIsolation.locked(level, position)) { op.deferred++; return null; }
             if (level.isOutsideBuildHeight(position) || (domain == null ? !loaded(level, position) : domain.chunk(position) == null)) {
                 op.deferred++; return null;
             }
             var state = level.getBlockState(position);
             if (state.isAir() && state.getFluidState().isEmpty()) return null;
-            var pose = domain == null ? new StructurePose(Vec3.ZERO, new org.joml.Quaterniond()) : domain.handle().pose();
+            var pose = domain == null ? new StructurePose(Vec3.ZERO, new Quaterniond()) : domain.handle().pose();
             long revision = domain == null ? 0 : domain.contentRevision();
             var payload = StructureCellPayload.read(level, position);
             var entity = level.getBlockEntity(position);
@@ -852,7 +864,7 @@ public final class LiveStructureDamage implements StructureDamage {
             if (domain != null && (!domain.current() || domain.contentRevision() != revisions.getOrDefault(domain, revision)
                     || !pose.equals(domain.handle().pose()))) return false;
             var level = level(op); var position = position();
-            if (org.academy.internal.common.structure.transaction.PayloadIsolation.locked(level, position)) return false;
+            if (PayloadIsolation.locked(level, position)) return false;
             if (domain == null && pose == HOST_POSE) {
                 // This witness is issued only for a static, full host block with no block entity.
                 return loaded(level, position) && level.getBlockState(position) == payload.state()
@@ -898,7 +910,7 @@ public final class LiveStructureDamage implements StructureDamage {
             double result = Double.POSITIVE_INFINITY;
             for (var box : shape.toAabbs()) {
                 if (path.sweep().isPresent()) {
-                    var worldBox = org.academy.internal.common.structure.NativeStructureCollisionBoxes.transformBox(box.move(local), pose);
+                    var worldBox = NativeStructureCollisionBoxes.transformBox(box.move(local), pose);
                     if (!op.sweepIntersects(worldBox)) continue;
                 }
                 result = Math.min(result, DamagePathRegion.entry(start, end, box.inflate(path.radius())));
@@ -908,7 +920,7 @@ public final class LiveStructureDamage implements StructureDamage {
 
         boolean alreadyGone(Operation op) {
             var level = level(op); var position = position();
-            if (org.academy.internal.common.structure.transaction.PayloadIsolation.locked(level, position)) return false;
+            if (PayloadIsolation.locked(level, position)) return false;
             if (domain != null && !domain.current()) return domain.retiringEmptyCell(local, pose);
             if (domain != null && !pose.equals(domain.handle().pose())) return false;
             if (!(domain == null ? loaded(level, position) : domain.chunk(position) != null)) return false;

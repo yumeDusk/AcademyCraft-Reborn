@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 /** Live local adapter: native observations stay authoritative between outer-tick publications. */
 public final class SubLevelOrientationAccess implements OrientationBackendAccess {
@@ -109,7 +110,7 @@ public final class SubLevelOrientationAccess implements OrientationBackendAccess
                 .map(motion -> new LinearBody(body.get(), motion.mass()));
     }
 
-    @Override public void cancelQueuedTranslation(ServerLevel host, StructureRef reference, java.util.UUID controlId) {
+    @Override public void cancelQueuedTranslation(ServerLevel host, StructureRef reference, UUID controlId) {
         requireServerThread(host);
         SubLevelDirectControl.cancel(reference, controlId);
     }

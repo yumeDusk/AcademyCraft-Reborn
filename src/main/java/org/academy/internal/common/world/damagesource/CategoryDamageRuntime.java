@@ -32,11 +32,14 @@ import org.academy.AcademyCraft;
 import org.academy.api.common.ability.event.SkillExecutionPreEvent;
 import org.academy.api.common.damage.DamageComposition;
 import org.academy.api.common.damage.SkillDamageSource;
+import org.academy.api.common.damage.TrueHealthDamageSource;
 import org.academy.api.server.ability.AbilitySystemServer;
+import org.academy.api.server.entity.SurvivalDefense;
 import org.academy.api.server.time.TemporalApi;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.mentalout.control.MentalControlMobAccess;
 import org.academy.internal.common.ability.teleport.effect.NeedleDamage;
+import org.academy.internal.common.entitycontrol.EntityControlApi;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.server.time.TemporalRuntime;
 import org.academy.mixin.common.CooldownInstanceAccess;
@@ -175,19 +178,19 @@ public final class CategoryDamageRuntime {
         }
         var before = CTAEntityActuallyHurt.readTrueHealth(target);
         if (target.isInvulnerableTo(level, source)
-                || org.academy.api.server.entity.SurvivalDefense.applyHealthReadGuard(target, 0.0f) >= before
-                || org.academy.internal.common.entitycontrol.EntityControlApi.clampHealthWrite(target, 0.0f) >= before) {
+                || SurvivalDefense.applyHealthReadGuard(target, 0.0f) >= before
+                || EntityControlApi.clampHealthWrite(target, 0.0f) >= before) {
             return false;
         }
         // Zero charge on the secondary source prevents its completion callback from recharging.
         // Batch simultaneous thresholds without an unbounded loop for public API callers.
-        var settings = ((org.academy.api.server.vanilla.MinecraftServerContext) level.getServer())
+        var settings = level.getServer()
                 .getAcademyCraftServer().getAbilityConfig().electromaster;
         var damage = settings.paralysisDamage(target.getMaxHealth());
         // Disabling the extra damage does not disable interruption on a vulnerable target.
         if (damage <= 0.0f) return true;
         var total = (float) Math.min(Float.MAX_VALUE, (double) damage * count);
-        var dischargeSource = org.academy.api.common.damage.TrueHealthDamageSource.of(source);
+        var dischargeSource = TrueHealthDamageSource.of(source);
         // Keep a winning percentage term out of ordinary skill/global damage multipliers.
         var maximumHealthPart = damage > settings.paralysisDamage(0.0f) ? total : 0.0f;
         var accepted = DamageComposition.withMaximumHealthPart(target, dischargeSource, maximumHealthPart,
@@ -325,8 +328,8 @@ public final class CategoryDamageRuntime {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onSkillUse(SkillExecutionPreEvent event) {
         var player = event.player();
-        var time = (org.academy.internal.server.time.TemporalRuntime)
-                org.academy.api.server.time.TemporalApi.get(player);
+        var time = (TemporalRuntime)
+                TemporalApi.get(player);
         if (electricalInterruptionTicks(player) > 0 || !event.continuous() && !time.isPlayerActionTick(player)
                 || event.skill().isOutputAdjustableDamage() && NeedleDamage.isPinned(player)) event.setCanceled(true);
     }

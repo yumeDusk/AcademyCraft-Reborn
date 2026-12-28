@@ -1,6 +1,12 @@
 package org.academy.api.server.ability;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import org.academy.api.server.team.TeamRelations;
+import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.academy.internal.server.ability.HostileTargetRuntime;
 
 /** Additional, actor-specific hostility for server-side skill and program target selection. */
@@ -12,14 +18,14 @@ public final class HostileTargets {
     /** Natural, targeted or deliberately marked hostility, after team and PVP protection. */
     public static boolean isHostile(LivingEntity actor, LivingEntity target) {
         if (actor == target || !target.isAlive() || target.isSpectator() || actor.level() != target.level()
-                || org.academy.api.server.team.TeamRelations.areAllied(actor, target)
-                || org.academy.api.server.team.TeamRelations.areAllied(target, actor)) return false;
-        if (target instanceof net.minecraft.world.entity.player.Player player && player.isCreative()) return false;
-        if (actor instanceof net.minecraft.world.entity.player.Player player
-                && org.academy.internal.common.world.damagesource.PvpSetting.shouldPrevent(player, target)) return false;
-        return target instanceof net.minecraft.world.entity.monster.Enemy || isMarked(actor, target)
-                || target instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == actor
-                || actor instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == target;
+                || TeamRelations.areAllied(actor, target)
+                || TeamRelations.areAllied(target, actor)) return false;
+        if (target instanceof Player player && player.isCreative()) return false;
+        if (actor instanceof Player player
+                && PvpSetting.shouldPrevent(player, target)) return false;
+        return target instanceof Enemy || isMarked(actor, target)
+                || target instanceof Mob mob && mob.getTarget() == actor
+                || actor instanceof Mob mob && mob.getTarget() == target;
     }
 
     /**
@@ -29,17 +35,17 @@ public final class HostileTargets {
     public static boolean isDetectable(LivingEntity actor, LivingEntity target) {
         if (actor == null || target == null || actor == target
                 || !target.isAlive() || target.isRemoved() || target.isSpectator()) return false;
-        if (target instanceof net.minecraft.world.entity.player.Player victim && victim.isCreative()) return false;
-        if (actor instanceof net.minecraft.world.entity.player.Player player) {
-            if (org.academy.internal.common.world.damagesource.PvpSetting.shouldPrevent(player, target)) return false;
-            if (target instanceof net.minecraft.world.entity.TamableAnimal tameable && tameable.isOwnedBy(player)) {
+        if (target instanceof Player victim && victim.isCreative()) return false;
+        if (actor instanceof Player player) {
+            if (PvpSetting.shouldPrevent(player, target)) return false;
+            if (target instanceof TamableAnimal tameable && tameable.isOwnedBy(player)) {
                 return false;
             }
         }
-        if (org.academy.api.server.team.TeamRelations.areAllied(actor, target)) return false;
+        if (TeamRelations.areAllied(actor, target)) return false;
         return isMarked(actor, target)
-                || target instanceof net.minecraft.world.entity.monster.Enemy
-                || target instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == actor;
+                || target instanceof Enemy
+                || target instanceof Mob mob && mob.getTarget() == actor;
     }
 
     /** Marks a target after an intentional attack, refreshing its ten-second lifetime. */

@@ -3,6 +3,7 @@ package org.academy.internal.common.ability.development;
 import net.minecraft.resources.Identifier;
 import org.academy.AcademyCraft;
 import org.academy.api.common.ability.AbilityCategory;
+import org.academy.api.common.ability.LearningHelper;
 import org.academy.api.common.ability.Skill;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
@@ -42,8 +43,8 @@ class AbilityRegistrationValidatorTest {
 
         assertFalse(granted.isHidden());
         assertTrue(granted.allowsHiddenDependencies());
-        assertTrue(org.academy.api.common.ability.LearningHelper.isSkillAvailableForCategory(category, granted));
-        assertFalse(org.academy.api.common.ability.LearningHelper.isSkillAvailableForCategory(category, hidden));
+        assertTrue(LearningHelper.isSkillAvailableForCategory(category, granted));
+        assertFalse(LearningHelper.isSkillAvailableForCategory(category, hidden));
         assertTrue(AbilityRegistrationValidator.acceptsCategoryDependency(granted, hidden));
         assertFalse(AbilityRegistrationValidator.acceptsCategoryDependency(granted, other));
         assertFalse(AbilityRegistrationValidator.acceptsCategoryDependency(granted,

@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import org.academy.api.common.structure.SpaceBlockRef;
 import org.academy.api.common.structure.upgrade.*;
 import org.academy.api.common.util.LevelUtil;
@@ -60,7 +61,7 @@ final class DamageAuthorization {
         if (!allowed()) return false;
         if (authority instanceof StructureDamage.Launched launched) return LiveStructureLaunches.mayBreak(launched.authority(), world, block, cell);
         var player = player();
-        return player != null && (projection == null || ProgramProjection.loadedArea(host, new net.minecraft.world.phys.AABB(world).inflate(1)))
+        return player != null && (projection == null || ProgramProjection.loadedArea(host, new AABB(world).inflate(1)))
                 && host.mayInteract(player, world) && LevelUtil.canAbilityBreak(host, world, block, player)
                 && allowed() && host.mayInteract(player, world);
     }

@@ -1,6 +1,5 @@
 package org.academy.internal.common.structure.space;
 
-import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -23,8 +22,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -479,10 +480,10 @@ public final class NativeStructureQueryGameTests {
             }
             var chest = Blocks.CHEST.defaultBlockState();
             rejectView(() -> new NativeStructureView.Cell(BlockPos.ZERO, chest.setValue(
-                    net.minecraft.world.level.block.ChestBlock.TYPE,
-                    net.minecraft.world.level.block.state.properties.ChestType.LEFT)), "Double chests remain unsupported");
+                    ChestBlock.TYPE,
+                    ChestType.LEFT)), "Double chests remain unsupported");
             rejectView(() -> new NativeStructureView.Cell(BlockPos.ZERO, chest.setValue(
-                    net.minecraft.world.level.block.ChestBlock.WATERLOGGED, true)), "Waterlogged chests remain unsupported");
+                    ChestBlock.WATERLOGGED, true)), "Waterlogged chests remain unsupported");
         }
 
         private void rejectView(Runnable action, String message) {

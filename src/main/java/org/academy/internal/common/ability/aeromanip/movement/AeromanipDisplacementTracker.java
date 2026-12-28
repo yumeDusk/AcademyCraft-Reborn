@@ -228,7 +228,7 @@ public final class AeromanipDisplacementTracker {
         var skill = Skills.TURBULENT_CAVITATION.get();
         // The damage pipeline applies the skill's configured damage multiplier centrally.
         var damage = baseDamage
-                * org.academy.api.server.ability.AbilitySystemServer.getSystem(owner).getPlayerDamageMultiplier(owner.getUUID());
+                * AbilitySystemServer.getSystem(owner).getPlayerDamageMultiplier(owner.getUUID());
         if (!Float.isFinite(damage) || damage <= 0.0f) return false;
         var source = SkillDamageSource.of(owner, skill);
         var applied = cutPlane == null

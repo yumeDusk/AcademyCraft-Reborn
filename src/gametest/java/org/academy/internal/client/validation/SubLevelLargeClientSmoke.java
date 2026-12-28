@@ -2,9 +2,11 @@ package org.academy.internal.client.validation;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -60,9 +62,9 @@ public final class SubLevelLargeClientSmoke {
             }
         }
         if (projection == null) return;
-        if (!(minecraft.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)) {
+        if (!(minecraft.gui.screen() instanceof AbstractContainerScreen<?>)) {
             var target = projection.renderPose(1.0F).localToWorldPoint(
-                    new net.minecraft.world.phys.Vec3(SIDE / 2.0, SIDE / 2.0, SIDE / 2.0));
+                    new Vec3(SIDE / 2.0, SIDE / 2.0, SIDE / 2.0));
             var eye = minecraft.player.getEyePosition();
             var delta = target.subtract(eye);
             var horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);

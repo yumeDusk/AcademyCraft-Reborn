@@ -5,6 +5,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import org.academy.AcademyCraft;
 import org.academy.api.client.render.graph.type.Value;
 import org.academy.api.client.render.vfx.VfxFrameContext;
 import org.academy.api.client.render.vfxgraph.runtime.ActiveEffect;
@@ -62,7 +63,7 @@ public final class WhiteWingVfxClient {
         float poseTime;
         float framePhase;
         Vec3 impactPoint = Vec3.ZERO;
-        Vec3 actionOrigin = Vec3.ZERO;
+        Vec3 actionOrigin;
         Vec3 actorPosition = Vec3.ZERO;
         int points = 16, primaries = 10, secondaries = 8, coverts = 6;
         Visual(WhiteWingStatePacket.State state) { this.state = state; actionOrigin = state.start(); }
@@ -218,7 +219,7 @@ public final class WhiteWingVfxClient {
     }
 
     private static ActiveEffect create(Visual visual, int index) {
-        var effect = VfxGraphManager.INSTANCE.spawn(org.academy.AcademyCraft.academy("vfxgraph/" + GRAPHS[index]), new Vector3f());
+        var effect = VfxGraphManager.INSTANCE.spawn(AcademyCraft.academy("vfxgraph/" + GRAPHS[index]), new Vector3f());
         effect.setRenderDistance(160);
         effect.bindAnchor((transform, partialTick) -> {
             if (level == null) return false;

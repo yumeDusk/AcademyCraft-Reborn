@@ -8,20 +8,30 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.gui.LoadingErrorScreen;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import org.academy.api.common.ability.darkmatter.DarkmatterCreatureRegistries;
@@ -88,14 +98,14 @@ public final class BeetlePerformanceClientSmoke {
         if (failure != null) throw new IllegalStateException("Beetle performance server fixture failed", failure);
         if (++clientTicks > 6000) throw new IllegalStateException("Beetle performance capture timed out");
         if (mc.level == null) {
-            if (mc.gui.screen() instanceof net.neoforged.neoforge.client.gui.LoadingErrorScreen warning) {
-                for (var widget : warning.children()) if (widget instanceof net.minecraft.client.gui.components.Button button
+            if (mc.gui.screen() instanceof LoadingErrorScreen warning) {
+                for (var widget : warning.children()) if (widget instanceof Button button
                         && button.getMessage().getString().equals("Proceed to main menu")) {
-                    button.onPress(new net.minecraft.client.input.MouseButtonEvent(0, 0,
-                            new net.minecraft.client.input.MouseButtonInfo(0, 0))); break;
+                    button.onPress(new MouseButtonEvent(0, 0,
+                            new MouseButtonInfo(0, 0))); break;
                 }
             }
-            if (!opened && mc.gui.screen() instanceof net.minecraft.client.gui.screens.TitleScreen) {
+            if (!opened && mc.gui.screen() instanceof TitleScreen) {
                 opened = true; mc.createWorldOpenFlows().openWorld("railgun", mc::stop);
             }
             return;
@@ -121,7 +131,7 @@ public final class BeetlePerformanceClientSmoke {
             originalVsync = mc.options.enableVsync().get();
             mc.options.fov().set(70); mc.options.framerateLimit().set(260); mc.options.enableVsync().set(false);
             mc.options.setCameraType(CameraType.FIRST_PERSON);
-            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+            mc.getTutorial().setStep(TutorialSteps.NONE);
             server(BeetlePerformanceClientSmoke::configure);
         }
         if (!ready || ++warmup < 200) return;
@@ -200,12 +210,12 @@ public final class BeetlePerformanceClientSmoke {
         viewer.teleportTo(level, CENTER.x, 82, 172, Set.of(), 0, 7, false);
         viewer.setGameMode(GameType.CREATIVE); viewer.setNoGravity(true);
         viewer.getAbilities().flying = true; viewer.onUpdateAbilities(); viewer.getInventory().clearContent();
-        for (var old : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, viewer.getBoundingBox().inflate(100))) old.discard();
-        for (var old : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, viewer.getBoundingBox().inflate(100))) old.discard();
+        for (var old : level.getEntitiesOfClass(Mob.class, viewer.getBoundingBox().inflate(100))) old.discard();
+        for (var old : level.getEntitiesOfClass(ItemEntity.class, viewer.getBoundingBox().inflate(100))) old.discard();
         var server = level.getServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set noon");
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "weather clear");
-        target = new Cow(net.minecraft.world.entity.EntityTypes.COW, level);
+        target = new Cow(EntityTypes.COW, level);
         target.setPos(80, 81, 187); target.setNoAi(true); target.setNoGravity(true);
         SmokeClient.setMaxHealth(target, 1_000_000);
         target.setHealth(target.getMaxHealth());
@@ -334,7 +344,7 @@ public final class BeetlePerformanceClientSmoke {
                     player.getEyeY() + ((i >> 1) % 2 - .5f) * .1f * player.getScale(),
                     player.getZ() + ((i >> 2) % 2 - .5f) * player.getBbWidth() * .8f);
             var block = player.level().getBlockState(pos);
-            if (block.getRenderShape() != net.minecraft.world.level.block.RenderShape.INVISIBLE && block.isViewBlocking(player.level(), pos)) return false;
+            if (block.getRenderShape() != RenderShape.INVISIBLE && block.isViewBlocking(player.level(), pos)) return false;
         }
         return true;
     }

@@ -40,6 +40,7 @@ import org.academy.api.server.time.TemporalTimeline;
 import org.academy.internal.common.ability.program.ServerProgramScheduler;
 import org.academy.internal.common.network.TemporalImmunitySyncPacket;
 import org.academy.internal.common.authority.CallerAuthority;
+import org.academy.internal.common.time.ControlTerminalImmunity;
 import org.academy.internal.common.time.TemporalPlayerImmunity;
 import org.academy.mixin.common.LevelTicksAccessor;
 import org.jspecify.annotations.NonNull;
@@ -57,6 +58,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -195,7 +197,7 @@ public final class TemporalRuntime implements TemporalService {
         requireServerThread();
         requireActive();
         replayAdapters.requireIdle();
-        java.util.Objects.requireNonNull(profile, "profile");
+        Objects.requireNonNull(profile, "profile");
         if (historyTicks < 1 || historyTicks > TemporalTimeline.MAX_TICKS) {
             throw new IllegalArgumentException("History must be 1.." + TemporalTimeline.MAX_TICKS + " ticks");
         }
@@ -569,7 +571,7 @@ public final class TemporalRuntime implements TemporalService {
         if (sources.isEmpty()) {
             throw new IllegalArgumentException("At least one pause source is required.");
         }
-        java.util.Objects.requireNonNull(policy, "policy");
+        Objects.requireNonNull(policy, "policy");
 
         var ownedSources = EnumSet.copyOf(sources);
         var entityId = entity.getUUID();
@@ -595,7 +597,7 @@ public final class TemporalRuntime implements TemporalService {
 
     private static boolean hasTerminalImmunity(Entity entity, TemporalPauseSource source) {
         return source == TemporalPauseSource.CONTROL_TERMINAL_DIMENSION
-                && org.academy.internal.common.time.ControlTerminalImmunity.carriesTerminal(entity);
+                && ControlTerminalImmunity.carriesTerminal(entity);
     }
 
     @Override
@@ -1685,7 +1687,7 @@ public final class TemporalRuntime implements TemporalService {
     private double resolveScale(
             ResourceKey<Level> dimension,
             Vec3 position,
-            Entity subject,
+            @Nullable Entity subject,
             TemporalChannel channel
     ) {
         if (temporalFields.isEmpty()) return 1.0D;

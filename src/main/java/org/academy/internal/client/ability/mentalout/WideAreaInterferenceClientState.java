@@ -11,7 +11,9 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -406,9 +408,9 @@ public final class WideAreaInterferenceClientState {
         godFocus = target.getBoundingBox().getCenter();
         godTargetDistance = Math.clamp(godDistance, 5, 14);
         var eye = RtsOrbitGeometry.cameraPosition(godFocus, godTargetDistance, godPitch, godYaw, orbitRight, orbitUp);
-        var hit = target.level().clip(new net.minecraft.world.level.ClipContext(eye, godFocus,
-                net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, target));
-        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+        var hit = target.level().clip(new ClipContext(eye, godFocus,
+                ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, target));
+        if (hit.getType() == HitResult.Type.MISS) {
             setCutaway(null);
             return;
         }

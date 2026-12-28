@@ -2,11 +2,10 @@ package org.academy.internal.client.gui.screen;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.academy.api.client.ability.AbilitySystemClient;
-import org.academy.api.client.gui.drawable.ColorDrawable;
-import org.academy.api.client.gui.drawable.StateListDrawable;
 import org.academy.api.client.gui.layout.Gravity;
 import org.academy.api.client.gui.layout.Orientation;
 import org.academy.api.client.gui.layout.SizeMode;
@@ -22,6 +21,7 @@ import org.academy.internal.common.ability.proficiency.ProficiencyPolicy;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Consumer;
 
 public final class DarkmatterShapingScreen extends UiScreen {
     private static final int MODIFIER_TOOLTIP_MAX_WIDTH = 180;
@@ -335,7 +335,7 @@ public final class DarkmatterShapingScreen extends UiScreen {
     }
 
     private TextInputWidget blockNumber(FrameLayoutWidget panel, String key, int y, float minimum, float maximum,
-                                        float initial, int step, java.util.function.Consumer<Float> apply) {
+                                        float initial, int step, Consumer<Float> apply) {
         int midColX = layout.midColX();
         int midColW = layout.midColW();
         var prefix = "screen.academy.darkmatter_shaping.block." + key;
@@ -802,7 +802,7 @@ public final class DarkmatterShapingScreen extends UiScreen {
                 "screen.academy.darkmatter_shaping.cost", formatCost(cost)).getString() : "");
         var key = "screen.academy.darkmatter_shaping.block_behavior.";
         var template = blockBehavior.template()
-                .flatMap(net.minecraft.core.registries.BuiltInRegistries.BLOCK::getOptional)
+                .flatMap(BuiltInRegistries.BLOCK::getOptional)
                 .map(block -> block.getName().getString())
                 .orElseGet(() -> Component.translatable(key + "default_template").getString());
         updateBlockSummary(blockTemplateLabel, Component.translatable(key + "template_summary", template));

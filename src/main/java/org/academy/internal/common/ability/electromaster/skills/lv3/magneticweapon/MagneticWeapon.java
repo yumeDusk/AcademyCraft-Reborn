@@ -18,7 +18,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.academy.AcademyCraftClient;
@@ -39,7 +38,6 @@ import org.academy.internal.client.render.vfx.ElectromasterWeaponVfxClient;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
-import org.academy.internal.common.ability.electromaster.skills.lv4.IronSandArsenal;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.sounds.SkillSounds;
@@ -257,7 +255,8 @@ public class MagneticWeapon extends Skill {
             }
 
             if (attackCooldown > 0) attackCooldown--;
-            if (pendingAttack != null && player.level() instanceof ServerLevel level) {
+            if (pendingAttack != null) {
+                var level = player.level();
                 advanceAttack(level, system);
             }
 
@@ -276,8 +275,8 @@ public class MagneticWeapon extends Skill {
 
             var stack = player.getInventory().getItem(weaponSlot);
 
-            if (pendingAttack == null && attackCooldown <= 0
-                    && player.level() instanceof ServerLevel level) {
+            if (pendingAttack == null && attackCooldown <= 0) {
+                var level = player.level();
                 var milestone = skill.getEffectiveProficiencyMilestone(player);
                 var radius = skill.scaledRange(player, milestone >= 2 ? 20.0f : RADIUS);
                 if (milestone >= 3 && player.tickCount % 20 == 0 && interceptProjectile(level, stack)) {

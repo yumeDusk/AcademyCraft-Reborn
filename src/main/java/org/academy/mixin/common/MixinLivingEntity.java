@@ -16,13 +16,17 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.academy.api.client.util.QuantumUtil;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.common.entitycontrol.AttackDecision;
 import org.academy.api.common.entitycontrol.MentalPerceptionApi;
 import org.academy.api.server.ability.VectorDefenseProtection;
+import org.academy.api.server.ability.teleport.SpatialInterference;
 import org.academy.api.server.damage.DefenseFeedbackSuppression;
+import org.academy.api.server.damage.HealthDamageObservations;
 import org.academy.api.server.entity.SurvivalDefense;
 import org.academy.api.server.entity.SurvivalDefenseAspect;
 import org.academy.api.server.entity.EntityExecutionService;
@@ -33,22 +37,23 @@ import org.academy.internal.common.ability.accelerator.skills.lv3.VectorDeviatio
 import org.academy.internal.common.ability.accelerator.skills.lv4.VectorReflection;
 import org.academy.internal.common.ability.accelerator.skills.lv5.*;
 import org.academy.internal.common.ability.aeromanip.skills.lv3.AtmosphereShield;
-import org.academy.internal.common.ability.electromaster.skills.lv3.magneticweapon.MagneticWeaponAttackContext;
 import org.academy.internal.common.ability.level0.skills.OutputControl;
 import org.academy.internal.common.ability.mentalout.control.MentalControlRuntime;
 import org.academy.internal.common.ability.teleport.skills.lv3.FleshRipping;
 import org.academy.internal.common.ability.teleport.skills.lv5.Flashing;
 import org.academy.internal.common.attribute.PlayerAttributeRuntime;
 import org.academy.internal.common.entitycontrol.EntityControlApi;
+import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.world.damagesource.CategoryDamageRuntime;
 import org.academy.internal.common.world.damagesource.DamageTypes;
-import org.academy.internal.common.world.damagesource.ReflectedSkillDamageSource;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
 import org.academy.internal.common.world.damagesource.TrueDamageCompatibility;
 import org.academy.internal.server.entity.EntityDeathRuntime;
+import org.academy.internal.common.ability.accelerator.reflection.ActorVectorReflection;
 import org.academy.internal.common.ability.accelerator.reflection.VectorHealthLedger;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -57,34 +62,34 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity implements VectorHealthLedger.Access {
-    @org.spongepowered.asm.mixin.Unique private int academy$previousHurtTime;
+    @Unique private int academy$previousHurtTime;
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void academy$sampleHurtTime(CallbackInfo ci) {
-        if ((Object) this instanceof net.minecraft.world.entity.player.Player player)
+        if ((Object) this instanceof Player player)
             academy$previousHurtTime = player.hurtTime;
     }
 
     @Inject(method = "tick", at = @At("RETURN"))
     private void academy$restoreHurtTime(CallbackInfo ci) {
-        if (academy$previousHurtTime > 1 && (Object) this instanceof net.minecraft.world.entity.player.Player player
-                && player.hurtTime == 0 && org.academy.internal.common.entitycontrol.EntityMotionGuard.protectReset(player))
+        if (academy$previousHurtTime > 1 && (Object) this instanceof Player player
+                && player.hurtTime == 0 && EntityMotionGuard.protectReset(player))
             player.hurtTime = academy$previousHurtTime - 1;
     }
     @Inject(method = "stopUsingItem", at = @At("HEAD"), cancellable = true)
     private void academy$guardItemUse(CallbackInfo ci) {
-        if (org.academy.internal.common.entitycontrol.EntityMotionGuard.externalReset((LivingEntity) (Object) this))
+        if (EntityMotionGuard.externalReset((LivingEntity) (Object) this))
             ci.cancel();
     }
     @Inject(method = "randomTeleport(DDDZLnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)
     private void academy$guardRandomTeleport(double x, double y, double z, boolean showParticles,
-            net.minecraft.world.item.ItemStack consumedStack, CallbackInfoReturnable<Boolean> cir) {
-        if (org.academy.api.server.ability.teleport.SpatialInterference.blocksTeleport((LivingEntity) (Object) this)) {
+            ItemStack consumedStack, CallbackInfoReturnable<Boolean> cir) {
+        if (SpatialInterference.blocksTeleport((LivingEntity) (Object) this)) {
             cir.setReturnValue(false);
         }
     }
 
-    @org.spongepowered.asm.mixin.Unique
+    @Unique
     private volatile VectorHealthLedger.@Nullable Entry academy$vectorHealth;
 
     @Override
@@ -101,12 +106,12 @@ public abstract class MixinLivingEntity implements VectorHealthLedger.Access {
                                            Operation<Boolean> original) {
         var entity = (LivingEntity) (Object) this;
         if (!TrueDamageCompatibility.isHurtNotification(entity)
-                && org.academy.internal.common.ability.accelerator.reflection.ActorVectorReflection.active(entity)) {
-            amount = org.academy.internal.common.ability.accelerator.reflection.ActorVectorReflection.intercept(entity, source, amount);
+                && ActorVectorReflection.active(entity)) {
+            amount = ActorVectorReflection.intercept(entity, source, amount);
             if (!(amount > 0)) return false;
         }
         float remaining = amount;
-        return org.academy.api.server.damage.HealthDamageObservations.observe(
+        return HealthDamageObservations.observe(
                 entity, source, remaining, () -> original.call(level, source, remaining));
     }
 
@@ -246,13 +251,13 @@ public abstract class MixinLivingEntity implements VectorHealthLedger.Access {
     private void academy$blockElectricalHurt(ServerLevel level, DamageSource source, float amount,
                                              Operation<Void> original) {
         var entity = (LivingEntity) (Object) this;
-        if (org.academy.internal.common.ability.accelerator.reflection.ActorVectorReflection.active(entity)) {
-            amount = org.academy.internal.common.ability.accelerator.reflection.ActorVectorReflection.intercept(entity, source, amount);
+        if (ActorVectorReflection.active(entity)) {
+            amount = ActorVectorReflection.intercept(entity, source, amount);
             if (!(amount > 0)) return;
         }
         float remaining = amount;
         if (!CategoryDamageRuntime.blocksOutgoingDamage(source)) {
-            org.academy.api.server.damage.HealthDamageObservations.observe(
+            HealthDamageObservations.observe(
                     entity, source, remaining, () -> original.call(level, source, remaining));
         }
     }
@@ -575,10 +580,10 @@ public abstract class MixinLivingEntity implements VectorHealthLedger.Access {
     @WrapOperation(method = "hurtServer", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;onDamageTaken(Lnet/neoforged/neoforge/common/damagesource/DamageContainer;)V"))
     private void academy$deferDamageReceipt(LivingEntity entity,
-            net.neoforged.neoforge.common.damagesource.DamageContainer completion, Operation<Void> original) {
-        org.academy.api.server.damage.HealthDamageObservations.recordDamageLifecycle(entity, completion.getSource());
-        org.academy.api.server.damage.HealthDamageObservations.commitIntendedDamage(entity, completion.getSource());
-        if (!org.academy.api.server.damage.HealthDamageObservations.deferDamageCompletion(entity, completion, true)) {
+            DamageContainer completion, Operation<Void> original) {
+        HealthDamageObservations.recordDamageLifecycle(entity, completion.getSource());
+        HealthDamageObservations.commitIntendedDamage(entity, completion.getSource());
+        if (!HealthDamageObservations.deferDamageCompletion(entity, completion, true)) {
             original.call(entity, completion);
         }
     }
@@ -603,7 +608,7 @@ public abstract class MixinLivingEntity implements VectorHealthLedger.Access {
                                                  Operation<Boolean> original) {
         EntityExecutionService.onDeathEvent(entity);
         if (EntityDeathRuntime.deferDeathNotification(entity)
-                || org.academy.api.server.damage.HealthDamageObservations.deferDeathNotification(entity, source)) return false;
+                || HealthDamageObservations.deferDeathNotification(entity, source)) return false;
         boolean canceled = original.call(entity, source);
         EntityDeathRuntime.onVanillaDeathEvent(entity, canceled);
         return canceled;

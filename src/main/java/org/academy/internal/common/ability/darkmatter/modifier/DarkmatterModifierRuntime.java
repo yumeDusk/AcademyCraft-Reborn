@@ -67,6 +67,7 @@ import org.academy.api.server.ability.AbilityBlockDrops;
 import org.academy.api.server.ability.AbilitySystemServer;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.darkmatter.skills.lv1.DarkmatterShaping;
+import org.academy.internal.common.world.entity.EntityTypes;
 import org.academy.internal.common.world.item.DarkmatterItemUtil;
 import org.academy.internal.common.world.item.ItemDataComponents;
 import org.academy.internal.common.world.item.SpatialStorageUnitItem;
@@ -164,11 +165,11 @@ public final class DarkmatterModifierRuntime {
                 weapon, DarkmatterModifiers.FEATHER_PURSUIT);
         if (feathers > 0 && target.level() instanceof ServerLevel level) {
             for (var index = 0; index < feathers; index++) {
-                var feather = org.academy.internal.common.world.entity.EntityTypes
+                var feather = EntityTypes
                         .DARKMATTER_FEATHER_PROJECTILE.get().create(
                                 level, EntitySpawnReason.TRIGGERED);
                 if (feather == null) continue;
-                var angle = Math.PI * 2.0 * index / Math.max(1, feathers);
+                var angle = Math.PI * 2.0 * index / feathers;
                 feather.configure(attacker, target,
                         new Vec3(Math.cos(angle), 0.1, Math.sin(angle)),
                         0.5f + 0.35f * DarkmatterItemUtil.effectAlphaPower(weapon),

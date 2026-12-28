@@ -3,12 +3,13 @@ package org.academy.api.common.ability.program;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Immutable values used by precision operation graphs. Projection handles are invocation-local. */
 public sealed interface ProgramFactor {
     /** Only the issuing server frame can resolve the opaque token. It is not a persistent bookmark. */
-    record Projection(UUID token, ProgramWorldPosition address, java.util.Optional<UUID> entity) implements ProgramFactor {
+    record Projection(UUID token, ProgramWorldPosition address, Optional<UUID> entity) implements ProgramFactor {
         public Projection {
             Objects.requireNonNull(token, "token");
             Objects.requireNonNull(address, "address");

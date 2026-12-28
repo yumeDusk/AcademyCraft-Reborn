@@ -16,11 +16,6 @@ import com.mojang.blaze3d.textures.*;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import java.nio.ByteBuffer;
-import java.util.List;
-import java.util.Optional;
-import java.util.OptionalDouble;
-import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import java.util.function.Function;
@@ -170,7 +165,7 @@ public final class VfxGraphRenderer {
     private @Nullable GpuBuffer curveStripVertexBuffer;
     private @Nullable ByteBuffer curveStripData;
     private final @Nullable Function<Identifier, GpuTextureView> textureLoader;
-    private final Map<Identifier, GpuTextureView> loadedTextures = new java.util.HashMap<>();
+    private final Map<Identifier, GpuTextureView> loadedTextures = new HashMap<>();
 
     public VfxGraphRenderer() {
         this(null);
@@ -488,7 +483,7 @@ public final class VfxGraphRenderer {
 
     public void drawArcTubes(
             RenderPass pass,
-            ArcBuffer arcBuffer,
+            @Nullable ArcBuffer arcBuffer,
             GraphCamera camera, WorldTransform transform, boolean bloomPass,
             RenderSpec spec
     ) {

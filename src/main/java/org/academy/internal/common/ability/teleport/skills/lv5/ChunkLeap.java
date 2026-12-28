@@ -15,6 +15,7 @@ import org.academy.api.common.ability.DevCondition;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.client.ability.teleport.ChunkLeapClientConfig;
+import org.academy.internal.client.gui.screen.ChunkLeapScreen;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
@@ -23,6 +24,7 @@ import org.academy.internal.common.ability.teleport.chunk.ChunkLeapPackets;
 import org.academy.internal.common.ability.teleport.map.ChunkMapClientState;
 
 import java.util.List;
+import org.academy.internal.common.ability.teleport.skills.lv4.area.AreaTeleportSelect;
 import org.academy.internal.common.sounds.SkillSounds;
 
 /**
@@ -89,7 +91,7 @@ public final class ChunkLeap extends Skill {
                 AbilityCategories.TELEPORT.get(),
                 new AbilitySystemClient.SkillInfo(
                         Skills.CHUNK_LEAP.get(),
-                        List.of(org.academy.internal.common.ability.teleport.skills.lv4.area.AreaTeleportSelect
+                        List.of(AreaTeleportSelect
                                 .Client.SKILL_INFO),
                         R.textures.chunk_leap_icon,
                         190,
@@ -111,14 +113,14 @@ public final class ChunkLeap extends Skill {
             var minecraft = Minecraft.getInstance();
             if (minecraft.player == null) return;
             if (minecraft.gui.screen() instanceof
-                    org.academy.internal.client.gui.screen.ChunkLeapScreen) {
+                    ChunkLeapScreen) {
                 minecraft.gui.setScreen(null);
                 return;
             }
             if (ClientUtil.hasScreen()) return;
             if (!AbilitySystemClient.canUseSkill(Skills.CHUNK_LEAP.get())) return;
             ChunkMapClientState.clear();
-            minecraft.gui.setScreen(new org.academy.internal.client.gui.screen.ChunkLeapScreen());
+            minecraft.gui.setScreen(new ChunkLeapScreen());
             SkillSoundClient.playLocal(SkillSounds.CHUNK_LEAP_MAP);
         }
     }

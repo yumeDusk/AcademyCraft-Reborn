@@ -2,6 +2,7 @@ package org.academy.internal.common.music.provider;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import org.academy.internal.common.music.SharedTrackEntry;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -204,7 +205,7 @@ public final class QqProvider implements MusicProviderApi {
      * 拉取 QQ 歌单详情（服务器预设歌单导入用），需要带凭证请求喵。
      */
     @Override
-    public List<org.academy.internal.common.music.SharedTrackEntry> importPlaylist(
+    public List<SharedTrackEntry> importPlaylist(
             String dissid,
             ProviderCredential credential
     ) throws IOException {
@@ -237,10 +238,10 @@ public final class QqProvider implements MusicProviderApi {
         if (data == null || !data.has("dirinfo") || !data.has("songlist")) {
             throw new IOException("QQ 音乐歌单 " + dissid + " 未找到或无法访问");
         }
-        List<org.academy.internal.common.music.SharedTrackEntry> entries = new ArrayList<>();
+        List<SharedTrackEntry> entries = new ArrayList<>();
         for (var element : data.getAsJsonArray("songlist")) {
             var song = element.getAsJsonObject();
-            entries.add(new org.academy.internal.common.music.SharedTrackEntry(
+            entries.add(new SharedTrackEntry(
                     NAME,
                     getString(song, "mid"),
                     getString(song, "name"),

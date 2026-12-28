@@ -2,6 +2,7 @@ package org.academy.internal.client.validation;
 
 import com.google.gson.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,9 +17,11 @@ import org.academy.api.common.structure.*;
 import org.academy.api.common.structure.upgrade.StructureRestorationEvent;
 import org.academy.internal.common.structure.transaction.*;
 import org.academy.internal.common.structure.upgrade.lifecycle.LiveStructureProvenance;
+import org.lwjgl.glfw.GLFW;
 
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 
@@ -62,7 +65,7 @@ public final class StructureCapturePayloadCrashSmoke {
                     saved.put("backend",checkpoint.target().backend().toString()); saved.put("dimension",checkpoint.target().dimension().toString());
                     saved.put("source",List.of(source.getX(),source.getY(),source.getZ())); saved.put("digest",StructureCellPayload.digest(before));
                     saved.put("state",before.state().toString());
-                    byte[] json = new GsonBuilder().setPrettyPrinting().create().toJson(saved).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    byte[] json = new GsonBuilder().setPrettyPrinting().create().toJson(saved).getBytes(StandardCharsets.UTF_8);
                     try (var file = FileChannel.open(directory.resolve("capture-payload-crash.json"),StandardOpenOption.CREATE,StandardOpenOption.TRUNCATE_EXISTING,StandardOpenOption.WRITE)) {
                         var bytes = ByteBuffer.wrap(json); while(bytes.hasRemaining()) file.write(bytes); file.force(true);
                     } catch (Exception error) { throw new IllegalStateException(error); }
@@ -105,8 +108,8 @@ public final class StructureCapturePayloadCrashSmoke {
         if (minecraft.player == null || minecraft.level == null) return;
         directory=minecraft.gameDirectory.toPath().toAbsolutePath().normalize();
         check(directory.getFileName().toString().startsWith("native-sublevel-direct-smoke"),"isolated fixture required");
-        if (minecraft.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) minecraft.gui.setScreen(null);
-        if (!ready) org.lwjgl.glfw.GLFW.glfwIconifyWindow(minecraft.getWindow().handle());
+        if (minecraft.gui.screen() instanceof PauseScreen) minecraft.gui.setScreen(null);
+        if (!ready) GLFW.glfwIconifyWindow(minecraft.getWindow().handle());
         ready=true;
     }
     private static void check(boolean value,String message) { if(!value) throw new IllegalStateException(message); }

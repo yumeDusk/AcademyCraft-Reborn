@@ -15,12 +15,15 @@ import org.academy.api.server.entity.VitalSuppressionLease;
 import org.academy.api.server.entity.VitalSuppressionService;
 import org.academy.internal.common.entitycontrol.TrueHealthOffsetRuntime;
 import org.academy.internal.common.entitycontrol.EntityControlApi;
+import org.academy.api.server.damage.HealthDamageObservations;
 import org.academy.api.server.damage.HealthLossGuards;
 import org.academy.internal.common.ability.accelerator.reflection.VectorHealthLedger;
 import org.academy.internal.common.ability.accelerator.reflection.ActorVectorReflection;
 import org.academy.internal.common.ability.accelerator.skills.lv3.VectorDeviation;
 import org.academy.internal.common.ability.program.ProgramDamage;
 import org.academy.internal.common.authority.CallerAuthority;
+import org.academy.internal.common.world.damagesource.TrueDamageCompatibility;
+import org.academy.mixin.common.LivingHealthDataAccessor;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -110,7 +113,7 @@ public final class VitalSuppressionRuntime {
         // A Mixin may replace getHealth with a constant. Accept its projection only when both
         // actual vanilla storage and the direct reader agree; a no-op setter is insufficient.
         if (!EntityControlApi.describeTrueHealthLocator(subject).equals("vanilla")) return false;
-        float stored = subject.getEntityData().get(org.academy.mixin.common.LivingHealthDataAccessor.academy$healthAccessor());
+        float stored = subject.getEntityData().get(LivingHealthDataAccessor.academy$healthAccessor());
         if (!Float.isFinite(stored) || stored < 0 || stored > health + 0.05f) return false;
         float visible = subject.getHealth();
         return Float.isFinite(visible) && visible >= 0 && visible <= health + 0.05f;
@@ -196,7 +199,7 @@ public final class VitalSuppressionRuntime {
 
     public static void recordCommittedHealth(LivingEntity subject, float health) {
         if (!Float.isFinite(health) || health < 0
-                || org.academy.internal.common.world.damagesource.TrueDamageCompatibility.isHurtNotification(subject)) return;
+                || TrueDamageCompatibility.isHurtNotification(subject)) return;
         var pending = SUBMISSIONS.get();
         if (pending != null && pending.containsKey(subject)) {
             pending.get(subject).health = Math.min(pending.get(subject).health, health);
@@ -204,7 +207,7 @@ public final class VitalSuppressionRuntime {
         }
         var reconciling = RECONCILING.get();
         if (reconciling == null || !reconciling.containsKey(subject)) {
-            org.academy.api.server.damage.HealthDamageObservations.recordCommittedHealth(subject, health);
+            HealthDamageObservations.recordCommittedHealth(subject, health);
         }
         var state = state(subject);
         if (state != null && Float.isNaN(VectorHealthLedger.protectedHealth(subject))) {

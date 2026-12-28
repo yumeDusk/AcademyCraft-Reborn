@@ -3,6 +3,7 @@ package org.academy.internal.common.ability.electromaster.skills.lv2;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.server.ability.AbilityCastPresentation;
 
+import org.academy.internal.common.ability.program.ProgramActionSound;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.FriendlyFireSetting;
 import org.academy.api.server.team.TeamRelations;
@@ -101,7 +102,7 @@ public class LightningNova extends Skill {
                 }
 
                 @Override
-                public LightningNova.Client.Config getDefault() {
+                public Config getDefault() {
                     return new Config();
                 }
 
@@ -138,7 +139,7 @@ public class LightningNova extends Skill {
         private final ServerLevel castLevel;
         private final AbilityExecutionHandle effect;
         private final boolean soundsMuted =
-                org.academy.internal.common.ability.program.ProgramActionSound.muted();
+                ProgramActionSound.muted();
 
         private Context(ServerPlayer player, int milestone) {
             super(player);
@@ -153,7 +154,7 @@ public class LightningNova extends Skill {
 
         @SubscribeEvent
         public void onTick(ServerTickEvent.Pre event) {
-            try (var sound = org.academy.internal.common.ability.program.ProgramActionSound.enter(soundsMuted)) {
+            try (var sound = ProgramActionSound.enter(soundsMuted)) {
                 if (player.hasDisconnected() || !player.isAlive() || level() != castLevel || !effect.tick()) {
                     unregister();
                     return;

@@ -39,10 +39,13 @@ import org.academy.api.common.ability.AbilityLevel;
 import org.academy.api.common.ability.DevCondition;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.damage.SkillDamageSource;
+import org.academy.api.common.damage.TrueHealthDamageSource;
 import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.common.util.LevelUtil;
 import org.academy.api.server.ability.AbilitySystemServer;
+import org.academy.api.server.entity.ShieldSuppressionService;
 import org.academy.api.server.team.TeamRelations;
+import org.academy.api.server.ability.CoordinatedEmpowermentQuery;
 import org.academy.api.server.ability.ServerContext;
 import org.academy.api.server.sync.DataSyncManager;
 import org.academy.api.server.sync.ServerSyncManager;
@@ -55,7 +58,6 @@ import org.academy.internal.common.ability.shared.linear.LinearAttackExecutor;
 import org.academy.internal.common.ability.shared.linear.LinearAttackPayload;
 import org.academy.internal.common.ability.shared.linear.LinearReflectionResolver;
 import org.academy.internal.common.ability.shared.linear.LinearSegment;
-import org.academy.internal.common.ability.electromaster.arc.ElectromasterArcEffects;
 import org.academy.internal.common.ability.electromaster.skills.lv2.ThunderLance;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
@@ -281,7 +283,7 @@ public final class Railgun extends Skill {
                 }
 
                 @Override
-                public Railgun.Client.Config getDefault() {
+                public Config getDefault() {
                     return new Config();
                 }
 
@@ -525,7 +527,7 @@ public final class Railgun extends Skill {
                 SkillSounds.RAILGUN_SHOT.play(player.level(), startPos);
                 var damageRadius = profile.damageRadius();
                 var destructionRadius = profile.destructionRadius();
-                var coordinated = org.academy.api.server.ability.CoordinatedEmpowermentQuery.isCoordinated(player);
+                var coordinated = CoordinatedEmpowermentQuery.isCoordinated(player);
                 var railgunRay = new RailgunRay(EntityTypes.RAILGUN_RAY.get(), player.level());
                 var beamLength = coordinated
                         ? 128.0f
@@ -544,7 +546,7 @@ public final class Railgun extends Skill {
                 );
                 var baseDamageSource = SkillDamageSource.from(originalSource, skill);
                 var damageSource = coordinated
-                        ? org.academy.api.common.damage.TrueHealthDamageSource.of(baseDamageSource)
+                        ? TrueHealthDamageSource.of(baseDamageSource)
                         : baseDamageSource;
                 var system = AbilitySystemServer.getSystem(player);
                 var damage = calculateDamage(
@@ -616,7 +618,7 @@ public final class Railgun extends Skill {
                 for (var target : owner.level().getEntities(owner, new AABB(center, center).inflate(4.0),
                         entity -> entity.isAlive() && entity != primary && !TeamRelations.areAllied(owner, entity)
                                 && !PvpSetting.shouldPrevent(owner, entity))) {
-                    org.academy.api.server.entity.ShieldSuppressionService.observeDamage(target, source,
+                    ShieldSuppressionService.observeDamage(target, source,
                             () -> target.hurtServer(owner.level(), source, damage));
                     var away = target.position().subtract(center);
                     if (away.lengthSqr() > 1.0e-8) {

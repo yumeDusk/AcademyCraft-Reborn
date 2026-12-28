@@ -11,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import org.academy.api.common.ability.program.ProgramFactor;
 import org.academy.api.common.ability.program.ProgramStructureReference;
 import org.academy.api.common.ability.program.ProgramVector;
+import org.academy.api.common.ability.program.ProgramWorldPosition;
 import org.academy.api.server.ability.program.PrecisionOperationAreas.Sphere;
 import org.academy.internal.common.structure.space.LoadedStructureProximity;
 import org.academy.internal.common.world.damagesource.PvpSetting;
@@ -258,7 +259,7 @@ final class ProgramFactorBoxQuery {
                                         result.addAll(air);
                                         return new BlockPos(x, y, z);
                                     }
-                                    var handle = ProgramProjection.at(player, new org.academy.api.common.ability.program.ProgramWorldPosition(
+                                    var handle = ProgramProjection.at(player, new ProgramWorldPosition(
                                             level.dimension().identifier(), point.x, point.y, point.z));
                                     if (handle != null) {
                                         output.add(ProgramProjection.handles(Objects.requireNonNull(context)).issue(handle));

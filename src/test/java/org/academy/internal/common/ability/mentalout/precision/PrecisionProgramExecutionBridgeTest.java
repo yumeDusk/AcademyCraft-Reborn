@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertCompiled;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PrecisionProgramExecutionBridgeTest {
@@ -20,8 +21,7 @@ class PrecisionProgramExecutionBridgeTest {
 
     @Test
     void replaysDataDependenciesAndSelectedFlowThroughSharedVm() {
-        var compiled = PrecisionProgramCompilation.compile(branchGraph());
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+        var compiled = assertCompiled(PrecisionProgramCompilation.compile(branchGraph()));
         var transaction = new ProgramActionTransaction();
         var staged = new ArrayList<Integer>();
         var caster = new Object();
@@ -29,7 +29,7 @@ class PrecisionProgramExecutionBridgeTest {
         view.health.put(caster, 25.0);
 
         var replay = PrecisionProgramExecutionBridge.replay(
-                Objects.requireNonNull(compiled.program()),
+                compiled,
                 Map.of(3, true),
                 List.of(2, 3),
                 100L,
@@ -49,15 +49,14 @@ class PrecisionProgramExecutionBridgeTest {
 
     @Test
     void rejectsPlannerAndVmFlowDivergence() {
-        var compiled = PrecisionProgramCompilation.compile(branchGraph());
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+        var compiled = assertCompiled(PrecisionProgramCompilation.compile(branchGraph()));
         var transaction = new ProgramActionTransaction();
         var caster = new Object();
         var view = new FakeView(caster);
         view.health.put(caster, 25.0);
 
         var replay = PrecisionProgramExecutionBridge.replay(
-                Objects.requireNonNull(compiled.program()),
+                compiled,
                 Map.of(3, true),
                 List.of(3, 2),
                 100L,
@@ -74,15 +73,14 @@ class PrecisionProgramExecutionBridgeTest {
 
     @Test
     void rejectsMissingNativeActionBeforeTransactionCommit() {
-        var compiled = PrecisionProgramCompilation.compile(branchGraph());
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+        var compiled = assertCompiled(PrecisionProgramCompilation.compile(branchGraph()));
         var transaction = new ProgramActionTransaction();
         var caster = new Object();
         var view = new FakeView(caster);
         view.health.put(caster, 25.0);
 
         var replay = PrecisionProgramExecutionBridge.replay(
-                Objects.requireNonNull(compiled.program()),
+                compiled,
                 Map.of(3, true),
                 List.of(2, 3),
                 100L,
@@ -102,15 +100,14 @@ class PrecisionProgramExecutionBridgeTest {
     void computesNativeCasterAndCollectionChainWithoutPlannerValues() {
         var imported = PrecisionProgramImporter.importGraph(collectionGraph());
         assertTrue(imported.valid());
-        var compiled = DeclaredProgramDefinitionFixture.mentalout().compile(imported.graph(), Set.of());
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.mentalout().compile(imported.graph(), Set.of()));
         var transaction = new ProgramActionTransaction();
         var caster = new Object();
         var view = new FakeView(caster);
         var subjects = new ArrayList<>();
 
         var replay = PrecisionProgramExecutionBridge.replay(
-                Objects.requireNonNull(compiled.program()),
+                compiled,
                 Map.of(4, true),
                 List.of(4),
                 100L,
@@ -131,8 +128,7 @@ class PrecisionProgramExecutionBridgeTest {
 
     @Test
     void computesNativeWorldFiltersSelectionAndBranchWithoutPlannerValues() {
-        var compiled = PrecisionProgramCompilation.compile(worldQueryGraph());
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+        var compiled = assertCompiled(PrecisionProgramCompilation.compile(worldQueryGraph()));
         var transaction = new ProgramActionTransaction();
         var caster = new Object();
         var selected = new FakeEntity("selected");
@@ -151,7 +147,7 @@ class PrecisionProgramExecutionBridgeTest {
         view.types.put(selected, 6);
 
         var replay = PrecisionProgramExecutionBridge.replay(
-                Objects.requireNonNull(compiled.program()),
+                compiled,
                 Map.of(8, true),
                 List.of(7, 8),
                 100L,
@@ -201,13 +197,12 @@ class PrecisionProgramExecutionBridgeTest {
                         genericEdge(7, "true", 8, "flow")
                 )
         );
-        var compiled = PrecisionProgramCompilation.compile(graph);
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+        var compiled = assertCompiled(PrecisionProgramCompilation.compile(graph));
         var transaction = new ProgramActionTransaction();
         var resolver = new FakeTargetResolver(caster);
 
         var replay = PrecisionProgramExecutionBridge.replay(
-                Objects.requireNonNull(compiled.program()),
+                compiled,
                 Map.of(8, true),
                 List.of(8),
                 100L,
@@ -245,13 +240,12 @@ class PrecisionProgramExecutionBridgeTest {
                         genericEdge(7, "true", 8, "flow")
                 )
         );
-        var compiled = PrecisionProgramCompilation.compile(graph);
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+        var compiled = assertCompiled(PrecisionProgramCompilation.compile(graph));
         var transaction = new ProgramActionTransaction();
         var visited = new ArrayList<Integer>();
 
         var result = PrecisionProgramExecutionBridge.executeNative(
-                Objects.requireNonNull(compiled.program()),
+                compiled,
                 100L,
                 new FakeView(caster),
                 new FakeTargetResolver(caster),
@@ -325,10 +319,9 @@ class PrecisionProgramExecutionBridgeTest {
             PrecisionGraph graph,
             PrecisionProgramRuntimeView view
     ) {
-        var compiled = PrecisionProgramCompilation.compile(graph);
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+        var compiled = assertCompiled(PrecisionProgramCompilation.compile(graph));
         return PrecisionProgramExecutionBridge.replay(
-                Objects.requireNonNull(compiled.program()),
+                compiled,
                 Map.of(3, true),
                 List.of(2, 3),
                 100L,

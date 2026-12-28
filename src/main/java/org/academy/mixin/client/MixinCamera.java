@@ -188,7 +188,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
         if (offset.isZero() && castImpulse.isZero()) return;
         var camera = (Camera) (Object) this;
         float yaw = camera.yRot() + offset.yaw() + castImpulse.rollDeg() * 0.35f;
-        float pitch = net.minecraft.util.Mth.clamp(
+        float pitch = Mth.clamp(
                 camera.xRot() + offset.pitch() + castImpulse.pitchDeg(), -90.0f, 90.0f);
         academy$setRotation(yaw, pitch);
     }

@@ -15,6 +15,7 @@ import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.common.util.LevelUtil;
 import org.academy.api.common.util.ViewTargetScanner;
 import org.academy.api.server.ability.meltdowner.BeamMeltEffects;
+import org.academy.api.server.ability.CoordinatedEmpowermentQuery;
 import org.academy.api.server.ability.SkillTuning;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.shared.linear.*;
@@ -59,7 +60,7 @@ public final class MeltdownerBeamActions {
         }
         var hitIndex = new AtomicInteger();
         var skill = pulse.skill();
-        boolean coordinated = org.academy.api.server.ability.CoordinatedEmpowermentQuery.isCoordinated(owner);
+        boolean coordinated = CoordinatedEmpowermentQuery.isCoordinated(owner);
         boolean coordinatedBeamSkill = coordinated
                 && (skill == Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get()
                 || skill == Skills.PARTICLE_WAVE_CANNON.get());
@@ -73,7 +74,7 @@ public final class MeltdownerBeamActions {
                 .targetFilter(target -> skill != Skills.MINING_BEAM.get() || MiningBeam.canDamageEntity(target))
                 .outboundTargetFilter(target -> !target.getUUID().equals(pulse.ignoredTarget())
                         && (!coordinatedBeamSkill || !(target instanceof LivingEntity living)
-                        || !org.academy.api.server.ability.CoordinatedEmpowermentQuery.isCoordinatedAlly(owner, living))
+                        || !CoordinatedEmpowermentQuery.isCoordinatedAlly(owner, living))
                         && MeltdownerTargeting.canAffectNegatively(owner, target))
                 .damage(target -> {
                     var living = target instanceof LivingEntity entity ? entity : null;
@@ -124,7 +125,7 @@ public final class MeltdownerBeamActions {
         }
         LinearAttackExecutor.executeReturn(level, attack, payload, outbound);
         if (coordinatedBeamSkill) {
-            var hostiles = org.academy.api.server.ability.CoordinatedEmpowermentQuery
+            var hostiles = CoordinatedEmpowermentQuery
                     .hostileTargetsForCoordinatedPair(owner, 128.0, 8);
             var start = path.start();
             for (var hostile : hostiles) {

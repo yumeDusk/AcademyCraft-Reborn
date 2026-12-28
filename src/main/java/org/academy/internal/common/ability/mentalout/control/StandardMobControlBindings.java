@@ -28,6 +28,7 @@ import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -558,7 +559,7 @@ final class StandardMobControlBindings {
             var comparator = Comparator.comparingDouble((LivingEntity candidate) -> candidate.position()
                     .distanceToSqr(attackArea.map(area -> area.bounds().getCenter()).orElse(point)));
             if (attackArea.isPresent() && attackArea.get().spread()) {
-                var counts = new java.util.HashMap<UUID, Integer>();
+                var counts = new HashMap<UUID, Integer>();
                 for (var memberId : attackArea.get().members()) {
                     if (mob.level() instanceof ServerLevel level && level.getEntity(memberId) instanceof LivingEntity member) {
                         var target = MentalControlRuntime.getGuardTarget(member);
@@ -577,7 +578,7 @@ final class StandardMobControlBindings {
                     .orElse(null);
         }
 
-        private boolean validThreat(LivingEntity candidate, ResolvedDestination anchor) {
+        private boolean validThreat(@Nullable LivingEntity candidate, ResolvedDestination anchor) {
             if (candidate == null || candidate == mob || candidate == controller
                     || !candidate.isAlive() || candidate.isRemoved()
                     || candidate.level() != mob.level()
@@ -834,7 +835,6 @@ final class StandardMobControlBindings {
                     ? (10L << Math.max(0, pathFailures - 1)) + Math.floorMod(mob.getId(), 5)
                     : REPATH_INTERVAL_TICKS);
             if (activePath == null) {
-                activePath = null;
                 if (isCubeMob()) return advanceDirect(target, speed);
                 if (hasClearDirectApproach(target.position())) {
                     return advanceDirect(target, speed);

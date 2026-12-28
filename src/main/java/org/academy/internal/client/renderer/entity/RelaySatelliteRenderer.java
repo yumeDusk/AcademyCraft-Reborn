@@ -171,6 +171,6 @@ public final class RelaySatelliteRenderer
     }
 
     private static GeoRenderState asGeo(EntityRenderState state) {
-        return (GeoRenderState) (Object) state;
+        return state;
     }
 }

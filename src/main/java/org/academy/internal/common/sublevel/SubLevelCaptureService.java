@@ -10,16 +10,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.academy.AcademyCraft;
+import org.academy.internal.common.structure.StructureHostBlockUpdates;
 import org.academy.nativebridge.physics.PhysicsPose;
 import org.academy.nativebridge.physics.PhysicsQuaternion;
 import org.academy.nativebridge.physics.PhysicsVector;
 import org.academy.internal.common.structure.space.NativeStructureDimensions;
 import org.academy.internal.common.structure.transaction.StructureTransactionJournal;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiPredicate;
 
 /**
  * Phase 1 debug capture bridge: copies a bounded host selection into a plot, removes the
@@ -40,7 +43,7 @@ public final class SubLevelCaptureService {
     }
 
     public static Result capture(ServerLevel host, SubLevelRuntime runtime, List<BlockPos> positions,
-                                 java.util.function.BiPredicate<ServerLevel, BlockPos> permission) {
+                                 BiPredicate<ServerLevel, BlockPos> permission) {
         Objects.requireNonNull(host, "host");
         Objects.requireNonNull(runtime, "runtime");
         Objects.requireNonNull(positions, "positions");
@@ -127,7 +130,7 @@ public final class SubLevelCaptureService {
                 }
                 removed.add(entry);
             }
-            org.academy.internal.common.structure.StructureHostBlockUpdates.publish(host,
+            StructureHostBlockUpdates.publish(host,
                     copied.stream().map(Copied::position).toList());
             runtime.persist();
             SubLevelCaptureJournal.commit(journal, journalRecord);
@@ -135,7 +138,7 @@ public final class SubLevelCaptureService {
             var blockEntities = (int) copied.stream().filter(entry -> entry.tag() != null).count();
             return new Result(id, lease.plot(), copied.size(), geometry.boxes().size(), blockEntities,
                     new Vec3(minX, minY, minZ));
-        } catch (RuntimeException | Error | java.io.IOException failure) {
+        } catch (RuntimeException | Error | IOException failure) {
             // A failed source restore leaves the plot and journal as the remaining recovery copy.
             // Completed rollbacks must retire their journal before subsequent source edits can
             // accidentally be overwritten by startup recovery.
@@ -148,7 +151,7 @@ public final class SubLevelCaptureService {
                         runtime.persist();
                         journal.delete(journalRecord.transactionId());
                     }
-                } catch (RuntimeException | java.io.IOException cleanupFailure) {
+                } catch (RuntimeException | IOException cleanupFailure) {
                     failure.addSuppressed(cleanupFailure);
                     AcademyCraft.LOGGER.error("SubLevel capture rollback requires journal recovery for {}", id, cleanupFailure);
                 }
@@ -182,7 +185,7 @@ public final class SubLevelCaptureService {
                 AcademyCraft.LOGGER.error("Could not restore captured block {}", entry.position(), failure);
             }
         }
-        org.academy.internal.common.structure.StructureHostBlockUpdates.publish(host,
+        StructureHostBlockUpdates.publish(host,
                 entries.stream().map(Copied::position).toList());
         return complete;
     }

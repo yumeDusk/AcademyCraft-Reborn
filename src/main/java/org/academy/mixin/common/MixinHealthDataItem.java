@@ -57,7 +57,7 @@ public abstract class MixinHealthDataItem implements HealthDataOwner, ShieldData
             original.call(item, Float.valueOf(0));
             return;
         }
-        if (academy$healthOwner != null && MisakaVitalState.protects(academy$healthOwner)) {
+        if (MisakaVitalState.protects(academy$healthOwner)) {
             MisakaVitalState.writeHealthData(academy$healthOwner, requested, value -> VitalSuppressionService.commitHealthWrite(
                     academy$healthOwner, (float) value, bounded -> {
                 float settled = (float) bounded;

@@ -1,4 +1,5 @@
 package org.academy.internal.client.ability.electromaster.mine;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.LongSupplier;
@@ -63,7 +64,7 @@ public final class OreScanCache {
             return count;
         }
 
-        private void put(int index, OreGeometry ore) {
+        private void put(int index, @Nullable OreGeometry ore) {
             known.set(index);
             if (ores == null && ore == null) return;
             if (ores == null) ores = new OreGeometry[CELL_VOLUME];

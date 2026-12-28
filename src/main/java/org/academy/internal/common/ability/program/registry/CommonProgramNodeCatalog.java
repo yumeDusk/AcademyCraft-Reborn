@@ -14,12 +14,16 @@ import org.academy.api.common.ability.program.ProgramNodeSchema;
 import org.academy.api.common.ability.program.ProgramNodeScope;
 import org.academy.api.common.ability.program.ProgramNodeType;
 import org.academy.api.common.ability.program.ProgramPortDefinition;
+import org.academy.api.common.ability.program.ProgramStructureFilters;
 import org.academy.api.common.ability.program.ProgramTag;
 import org.academy.api.common.ability.program.ProgramTextOperations;
 import org.academy.api.common.ability.program.ProgramValueType;
 import org.academy.api.common.ability.program.ProgramValueTypes;
 import org.academy.internal.common.ability.program.ProgramChatHistory;
+import org.academy.internal.common.ability.program.ProgramFactorAbilityNodes;
+import org.academy.internal.common.ability.program.ProgramFactorAlgebra;
 import org.academy.internal.common.ability.program.ProgramFactorNodes;
+import org.academy.internal.common.ability.program.ProgramFactorSpatialNodes;
 import org.academy.internal.common.ability.program.ProgramPackageNodes;
 import org.academy.internal.common.ability.program.ProgramSharedVariables;
 import org.academy.internal.common.ability.program.ProgramSamplingNodes;
@@ -66,9 +70,9 @@ public final class CommonProgramNodeCatalog implements ProgramNodeLookup {
         registerAdvancedValues(result);
         ProgramFactorNodes.registerTypes(result);
         ProgramPackageNodes.registerTypes(result);
-        org.academy.internal.common.ability.program.ProgramFactorAbilityNodes.registerTypes(result);
-        org.academy.internal.common.ability.program.ProgramFactorSpatialNodes.registerTypes(result);
-        org.academy.internal.common.ability.program.ProgramFactorAlgebra.registerTypes(result);
+        ProgramFactorAbilityNodes.registerTypes(result);
+        ProgramFactorSpatialNodes.registerTypes(result);
+        ProgramFactorAlgebra.registerTypes(result);
         types = Map.copyOf(result);
     }
 
@@ -631,10 +635,10 @@ public final class CommonProgramNodeCatalog implements ProgramNodeLookup {
         var structures = unarySchema("structures", ProgramValueTypes.STRUCTURE_SET, "structures", ProgramValueTypes.STRUCTURE_SET);
         put(result, CommonProgramNodeIds.FILTER_STRUCTURE_VALID, queryType(structures));
         put(result, CommonProgramNodeIds.FILTER_STRUCTURE_BLOCKS, type(
-                org.academy.api.common.ability.program.ProgramStructureFilters.Blocks.CODEC, _ -> structures,
+                ProgramStructureFilters.Blocks.CODEC, _ -> structures,
                 ProgramNodeRole.QUERY, ProgramNodePurity.WORLD_QUERY));
         put(result, CommonProgramNodeIds.FILTER_STRUCTURE_SOURCE, type(
-                org.academy.api.common.ability.program.ProgramStructureFilters.Source.CODEC, _ -> structures,
+                ProgramStructureFilters.Source.CODEC, _ -> structures,
                 ProgramNodeRole.QUERY, ProgramNodePurity.WORLD_QUERY));
         for (var id : List.of(CommonProgramNodeIds.STRUCTURES_AROUND, CommonProgramNodeIds.NEAREST_STRUCTURE)) {
             put(result, id, queryType(new ProgramNodeSchema(

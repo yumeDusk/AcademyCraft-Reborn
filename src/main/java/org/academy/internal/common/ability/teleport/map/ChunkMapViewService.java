@@ -1,5 +1,8 @@
 package org.academy.internal.common.ability.teleport.map;
 
+import net.minecraft.util.Util;
+import org.academy.api.common.ability.program.ProgramStructureReference;
+import org.academy.api.common.structure.StructureRef;
 import org.academy.internal.common.ability.teleport.chunk.ChunkLeapPackets;
 import org.academy.internal.common.ability.teleport.chunk.ChunkLeapRegion;
 import org.academy.internal.common.ability.teleport.chunk.ChunkSwapService;
@@ -27,6 +30,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.academy.AcademyCraft;
+import org.academy.internal.common.structure.StructureBackendRouter;
 import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkServer;
 
@@ -37,7 +41,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -104,8 +107,8 @@ public final class ChunkMapViewService {
         private final Map<ChunkPos, Long> awaiting = new HashMap<>();
         private long lastEntityTick;
         private long lastStatusTick;
-        private final Map<org.academy.api.common.structure.StructureRef, Integer> structureMarkerIds = new HashMap<>();
-        private final Map<org.academy.api.common.structure.StructureRef, UUID> advertisedStructures = new HashMap<>();
+        private final Map<StructureRef, Integer> structureMarkerIds = new HashMap<>();
+        private final Map<StructureRef, UUID> advertisedStructures = new HashMap<>();
         private int nextStructureMarker = Integer.MAX_VALUE;
 
         private ViewSession(UUID player) {
@@ -316,7 +319,7 @@ public final class ChunkMapViewService {
             }
             return;
         }
-        var deadline = net.minecraft.util.Util.getMillis() + TILE_TIME_BUDGET_MS;
+        var deadline = Util.getMillis() + TILE_TIME_BUDGET_MS;
         var texels = new int[MapTileBuilder.texelCount()];
         var tiles = new ArrayList<ChunkLeapPackets.Tile>();
         var attempts = 0;
@@ -332,7 +335,7 @@ public final class ChunkMapViewService {
                 // Still generating: retry instead of dropping, or the tile is lost for good.
                 session.awaiting.putIfAbsent(pos, tick);
             }
-            if (net.minecraft.util.Util.getMillis() >= deadline) break;
+            if (Util.getMillis() >= deadline) break;
         }
         if (!tiles.isEmpty()) {
             MisakaNetworkServer.send(player, new ChunkLeapPackets.TilesPacket(
@@ -362,7 +365,7 @@ public final class ChunkMapViewService {
         session.advertisedStructures.clear();
         var markerIds = new HashSet<>(markers.stream().map(ChunkLeapPackets.Marker::entityId).toList());
         try {
-            for (var access : org.academy.internal.common.structure.StructureBackendRouter.orientationBackends(level)) {
+            for (var access : StructureBackendRouter.orientationBackends(level)) {
                 var nearby = access.nearby(level, aabb, 256);
                 for (var body : nearby.bodies()) {
                     if (markers.size() >= ChunkLeapPackets.EntitiesPacket.MAX_MARKERS) break;
@@ -378,7 +381,7 @@ public final class ChunkMapViewService {
                     session.advertisedStructures.put(body.reference(), body.runtimeId());
                     markers.add(new ChunkLeapPackets.Marker(markerId, ChunkLeapPackets.CAT_OTHER, -1,
                             (int) Math.floor(center.x), (int) Math.floor(center.z), null,
-                            new org.academy.api.common.ability.program.ProgramStructureReference(body.reference(), body.runtimeId())));
+                            new ProgramStructureReference(body.reference(), body.runtimeId())));
                 }
             }
         } catch (IllegalStateException unavailable) { session.advertisedStructures.clear(); }
@@ -420,7 +423,7 @@ public final class ChunkMapViewService {
 
     /** A marker is an observation of this player's current server-owned page, never an arbitrary UUID. */
     public static boolean advertisedStructure(ServerPlayer player,
-            org.academy.api.common.ability.program.ProgramStructureReference target) {
+            ProgramStructureReference target) {
         var session = SESSIONS.get(player.getUUID());
         return session != null && session.dimension != null
                 && session.dimension.identifier().equals(target.reference().dimension())

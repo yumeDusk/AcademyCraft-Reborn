@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -149,8 +151,8 @@ public final class OrbitalStrikeProxyVfxClient {
     }
 
     private static void submitDownlinkBeam(
-            com.mojang.blaze3d.vertex.PoseStack poseStack,
-            net.minecraft.client.renderer.SubmitNodeCollector collector,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
             Vec3 start,
             Vec3 end,
             boolean hyper,

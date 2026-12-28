@@ -39,7 +39,9 @@ import org.academy.internal.common.world.level.block.Blocks;
 import org.academy.internal.common.world.level.block.entity.EnergyLaserTowerBlockEntity;
 import org.academy.internal.common.world.level.block.entity.SolarGenBlockEntity;
 import org.academy.internal.common.world.level.block.entity.WirelessNodeBlockEntity;
+import org.academy.internal.server.misaka.MisakaEquipmentCharging;
 import org.academy.internal.server.misaka.MisakaOrbitalStrikeSupport;
+import org.academy.internal.server.world.level.storage.MisakaEquipmentChargingData;
 import org.academy.internal.server.world.level.storage.MisakaNetworkGovernance;
 import org.academy.internal.server.world.level.storage.MisakaRelayEntry;
 import org.academy.internal.server.world.level.storage.MisakaRelayRegistry;
@@ -168,9 +170,9 @@ public final class SatelliteEnergyGameTests {
                 item.setStoredEnergy(tablet, 0);
                 var governance = MisakaNetworkGovernance.get(server);
                 governance.revoke(fixture.network(), receiver.getUUID(), MisakaNetworkPermission.ENERGY_USE);
-                var preferences = org.academy.internal.server.world.level.storage.MisakaEquipmentChargingData.get(server);
+                var preferences = MisakaEquipmentChargingData.get(server);
                 preferences.configure(receiver.getUUID(), fixture.network(), true);
-                org.academy.internal.server.misaka.MisakaEquipmentCharging.configure(receiver, fixture.network(), false);
+                MisakaEquipmentCharging.configure(receiver, fixture.network(), false);
                 helper.assertTrue(!preferences.settings(receiver.getUUID()).enabled(),
                         "A player can disable charging after energy permission has been revoked");
                 governance.grant(fixture.network(), receiver.getUUID(), receiver.getGameProfile().name(), MisakaNetworkPermission.ACCESS);

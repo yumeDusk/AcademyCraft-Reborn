@@ -1,6 +1,5 @@
 package org.academy.internal.common.world.item;
 
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -68,7 +67,7 @@ public final class AbilityControlTabletItem extends Item implements AcademyEnerg
         }
         MisakaPanelSupport.sendPanel(serverPlayer, sister);
         InteractionGate.scheduleAfterInteract(
-                ((ServerLevel) serverPlayer.level()).getServer(),
+                (serverPlayer.level()).getServer(),
                 record,
                 name
         );

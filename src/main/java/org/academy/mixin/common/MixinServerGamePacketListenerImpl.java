@@ -6,6 +6,7 @@ import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
 import org.academy.api.common.damage.AbilityHitEffects;
 import org.academy.api.server.vanilla.MinecraftServerContext;
+import org.academy.internal.common.ability.accelerator.flight.WingFlightPose;
 import org.academy.internal.common.ability.mentalout.control.PlayerControlSessionManager;
 import org.academy.internal.common.ability.mentalout.control.MentalControlRuntime;
 import org.academy.internal.common.entitycontrol.EntityMotionGuard;
@@ -35,7 +36,7 @@ public abstract class MixinServerGamePacketListenerImpl {
     private void academy$allowActiveMagneticHover(CallbackInfo ci) {
         var player = ((ServerGamePacketListenerImpl) (Object) this).player;
         if (MagnetManipulation.Server.isControllingSelfMovement(player)
-                || org.academy.internal.common.ability.accelerator.flight.WingFlightPose.hasActiveWing(player)) clientIsFloating = false;
+                || WingFlightPose.hasActiveWing(player)) clientIsFloating = false;
     }
 
     private static final String ENSURE_MAIN_THREAD =
@@ -56,7 +57,7 @@ public abstract class MixinServerGamePacketListenerImpl {
     ) {
         var listener = (ServerGamePacketListenerImpl) (Object) this;
         var player = listener.player;
-        if (org.academy.api.common.damage.AbilityHitEffects.electricalInterruptionTicks(player) > 0) {
+        if (AbilityHitEffects.electricalInterruptionTicks(player) > 0) {
             player.connection.teleport(player.getX(), player.getY(), player.getZ(),
                     packet.getYRot(player.getYRot()), packet.getXRot(player.getXRot()));
             ci.cancel();

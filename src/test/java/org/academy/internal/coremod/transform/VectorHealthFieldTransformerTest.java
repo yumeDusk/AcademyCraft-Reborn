@@ -3,6 +3,7 @@ package org.academy.internal.coremod.transform;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,7 +17,7 @@ class VectorHealthFieldTransformerTest {
         owner.name = "validation/GenericHealthStorage";
         owner.superName = "java/lang/Object";
         for (var descriptor : new String[]{"B", "S", "C", "F", "D", "I", "J"}) {
-            var type = org.objectweb.asm.Type.getType(descriptor);
+            var type = Type.getType(descriptor);
             owner.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, "health" + descriptor + "Health", descriptor, null, null));
             var method = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "write" + descriptor,
                     "(L" + owner.name + ";" + descriptor + ")V", null, null);

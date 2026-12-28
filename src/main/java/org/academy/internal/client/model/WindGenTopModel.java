@@ -26,7 +26,7 @@ public class WindGenTopModel extends Model<WindGenTopRenderState> {
         var meshdefinition = new MeshDefinition();
         var partdefinition = meshdefinition.getRoot();
 
-        var all = partdefinition.addOrReplaceChild("all", CubeListBuilder.create().texOffs(0, 40).addBox(-7.0F, -17.0F, -8.0F, 14.0F, 14.0F, 17.0F, new CubeDeformation(0.0F))
+        partdefinition.addOrReplaceChild("all", CubeListBuilder.create().texOffs(0, 40).addBox(-7.0F, -17.0F, -8.0F, 14.0F, 14.0F, 17.0F, new CubeDeformation(0.0F))
                 .texOffs(5, 80).addBox(-6.0F, -15.0F, 9.0F, 12.0F, 10.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(102, 66).addBox(-3.0F, -13.0F, -11.0F, 6.0F, 6.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(100, 47).addBox(-4.0F, -14.0F, -14.0F, 8.0F, 8.0F, 3.0F, new CubeDeformation(0.0F))

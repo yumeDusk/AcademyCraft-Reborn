@@ -1,7 +1,8 @@
 package org.academy.internal.common.ability.electromaster.skills.lv4;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import org.academy.api.common.ability.SkillCastPoseId;
-import org.academy.api.server.ability.AbilityCastPresentation;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
@@ -22,6 +23,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.academy.AcademyCraft;
 import org.academy.AcademyCraftClient;
@@ -45,6 +47,7 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.sounds.SkillSounds;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -53,6 +56,7 @@ import org.misaka.api.common.network.annotation.SubscribePacket;
 import org.misaka.api.common.network.packet.Packet;
 import org.misaka.api.common.network.packet.PacketType;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -148,7 +152,7 @@ public class IronSandArsenal extends Skill {
                             && Minecraft.getInstance().gui.screen() == null && AbilitySystemClient.canUseSkill(skill));
             ToggleStatusHud.Companion.registerStateProvider(skill, () -> Minecraft.getInstance().player != null
                     && Minecraft.getInstance().player.getData(AttachmentTypes.IRON_SAND_DATA.get()).defense());
-            ToggleStatusHud.Companion.registerDetailProvider(skill, () -> String.format(java.util.Locale.ROOT, "%.1f / %.1f MP",
+            ToggleStatusHud.Companion.registerDetailProvider(skill, () -> String.format(Locale.ROOT, "%.1f / %.1f MP",
                     AbilitySystemClient.getCurrMP(), AbilitySystemClient.getMaxMP()));
             ElectromasterWeaponVfxClient.register();
         }
@@ -268,7 +272,7 @@ public class IronSandArsenal extends Skill {
             return destroyed;
         }
 
-        public static void absorbed(ServerPlayer player, @org.jspecify.annotations.Nullable DamageSource source) {
+        public static void absorbed(ServerPlayer player, @Nullable DamageSource source) {
             // Read this health-write transaction, not the previous hurt animation's source.
             var origin = source == null ? null : source.getDirectEntity() != null
                     ? source.getDirectEntity().getBoundingBox().getCenter() : source.getSourcePosition();
@@ -292,7 +296,7 @@ public class IronSandArsenal extends Skill {
     public static final class Context extends ServerContext {
         private final int sequence;
         private final long started;
-        private final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
+        private final ResourceKey<Level> dimension;
         private long heartbeat;
         private int paidTicks;
         private boolean cloud;
@@ -342,7 +346,7 @@ public class IronSandArsenal extends Skill {
                 if (Server.intercept(player, projectile)) { event.setCanceled(true); return; }
             }
         }
-        @SubscribeEvent public static void playerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        @SubscribeEvent public static void playerTick(PlayerTickEvent.Post event) {
             if (event.getEntity() instanceof ServerPlayer player) Server.syncData(player);
         }
     }

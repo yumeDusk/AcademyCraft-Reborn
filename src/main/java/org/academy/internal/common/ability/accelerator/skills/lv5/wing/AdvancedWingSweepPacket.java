@@ -98,7 +98,7 @@ public final class AdvancedWingSweepPacket extends Packet<ClientPacketListener, 
             WingVfx.clearSweeps();
         }
 
-        private static org.academy.internal.client.render.vfx.WingKind toVfxKind(AdvancedWingSweepPacket.WingKind kind) {
+        private static org.academy.internal.client.render.vfx.WingKind toVfxKind(WingKind kind) {
             return switch (kind) {
                 case BLACK -> org.academy.internal.client.render.vfx.WingKind.BLACK;
                 case WHITE -> org.academy.internal.client.render.vfx.WingKind.WHITE;

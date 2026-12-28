@@ -7,6 +7,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.util.function.IntPredicate;
+
 /**
  * Rasterises the 区块跃迁 map from real blocks: one texel per block, shaded for relief.
  *
@@ -200,7 +202,7 @@ public final class MapTileBuilder {
         return meanVoid >= CEILING_MIN_VOID;
     }
     /** A real solid block: air and fluids are not part of a lid. */
-    private static boolean isPlaneBlock(net.minecraft.world.level.block.state.BlockState state) {
+    private static boolean isPlaneBlock(BlockState state) {
         return !state.isAir() && state.getFluidState().isEmpty();
     }
 
@@ -243,7 +245,7 @@ public final class MapTileBuilder {
      * @param solidAtY tests whether a Y holds a non-air block
      * @return the surface Y, or {@code minY - 1} (or the column top) when nothing better is available
      */
-    static int resolveColumnY(int top, int ceiling, int minY, java.util.function.IntPredicate solidAtY) {
+    static int resolveColumnY(int top, int ceiling, int minY, IntPredicate solidAtY) {
         if (top < minY) return minY - 1;
         if (ceiling == NO_CEILING) return top;
         var y = Math.min(top, ceiling) - 1;
@@ -282,7 +284,7 @@ public final class MapTileBuilder {
             int referenceY,
             int minY,
             int maxY,
-            java.util.function.IntPredicate openAtY
+            IntPredicate openAtY
     ) {
         if (maxY <= minY) return minY - 1;
         var anchor = Math.clamp(referenceY, minY, maxY - 1);

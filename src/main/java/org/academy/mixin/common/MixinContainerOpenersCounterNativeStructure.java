@@ -3,6 +3,7 @@ package org.academy.mixin.common;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -41,7 +42,7 @@ public abstract class MixinContainerOpenersCounterNativeStructure {
         var counter = (ContainerOpenersCounter) (Object) this;
         var result = new ArrayList<>(callback.getReturnValue());
         for (var user : additional) {
-            if (user instanceof net.minecraft.world.entity.player.Player player
+            if (user instanceof Player player
                     && counter.isOwnContainer(player) && !result.contains(user)) result.add(user);
         }
         callback.setReturnValue(result);

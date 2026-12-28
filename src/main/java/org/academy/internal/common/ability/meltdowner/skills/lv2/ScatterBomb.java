@@ -377,8 +377,8 @@ public final class ScatterBomb extends Skill {
             private void retargetMarked(ServerPlayer player, HighSpeedElectronBeam beam) {
                 var endpoint = beam.position().add(beam.getLookAngle().scale(BEAM_LENGTH));
                 var retargetRadius = Skills.SCATTER_BOMB.get().scaledRange(player, 8.0f);
-                var target = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-                                new net.minecraft.world.phys.AABB(endpoint, endpoint).inflate(retargetRadius),
+                var target = level.getEntitiesOfClass(LivingEntity.class,
+                                new AABB(endpoint, endpoint).inflate(retargetRadius),
                                 living -> living.isAlive()
                                         && MeltdownerTargeting.canAffectNegatively(player, living)
                                         && RadiationIntensify

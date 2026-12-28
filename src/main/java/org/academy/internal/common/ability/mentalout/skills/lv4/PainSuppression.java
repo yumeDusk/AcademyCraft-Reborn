@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import org.academy.api.server.ability.AbilitySoundFeedback;
+import org.academy.api.server.ability.CoordinatedEmpowermentQuery;
 import org.academy.api.server.ability.MentaloutVisualEffects;
 import org.academy.api.common.attribute.PlayerAttributes;
 import org.academy.api.common.ability.SkillCastPoseId;
@@ -189,7 +190,7 @@ public final class PainSuppression extends Skill {
             var finalDamage = before == null ? container.getNewDamage()
                     : Math.max(0.0f, before - player.getHealth());
             var cost = damageCpCost(finalDamage);
-            if (org.academy.api.server.ability.CoordinatedEmpowermentQuery.isCoordinated(player)) {
+            if (CoordinatedEmpowermentQuery.isCoordinated(player)) {
                 cost *= 0.5f;
             }
             if (cost <= 0.0f) return;

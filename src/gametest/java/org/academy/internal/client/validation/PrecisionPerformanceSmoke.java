@@ -3,8 +3,10 @@ package org.academy.internal.client.validation;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
+import com.sun.management.ThreadMXBean;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -22,10 +24,12 @@ import org.academy.internal.client.ability.program.ProgramPaletteCatalog;
 import org.academy.internal.common.ability.program.compile.ProgramBookCodec;
 import org.academy.internal.common.ability.program.ProgramNodeExtensionIndex;
 import org.academy.internal.common.ability.program.editor.ProgramEditorDocument;
+import org.academy.internal.common.ability.program.editor.ProgramEditorNodeCatalog;
 import org.academy.internal.common.ability.program.registry.AbilityProgramDefinition;
 import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
 import org.academy.internal.common.ability.program.registry.CommonProgramNodeIds;
 import org.jspecify.annotations.NonNull;
+import org.lwjgl.glfw.GLFW;
 
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.InvocationTargetException;
@@ -55,7 +59,7 @@ public final class PrecisionPerformanceSmoke {
     private static final List<Long> FRAME_THREAD_CPU = new ArrayList<>();
     private static final List<Long> FRAME_BYTES = new ArrayList<>();
     private static final Map<String, Samples> MICRO = new LinkedHashMap<>();
-    private static final com.sun.management.ThreadMXBean ALLOCATION = ENABLED ? allocationBean() : null;
+    private static final ThreadMXBean ALLOCATION = ENABLED ? allocationBean() : null;
     private static final java.lang.management.ThreadMXBean CPU = ENABLED ? cpuBean() : null;
     private static volatile Object blackhole;
     private static volatile Throwable screenshotFailure;
@@ -206,7 +210,7 @@ public final class PrecisionPerformanceSmoke {
         check(Set.of("zh_cn", "en_us").contains(initialLanguage), "expected zh_cn or en_us");
         originalWidth = client.getWindow().getWidth(); originalHeight = client.getWindow().getHeight();
         client.options.pauseOnLostFocus = false;
-        client.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+        client.getTutorial().setStep(TutorialSteps.NONE);
         // Compile timing has its own profiler lifecycle and runs before every UI capture window.
         AcademyProfiler.stopZoneCapture();
         compileBench = PrecisionCompileBenchmark.run(Math.min(WARMUP, 100), Math.min(SAMPLES, 1000));
@@ -439,10 +443,10 @@ public final class PrecisionPerformanceSmoke {
             client.getWindow().setWindowed(originalWidth, originalHeight);
             result.put("real_window_resize_and_restore", true);
         }
-        if (age == 300) org.lwjgl.glfw.GLFW.glfwIconifyWindow(client.getWindow().handle());
+        if (age == 300) GLFW.glfwIconifyWindow(client.getWindow().handle());
         if (age == 310) {
-            org.lwjgl.glfw.GLFW.glfwRestoreWindow(client.getWindow().handle());
-            org.lwjgl.glfw.GLFW.glfwFocusWindow(client.getWindow().handle());
+            GLFW.glfwRestoreWindow(client.getWindow().handle());
+            GLFW.glfwFocusWindow(client.getWindow().handle());
             result.put("window_iconify_restore_and_focus", true);
         }
         if (age >= LONG_TICKS && !screenshotInFlight) {
@@ -508,7 +512,7 @@ public final class PrecisionPerformanceSmoke {
 
     private static String nodeLabel(int id) throws Exception {
         var view = call("node", new Class<?>[]{int.class}, id);
-        return ((Component) call("nodeLabel", new Class<?>[]{org.academy.internal.common.ability.program.editor.ProgramEditorNodeCatalog.Entry.class},
+        return ((Component) call("nodeLabel", new Class<?>[]{ProgramEditorNodeCatalog.Entry.class},
                 property(view, "entry"))).getString();
     }
 
@@ -555,7 +559,7 @@ public final class PrecisionPerformanceSmoke {
 
     @SuppressWarnings("unchecked")
     private static boolean paletteHas(Identifier id) throws Exception {
-        return ((List<org.academy.internal.common.ability.program.editor.ProgramEditorNodeCatalog.Entry>) call("paletteEntries"))
+        return ((List<ProgramEditorNodeCatalog.Entry>) call("paletteEntries"))
                 .stream().anyMatch(entry -> entry.id().equals(id));
     }
 
@@ -646,9 +650,9 @@ public final class PrecisionPerformanceSmoke {
         return sorted[Math.max(0, (int) Math.ceil(sorted.length * percentile) - 1)];
     }
 
-    private static com.sun.management.ThreadMXBean allocationBean() {
+    private static ThreadMXBean allocationBean() {
         try {
-            if (!(ManagementFactory.getThreadMXBean() instanceof com.sun.management.ThreadMXBean value)
+            if (!(ManagementFactory.getThreadMXBean() instanceof ThreadMXBean value)
                     || !value.isThreadAllocatedMemorySupported()) return null;
             if (!value.isThreadAllocatedMemoryEnabled()) value.setThreadAllocatedMemoryEnabled(true);
             return value;

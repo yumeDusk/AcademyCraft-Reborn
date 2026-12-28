@@ -1,5 +1,6 @@
 package org.academy.internal.gui.map;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -66,7 +67,7 @@ class ChunkMapProjectionTest {
         var pixelOffset = WIDTH / 2.0 / 2.0;
         var correct = pixelOffset * 16.0 / g.chunkSize();
         var reciprocal = pixelOffset * (g.chunkSize() / 16.0);
-        org.junit.jupiter.api.Assertions.assertNotEquals(correct, reciprocal, 1.0e-6,
+        Assertions.assertNotEquals(correct, reciprocal, 1.0e-6,
                 "the two forms must differ away from unit zoom, or this test proves nothing");
     }
 
@@ -79,10 +80,10 @@ class ChunkMapProjectionTest {
             var correct = (block + 0.5) / 16.0;   // block centre, in chunk units
             var buggy = block / 16.0 + 0.5;      // half a chunk too far right/down
             // The correct value must stay within the block's own chunk (offset < 1).
-            org.junit.jupiter.api.Assertions.assertTrue(correct - (block >> 4) >= 0
+            Assertions.assertTrue(correct - (block >> 4) >= 0
                             && correct - (block >> 4) < 1.0,
                     "block " + block + " must sit inside its own chunk");
-            org.junit.jupiter.api.Assertions.assertTrue(Math.abs(buggy - correct) > 0.4,
+            Assertions.assertTrue(Math.abs(buggy - correct) > 0.4,
                     "the old form was off by half a chunk for block " + block);
         }
     }

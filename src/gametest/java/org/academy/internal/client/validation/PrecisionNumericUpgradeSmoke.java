@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -72,7 +73,7 @@ public final class PrecisionNumericUpgradeSmoke {
                     language = client.getLanguageManager().getSelected();
                     check(Set.of("zh_cn", "en_us").contains(language), "externally configure zh_cn or en_us");
                     client.options.pauseOnLostFocus = false; client.gui.setScreen(null);
-                    client.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE); client.gui.toastManager().clear();
+                    client.getTutorial().setStep(TutorialSteps.NONE); client.gui.toastManager().clear();
                     original = originalProgram();
                     pending = server(player -> {
                         var system = AbilitySystemServer.getSystem(player);

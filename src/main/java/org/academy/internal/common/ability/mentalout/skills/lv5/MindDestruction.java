@@ -2,6 +2,7 @@ package org.academy.internal.common.ability.mentalout.skills.lv5;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -9,10 +10,17 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.academy.api.server.ability.CoordinatedEmpowermentQuery;
 import org.academy.api.server.ability.MentaloutVisualEffects;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.server.ability.AbilityCastPresentation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import org.academy.AcademyCraftClient;
 import org.academy.AcademyCraftConfig;
 import org.academy.api.client.ability.AbilitySystemClient;
@@ -56,10 +64,12 @@ import org.misaka.api.common.network.annotation.SubscribePacket;
 import org.misaka.api.common.network.packet.Packet;
 import org.misaka.api.common.network.packet.PacketType;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /** A ten-second, single-target mental damage-over-time attack with an independently blockable stupor. */
 public final class MindDestruction extends Skill {
@@ -158,12 +168,12 @@ public final class MindDestruction extends Skill {
             effect.pulsesRemaining--;
             var healthBeforePulse = target.getHealth();
             float pulseDamage = damagePerPulse(target.getMaxHealth()) * effect.stacks;
-            if (org.academy.api.server.ability.CoordinatedEmpowermentQuery.isCoordinated(controller)) {
+            if (CoordinatedEmpowermentQuery.isCoordinated(controller)) {
                 pulseDamage *= 1.35f;
             }
             float finalPulseDamage = pulseDamage;
             float maxHealthPart = target.getMaxHealth() * MAX_HEALTH_DAMAGE_RATIO * effect.stacks;
-            java.util.function.Supplier<Boolean> pulse = () -> SkillDamageUtil.apply(
+            Supplier<Boolean> pulse = () -> SkillDamageUtil.apply(
                     controller,
                     target,
                     Skills.MIND_DESTRUCTION.get(),
@@ -308,7 +318,7 @@ public final class MindDestruction extends Skill {
         private static void toggleAreaMode() {
             if (ClientUtil.hasScreen()
                     || !AbilitySystemClient.canToggleSkill(Skills.MIND_DESTRUCTION.get())) return;
-            var player = net.minecraft.client.Minecraft.getInstance().player;
+            var player = Minecraft.getInstance().player;
             if (player == null) return;
             areaMode = !areaMode;
             player.sendOverlayMessage(Component.literal(
@@ -394,28 +404,28 @@ public final class MindDestruction extends Skill {
             }
         }
 
-        private static net.minecraft.world.phys.Vec3 resolveAreaCenter(ServerPlayer player) {
+        private static Vec3 resolveAreaCenter(ServerPlayer player) {
             var lookedEntity = MentaloutTargeting.findLookedAtLiving(player, RANGE);
             if (lookedEntity != null) return lookedEntity.getBoundingBox().getCenter();
             var eye = player.getEyePosition();
             var look = player.getLookAngle();
             var end = eye.add(look.scale(RANGE));
-            var hit = player.level().clip(new net.minecraft.world.level.ClipContext(
+            var hit = player.level().clip(new ClipContext(
                     eye, end,
-                    net.minecraft.world.level.ClipContext.Block.OUTLINE,
-                    net.minecraft.world.level.ClipContext.Fluid.NONE,
+                    ClipContext.Block.OUTLINE,
+                    ClipContext.Fluid.NONE,
                     player
             ));
-            if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            if (hit.getType() == HitResult.Type.BLOCK) {
                 return hit.getLocation();
             }
             return eye.add(look.scale(AREA_FALLBACK_DISTANCE));
         }
 
         private static List<LivingEntity> collectHostileAreaTargets(ServerPlayer player,
-                                                                    net.minecraft.world.phys.Vec3 center,
+                                                                    Vec3 center,
                                                                     double radius) {
-            var box = net.minecraft.world.phys.AABB.ofSize(center, radius * 2.0, radius * 2.0, radius * 2.0);
+            var box = AABB.ofSize(center, radius * 2.0, radius * 2.0, radius * 2.0);
             var radiusSq = radius * radius;
             var roster = MentaloutControlContext.get(player);
             var candidates = player.level().getEntitiesOfClass(LivingEntity.class, box, entity ->
@@ -427,21 +437,21 @@ public final class MindDestruction extends Skill {
                             && (roster == null || !roster.contains(entity.getUUID()))
                             && isHostileTarget(player, entity)
             );
-            candidates.sort(java.util.Comparator.comparingDouble(
+            candidates.sort(Comparator.comparingDouble(
                     e -> e.getBoundingBox().getCenter().distanceToSqr(center)));
             return candidates.size() > MAX_AREA_TARGETS ? candidates.subList(0, MAX_AREA_TARGETS) : candidates;
         }
 
         public static boolean isHostileTarget(ServerPlayer player, LivingEntity candidate) {
             if (candidate == null || candidate == player || !candidate.isAlive()) return false;
-            if (candidate instanceof net.minecraft.world.entity.Mob mob) {
+            if (candidate instanceof Mob mob) {
                 var target = mob.getTarget();
                 if (target == player) return true;
                 var roster = MentaloutControlContext.get(player);
                 if (target != null && roster != null && roster.contains(target.getUUID())) return true;
             }
             if (candidate.getLastHurtByMob() == player || player.getLastHurtByMob() == candidate) return true;
-            return candidate instanceof net.minecraft.world.entity.monster.Enemy;
+            return candidate instanceof Enemy;
         }
 
         private static void feedback(ServerPlayer player, String key) {

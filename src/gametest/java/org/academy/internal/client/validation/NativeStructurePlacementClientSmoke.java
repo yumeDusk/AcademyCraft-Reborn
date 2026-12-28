@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -553,7 +554,7 @@ public final class NativeStructurePlacementClientSmoke {
                     : Blocks.STONE.defaultBlockState();
             if (fresh != null && NativeStructurePlacementPolicy.canPlace(held)) {
                 var context = new NativeStructurePlaceContext(candidateStorage, player, hand, held, fresh);
-                var computed = ((net.minecraft.world.item.BlockItem) held.getItem()).getBlock().getStateForPlacement(context);
+                var computed = ((BlockItem) held.getItem()).getBlock().getStateForPlacement(context);
                 AcademyCraft.LOGGER.info("NATIVE_STRUCTURE_PLACEMENT_WAIT_CONTEXT phase={} clicked={} target={} canPlace={} computed={}",
                         phase, fresh.block(), context.getClickedPos(), context.canPlace(), computed);
                 if (computed != null) proposed = computed;

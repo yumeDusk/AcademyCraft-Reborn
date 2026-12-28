@@ -6,6 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -65,7 +66,7 @@ public final class DestroyBlocksSetting {
     }
 
     /** Server-wide master gate; the client may never enable destruction past it. */
-    public static boolean isServerBlockDestructionAllowed(net.minecraft.world.level.Level level) {
+    public static boolean isServerBlockDestructionAllowed(Level level) {
         try {
             var server = level.getServer();
             if (server == null || !server.hasAcademyCraftServer()) return true;

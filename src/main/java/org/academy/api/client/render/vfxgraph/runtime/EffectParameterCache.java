@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /** Changed-value bindings for parameters owned by an adapter, including graph hot reload. */
 public final class EffectParameterCache {
@@ -16,7 +17,7 @@ public final class EffectParameterCache {
 
     public boolean begin(GraphEffect graph) {
         if (this.graph == graph) return false;
-        this.graph = java.util.Objects.requireNonNull(graph);
+        this.graph = Objects.requireNonNull(graph);
         values.clear();
         return true;
     }

@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -22,6 +23,7 @@ import org.academy.api.common.structure.upgrade.StructureExtraction;
 import org.academy.api.common.structure.upgrade.StructureOperation;
 import org.academy.internal.common.structure.StructureBackendRouter;
 import org.academy.internal.common.structure.transaction.StructureCaptureCoordinator;
+import org.academy.internal.common.structure.transaction.StructureCellPayload;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -332,7 +334,7 @@ public final class LiveStructureExtraction implements StructureExtraction {
     public static void afterTick(ServerTickEvent.Post event) { LiveExtractionMotion.afterTick(event.getServer()); }
 
     /** Both the local Post solver and Sable's level solver see these writes before terrain preparation. */
-    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH)
+    @SubscribeEvent(priority = EventPriority.HIGH)
     public static void beforeTick(ServerTickEvent.Pre event) { LiveExtractionMotion.beforeTerrain(event.getServer()); }
 
     public static boolean hasActive(ServerLevel host, boolean sable) { return LiveExtractionMotion.hasActive(host, sable); }
@@ -379,7 +381,7 @@ public final class LiveStructureExtraction implements StructureExtraction {
         try {
             for (var cell : expected.cells()) {
                 var data = access.read(cell.position());
-                actual.add(new CaptureSourceSnapshot.Cell(cell.position(), data.state().toString(), org.academy.internal.common.structure.transaction.StructureCellPayload.digest(data)));
+                actual.add(new CaptureSourceSnapshot.Cell(cell.position(), data.state().toString(), StructureCellPayload.digest(data)));
             }
         } catch (IllegalStateException | IllegalArgumentException unavailable) {
             return StructureOperation.Status.TERRAIN_PENDING;
@@ -439,7 +441,7 @@ public final class LiveStructureExtraction implements StructureExtraction {
 
     private static boolean actorAvailable(ServerLevel host, Entity actor) {
         return actor != null && actor.isAlive() && !actor.isRemoved() && actor.level() == host
-                && !(actor instanceof net.minecraft.server.level.ServerPlayer player && player.hasDisconnected());
+                && !(actor instanceof ServerPlayer player && player.hasDisconnected());
     }
 
     private static void requireThread(ServerLevel host) {

@@ -17,6 +17,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import org.academy.AcademyCraft;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.ability.program.ProgramStructureOperationResult;
+import org.academy.api.common.data.AbilityData;
 import org.academy.api.common.structure.StructureDirectControl;
 import org.academy.api.common.structure.StructureDynamics;
 import org.academy.api.common.structure.StructureQueries;
@@ -633,7 +634,7 @@ final class SubLevelDirectSkillSmoke {
         system.setPlayerLevel(actor, 5);
         system.setPlayerBaseMaxCP(actor, 100_000);
         system.setPlayerAvailableCP(actor, 100_000);
-        system.setPlayerStatus(actor, org.academy.api.common.data.AbilityData.Status.NORMAL);
+        system.setPlayerStatus(actor, AbilityData.Status.NORMAL);
         system.addPlayerSkill(player, skill.getKeyString());
         if (!skill.isEnabled(player)) system.toggleSkill(actor, skill.getKeyString());
         if (skill == Skills.HIGH_SPEED_JET.get()) {

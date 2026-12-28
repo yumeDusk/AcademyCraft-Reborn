@@ -2,6 +2,7 @@ package org.academy.internal.common.ability.spatial;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +13,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -26,9 +26,11 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.common.structure.StructureBlockData;
+import org.academy.api.server.ability.program.PrecisionTarget;
 import org.academy.api.server.ability.spatial.BlockSpatialTransfers;
 import org.academy.internal.common.ability.accelerator.space.VectorSpaceRuntime;
 import org.academy.internal.common.structure.BlockStructureTransferState;
+import org.academy.internal.common.structure.StructureBackendRouter;
 import org.academy.internal.common.structure.transaction.PayloadIsolation;
 import org.academy.internal.common.structure.transaction.StructureCellPayload;
 import org.jspecify.annotations.Nullable;
@@ -86,7 +88,7 @@ public final class BlockTransferRuntime {
     public static BlockSpatialTransfers.Result directTranslation(LivingEntity actor, BlockPos source, BlockPos offset,
             BiPredicate<ServerLevel, BlockPos> permission, boolean execute) {
         var mode = execute ? Preparation.DIRECT : Preparation.DIRECT_PREVIEW;
-        var binding = org.academy.api.server.ability.program.PrecisionTarget.current(actor);
+        var binding = PrecisionTarget.current(actor);
         var world = binding == null ? actor.level().dimension() : binding.level().dimension();
         var request = new BlockSpatialTransfers.Request(world, List.of(source), world, source.offset(offset), Rotation.NONE);
         var result = prepare(actor, request, permission, mode);
@@ -276,7 +278,7 @@ public final class BlockTransferRuntime {
     private static boolean permitted(LivingEntity actor, ServerLevel level, BlockPos position,
                                      BiPredicate<ServerLevel, BlockPos> permission) {
         return position.getY() >= level.getMinY() && position.getY() < level.getMaxY()
-                && !org.academy.internal.common.structure.StructureBackendRouter.privateBlockPosition(level, position)
+                && !StructureBackendRouter.privateBlockPosition(level, position)
                 && level.getWorldBorder().isWithinBounds(position)
                 && (!(actor instanceof ServerPlayer player) || player.getAbilities().mayBuild)
                 && actor.mayInteract(level, position) && level.mayInteract(actor, position) && permission.test(level, position);
@@ -305,7 +307,7 @@ public final class BlockTransferRuntime {
         }
         if (image.state().hasBlockEntity()) {
             if (entity == null || image.blockEntityData() == null) return "block_entity_missing";
-            var type = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.getType());
+            var type = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.getType());
             boolean bed = allowBeds && image.state().getBlock() instanceof BedBlock && type != null && type.getPath().equals("bed");
             if (bed && image.state().getValue(BedBlock.OCCUPIED)) return "bed_occupied";
             if (type == null || !type.getNamespace().equals("minecraft") || !bed && !VANILLA_ENTITIES.contains(type.getPath())) {

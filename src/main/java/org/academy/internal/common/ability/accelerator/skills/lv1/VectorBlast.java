@@ -52,6 +52,7 @@ import org.misaka.api.common.network.packet.PacketType;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 public final class VectorBlast extends Skill {
     private static final String BLAST_STACK_GROUP = "vector_blast:blast";
@@ -172,7 +173,7 @@ public final class VectorBlast extends Skill {
         }
 
         public static boolean tryAutomatedAttack(ServerPlayer player) {
-            if (!(player.level() instanceof ServerLevel level)) return false;
+            var level = player.level();
             return Skills.VECTOR_BLAST.get().executeActive(
                     player, BLAST_STACK_GROUP, BLAST_STACK_LIMIT,
                     (context, actualCost) -> fire(player, level));
@@ -188,8 +189,8 @@ public final class VectorBlast extends Skill {
         }
 
         public static void fire(LivingEntity player, ServerLevel level, int milestone, double rangeScale,
-                                float power, java.util.function.Predicate<LivingEntity> hostile,
-                                java.util.function.Predicate<LivingEntity> movable) {
+                                float power, Predicate<LivingEntity> hostile,
+                                Predicate<LivingEntity> movable) {
             var skill = Skills.VECTOR_BLAST.get();
             var origin = player.getEyePosition();
             var direction = player.getLookAngle();

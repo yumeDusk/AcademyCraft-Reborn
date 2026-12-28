@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.program;
 
+import net.minecraft.world.entity.LivingEntity;
 import org.academy.internal.common.ability.program.compile.CompiledProgram;
 import org.academy.internal.common.ability.program.compile.ProgramBookCodec;
 import org.academy.internal.common.ability.program.compile.ProgramCompileResult;
@@ -71,6 +72,7 @@ import org.misaka.api.common.network.annotation.SubscribePacket;
 import org.misaka.api.common.network.packet.Packet;
 import org.misaka.api.common.network.packet.PacketType;
 
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
@@ -571,7 +573,7 @@ public final class AbilityProgramManager {
         if (behavior == null) return;
         var level = owner.level();
         var keyText = event.dimension() + "/" + event.position().asLong();
-        var key = UUID.nameUUIDFromBytes(keyText.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        var key = UUID.nameUUIDFromBytes(keyText.getBytes(StandardCharsets.UTF_8));
         if (ServerProgramScheduler.contains(level.getServer(),
                 new ServerProgramScheduler.SessionKey(owner.getUUID(), category, key, 0))
                 || !ACTIVE_BLOCK_EVENTS.add(owner.getUUID())) return;
@@ -598,7 +600,7 @@ public final class AbilityProgramManager {
                     var uuid = entityIndex++ == 0 ? event.actor() : event.hit();
                     var entity = uuid == null ? null : level.getEntity(uuid);
                     if (entity != null && event.contains(entity)
-                            && (type.equals(ProgramValueTypes.ENTITY_REFERENCE) || entity instanceof net.minecraft.world.entity.LivingEntity)) {
+                            && (type.equals(ProgramValueTypes.ENTITY_REFERENCE) || entity instanceof LivingEntity)) {
                         value = new ProgramValue<>(type, entity);
                     }
                 } else if (type.equals(ProgramValueTypes.FACTOR)) {
@@ -1675,7 +1677,7 @@ public final class AbilityProgramManager {
             var bytes = readBytes(buf, ProgramBookCodec.MAX_BOOK_ENCODED_BYTES);
             if (bytes.length > ProgramBookCodec.MAX_PROGRAM_ENCODED_BYTES
                     && !ProgramBookCodec.isPackageEdit(bytes)) {
-                throw new io.netty.handler.codec.DecoderException("Program exceeds packet limit");
+                throw new DecoderException("Program exceeds packet limit");
             }
             return bytes;
         }

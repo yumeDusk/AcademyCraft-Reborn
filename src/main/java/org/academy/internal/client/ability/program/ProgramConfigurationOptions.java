@@ -9,6 +9,7 @@ import org.academy.api.common.ability.program.ProgramNodeEditorMetadata;
 import org.academy.api.common.ability.program.ProgramValueType;
 import org.academy.api.common.ability.program.ProgramValueTypes;
 import org.academy.api.common.ability.program.ProgramValueSnapshots;
+import org.academy.api.common.registries.Registries;
 import org.academy.internal.common.ability.accelerator.program.AcceleratorProgramNodeIds;
 import org.academy.internal.common.ability.aeromanip.program.AeromanipProgramNodeIds;
 import org.academy.internal.common.ability.electromaster.program.ElectromasterProgramNodeIds;
@@ -24,6 +25,7 @@ import org.academy.internal.common.ability.teleport.program.TeleportProgramNodeI
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.StreamSupport;
 
 /**
  * Finite node-configuration choices for the inspector.
@@ -180,7 +182,7 @@ public final class ProgramConfigurationOptions {
                 var casts = org.academy.api.server.ability.program.ProgramSkillCasting.skills();
                 if (!casts.isEmpty()) return casts.stream().map(id -> skillOption(id.toString())).toList();
             }
-            return java.util.stream.StreamSupport.stream(org.academy.api.common.registries.Registries.SKILLS.spliterator(), false)
+            return StreamSupport.stream(Registries.SKILLS.spliterator(), false)
                     .map(skill -> skill.getKey().toString()).sorted().map(ProgramConfigurationOptions::skillOption).toList();
         }
         var sourceId = ProgramFactorCatalog.source(entry.id());

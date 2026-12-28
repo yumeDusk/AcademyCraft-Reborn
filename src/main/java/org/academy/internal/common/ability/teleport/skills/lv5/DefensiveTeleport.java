@@ -39,6 +39,7 @@ import org.academy.api.common.ability.AbilityLevel;
 import org.academy.api.common.ability.DevCondition;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.gson.TypeHandler;
+import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.StructureTeleports;
 import org.academy.api.server.team.TeamRelations;
 import org.academy.api.server.vanilla.MinecraftServerContext;
@@ -54,6 +55,8 @@ import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.entitycontrol.MultipartEntityTargeting;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.sounds.SkillSounds;
+import org.academy.internal.common.structure.upgrade.control.OrientationBackendAccess;
+import org.academy.internal.common.structure.upgrade.lifecycle.LiveStructureProvenance;
 import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
@@ -297,7 +300,7 @@ public final class DefensiveTeleport extends Skill {
                     .filter(Objects::nonNull)
                     .distinct()
                     .toList();
-            final java.util.List<org.academy.internal.common.structure.upgrade.control.OrientationBackendAccess.Body> structures;
+            final List<OrientationBackendAccess.Body> structures;
             try { structures = TeleportStructures.intersecting(player.level(), selection).stream()
                     .filter(body -> body.linearVelocity().lengthSqr() >= 1.0
                             && body.linearVelocity().dot(player.position().subtract(body.motion().pose()
@@ -357,8 +360,8 @@ public final class DefensiveTeleport extends Skill {
             return living instanceof Enemy || living instanceof Mob mob && mob.getTarget() == player;
         }
 
-        private static boolean friendlyStructure(ServerPlayer player, org.academy.api.common.structure.StructureRef reference) {
-            var metadata = org.academy.internal.common.structure.upgrade.lifecycle.LiveStructureProvenance
+        private static boolean friendlyStructure(ServerPlayer player, StructureRef reference) {
+            var metadata = LiveStructureProvenance
                     .metadata(player.level().getServer(), reference).orElse(null);
             if (metadata == null || metadata.ownerId().isEmpty()) return false;
             var ownerId = metadata.ownerId().orElseThrow();

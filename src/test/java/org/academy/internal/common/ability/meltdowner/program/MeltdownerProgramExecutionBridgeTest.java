@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static org.academy.internal.common.ability.program.ProgramAssertions.assertCompiled;
 import static org.academy.internal.common.ability.program.ProgramAssertions.assertNode;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -98,11 +99,10 @@ class MeltdownerProgramExecutionBridgeTest {
             }
             var graph = new ProgramGraph(nodes, edges);
             assertFalse(definition.compile(graph, Set.of()).valid());
-            var compiled = definition.compile(graph, Set.of(MeltdownerProgramCapabilities.ZERO_DIMENSION_POINT));
-            assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+            var compiled = assertCompiled(definition.compile(graph, Set.of(MeltdownerProgramCapabilities.ZERO_DIMENSION_POINT)));
             var runtime = new FakeRuntime();
             var transaction = new ProgramActionTransaction();
-            var vm = DeclaredProgramDefinitionFixture.execute(MeltdownerProgramNodeCatalog.MELTDOWNER, compiled.program(), 1, runtime, transaction);
+            var vm = DeclaredProgramDefinitionFixture.execute(MeltdownerProgramNodeCatalog.MELTDOWNER, compiled, 1, runtime, transaction);
             assertEquals(ProgramVmResult.Status.COMPLETED, vm.status());
             assertTrue(runtime.applied.isEmpty());
             assertTrue(transaction.commit().successful());
@@ -123,18 +123,17 @@ class MeltdownerProgramExecutionBridgeTest {
                 ),
                 List.of(edge(1, "direction", 2, "direction"))
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         MeltdownerProgramNodeCatalog.MELTDOWNER)
-                .compile(graph, Set.of(MeltdownerProgramCapabilities.ELECTRON_BEAM));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
-        var compiledProgram = compiled.program();
+                .compile(graph, Set.of(MeltdownerProgramCapabilities.ELECTRON_BEAM)));
+        var compiledProgram = compiled;
         assertNotNull(compiledProgram);
         assertEquals(2, compiledProgram.entryNodeId());
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
 
         var result = DeclaredProgramDefinitionFixture.execute(MeltdownerProgramNodeCatalog.MELTDOWNER,
-                compiled.program(), 20L, runtime, transaction);
+                compiled, 20L, runtime, transaction);
 
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status());
         assertEquals(1, transaction.size());
@@ -154,15 +153,14 @@ class MeltdownerProgramExecutionBridgeTest {
                 ),
                 List.of(edge(1, "position", 2, "block"))
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         MeltdownerProgramNodeCatalog.MELTDOWNER)
-                .compile(graph, Set.of(MeltdownerProgramCapabilities.MINING_BEAM));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(MeltdownerProgramCapabilities.MINING_BEAM)));
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
 
         var result = DeclaredProgramDefinitionFixture.execute(MeltdownerProgramNodeCatalog.MELTDOWNER,
-                compiled.program(), 40L, runtime, transaction);
+                compiled, 40L, runtime, transaction);
 
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status());
         assertTrue(transaction.commit().successful());
@@ -185,15 +183,14 @@ class MeltdownerProgramExecutionBridgeTest {
                 ),
                 List.of(edge(1, "direction", 2, "direction"))
         );
-        var compiled = DeclaredProgramDefinitionFixture.require(
+        var compiled = assertCompiled(DeclaredProgramDefinitionFixture.require(
                         MeltdownerProgramNodeCatalog.MELTDOWNER)
-                .compile(graph, Set.of(MeltdownerProgramCapabilities.ELECTRON_FAN));
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+                .compile(graph, Set.of(MeltdownerProgramCapabilities.ELECTRON_FAN)));
         var runtime = new FakeRuntime();
         var transaction = new ProgramActionTransaction();
 
         var result = DeclaredProgramDefinitionFixture.execute(MeltdownerProgramNodeCatalog.MELTDOWNER,
-                compiled.program(), 60L, runtime, transaction);
+                compiled, 60L, runtime, transaction);
 
         assertEquals(ProgramVmResult.Status.COMPLETED, result.status());
         assertEquals(3, transaction.size());

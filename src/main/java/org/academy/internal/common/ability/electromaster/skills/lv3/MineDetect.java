@@ -29,6 +29,7 @@ import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.server.ability.AbilitySystemServer;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.client.ability.electromaster.mine.MineDetectClient;
+import org.academy.internal.client.ability.electromaster.mine.OreScanCache;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
@@ -73,7 +74,7 @@ public final class MineDetect extends Skill {
 
     @Override
     public void initClient() {
-        org.academy.internal.client.ability.electromaster.mine.OreScanCache.prepare();
+        OreScanCache.prepare();
         var key = getKey();
         AcademyCraftConfig.registerTypeHandler(key, Client.Config.Action.INSTANCE);
         Client.CONFIG = AcademyCraftClient.Config.INSTANCE.getConfig(key);

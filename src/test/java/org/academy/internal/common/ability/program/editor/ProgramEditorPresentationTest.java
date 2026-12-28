@@ -15,6 +15,7 @@ import org.academy.internal.common.ability.program.registry.PrecisionProgramNode
 import org.academy.internal.common.ability.program.registry.PrecisionProgramNodeIds;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -26,7 +27,7 @@ class ProgramEditorPresentationTest {
     void onlyTheThreeExactBuiltInRestorationIdsAreMarkedUnreleased() {
         var experimental = Set.of(AcceleratorProgramNodeIds.STRUCTURE_STATICIZE,
                 ElectromasterProgramNodeIds.STRUCTURE_STATICIZE, AeromanipProgramNodeIds.STRUCTURE_STATICIZE);
-        var observed = new java.util.HashSet<Identifier>();
+        var observed = new HashSet<Identifier>();
         for (var definition : AbilityProgramDefinitions.all()) {
             for (var entry : definition.editorCatalog().entries()) {
                 if (entry.presentationStatus() == ProgramEditorNodeCatalog.PresentationStatus.UNRELEASED) {

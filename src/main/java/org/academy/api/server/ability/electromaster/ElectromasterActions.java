@@ -2,6 +2,7 @@ package org.academy.api.server.ability.electromaster;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.damage.SkillDamageSource;
@@ -49,8 +50,8 @@ public final class ElectromasterActions {
         var length = 32 * SkillTuning.rangeMultiplier(actor.level(), actor.skill());
         // Clip to the first obstruction: entities behind a wall cannot be hit by an NPC lance.
         var end = start.add(direction.scale(length));
-        var hit = actor.level().clip(new net.minecraft.world.level.ClipContext(start, end,
-                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, actor.subject()));
+        var hit = actor.level().clip(new ClipContext(start, end,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, actor.subject()));
         end = hit.getLocation();
         linearStrike(actor.subject(), actor.skill(), SkillDamageSource.of(actor.subject(), actor.skill()).withElectricalChargePoints(1),
                 start, end, 2, damage(actor, 20), candidate -> allowed.test(candidate)

@@ -45,6 +45,7 @@ import org.academy.api.common.structure.StructureQueries;
 import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.StructureWriteResult;
 import org.academy.internal.client.renderer.entity.NativeStructureProjectionRenderer;
+import org.academy.internal.client.structure.NativeStructureClientInteraction;
 import org.academy.internal.client.structure.NativeStructureRaycast;
 import org.academy.internal.common.network.NativeStructureUsePacket;
 import org.academy.internal.common.structure.NativeStructureRuntime;
@@ -161,7 +162,7 @@ public final class NativeStructureProjectionClientSmoke {
             if (++stableTicks < 20) return;
             originalHit = picked.structureHit();
             useSent = true;
-            require(org.academy.internal.client.structure.NativeStructureClientInteraction.tryUse(minecraft),
+            require(NativeStructureClientInteraction.tryUse(minecraft),
                     "The empty-hand client input route must send the actual structure use packet");
             AcademyCraft.LOGGER.info("NATIVE_STRUCTURE_PROJECTION_CLIENT_USE_SENT ref={} local={} revision={}",
                     reference, LEVER, originalHit.geometryRevision());

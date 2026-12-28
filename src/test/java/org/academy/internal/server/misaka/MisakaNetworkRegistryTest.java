@@ -1,5 +1,6 @@
 package org.academy.internal.server.misaka;
 
+import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import org.academy.internal.server.world.level.storage.MisakaNetworkRegistry;
 import org.junit.jupiter.api.AfterEach;
@@ -65,7 +66,7 @@ class MisakaNetworkRegistryTest {
         var registry = new MisakaNetworkRegistry();
         var first = registry.assignComponent(Set.of(BlockPos.ZERO));
         var second = registry.assignComponent(Set.of(BlockPos.ZERO.above()));
-        var ops = com.mojang.serialization.JsonOps.INSTANCE;
+        var ops = JsonOps.INSTANCE;
         var codec = MisakaNetworkRegistry.CODEC;
         var legacy = codec.encodeStart(ops, registry).getOrThrow();
         assertEquals("", codec.parse(ops, legacy).getOrThrow().name(first));

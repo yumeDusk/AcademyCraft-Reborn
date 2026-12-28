@@ -25,6 +25,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.common.ability.SkillCastPoseId;
@@ -76,6 +77,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 
 public final class VectorAccel extends Skill {
     public static final long MAX_CHARGE_TICKS = 40;
@@ -148,7 +150,7 @@ public final class VectorAccel extends Skill {
                 }
 
                 @Override
-                public VectorAccel.Client.Config getDefault() {
+                public Config getDefault() {
                     return new Config();
                 }
 
@@ -573,16 +575,16 @@ public final class VectorAccel extends Skill {
         }
 
         @SubscribeEvent
-        public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) Server.clearCharge(player);
         }
 
         @SubscribeEvent
-        public static void onDimensionChange(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event) {
+        public static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) Server.clearCharge(player);
         }
 
-        public static void tickDashImpact(LivingEntity player, java.util.function.Predicate<LivingEntity> permitted, float multiplier) {
+        public static void tickDashImpact(LivingEntity player, Predicate<LivingEntity> permitted, float multiplier) {
             var skill = Skills.VECTOR_ACCEL.get();
             var now = player.level().getGameTime();
             var impact = TimedSkillEffectRuntime.get(

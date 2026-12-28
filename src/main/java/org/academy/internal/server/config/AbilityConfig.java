@@ -223,7 +223,7 @@ public class AbilityConfig {
                 || object.has("maxStacks") || object.has("enabled");
     }
 
-    private static void migrateFloatMap(SkillSettings settings) {
+    private static void migrateFloatMap(@Nullable SkillSettings settings) {
         if (settings == null) return;
         if (settings.damageMultiplier == 1.0f) {
             settings.damageMultiplier = settings.floatMap.getOrDefault(
@@ -502,7 +502,7 @@ public class AbilityConfig {
             var delegate = gson.getAdapter(AbilityConfig.class);
             return new TypeAdapter<>() {
                 @Override
-                public void write(JsonWriter out, AbilityConfig value)
+                public void write(JsonWriter out, @Nullable AbilityConfig value)
                         throws IOException {
                     if (value == null) {
                         out.nullValue();

@@ -193,7 +193,7 @@ public final class MisakaRelayEntry {
             BlockPos laserPos,
             ResourceKey<Level> laserDimension,
             BlockPos cabinPos,
-            ResourceKey<Level> cabinDimension,
+            @Nullable ResourceKey<Level> cabinDimension,
             @Nullable UUID entityUuid,
             @Nullable Phase phase,
             boolean laserBound

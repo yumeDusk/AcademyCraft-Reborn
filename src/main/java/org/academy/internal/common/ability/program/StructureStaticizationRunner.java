@@ -40,7 +40,7 @@ public final class StructureStaticizationRunner {
             ServerPlayer player,
             ProgramStructureReference structure,
             @Nullable ProgramBlockPosition target,
-            List<BlockPos> capturedCells
+            @Nullable List<BlockPos> capturedCells
     ) {
         Objects.requireNonNull(player, "player");
         Objects.requireNonNull(structure, "structure");

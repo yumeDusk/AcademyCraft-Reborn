@@ -63,7 +63,7 @@ public final class Player {
     @SerializedName("skillData")
     private final Map<String, SkillData> skillDataMap = new HashMap<>();
     @SerializedName("skillActivationStates")
-    private final Map<String, Boolean> skillActivationStates = new HashMap<>();
+    private final Map<String, @Nullable Boolean> skillActivationStates = new HashMap<>();
     @SerializedName("retainedSkillProficiencies")
     private final Map<String, Float> retainedSkillProficiencies = new HashMap<>();
     @SerializedName("abilityProgramBooks")
@@ -71,7 +71,7 @@ public final class Player {
     @SerializedName("programStarterDismissed")
     private boolean programStarterDismissed;
     @SerializedName("programSharedVariables")
-    private @Nullable Map<String, Map<String, ProgramSharedVariables.SavedValue>> programSharedVariables = new HashMap<>();
+    private @Nullable Map<String, Map<String, ProgramSharedVariables.@Nullable SavedValue>> programSharedVariables = new HashMap<>();
     @SerializedName("skills")
     private @Nullable Set<String> legacySkills;
     @SerializedName("abilityCategory")
@@ -177,12 +177,12 @@ public final class Player {
         return skillDataMap;
     }
 
-    public Optional<Boolean> getPersistedSkillEnabled(String skillId) {
+    public Optional<Boolean> getPersistedSkillEnabled(@Nullable String skillId) {
         if (skillId == null) return Optional.empty();
         return Optional.ofNullable(skillActivationStates.get(skillId));
     }
 
-    public boolean setPersistedSkillEnabled(String skillId, boolean enabled) {
+    public boolean setPersistedSkillEnabled(@Nullable String skillId, boolean enabled) {
         if (!isStateMutationCallerAllowed("setPersistedSkillEnabled")) return false;
         if (skillId == null || skillId.isBlank()) return false;
         var previous = skillActivationStates.put(skillId, enabled);
@@ -192,7 +192,7 @@ public final class Player {
         return true;
     }
 
-    public boolean removePersistedSkillEnabled(String skillId) {
+    public boolean removePersistedSkillEnabled(@Nullable String skillId) {
         if (!isStateMutationCallerAllowed("removePersistedSkillEnabled")) return false;
         if (skillId == null || skillActivationStates.remove(skillId) == null) return false;
         skillActivationSyncDirty = true;
@@ -216,13 +216,13 @@ public final class Player {
         return skillDataMap.containsKey(skillId);
     }
 
-    public void retainSkillProficiency(String skillId, SkillData data) {
+    public void retainSkillProficiency(@Nullable String skillId, @Nullable SkillData data) {
         if (skillId == null || data == null) return;
         retainedSkillProficiencies.merge(skillId, data.getProficiency(), Math::max);
         markDirty();
     }
 
-    public void restoreRetainedSkillProficiency(String skillId, SkillData data) {
+    public void restoreRetainedSkillProficiency(@Nullable String skillId, @Nullable SkillData data) {
         if (skillId == null || data == null) return;
         var retained = retainedSkillProficiencies.get(skillId);
         if (retained != null) data.setProficiency(Math.max(data.getProficiency(), retained));
@@ -257,7 +257,7 @@ public final class Player {
         if (!Objects.equals(previous, encodedBook)) markDirty();
     }
 
-    public void removeAbilityProgramBook(String category) {
+    public void removeAbilityProgramBook(@Nullable String category) {
         if (category != null && abilityProgramBooks().remove(category) != null) markDirty();
     }
 
@@ -289,7 +289,7 @@ public final class Player {
         if (sharedVariables().remove(category) != null) markDirty();
     }
 
-    private Map<String, Map<String, ProgramSharedVariables.SavedValue>> sharedVariables() {
+    private Map<String, Map<String, ProgramSharedVariables.@Nullable SavedValue>> sharedVariables() {
         if (programSharedVariables == null) programSharedVariables = new HashMap<>();
         return programSharedVariables;
     }

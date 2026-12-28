@@ -36,7 +36,7 @@ public final class SkillDamageUtil {
     private SkillDamageUtil() {
     }
 
-    public static boolean apply(ServerPlayer attacker, LivingEntity target, Skill skill,
+    public static boolean apply(@Nullable ServerPlayer attacker, @Nullable LivingEntity target, Skill skill,
                                 ResourceKey<DamageType> type, float amount) {
         if (attacker == null || target == null || skill == null || type == null) return false;
         if (!(amount > 0.0f) || !Float.isFinite(amount) || !target.isAlive()) return false;
@@ -60,7 +60,7 @@ public final class SkillDamageUtil {
                 () -> target.hurtServer(level, source, scaledAmount));
     }
 
-    public static boolean apply(ServerPlayer attacker, LivingEntity target, Skill skill,
+    public static boolean apply(@Nullable ServerPlayer attacker, @Nullable LivingEntity target, Skill skill,
                                 ResourceKey<DamageType> type, float amount, float maximumHealthPart) {
         if (attacker == null || target == null || skill == null || type == null) return false;
         if (!(target.level() instanceof ServerLevel level) || !target.isAlive()
@@ -102,14 +102,14 @@ public final class SkillDamageUtil {
         return applyDirectDamage(level, attacker, target, null, source, amount);
     }
 
-    private static boolean canApplyDirectDamage(ServerLevel level, LivingEntity target,
+    private static boolean cannotApplyDirectDamage(ServerLevel level, LivingEntity target,
                                                 DamageSource source, float amount) {
         // hurtServer normally rejects corpses before actuallyHurt. Our HEAD route bypasses
         // that check, including when a multipart entity forwards another hit to its dead parent.
-        return level != null && target != null && source != null && target.level() == level
-                && amount > 0.0f && Float.isFinite(amount) && !target.isRemoved() && target.isAlive()
-                && !((LivingEntityDamageInvoker) target).academy$isDead()
-                && source.getEntity() != target && source.getDirectEntity() != target;
+        return level == null || target == null || source == null || target.level() != level
+                || !(amount > 0.0f) || !Float.isFinite(amount) || target.isRemoved() || !target.isAlive()
+                || ((LivingEntityDamageInvoker) target).academy$isDead()
+                || source.getEntity() == target || source.getDirectEntity() == target;
     }
 
     public static boolean applyDirectFromHurtServer(
@@ -128,7 +128,7 @@ public final class SkillDamageUtil {
             float amount,
             boolean notifyCustomHurt
     ) {
-        if (!canApplyDirectDamage(level, target, source, amount)) return false;
+        if (cannotApplyDirectDamage(level, target, source, amount)) return false;
         if (DarkmatterTargeting.isNetworkMember(target)
                 && DarkmatterTargeting.isDarkmatterDamage(source)) return false;
         if (!(source.getEntity() instanceof ServerPlayer attacker)) return false;
@@ -154,8 +154,8 @@ public final class SkillDamageUtil {
      * custom entity override. The override still receives a non-mutating compatibility callback.
      */
     public static boolean applyVerifiedTrueHealth(
-            LivingEntity target,
-            DamageSource source,
+            @Nullable LivingEntity target,
+            @Nullable DamageSource source,
             float amount
     ) {
         if (target == null || source == null
@@ -173,7 +173,7 @@ public final class SkillDamageUtil {
     private static boolean applyDirectDamage(ServerLevel level, @Nullable ServerPlayer attacker,
                                                    LivingEntity target, @Nullable Skill skill,
                                                    DamageSource source, float amount) {
-        if (!canApplyDirectDamage(level, target, source, amount)) return false;
+        if (cannotApplyDirectDamage(level, target, source, amount)) return false;
         if (AtmosphereShield.Server.negateDamage(target, source, amount)) return false;
         try (var ignored = HealthDamageObservations.begin(target, source, amount)) {
             return applyDirectWithFallback(level, attacker, target, skill, source, amount);
@@ -189,7 +189,7 @@ public final class SkillDamageUtil {
     private static boolean applyDirectWithFallback(ServerLevel level, @Nullable ServerPlayer attacker,
                                                    LivingEntity target, @Nullable Skill skill,
                                                    DamageSource source, float amount) {
-        if (!canApplyDirectDamage(level, target, source, amount)) return false;
+        if (cannotApplyDirectDamage(level, target, source, amount)) return false;
         var beforeHealth = target.getHealth();
         var beforeAbsorption = target.getAbsorptionAmount();
         var invoker = (LivingEntityDamageInvoker) target;

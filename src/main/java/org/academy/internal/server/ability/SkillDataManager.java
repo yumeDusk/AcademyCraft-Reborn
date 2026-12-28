@@ -178,12 +178,12 @@ public class SkillDataManager implements AbilitySubsystem {
         return result[0];
     }
 
-    public boolean addSkillProficiency(UUID uuid, Skill skill, ProficiencyEvent event) {
+    public boolean addSkillProficiency(UUID uuid, @Nullable Skill skill, ProficiencyEvent event) {
         if (skill == null || event == null) return false;
         return addSkillProficiency(uuid, skill, event.getIncrement());
     }
 
-    public boolean addSkillProficiency(UUID uuid, Skill skill, float increment) {
+    public boolean addSkillProficiency(UUID uuid, @Nullable Skill skill, float increment) {
         if (skill == null || !Float.isFinite(increment) || increment == 0.0f) return false;
         var playerData = playerDataManager.getData(uuid);
         if (playerData == null) return false;
@@ -199,7 +199,7 @@ public class SkillDataManager implements AbilitySubsystem {
         return true;
     }
 
-    public boolean setSkillProficiency(UUID uuid, Skill skill, float proficiency) {
+    public boolean setSkillProficiency(UUID uuid, @Nullable Skill skill, float proficiency) {
         if (skill == null) return false;
         var playerData = playerDataManager.getData(uuid);
         if (playerData == null) return false;
@@ -216,7 +216,7 @@ public class SkillDataManager implements AbilitySubsystem {
         return true;
     }
 
-    public void reportSkillActivity(UUID uuid, Skill skill, SkillActivity activity) {
+    public void reportSkillActivity(@Nullable UUID uuid, @Nullable Skill skill, SkillActivity activity) {
         if (uuid == null || skill == null || activity == null) return;
         pendingActivities.computeIfAbsent(uuid, _ -> new ConcurrentHashMap<>())
                 .merge(skill.getKeyString(), activity, SkillDataManager::strongestActivity);

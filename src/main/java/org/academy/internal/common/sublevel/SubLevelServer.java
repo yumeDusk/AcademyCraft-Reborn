@@ -40,6 +40,7 @@ import org.academy.nativebridge.physics.PhysicsQuaternion;
 import org.academy.nativebridge.physics.PhysicsVector;
 import org.academy.internal.common.structure.space.NativeStructureDimensions;
 import org.academy.internal.common.structure.space.NativeStructureView;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -459,7 +460,7 @@ public final class SubLevelServer {
     }
 
     /** Sends one authoritative mining receipt; the actor entity id scopes multi-player cracks. */
-    public static void publishMining(ServerPlayer recipient, UUID actorId,
+    public static void publishMining(@Nullable ServerPlayer recipient, UUID actorId,
                                      StructureInteractionController.MiningReceipt receipt) {
         if (recipient == null || receipt == null || recipient.connection == null
                 || !recipient.connection.isAcceptingMessages()) return;

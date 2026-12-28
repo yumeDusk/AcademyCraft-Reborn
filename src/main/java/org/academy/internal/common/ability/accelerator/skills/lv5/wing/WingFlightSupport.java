@@ -29,6 +29,7 @@ import org.academy.internal.common.world.damagesource.CTAEntityActuallyHurt;
 import org.academy.internal.common.world.damagesource.CtaFriendlyFireWhitelist;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkServer;
 
 import java.util.function.Predicate;
@@ -271,7 +272,7 @@ public final class WingFlightSupport {
         }
     }
 
-    static boolean isInFan(Vec3 origin, Vec3 forward, Vec3 target, double range, double cosThreshold) {
+    static boolean isInFan(Vec3 origin, Vec3 forward, @Nullable Vec3 target, double range, double cosThreshold) {
         if (origin == null || forward == null || target == null || range <= 0) return false;
         return target.distanceToSqr(origin) > 1.0E-6
                 && ViewTargetScanner.matches(

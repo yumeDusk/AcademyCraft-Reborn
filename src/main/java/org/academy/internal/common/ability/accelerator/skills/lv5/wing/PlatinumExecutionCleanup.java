@@ -58,7 +58,7 @@ final class PlatinumExecutionCleanup {
         PENDING.clear();
     }
 
-    static boolean detachBossEvent(ServerBossEvent event) {
+    static boolean detachBossEvent(@Nullable ServerBossEvent event) {
         if (event == null) return true;
         try {
             event.setVisible(false);

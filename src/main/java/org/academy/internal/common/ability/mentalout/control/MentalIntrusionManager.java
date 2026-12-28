@@ -213,13 +213,13 @@ public final class MentalIntrusionManager {
         }
     }
 
-    public static boolean isPrecisionActive(ServerPlayer player, @Nullable UUID sessionId) {
+    public static boolean isPrecisionActive(@Nullable ServerPlayer player, @Nullable UUID sessionId) {
         if (player == null || sessionId == null) return false;
         var session = SESSIONS.get(player.getUUID());
         return session != null && !session.ownsOccupation && session.id.equals(sessionId);
     }
 
-    public static void stopAny(ServerPlayer player) {
+    public static void stopAny(@Nullable ServerPlayer player) {
         if (player != null) stop(player.getUUID());
     }
 
@@ -406,7 +406,7 @@ public final class MentalIntrusionManager {
     }
 
     /** Stops every intrusion observing the target without changing Mental Intervention rosters. */
-    public static void releaseTarget(UUID targetId) {
+    public static void releaseTarget(@Nullable UUID targetId) {
         if (targetId == null) return;
         for (var session : List.copyOf(SESSIONS.values())) {
             if (session.target.getUUID().equals(targetId)) stop(session.player.getUUID());

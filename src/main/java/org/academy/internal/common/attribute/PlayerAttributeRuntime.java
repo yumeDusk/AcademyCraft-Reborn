@@ -227,7 +227,7 @@ public final class PlayerAttributeRuntime {
         return current - (float) ((current - requested) * multiplier);
     }
 
-    public static void pushDamageContext(DamageSource source) {
+    public static void pushDamageContext(@Nullable DamageSource source) {
         if (source != null) DAMAGE_CONTEXT.get().push(source);
     }
 

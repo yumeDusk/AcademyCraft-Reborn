@@ -111,7 +111,7 @@ public final class OutputControl extends Skill {
     public static float adjustResourceCost(
             AbilitySystemServer system,
             UUID playerId,
-            Skill chargedSkill,
+            @Nullable Skill chargedSkill,
             float amount
     ) {
         if (!(amount > 0.0f) || !Float.isFinite(amount)

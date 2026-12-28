@@ -61,6 +61,7 @@ import org.academy.internal.server.misaka.WirelessForwardingMisakaNAT;
 import org.academy.internal.common.ability.accelerator.reflection.VectorReflectionRuntime;
 import org.academy.internal.server.world.level.storage.WorldData;
 import org.academy.internal.server.world.level.storage.WorldDataStore;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.nio.file.Path;
@@ -231,7 +232,7 @@ public final class AcademyCraftServer {
      * World-generation gate for the imag-phase lake feature. Worldgen runs on worker threads, so this
      * reads the shared config independently of the gameplay runtime's later initialization.
      */
-    public static boolean isImagPhaseGenerationEnabled(ServerLevel level) {
+    public static boolean isImagPhaseGenerationEnabled(@Nullable ServerLevel level) {
         if (level == null) return true;
         return isImagPhaseGenerationEnabledForServer(level.getServer());
     }

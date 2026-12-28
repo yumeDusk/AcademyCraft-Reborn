@@ -1,5 +1,6 @@
 package org.academy.internal.client.render.vfx;
 
+import org.jspecify.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -35,7 +36,7 @@ public final class PlatinumExecutionVfxClient {
         // Graph 资产与通用电弧渲染器由 VfxGraphManager 统一管理。
     }
 
-    public static void enqueue(UUID executionId, int entityId, double x, double y, double z,
+    public static void enqueue(@Nullable UUID executionId, int entityId, double x, double y, double z,
                                float yRot, float width, float height, int durationTicks) {
         var minecraft = Minecraft.getInstance();
         var level = minecraft.level;

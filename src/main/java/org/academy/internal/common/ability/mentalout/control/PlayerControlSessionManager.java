@@ -370,7 +370,7 @@ public final class PlayerControlSessionManager {
         return MentalResistanceManager.isResistant(subject);
     }
 
-    public static boolean blocksUntrustedWorldAction(ServerPlayer player) {
+    public static boolean blocksUntrustedWorldAction(@Nullable ServerPlayer player) {
         if (player == null) return false;
         if (ImpressionRidingManager.blocksUntrustedWorldAction(player)) return true;
         var controlled = BY_SUBJECT.get(player.getUUID());
@@ -385,13 +385,13 @@ public final class PlayerControlSessionManager {
         return MentalResistanceManager.resistanceUntil(subject);
     }
 
-    public static void grantResistance(ServerPlayer subject) {
+    public static void grantResistance(@Nullable ServerPlayer subject) {
         if (subject == null) return;
         MentalControlRuntime.releasePlayerInputLeases(subject.level().getServer(), subject.getUUID());
     }
 
     /** Ends hostile player-input control after the shared resistance threshold is reached. */
-    public static void breakFree(ServerPlayer subject) {
+    public static void breakFree(@Nullable ServerPlayer subject) {
         if (subject == null) return;
         var session = BY_SUBJECT.get(subject.getUUID());
         if (session != null && session.controller != session.subject) {
@@ -697,7 +697,7 @@ public final class PlayerControlSessionManager {
         );
     }
 
-    public static Optional<MobDirectInput> mobDirectInput(Mob subject) {
+    public static Optional<MobDirectInput> mobDirectInput(@Nullable Mob subject) {
         if (subject == null) return Optional.empty();
         var session = MOB_BY_SUBJECT.get(subject.getUUID());
         if (session == null || session.state != State.ACTIVE) return Optional.empty();

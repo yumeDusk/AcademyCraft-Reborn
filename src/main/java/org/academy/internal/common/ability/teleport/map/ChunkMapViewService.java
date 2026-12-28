@@ -118,7 +118,7 @@ public final class ChunkMapViewService {
 
     // ---------------------------------------------------------------- requests
 
-    public static void onViewRequest(ServerPlayer player, ChunkLeapPackets.ViewRequestPacket packet) {
+    public static void onViewRequest(@Nullable ServerPlayer player, ChunkLeapPackets.@Nullable ViewRequestPacket packet) {
         if (player == null || packet == null || packet.region() == null) return;
         var server = player.level().getServer();
         if (server == null) return;
@@ -179,7 +179,7 @@ public final class ChunkMapViewService {
                 width, height);
     }
 
-    public static void onViewRelease(ServerPlayer player, ChunkLeapPackets.ViewReleasePacket packet) {
+    public static void onViewRelease(@Nullable ServerPlayer player, ChunkLeapPackets.ViewReleasePacket packet) {
         if (player == null) return;
         var session = SESSIONS.remove(player.getUUID());
         if (session != null) {
@@ -224,7 +224,7 @@ public final class ChunkMapViewService {
      * <p>Called after a swap: only the chunks that actually moved are re-rasterised, and only for the
      * sessions currently looking at that dimension.
      */
-    public static void invalidateChunks(ServerLevel level, ChunkLeapRegion changed) {
+    public static void invalidateChunks(@Nullable ServerLevel level, @Nullable ChunkLeapRegion changed) {
         if (level == null || changed == null) return;
         var dimensionId = level.dimension().identifier().toString();
         for (var session : SESSIONS.values()) {

@@ -46,6 +46,7 @@ import org.academy.internal.common.ability.accelerator.skills.lv5.wing.WhiteWing
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.sounds.SkillSounds;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -184,7 +185,7 @@ public final class StormWing extends Skill {
             sync(player);
         }
 
-        public static void forceDeactivate(ServerPlayer player) {
+        public static void forceDeactivate(@Nullable ServerPlayer player) {
             if (player == null) return;
             var skill = Skills.STORM_WING.get();
             var data = skill.getRuntimeData(player).orElse(null);

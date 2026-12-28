@@ -279,7 +279,7 @@ public final class BlackWing extends Skill {
                     && player.getData(AttachmentTypes.ACTIVATED_BLACK_WING.get());
         }
 
-        public static void forceDeactivate(ServerPlayer player) {
+        public static void forceDeactivate(@Nullable ServerPlayer player) {
             if (player == null) return;
             WingFlightSupport.forceDeactivateSkill(player, Skills.BLACK_WING.get());
             WingFlightRuntime.clear(player, Skills.BLACK_WING.get());

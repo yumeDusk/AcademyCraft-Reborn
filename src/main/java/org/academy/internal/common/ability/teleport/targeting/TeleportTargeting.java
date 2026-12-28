@@ -27,7 +27,7 @@ public final class TeleportTargeting {
     private TeleportTargeting() {
     }
 
-    public static @Nullable LivingEntity findFirstLivingEntity(LivingEntity source, double maxRange) {
+    public static @Nullable LivingEntity findFirstLivingEntity(@Nullable LivingEntity source, double maxRange) {
         if (source == null || maxRange <= 0.0) return null;
         return ViewTargetScanner.findFirst(
                 source.level(),

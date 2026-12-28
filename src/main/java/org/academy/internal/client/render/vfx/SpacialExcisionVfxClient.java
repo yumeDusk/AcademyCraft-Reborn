@@ -167,7 +167,7 @@ public final class SpacialExcisionVfxClient {
 
     static void retainSourceValidationSides(
             Map<Long, Integer> sides,
-            Set<Long> activeIds
+            @Nullable Set<Long> activeIds
     ) {
         if (sides == null) return;
         if (activeIds == null || activeIds.isEmpty()) {
@@ -304,7 +304,7 @@ public final class SpacialExcisionVfxClient {
     ) {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
-        if (sessionId == null || dimension == null || start == null || end == null
+        if (sessionId == null || dimension == null
                 || !validTimeline(sessionStartTick, createdTick, endTick)
                 || !SpacialExcisionMath.isFinite(start)
                 || !SpacialExcisionMath.isFinite(end)
@@ -345,7 +345,7 @@ public final class SpacialExcisionVfxClient {
         }
     }
 
-    public static void endSession(UUID sessionId) {
+    public static void endSession(@Nullable UUID sessionId) {
         if (sessionId == null) return;
         synchronized (SESSIONS) {
             SESSIONS.remove(sessionId);

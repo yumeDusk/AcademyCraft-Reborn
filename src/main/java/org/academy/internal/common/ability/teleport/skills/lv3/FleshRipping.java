@@ -287,7 +287,7 @@ public final class FleshRipping extends Skill {
             });
         }
 
-        public static float adjustHealing(LivingEntity target, float amount) {
+        public static float adjustHealing(@Nullable LivingEntity target, float amount) {
             if (target == null || !Float.isFinite(amount) || amount <= 0.0f) return amount;
             var armorReduction = TimedSkillEffectRuntime.maxValueForTarget(
                     target.getUUID(), Skills.FLESH_RIPPING.get(), "armor_rend",

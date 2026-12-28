@@ -218,7 +218,7 @@ public final class MentalControlRuntime {
                 : resolve(subject, capability, true).evaluation();
     }
 
-    public static boolean notifyInterventionBlocked(ServerPlayer controller, LivingEntity subject) {
+    public static boolean notifyInterventionBlocked(ServerPlayer controller, @Nullable LivingEntity subject) {
         if (subject == null || MentalControlProtection.rejectionReason(subject, true) == null) return false;
         MentalControlProtection.notifyBlocked(controller, subject, true);
         return true;
@@ -728,7 +728,7 @@ public final class MentalControlRuntime {
         return MentalControlProtection.isBossCost(subject);
     }
 
-    public static boolean isProtectedTarget(LivingEntity subject) {
+    public static boolean isProtectedTarget(@Nullable LivingEntity subject) {
         return subject == null || MentalControlProtection.rejectionReason(subject) != null;
     }
 

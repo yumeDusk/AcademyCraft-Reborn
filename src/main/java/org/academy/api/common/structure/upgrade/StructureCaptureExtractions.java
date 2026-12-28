@@ -144,11 +144,10 @@ public final class StructureCaptureExtractions {
             if (!preparation.active()) return preparation.finish(rejected("extraction_preparation_cancelled"));
             if (inspected.value().isEmpty()) return preparation.observation(inspected.status(), inspected.detail());
             selection = inspected.value().orElseThrow();
-            capture = selection.request();
-        } else {
-            if (!selection.current(host)) return preparation.finish(rejected("capture_source_changed_during_preparation"));
-            capture = selection.request();
+        } else if (!selection.current(host)) {
+            return preparation.finish(rejected("capture_source_changed_during_preparation"));
         }
+        capture = selection.request();
         var backend = StructureBackendRouter
                 .captureTarget(host, capture.physical()).orElse(null);
         if (backend == null) return preparation.finish(rejected("extraction_backend_unavailable"));

@@ -67,7 +67,7 @@ public final class MagneticMovement {
      * Sink target while a lost field is still recoverable. Without support, upward input cannot generate
      * lift; downward input remains capped at the ordinary descent speed.
      */
-    public static double degradedVertical(double input, LevitationTuning tuning) {
+    public static double degradedVertical(double input, @Nullable LevitationTuning tuning) {
         if (tuning == null) return 0.0;
         var intent = Double.isFinite(input) ? Math.clamp(input, -1.0, 1.0) : 0.0;
         return Math.clamp(Math.min(0.0, intent) * tuning.inputVerticalSpeed() - tuning.sinkSpeed(),
@@ -79,7 +79,7 @@ public final class MagneticMovement {
      * The caller must capture entry velocity once on support loss, never from the latest jump input.
      */
     public static double degradedVertical(double input, double entryVelocity, int elapsedTicks,
-                                          LevitationTuning tuning) {
+                                          @Nullable LevitationTuning tuning) {
         if (tuning == null) return 0.0;
         var entry = Double.isFinite(entryVelocity)
                 ? Math.clamp(entryVelocity, -tuning.maxDescentSpeed(), tuning.maxClimbSpeed()) : 0.0;

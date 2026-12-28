@@ -59,7 +59,7 @@ public final class PropsData {
         enforceTotalLimit(current);
     }
 
-    public void initialize(double[] initialValues) {
+    public void initialize(double @Nullable [] initialValues) {
         values = new double[AbilityFactor.values().length];
         if (initialValues != null) {
             for (var i = 0; i < Math.min(initialValues.length, values.length); i++) {

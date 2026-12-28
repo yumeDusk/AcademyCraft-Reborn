@@ -238,7 +238,7 @@ public final class ChunkTicketLeaseManager {
      * {@link #drainViewLeases()} over subsequent ticks; replacing the region (pan/zoom) or calling
      * {@link #cancelViewLease} converges without a spike.
      */
-    public static synchronized void requestViewLease(ServerLevel level, String owner, ChunkLeapRegion region) {
+    public static synchronized void requestViewLease(@Nullable ServerLevel level, String owner, @Nullable ChunkLeapRegion region) {
         if (level == null || owner == null || owner.isBlank() || region == null) return;
         var existing = VIEW_LEASES.get(owner);
         if (existing != null && existing.level == level) {

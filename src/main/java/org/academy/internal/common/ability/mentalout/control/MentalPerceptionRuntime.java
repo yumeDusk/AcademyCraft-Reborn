@@ -84,7 +84,7 @@ public final class MentalPerceptionRuntime {
         return new Handle(id);
     }
 
-    public static PerceptionDecision decision(LivingEntity observer, @Nullable LivingEntity target) {
+    public static PerceptionDecision decision(@Nullable LivingEntity observer, @Nullable LivingEntity target) {
         if (observer == null || target == null || observer == target) return PerceptionDecision.PASS;
         if (observer instanceof Mob mob && MentalControlRuntime.getForcedTarget(mob) == target) {
             return PerceptionDecision.PASS;
@@ -123,7 +123,7 @@ public final class MentalPerceptionRuntime {
     }
 
 
-    public static boolean isAffected(LivingEntity entity) {
+    public static boolean isAffected(@Nullable LivingEntity entity) {
         if (entity == null) return false;
         return RELATIONS.values().stream()
                 .anyMatch(relation -> relation.observer == entity && !relation.leases.isEmpty());

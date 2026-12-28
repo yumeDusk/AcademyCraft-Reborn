@@ -78,7 +78,7 @@ public final class DarkmatterCreationData extends SkillData {
         return summons.stream().map(SummonRecord::copy).toList();
     }
 
-    public Optional<SummonRecord> getSummon(UUID uuid) {
+    public Optional<SummonRecord> getSummon(@Nullable UUID uuid) {
         if (summons == null || uuid == null) return Optional.empty();
         return summons.stream().filter(record -> uuid.toString().equals(record.uuid)).findFirst()
                 .map(SummonRecord::copy);
@@ -100,7 +100,7 @@ public final class DarkmatterCreationData extends SkillData {
         revision++;
     }
 
-    public float removeSummon(UUID uuid) {
+    public float removeSummon(@Nullable UUID uuid) {
         if (summons == null || uuid == null) return 0.0f;
         for (var iterator = summons.iterator(); iterator.hasNext(); ) {
             var record = iterator.next();
@@ -112,7 +112,7 @@ public final class DarkmatterCreationData extends SkillData {
         return 0.0f;
     }
 
-    public void updateSummon(UUID uuid, String dimension, double x, double y, double z,
+    public void updateSummon(@Nullable UUID uuid, String dimension, double x, double y, double z,
                              float health, float maxHealth, boolean loaded) {
         if (summons == null || uuid == null) return;
         for (var record : summons) {

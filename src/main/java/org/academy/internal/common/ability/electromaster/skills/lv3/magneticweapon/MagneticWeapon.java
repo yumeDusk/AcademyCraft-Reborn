@@ -335,7 +335,7 @@ public class MagneticWeapon extends Skill {
 
             blade.setAttackTick(attackTick);
             if (attackTick <= MagneticWeaponBladeMotion.IMPACT_TICK
-                    && !matchesBoundWeapon(pending)) {
+                    && boundWeaponChanged(pending)) {
                 pending.timeline.cancel();
             }
             if (attackTick == MagneticWeaponBladeMotion.PREP_END_TICK + 1) {
@@ -346,14 +346,14 @@ public class MagneticWeapon extends Skill {
             }
         }
 
-        private boolean matchesBoundWeapon(PendingAttack pending) {
+        private boolean boundWeaponChanged(PendingAttack pending) {
             var current = player.getInventory().getItem(pending.weaponSlot);
-            return isSupportedWeapon(current)
-                    && ItemStack.isSameItemSameComponents(current, pending.weaponSnapshot);
+            return !isSupportedWeapon(current)
+                    || !ItemStack.isSameItemSameComponents(current, pending.weaponSnapshot);
         }
 
         private void resolveImpact(ServerLevel level, AbilitySystemServer system, PendingAttack pending) {
-            if (!matchesBoundWeapon(pending)) pending.timeline.cancel();
+            if (boundWeaponChanged(pending)) pending.timeline.cancel();
             if (!pending.timeline.claimImpact()) return;
             var entity = level.getEntity(pending.targetId);
             if (!(entity instanceof LivingEntity target)

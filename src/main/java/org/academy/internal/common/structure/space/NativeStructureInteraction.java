@@ -111,13 +111,12 @@ public final class NativeStructureInteraction {
         // Custom payloads bypass the vanilla packet injections. Keep the same control,
         // paralysis and temporal action-tick gates as MixinServerGamePacketListenerImpl.
         // Vanilla also refuses block use before client loading/teleport acknowledgement.
-        if (!player.isAlive() || player.isRemoved() || player.isSpectator() || player.isPassenger() || !player.getAbilities().mayBuild
-                || player.connection == null || !player.connection.hasClientLoaded()
-                || ((MixinServerGamePacketListenerNativeStructureAccess) player.connection)
-                        .academy$awaitingPositionFromClient() != null
-                || PlayerControlSessionManager.blocksUntrustedWorldAction(player)
-                || MentalControlRuntime.isFrozen(player) || AbilityHitEffects.isParalyzed(player)) return false;
-        return true;
+        return player.isAlive() && !player.isRemoved() && !player.isSpectator() && !player.isPassenger() && player.getAbilities().mayBuild
+                && player.connection != null && player.connection.hasClientLoaded()
+                && ((MixinServerGamePacketListenerNativeStructureAccess) player.connection)
+                        .academy$awaitingPositionFromClient() == null
+                && !PlayerControlSessionManager.blocksUntrustedWorldAction(player)
+                && !MentalControlRuntime.isFrozen(player) && !AbilityHitEffects.isParalyzed(player);
     }
 
     public static boolean canUseMenu(ServerPlayer player) {

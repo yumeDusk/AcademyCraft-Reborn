@@ -47,7 +47,7 @@ public final class CTAEntityActuallyHurt {
         PlayerAttributeRuntime.runWithoutResistance(() -> EntityControlApi.forceSetTrueHealth(entity, value));
     }
 
-    public static void simulateMarkedDeath(LivingEntity entity, ServerPlayer killer, DamageSource source) {
+    public static void simulateMarkedDeath(@Nullable LivingEntity entity, @Nullable ServerPlayer killer, DamageSource source) {
         if (entity == null || killer == null || source == null) return;
         var health = Math.max(1.0f, readTrueHealth(entity));
         new CTAEntityActuallyHurt(entity).actuallyHurt(source, health + 1.0f, true);

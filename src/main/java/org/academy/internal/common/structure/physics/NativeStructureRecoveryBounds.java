@@ -26,7 +26,7 @@ final class NativeStructureRecoveryBounds {
         Objects.requireNonNull(limits);
         AABB required = null;
         for (var box : occupied) {
-            if (isNonFinite(box) || !contains(limits, box)) {
+            if (isNonFinite(box) || exceedsBounds(limits, box)) {
                 throw new IllegalArgumentException("Recovered geometry lies outside the host");
             }
             required = required == null ? box : required.minmax(box);
@@ -67,8 +67,8 @@ final class NativeStructureRecoveryBounds {
             candidates.add(required);
         }
         for (var candidate : candidates) {
-            if (candidate == null || isNonFinite(candidate) || !contains(limits, candidate)
-                    || required != null && !contains(candidate, required)) continue;
+            if (candidate == null || isNonFinite(candidate) || exceedsBounds(limits, candidate)
+                    || required != null && exceedsBounds(candidate, required)) continue;
             var layout = new ArrayList<NativeStructurePhysicsRegionLayout.Region>();
             for (var reservation : reservations) {
                 if (!reservation.id().equals(id)) layout.add(reservation);
@@ -117,8 +117,8 @@ final class NativeStructureRecoveryBounds {
                 || !Double.isFinite(box.maxX) || !Double.isFinite(box.maxY) || !Double.isFinite(box.maxZ);
     }
 
-    private static boolean contains(AABB outer, AABB inner) {
-        return outer.minX <= inner.minX && outer.minY <= inner.minY && outer.minZ <= inner.minZ
-                && outer.maxX >= inner.maxX && outer.maxY >= inner.maxY && outer.maxZ >= inner.maxZ;
+    private static boolean exceedsBounds(AABB outer, AABB inner) {
+        return !(outer.minX <= inner.minX && outer.minY <= inner.minY && outer.minZ <= inner.minZ
+                && outer.maxX >= inner.maxX && outer.maxY >= inner.maxY && outer.maxZ >= inner.maxZ);
     }
 }

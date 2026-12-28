@@ -88,7 +88,7 @@ public final class AreaTeleportStart {
                     || milestone < 3)) {
                 return;
             }
-            var designedAxis = milestone >= 3 ? 40 : milestone >= 2 ? 36 : 32;
+            var designedAxis = milestone >= 3 ? 40 : milestone == 2 ? 36 : 32;
             var maxAxis = Math.min(designedAxis, policy.maxAreaTeleportAxis());
             if (source == null || destination == null || !source.withinLimit(maxAxis) || !destination.withinLimit(maxAxis)
                     || source.volume() != destination.volume()

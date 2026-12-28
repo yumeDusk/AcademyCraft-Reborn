@@ -155,7 +155,7 @@ public record RenderSpec(
                 : geometry == Geometry.ARC ? R.shaders.core.vfxgraph_arc : R.shaders.core.vfxgraph_particle;
         var vertex = id(node, "vertex", fallbackShader);
         var fragment = id(node, "shader", fallbackShader);
-        var texture = optionalId(node, "texture");
+        var texture = optionalTexture(node);
         var layer = node.properties().getOrDefault("layer", "").trim();
         var arc = arcRender(node);
         return new RenderSpec(geometry, blend, vertex, fragment, texture, layer, arc,
@@ -236,8 +236,8 @@ public record RenderSpec(
         return v.isEmpty() ? fallback : Identifier.parse(v);
     }
 
-    private static @Nullable Identifier optionalId(GraphNode node, String key) {
-        var value = node.properties().getOrDefault(key, "").trim();
+    private static @Nullable Identifier optionalTexture(GraphNode node) {
+        var value = node.properties().getOrDefault("texture", "").trim();
         return value.isEmpty() ? null : Identifier.parse(value);
     }
 

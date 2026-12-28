@@ -92,7 +92,7 @@ public final class MisakaOrbitSkyClient {
         return new OrbitMark(key, tower.getOrbitAngleSeed(), tower.isOrbitHyper(), orbitY, false, 0f, 0f, 0f);
     }
 
-    public static void remove(BlockPos mainPos) {
+    public static void remove(@Nullable BlockPos mainPos) {
         if (mainPos != null) {
             ORBITS.remove(mainPos.immutable());
         }

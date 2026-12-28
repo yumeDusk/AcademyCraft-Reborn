@@ -629,11 +629,11 @@ public final class NativeStructurePhysics implements AutoCloseable {
 
         private void validateControl(Member member, StructurePhysicsControl control) {
             Objects.requireNonNull(control, "control");
-            if (!containsPoint(member.geometry.bounds(), control.localPoint())) {
+            if (pointOutside(member.geometry.bounds(), control.localPoint())) {
                 throw new IllegalArgumentException("Control point must lie inside the current local collision bounds");
             }
             if (control instanceof StructurePhysicsControl.Anchor anchor
-                    && (!containsPoint(bounds, anchor.targetPosition())
+                    && (pointOutside(bounds, anchor.targetPosition())
                     || !host.getWorldBorder().isWithinBounds(BlockPos.containing(anchor.targetPosition())))) {
                 throw new IllegalArgumentException("Anchor target must lie inside the current host physics region");
             }
@@ -1253,10 +1253,10 @@ public final class NativeStructurePhysics implements AutoCloseable {
                 && inner.maxX <= outer.maxX && inner.maxY <= outer.maxY && inner.maxZ <= outer.maxZ;
     }
 
-    private static boolean containsPoint(AABB bounds, Vec3 point) {
-        return point.x >= bounds.minX && point.x <= bounds.maxX
+    private static boolean pointOutside(AABB bounds, Vec3 point) {
+        return !(point.x >= bounds.minX && point.x <= bounds.maxX
                 && point.y >= bounds.minY && point.y <= bounds.maxY
-                && point.z >= bounds.minZ && point.z <= bounds.maxZ;
+                && point.z >= bounds.minZ && point.z <= bounds.maxZ);
     }
 
     private static PhysicsVector vector(Vec3 value) { return new PhysicsVector(value.x, value.y, value.z); }

@@ -212,7 +212,7 @@ public final class PlayerControlClientState {
         return sessionId != null && role == PlayerControlSessionManager.Role.CONTROLLER;
     }
 
-    public static boolean prepareAuthorizedFlight(LocalPlayer player) {
+    public static boolean prepareAuthorizedFlight(@Nullable LocalPlayer player) {
         if (player == null || player != Minecraft.getInstance().player
                 || !isInputSubject() || authorizedSequence < 0L
                 || authorizedFrame.mode() != PlayerMovementMode.FLY || !player.mayFly()) {

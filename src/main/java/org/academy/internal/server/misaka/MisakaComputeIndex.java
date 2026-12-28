@@ -235,7 +235,7 @@ public final class MisakaComputeIndex extends SavedData {
      */
     public void adjustCoverageContribution(
             MinecraftServer server,
-            MisakaSisterRecord record,
+            @Nullable MisakaSisterRecord record,
             boolean wasIn,
             boolean nowIn
     ) {

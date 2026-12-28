@@ -405,7 +405,7 @@ public final class DarkmatterResourceManager implements AbilitySubsystem, Darkma
         return base / Math.max(1.0f, normalizePositive(powerMultiplier, 1.0f));
     }
 
-    static float creatableUnits(float availableCp, float requestedUnits, AbilityResourceSpec resource) {
+    static float creatableUnits(float availableCp, float requestedUnits, @Nullable AbilityResourceSpec resource) {
         if (!Float.isFinite(availableCp) || !Float.isFinite(requestedUnits)
                 || requestedUnits <= 0.0f || resource == null) return 0.0f;
         var usableCp = Math.max(0.0f, availableCp - EPSILON);
@@ -450,7 +450,7 @@ public final class DarkmatterResourceManager implements AbilitySubsystem, Darkma
     }
 
     static float affordableUnits(float availableCp, float releasedCp, float currentUnits,
-                                 AbilityResourceSpec resource) {
+                                 @Nullable AbilityResourceSpec resource) {
         if (!Float.isFinite(availableCp) || !Float.isFinite(releasedCp)
                 || !Float.isFinite(currentUnits) || resource == null) return 0.0f;
         var budget = Math.max(0.0f, availableCp) + Math.max(0.0f, releasedCp);

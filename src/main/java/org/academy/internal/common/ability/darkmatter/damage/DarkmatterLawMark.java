@@ -13,6 +13,7 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.effect.TimedSkillEffectRuntime;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Short-lived server-side abnormal-law mark shared by Cut, Disassemble and Interference.
@@ -27,7 +28,7 @@ public final class DarkmatterLawMark {
         apply((LivingEntity) owner, target, betaPower, durationTicks);
     }
 
-    public static void apply(LivingEntity owner, LivingEntity target, float betaPower, int durationTicks) {
+    public static void apply(@Nullable LivingEntity owner, @Nullable LivingEntity target, float betaPower, int durationTicks) {
         if (owner == null || target == null || !(betaPower > 0.0f) || durationTicks <= 0) return;
         boolean coordinated = owner instanceof ServerPlayer player
                 && CoordinatedEmpowermentQuery.isCoordinated(player);
@@ -43,7 +44,7 @@ public final class DarkmatterLawMark {
     /**
      * Returns the armor-bypassing detonation damage and consumes a matching, unexpired mark.
      */
-    public static float detonate(ServerPlayer owner, LivingEntity target) {
+    public static float detonate(@Nullable ServerPlayer owner, @Nullable LivingEntity target) {
         if (owner == null || target == null) return 0.0f;
         float damage = TimedSkillEffectRuntime.consume(
                         owner.getUUID(),
@@ -97,7 +98,7 @@ public final class DarkmatterLawMark {
         return applied;
     }
 
-    public static boolean isMarkedBy(ServerPlayer owner, LivingEntity target) {
+    public static boolean isMarkedBy(@Nullable ServerPlayer owner, @Nullable LivingEntity target) {
         return owner != null && target != null && TimedSkillEffectRuntime.get(
                 owner.getUUID(),
                 target.getUUID(),

@@ -166,7 +166,6 @@ final class DarkmatterBlockBehaviorScreen extends UiScreen {
             label(panel, "gravity", col2X, y + 1, Math.max(24, colW - TOGGLE_WIDTH - 4));
             toggle(panel, "gravity", col2X + colW - TOGGLE_WIDTH, y, gravity, checked -> gravity = checked)
                     .setTooltipText(Component.translatable(KEY + "gravity_hint").getString());
-            y += 18;
         } else {
             label(panel, "real_shaping", pad, y + 1, toggleLabelWidth);
             toggle(panel, "real_shaping", lo.toggleRightX(), y, realShaping, checked -> {
@@ -177,8 +176,8 @@ final class DarkmatterBlockBehaviorScreen extends UiScreen {
             label(panel, "gravity", pad, y + 1, toggleLabelWidth);
             toggle(panel, "gravity", lo.toggleRightX(), y, gravity, checked -> gravity = checked)
                     .setTooltipText(Component.translatable(KEY + "gravity_hint").getString());
-            y += 18;
         }
+        y += 18;
 
         label(panel, "template", pad, y + 3, labelW);
         var template = field(panel, "template_input", current.template().map(Identifier::toString).orElse(""), ctrlX, y, ctrlW, 96);
@@ -280,15 +279,14 @@ final class DarkmatterBlockBehaviorScreen extends UiScreen {
             toggle(panel, "glint", lo.glintToggleX(), y, glint, checked -> glint = checked);
             label(panel, "jade_disguise", col2X, y + 1, Math.max(24, colW - TOGGLE_WIDTH - 4));
             toggle(panel, "jade_disguise", lo.jadeToggleX(), y, jadeDisguise, checked -> jadeDisguise = checked);
-            y += 20;
         } else {
             label(panel, "glint", pad, y + 1, toggleLabelWidth);
             toggle(panel, "glint", lo.glintToggleX(), y, glint, checked -> glint = checked);
             y += 16;
             label(panel, "jade_disguise", pad, y + 1, toggleLabelWidth);
             toggle(panel, "jade_disguise", lo.jadeToggleX(), y, jadeDisguise, checked -> jadeDisguise = checked);
-            y += 20;
         }
+        y += 20;
 
         int finalContentH = Math.max(formHeight, y + 6);
         panel.setLayoutParams(new FrameLayoutWidget.LayoutParams().size(scrollWidth, finalContentH));

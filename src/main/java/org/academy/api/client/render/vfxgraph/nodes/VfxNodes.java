@@ -471,7 +471,7 @@ public final class VfxNodes {
         metadata.register(type("vfx.collision_ground", "collision", "Ground Collision", BOUNCE_KILL_PROPS));
         vfx.register("vfx.collision_ground", node -> {
             var bounce = propFloat(node, "bounce", 0.5f);
-            var kill = propBool(node, false);
+            var kill = killEnabled(node);
             return (buf, ctx) -> {
                 var i = 0;
                 while (i < buf.count()) {
@@ -493,7 +493,7 @@ public final class VfxNodes {
         vfx.register("vfx.collision_plane", node -> {
             var height = propFloat(node, "height", 0f);
             var bounce = propFloat(node, "bounce", 0.5f);
-            var kill = propBool(node, false);
+            var kill = killEnabled(node);
             return (buf, ctx) -> {
                 var i = 0;
                 while (i < buf.count()) {
@@ -1044,9 +1044,8 @@ public final class VfxNodes {
         return v == null ? def : Integer.parseInt(v);
     }
 
-    private static boolean propBool(GraphNode node, boolean def) {
-        var v = node.properties().get("kill");
-        return v == null ? def : Boolean.parseBoolean(v);
+    private static boolean killEnabled(GraphNode node) {
+        return Boolean.parseBoolean(node.properties().get("kill"));
     }
 
     private static String propString(GraphNode node, String id, String def) {

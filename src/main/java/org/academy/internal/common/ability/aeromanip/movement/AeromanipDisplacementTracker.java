@@ -54,15 +54,15 @@ public final class AeromanipDisplacementTracker {
     private AeromanipDisplacementTracker() {
     }
 
-    public static void mark(ServerPlayer owner, Entity target) {
+    public static void mark(ServerPlayer owner, @Nullable Entity target) {
         if (target == null) return;
         var velocity = target.getDeltaMovement();
         mark(owner, target, velocity, velocity, null);
     }
 
     public static void mark(
-            ServerPlayer owner,
-            Entity target,
+            @Nullable ServerPlayer owner,
+            @Nullable Entity target,
             Vec3 previousVelocity,
             Vec3 appliedVelocity,
             @Nullable CutPlane cutPlane

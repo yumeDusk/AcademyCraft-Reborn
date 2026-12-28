@@ -349,16 +349,16 @@ public final class Railgun extends Skill {
                 return new AmmoSource(AmmoKind.COIN, null, thrownCoins.getFirst());
             }
 
-            var hand = findHeldAmmoHand(player, false);
+            var hand = findHeldAmmoHand(player);
             if (hand == null) return null;
             var kind = ammoKind(player.getItemInHand(hand));
             return kind == null ? null : new AmmoSource(kind, hand, null);
         }
 
-        private static @Nullable InteractionHand findHeldAmmoHand(Player player, boolean coinOnly) {
+        private static @Nullable InteractionHand findHeldAmmoHand(Player player) {
             for (var hand : InteractionHand.values()) {
                 var stack = player.getItemInHand(hand);
-                if (coinOnly ? stack.is(Items.COIN.get()) : isAmmo(stack)) return hand;
+                if (isAmmo(stack)) return hand;
             }
             return null;
         }
@@ -450,7 +450,7 @@ public final class Railgun extends Skill {
                 }
                 var skill = Skills.RAILGUN.get();
                 skill.reportActivity(player, false);
-                var hand = findHeldAmmoHand(player, false);
+                var hand = findHeldAmmoHand(player);
                 var kind = hand == null ? null : ammoKind(player.getItemInHand(hand));
                 var requiredTicks = kind == null ? 0 : minimumChargeTicks(kind);
                 updateChargeReadyHint(kind, requiredTicks);

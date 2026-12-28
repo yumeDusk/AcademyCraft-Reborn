@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.entity.PartEntity;
 import org.academy.AcademyCraft;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
@@ -41,7 +42,7 @@ public final class AnalyzedShieldPools {
 
     private AnalyzedShieldPools() {}
 
-    public static Optional<EntityDataAccessor<Float>> accessor(Entity subject) {
+    public static Optional<EntityDataAccessor<Float>> accessor(@Nullable Entity subject) {
         return subject == null || subject instanceof LivingEntity ? Optional.empty() : STORAGE.get(subject.getClass());
     }
 

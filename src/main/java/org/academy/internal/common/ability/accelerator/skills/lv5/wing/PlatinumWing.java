@@ -212,7 +212,7 @@ public final class PlatinumWing extends Skill {
                     && player.getData(AttachmentTypes.ACTIVATED_PLATINUM_WING.get());
         }
 
-        public static void forceDeactivate(ServerPlayer player) {
+        public static void forceDeactivate(@Nullable ServerPlayer player) {
             if (player == null) return;
             WingFlightSupport.forceDeactivateSkill(player, Skills.PLATINUM_WING.get());
             WingFlightRuntime.clear(player, Skills.PLATINUM_WING.get());

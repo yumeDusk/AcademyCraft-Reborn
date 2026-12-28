@@ -1244,7 +1244,7 @@ public final class VfxBlocks {
 
     private static SimNode collisionGround(VfxBlock block, PortValueSource ignoredPorts) {
         var bounce = propFloat(block, "bounce", 0.5f);
-        var kill = propBool(block, false);
+        var kill = killEnabled(block);
         return (buf, ctx) -> {
             var i = 0;
             while (i < buf.count()) {
@@ -1264,7 +1264,7 @@ public final class VfxBlocks {
     private static SimNode collisionPlane(VfxBlock block, PortValueSource ignoredPorts) {
         var height = propFloat(block, "height", 0f);
         var bounce = propFloat(block, "bounce", 0.5f);
-        var kill = propBool(block, false);
+        var kill = killEnabled(block);
         return (buf, ctx) -> {
             var i = 0;
             while (i < buf.count()) {
@@ -2841,9 +2841,8 @@ public final class VfxBlocks {
         return v == null ? def : Integer.parseInt(v);
     }
 
-    private static boolean propBool(VfxBlock block, boolean def) {
-        var v = block.properties().get("kill");
-        return v == null ? def : Boolean.parseBoolean(v);
+    private static boolean killEnabled(VfxBlock block) {
+        return Boolean.parseBoolean(block.properties().get("kill"));
     }
 
     private static String propString(VfxBlock block, String id, String def) {
@@ -2891,7 +2890,6 @@ public final class VfxBlocks {
         return new PortSpec(
                 id, name, PortDirection.INPUT, type,
                 switch (type) {
-                    case FLOAT, TIME, INT -> Value.of(0f);
                     case COLOR -> Value.color(1f, 1f, 1f, 1f);
                     default -> Value.of(0f);
                 });

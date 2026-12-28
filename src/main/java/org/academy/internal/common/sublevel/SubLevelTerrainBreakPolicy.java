@@ -119,7 +119,7 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
             var position = candidate.position();
             var state = host.getBlockState(position);
             if (!state.equals(candidate.observedState()) || !eligible(host, position, state)) continue;
-            if (!mayBreak(host, actor, position)) continue;
+            if (cannotBreak(host, actor, position)) continue;
             permitted.add(new Candidate(position, state));
         }
         return new BreakPlan(sweep, actor.getUUID(), List.copyOf(permitted), dropItems);
@@ -169,7 +169,7 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
             var state = host.getBlockState(position);
             var player = playerOrNull(actor);
             if (!state.equals(candidate.observedState()) || !eligible(host, position, state)
-                    || !mayBreak(host, actor, position)) {
+                    || cannotBreak(host, actor, position)) {
                 rejected.add(position);
                 continue;
             }
@@ -184,7 +184,7 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
             // A protection listener may replace the cell or revoke the actor's permission.
             if (!active.getAsBoolean() || !host.getBlockState(position).equals(state)
                     || !SubLevelTerrainBreaker.actorAllowed(host, actor)
-                    || !mayBreak(host, actor, position) || !active.getAsBoolean()) {
+                    || cannotBreak(host, actor, position) || !active.getAsBoolean()) {
                 rejected.add(position);
                 continue;
             }
@@ -208,12 +208,12 @@ public final class SubLevelTerrainBreakPolicy implements StructureTerrainBreakPo
         return state.is(SubLevelEnhancementBootstrap.MOTION_BREAKABLE) || defaultSoft(state);
     }
 
-    private static boolean mayBreak(ServerLevel host, Entity actor, BlockPos position) {
+    private static boolean cannotBreak(ServerLevel host, Entity actor, BlockPos position) {
         if (!SubLevelTerrainBreaker.actorAllowed(host, actor) || !host.isInWorldBounds(position)
                 || !host.getWorldBorder().isWithinBounds(position) || !actor.mayInteract(host, position)
-                || !host.mayInteract(actor, position)) return false;
-        return !(actor instanceof ServerPlayer player)
-                || !player.isSpectator() && player.getAbilities().mayBuild;
+                || !host.mayInteract(actor, position)) return true;
+        return (actor instanceof ServerPlayer player)
+                && (player.isSpectator() || !player.getAbilities().mayBuild);
     }
 
     /** Default eligibility mirrors low-hardness vegetation; the allow tag widens it. */

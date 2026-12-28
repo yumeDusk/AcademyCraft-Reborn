@@ -33,7 +33,7 @@ public final class ProficiencyPolicy {
     private ProficiencyPolicy() {
     }
 
-    public static Snapshot server(ServerPlayer player) {
+    public static Snapshot server(@Nullable ServerPlayer player) {
         if (player == null) return Snapshot.DEFAULT;
         var server = player.level().getServer();
         if (server == null || !server.hasAcademyCraftServer()) {

@@ -38,7 +38,7 @@ public final class TrueDamageCompatibility {
      * authoritative CTA/VEC subtraction that follows.
      */
     public static void notifyCustomHurt(
-            LivingEntity target,
+            @Nullable LivingEntity target,
             ServerLevel level,
             DamageSource source,
             float amount

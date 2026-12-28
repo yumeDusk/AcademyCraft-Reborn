@@ -24,6 +24,7 @@ import org.academy.internal.common.ability.shared.linear.LinearSegment;
 import org.academy.internal.common.world.entity.skill.ArcEffect;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -187,7 +188,7 @@ public final class ElectromasterArcEffects {
         ElectromasterGraphEffects.spawnBolt(level, start, end, ElectromasterGraphEffects.BoltStyle.CHAIN);
     }
 
-    public static void spawnBeamCoils(ServerLevel level, LinearSegment segment) {
+    public static void spawnBeamCoils(ServerLevel level, @Nullable LinearSegment segment) {
         if (segment == null || !segment.isFinite() || segment.length() < 1.0) return;
         var direction = segment.direction();
         var paths = new ArrayList<ArcPath>();
@@ -226,7 +227,7 @@ public final class ElectromasterArcEffects {
         spawnSkyStrike(level, impact, SkyStrikeProfile.LIGHTNING_STORM);
     }
 
-    public static void spawnSkyStrike(ServerLevel level, Vec3 impact, SkyStrikeProfile profile) {
+    public static void spawnSkyStrike(ServerLevel level, Vec3 impact, @Nullable SkyStrikeProfile profile) {
         var random = level.getRandom();
         var resolvedProfile = profile == null ? SkyStrikeProfile.LIGHTNING_STORM : profile;
         SkyStrikeVisualPacket.broadcast(level, impact, resolvedProfile);

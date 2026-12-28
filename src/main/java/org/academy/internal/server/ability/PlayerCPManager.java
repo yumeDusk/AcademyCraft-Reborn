@@ -83,7 +83,7 @@ public class PlayerCPManager implements AbilitySubsystem {
     }
 
     static boolean advanceTimedOccupationIterations(
-            List<AbilityData.CpOccupationData> occupations,
+            @Nullable List<AbilityData.@Nullable CpOccupationData> occupations,
             int recoverySteps
     ) {
         if (occupations == null || occupations.isEmpty() || recoverySteps <= 0) return false;
@@ -652,7 +652,7 @@ public class PlayerCPManager implements AbilitySubsystem {
         return availableCp + CP_EPSILON >= cpCost && currentMp + CP_EPSILON >= mpCost;
     }
 
-    static long countTimedStacks(List<AbilityData.CpOccupationData> occupations, String stackGroup) {
+    static long countTimedStacks(@Nullable List<AbilityData.CpOccupationData> occupations, @Nullable String stackGroup) {
         if (occupations == null || stackGroup == null || stackGroup.isBlank()) return 0;
         return occupations.stream()
                 .filter(occupation -> !occupation.isPermanent())
@@ -842,7 +842,7 @@ public class PlayerCPManager implements AbilitySubsystem {
 
     public boolean tryTimedOccupations(
             UUID uuid,
-            Skill skill,
+            @Nullable Skill skill,
             List<TimedOccupationCharge> timedCharges
     ) {
         var playerData = playerDataManager.getData(uuid);
@@ -1102,7 +1102,7 @@ public class PlayerCPManager implements AbilitySubsystem {
         return BASE_MAX_CP;
     }
 
-    public void setMaxCP(UUID uuid, float newMaxCP) {
+    public void setMaxCP(@Nullable UUID uuid, float newMaxCP) {
         if (uuid == null) return;
         var safeMaxCP = normalizeDebugMaxCP(newMaxCP);
         debugMaxCpOverrides.put(uuid, safeMaxCP);

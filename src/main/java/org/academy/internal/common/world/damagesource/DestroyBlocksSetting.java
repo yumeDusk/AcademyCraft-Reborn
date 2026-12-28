@@ -54,7 +54,7 @@ public final class DestroyBlocksSetting {
     private DestroyBlocksSetting() {
     }
 
-    public static boolean isDestroyBlocksEnabled(Player player) {
+    public static boolean isDestroyBlocksEnabled(@Nullable Player player) {
         return player == null || player.getData(AttachmentTypes.DESTROY_BLOCKS_ENABLED.get());
     }
 
@@ -76,13 +76,13 @@ public final class DestroyBlocksSetting {
         }
     }
 
-    public static boolean isSkillDestroyBlocksEnabled(Player player, Skill skill) {
+    public static boolean isSkillDestroyBlocksEnabled(@Nullable Player player, @Nullable Skill skill) {
         if (player == null || skill == null) return true;
         return player.getData(AttachmentTypes.SKILL_DESTROY_BLOCKS_ENABLED.get())
                 .getOrDefault(skill.getKeyString(), true);
     }
 
-    public static boolean supportsSkillBlockDestruction(Skill skill) {
+    public static boolean supportsSkillBlockDestruction(@Nullable Skill skill) {
         return skill != null && BLOCK_DESTRUCTIVE_SKILLS.contains(skill.getKeyString());
     }
 
@@ -108,7 +108,7 @@ public final class DestroyBlocksSetting {
      * Server-owned availability for a skill's block destruction. Disabled here, the client can never
      * enable it; enabled here, the client may still turn its own switch off.
      */
-    public static boolean isSkillBlockDestructionAvailable(Player player, Skill skill) {
+    public static boolean isSkillBlockDestructionAvailable(@Nullable Player player, Skill skill) {
         if (!supportsSkillBlockDestruction(skill)) return false;
         if (player == null) return true;
         if (player.level().isClientSide()) {
@@ -124,7 +124,7 @@ public final class DestroyBlocksSetting {
         }
     }
 
-    public static boolean usesIndependentBlockDestructionSetting(Skill skill) {
+    public static boolean usesIndependentBlockDestructionSetting(@Nullable Skill skill) {
         return skill != null && usesIndependentBlockDestructionSetting(skill.getKeyString());
     }
 
@@ -132,7 +132,7 @@ public final class DestroyBlocksSetting {
         return skillId != null && GLOBAL_SETTING_INDEPENDENT_SKILLS.contains(skillId);
     }
 
-    public static void setDestroyBlocksEnabled(Player player, boolean enabled) {
+    public static void setDestroyBlocksEnabled(@Nullable Player player, boolean enabled) {
         if (player == null) return;
         player.setData(AttachmentTypes.DESTROY_BLOCKS_ENABLED.get(), enabled);
         if (player instanceof ServerPlayer serverPlayer) {
@@ -140,7 +140,7 @@ public final class DestroyBlocksSetting {
         }
     }
 
-    public static void setSkillDestroyBlocksEnabled(Player player, Skill skill, boolean enabled) {
+    public static void setSkillDestroyBlocksEnabled(@Nullable Player player, Skill skill, boolean enabled) {
         if (player == null || !supportsSkillBlockDestruction(skill)) return;
         // The server gate wins: a client may turn its own switch off, never on past the gate.
         if (enabled && !isSkillBlockDestructionAvailable(player, skill)) return;

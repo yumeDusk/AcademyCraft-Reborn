@@ -111,11 +111,11 @@ public final class MentaloutEmpowermentRuntime {
         return new Session(controller.getUUID(), Mode.WIDE_AREA, null, explicitIds);
     }
 
-    public static boolean startCoordinated(ServerPlayer controller, LivingEntity target) {
+    public static boolean startCoordinated(@Nullable ServerPlayer controller, LivingEntity target) {
         return controller != null && start(controller, coordinated(controller, target));
     }
 
-    public static boolean startWideArea(ServerPlayer controller, @Nullable Collection<? extends LivingEntity> explicitTargets) {
+    public static boolean startWideArea(@Nullable ServerPlayer controller, @Nullable Collection<? extends LivingEntity> explicitTargets) {
         return controller != null && start(controller, wideArea(controller, explicitTargets));
     }
 
@@ -216,7 +216,7 @@ public final class MentaloutEmpowermentRuntime {
         }
     }
 
-    public static void stop(ServerPlayer controller) {
+    public static void stop(@Nullable ServerPlayer controller) {
         if (controller == null) return;
         stop(controller.getUUID(), controller.level().getServer());
     }

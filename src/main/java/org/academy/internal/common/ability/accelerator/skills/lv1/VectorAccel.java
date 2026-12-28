@@ -447,7 +447,7 @@ public final class VectorAccel extends Skill {
                     / Math.max(1L, maxChargeTicks), 0.0f, 1.0f);
         }
 
-        public static Vec3 normalizeDashDirection(Vec3 direction) {
+        public static Vec3 normalizeDashDirection(@Nullable Vec3 direction) {
             if (direction == null
                     || !Double.isFinite(direction.x)
                     || !Double.isFinite(direction.y)

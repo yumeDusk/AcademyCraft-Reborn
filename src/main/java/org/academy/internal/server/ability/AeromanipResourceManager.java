@@ -59,7 +59,7 @@ public final class AeromanipResourceManager implements AbilitySubsystem {
         // Compressed air is mirrored through SyncAbilityDataPacket/CP_DATA.
     }
 
-    public boolean supportsCompressedAir(ServerPlayer player) {
+    public boolean supportsCompressedAir(@Nullable ServerPlayer player) {
         return player != null
                 && playerDataManager.getPlayerAbilityCategory(player.getUUID())
                 == AbilityCategories.AEROMANIP.get();

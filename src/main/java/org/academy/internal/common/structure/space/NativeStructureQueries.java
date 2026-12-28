@@ -206,7 +206,7 @@ public final class NativeStructureQueries {
             var observations = new HostObservations(host);
             var historyHit = raycast(host, trustedWorldFrom, trustedWorldTo,
                     handle.reference(), previous, observations).orElse(null);
-            if (!sameSurface(historyHit, proposed)
+            if (differentSurface(historyHit, proposed)
                     || historyHit.worldPoint().distanceToSqr(proposed.worldPoint()) > HIT_POINT_TOLERANCE_SQUARED) {
                 return StructureHitValidation.failure(StructureHitValidation.Status.NOT_VISIBLE);
             }
@@ -223,7 +223,7 @@ public final class NativeStructureQueries {
                     .scale(Math.min(reach, distance + 1.0E-5) / distance));
             var current = raycast(host, trustedWorldFrom, end, null, null, observations).orElse(null);
             // Preserve the clicked local surface and placement intent, including partial blocks.
-            if (!sameSurface(current, historyHit) || current.worldPoint().distanceToSqr(target) > HIT_POINT_TOLERANCE_SQUARED) {
+            if (differentSurface(current, historyHit) || current.worldPoint().distanceToSqr(target) > HIT_POINT_TOLERANCE_SQUARED) {
                 return StructureHitValidation.failure(StructureHitValidation.Status.NOT_VISIBLE);
             }
             if (handle.geometryRevision() != revision || !handle.pose().equals(pose)
@@ -237,10 +237,10 @@ public final class NativeStructureQueries {
         }
     }
 
-    private static boolean sameSurface(@Nullable StructureHit actual, StructureHit expected) {
-        return actual != null && actual.block().equals(expected.block()) && actual.runtimeId().equals(expected.runtimeId())
-                && actual.localFace() == expected.localFace() && actual.inside() == expected.inside()
-                && actual.localPoint().distanceToSqr(expected.localPoint()) <= HIT_POINT_TOLERANCE_SQUARED;
+    private static boolean differentSurface(@Nullable StructureHit actual, StructureHit expected) {
+        return actual == null || !actual.block().equals(expected.block()) || !actual.runtimeId().equals(expected.runtimeId())
+                || actual.localFace() != expected.localFace() || actual.inside() != expected.inside()
+                || !(actual.localPoint().distanceToSqr(expected.localPoint()) <= HIT_POINT_TOLERANCE_SQUARED);
     }
 
     /** Normalization after wire reconstruction may change the final quaternion bits. */

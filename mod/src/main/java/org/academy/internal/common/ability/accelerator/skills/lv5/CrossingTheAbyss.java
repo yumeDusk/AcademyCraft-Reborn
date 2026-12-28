@@ -21,7 +21,6 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import org.academy.AcademyCraft;
 import org.academy.AcademyCraftClient;
 import org.academy.AcademyCraftConfig;
 import org.academy.api.client.ability.AbilitySystemClient;
@@ -38,7 +37,6 @@ import org.academy.api.common.gson.TypeHandler;
 import org.academy.api.common.structure.StructureQueries;
 import org.academy.api.server.ability.*;
 import org.academy.api.server.ability.program.PrecisionTarget;
-import org.academy.api.server.ability.program.ProgramSpacePolicy;
 import org.academy.api.server.damage.*;
 import org.academy.api.server.entity.*;
 import org.academy.api.server.vanilla.MinecraftServerContext;
@@ -69,7 +67,6 @@ import org.misaka.api.common.network.packet.Packet;
 import org.misaka.api.common.network.packet.PacketType;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 import static com.mojang.blaze3d.platform.InputConstants.*;
@@ -179,7 +176,7 @@ public final class CrossingTheAbyss extends Skill {
     }
 
     public static final class Server {
-        private static final Map<UUID, Long> EPOCHS = new ConcurrentHashMap<>();
+        private static final Map<ServerPlayer, Long> DAMAGE_EPOCHS = new WeakHashMap<>();
         private static final int MAX_SUPPRESSIONS = 4096;
         private static final List<SeparationPresentation> SEPARATION_POSES = new ArrayList<>();
 
@@ -322,10 +319,14 @@ public final class CrossingTheAbyss extends Skill {
             sync(player, active);
         }
 
+        public static long damageEpoch(ServerPlayer player) {
+            return DAMAGE_EPOCHS.getOrDefault(player, 0L);
+        }
+
         private static void sync(ServerPlayer player, boolean active) {
             var attachment = AttachmentTypes.CROSSING_THE_ABYSS_ACTIVE.get();
-            if (player.getData(attachment) != active) EPOCHS.merge(player.getUUID(), 1L, Long::sum);
             if (player.getData(attachment) != active) {
+                DAMAGE_EPOCHS.merge(player, 1L, Long::sum);
                 player.setData(attachment, active);
                 player.syncData(attachment);
             }
@@ -583,12 +584,5 @@ public final class CrossingTheAbyss extends Skill {
         @Override public PacketType<ServerGamePacketListenerImpl, TogglePacket> getPacketType() {
             return PacketTypes.CROSSING_THE_ABYSS_TOGGLE.get();
         }
-    }
-
-    public static void installProgramPolicy() {
-        ProgramSpacePolicy.register(
-                AcademyCraft.academy(SkillNames.CROSSING_THE_ABYSS), Server::isActive,
-                Server::isActive, player -> Server.EPOCHS.getOrDefault(player.getUUID(), 0L),
-                player -> Skills.CROSSING_THE_ABYSS.get().getRuntimeData(player).isPresent());
     }
 }

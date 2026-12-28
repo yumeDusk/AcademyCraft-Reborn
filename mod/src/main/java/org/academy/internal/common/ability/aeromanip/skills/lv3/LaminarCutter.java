@@ -553,7 +553,7 @@ public final class LaminarCutter extends Skill {
                     if (force > 0.0) {
                         EntityMotionGuard.runWithMotionSource(player, () ->
                                 AeromanipTargeting.addClampedVelocity(
-                                        target, direction.scale(knockback(tier) * force)));
+                                        target, direction.scale(knockback(tier) * force), cutPlane));
                     }
                     if (tier == AeromanipChargeTier.FULL) {
                         damageEquipment(target, 80);

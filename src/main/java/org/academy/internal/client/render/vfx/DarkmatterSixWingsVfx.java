@@ -57,7 +57,7 @@ public final class DarkmatterSixWingsVfx implements Vfx {
             poseStack.scale(BASE_SCALE, BASE_SCALE, BASE_SCALE);
 
             vertexData.clear();
-            ensureCapacity(3072);
+            ensureCapacity();
             bakeWingPair(model, poseStack, vertexData, age, 0.92f, -58.0f);
             bakeWingPair(model, poseStack, vertexData, age, 1.10f, 0.0f);
             bakeWingPair(model, poseStack, vertexData, age, 0.92f, 58.0f);
@@ -79,10 +79,10 @@ public final class DarkmatterSixWingsVfx implements Vfx {
         }
     }
 
-    private void ensureCapacity(int requiredVertices) {
-        var requiredBytes = (long) requiredVertices * VERTEX_STRIDE;
+    private void ensureCapacity() {
+        var requiredBytes = (long) 3072 * VERTEX_STRIDE;
         if (vertexData.capacity() >= requiredBytes) return;
-        var newCapacity = Math.max(requiredVertices,
+        var newCapacity = Math.max(3072,
                 (vertexData.capacity() / VERTEX_STRIDE) * 2);
         vertexData = BufferUtils.createByteBuffer(Math.toIntExact((long) newCapacity * VERTEX_STRIDE));
     }

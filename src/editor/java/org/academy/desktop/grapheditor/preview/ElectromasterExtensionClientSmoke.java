@@ -142,11 +142,11 @@ public final class ElectromasterExtensionClientSmoke {
         if (!ready) return;
         ticks++;
         observe();
-        if (ticks == 40) { expectedRange = 16; arcObserved = false; server(p -> ArcGenerate.Server.tryAutomatedAttack(p)); }
+        if (ticks == 40) { expectedRange = 16; arcObserved = false; server(ArcGenerate.Server::tryAutomatedAttack); }
         if (ticks == 70 && !arcObserved) throw new IllegalStateException("Missing base arc");
         if (ticks == 85) server(p -> AbilitySystemServer.getSystem(p)
                 .setPlayerSkillProficiency(p.getUUID(), Skills.ARC_GENERATE.get(), 2000));
-        if (ticks == 100) { expectedRange = 20; arcObserved = false; server(p -> ArcGenerate.Server.tryAutomatedAttack(p)); }
+        if (ticks == 100) { expectedRange = 20; arcObserved = false; server(ArcGenerate.Server::tryAutomatedAttack); }
         if (ticks == 130 && !arcObserved) throw new IllegalStateException("Missing proficient arc");
         for (int ammo = 0; ammo < 4; ammo++) {
             int tier = ammo;

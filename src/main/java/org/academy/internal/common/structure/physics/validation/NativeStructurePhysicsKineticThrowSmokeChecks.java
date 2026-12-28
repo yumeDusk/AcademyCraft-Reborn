@@ -68,7 +68,6 @@ final class NativeStructurePhysicsKineticThrowSmokeChecks implements AutoCloseab
     private final Connection connection;
     private final EmbeddedChannel channel;
     private BlockPos source;
-    private BlockPos seed;
     private StructureRef reference;
     private StructurePhysicsRegion region;
     private Zombie zombie;
@@ -76,7 +75,6 @@ final class NativeStructurePhysicsKineticThrowSmokeChecks implements AutoCloseab
     private double damageDrop = -1;
     private double initialComY;
     private double selectionMinY;
-    private double firstPhysicsMinY = Double.NaN;
     private double liftMinY = Double.MAX_VALUE;
     private int capturedBlockCount;
     private Vec3 captureOriginPose;
@@ -123,7 +121,7 @@ final class NativeStructurePhysicsKineticThrowSmokeChecks implements AutoCloseab
         switch (phase) {
             case PLACE -> {
                 source = base.offset(SOURCE_OFFSET);
-                seed = source.offset(1, 0, 1);
+                var seed = source.offset(1, 0, 1);
                 forceChunks();
                 // A real ground platform embeds the 3x3 source in surrounding terrain. The
                 // capture removes only the selection lens down to offset -2, so the deeper
@@ -205,7 +203,7 @@ final class NativeStructurePhysicsKineticThrowSmokeChecks implements AutoCloseab
                         "Kinetic throw capture is not horizontally aligned: " + origin
                                 + " vs " + captureOriginPose);
                 require(motion.mass() > 32.0, "Kinetic throw heavy fixture mass is too light: " + motion.mass());
-                firstPhysicsMinY = structureMinY();
+                var firstPhysicsMinY = structureMinY();
                 require(firstPhysicsMinY >= selectionMinY - 1.0e-3,
                         "Kinetic throw structure sank below the source selection on its first physics tick: "
                                 + firstPhysicsMinY + " < " + selectionMinY);

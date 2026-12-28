@@ -160,7 +160,7 @@ public final class DarkmatterPerformanceClientSmoke {
                         EntityTypes.DARKMATTER_FEATHER_PROJECTILE.get(), mc.level);
                 feather.setId(nextClientId--);
                 feather.setOwner(i < 16 ? mc.player : actors.get(i % actors.size()));
-                var position = VIEWER.add((i % 16 - 7.5) * .30, 1 + (i / 16) * .25, 16 + (i % 4) * .1);
+                var position = VIEWER.add((i % 16 - 7.5) * .30, 1 + Math.floorDiv(i, 16) * .25, 16 + (i % 4) * .1);
                 feather.snapTo(position, 0, 0);
                 feather.setDeltaMovement(0, .002, .008);
                 mc.level.addEntity(feather);

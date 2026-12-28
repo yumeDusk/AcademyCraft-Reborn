@@ -18,6 +18,6 @@ public abstract class MixinMinecraftServerNativeStructureStorage {
     }, at = @At("HEAD"))
     private void academy$retainNativeStorageFailure(Throwable ignoredFailure, RegionStorageInfo storageInfo,
                                                     ChunkPos ignoredPosition, CallbackInfo ignoredCallback) {
-        NativeStructureStorageErrors.reported((MinecraftServer) (Object) this, storageInfo);
+        NativeStructureStorageErrors.reported(MinecraftServer.class.cast(this), storageInfo);
     }
 }

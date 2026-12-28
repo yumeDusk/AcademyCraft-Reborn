@@ -107,11 +107,11 @@ public final class DarkmatterProgramExecutionBridge {
     private static Map<Identifier, ProgramNodeExecutor<?>> createExecutors() {
         var result = new HashMap<Identifier, ProgramNodeExecutor<?>>();
         put(result, DarkmatterProgramNodeIds.CASTER, (context, _, _) -> data(
-                "entity", ProgramValueTypes.ENTITY_REFERENCE, runtime(context).caster()));
+                ProgramValueTypes.ENTITY_REFERENCE, runtime(context).caster()));
         put(result, DarkmatterProgramNodeIds.LOOK_TARGET, (context, _, _) ->
                 runtime(context).lookTarget()
                         .map(value -> data(
-                                "entity", ProgramValueTypes.ENTITY_REFERENCE, value))
+                                ProgramValueTypes.ENTITY_REFERENCE, value))
                         .orElseGet(() -> ProgramNodeStep.data(Map.of())));
         put(result, DarkmatterProgramNodeIds.PHASE_STATE, (context, _, _) -> {
             var state = runtime(context).phaseState();
@@ -140,13 +140,13 @@ public final class DarkmatterProgramExecutionBridge {
                  DarkmatterProgramNodeCatalog.PowerConfiguration configuration,
                  ProgramInputView inputs) -> {
                     stage(context, runtime(context).darkmatterCut(
-                            direction(inputs, "direction"), configuration.power()));
+                            direction(inputs), configuration.power()));
                     return ProgramNodeStep.next("flow");
                 });
         put(result, DarkmatterProgramNodeIds.DARKMATTER_INTERFERENCE,
                 (ProgramVmContext context, Integer seconds, ProgramInputView inputs) -> {
                     var ticks = seconds * 20;
-                    stage(context, runtime(context).darkmatterInterference(direction(inputs, "direction"), ticks));
+                    stage(context, runtime(context).darkmatterInterference(direction(inputs), ticks));
                     return ProgramNodeStep.yield("flow", ticks);
                 });
         put(result, DarkmatterProgramNodeIds.CREATE_BEETLE,
@@ -154,7 +154,7 @@ public final class DarkmatterProgramExecutionBridge {
                  DarkmatterProgramNodeCatalog.PowerConfiguration configuration,
                  ProgramInputView inputs) -> {
                     stage(context, runtime(context).createBeetle(
-                            worldPosition(inputs, "position"), configuration.power()));
+                            worldPosition(inputs), configuration.power()));
                     return ProgramNodeStep.next("flow");
                 });
         return Map.copyOf(result);
@@ -176,26 +176,24 @@ public final class DarkmatterProgramExecutionBridge {
                 action, "Darkmatter runtime returned a null action"));
     }
 
-    private static ProgramDirection direction(ProgramInputView inputs, String port) {
+    private static ProgramDirection direction(ProgramInputView inputs) {
         return (ProgramDirection) inputs.requireCompatible(
-                port, ProgramValueTypes.DIRECTION).value();
+                "direction", ProgramValueTypes.DIRECTION).value();
     }
 
     private static ProgramWorldPosition worldPosition(
-            ProgramInputView inputs,
-            String port
+            ProgramInputView inputs
     ) {
         return (ProgramWorldPosition)
-                inputs.requireCompatible(port, ProgramValueTypes.WORLD_POSITION).value();
+                inputs.requireCompatible("position", ProgramValueTypes.WORLD_POSITION).value();
     }
 
     private static <T> ProgramNodeStep data(
-            String port,
             ProgramValueType type,
             T value
     ) {
         return ProgramNodeStep.data(Map.of(
-                port,
+                "entity",
                 new ProgramValue<>(type, Objects.requireNonNull(value, "Program output"))
         ));
     }

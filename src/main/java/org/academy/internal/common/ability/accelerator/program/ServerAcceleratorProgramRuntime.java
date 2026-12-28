@@ -1295,11 +1295,6 @@ public final class ServerAcceleratorProgramRuntime implements AcceleratorProgram
         };
     }
 
-    private ProgramWorldPosition worldPosition(Vec3 position) {
-        return new ProgramWorldPosition(
-                level().dimension().identifier(), position.x, position.y, position.z);
-    }
-
     private ServerLevel level() {
         return player.level();
     }

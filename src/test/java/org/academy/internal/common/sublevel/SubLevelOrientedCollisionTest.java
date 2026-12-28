@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SubLevelOrientedCollisionTest {
-    private static StructurePose yaw(double degrees, Vec3 origin) {
+    private static StructurePose yawAtOrigin(double degrees) {
         double half = Math.toRadians(degrees) * 0.5;
-        return new StructurePose(origin, 0.0, Math.sin(half), 0.0, Math.cos(half));
+        return new StructurePose(Vec3.ZERO, 0.0, Math.sin(half), 0.0, Math.cos(half));
     }
 
     private static SubLevelOrientedCollision.Box unitBox(StructurePose pose) {
@@ -35,7 +35,7 @@ class SubLevelOrientedCollisionTest {
 
     @Test
     void rotatedCornerInsideWorldAabbRemainsWalkable() {
-        var box = unitBox(yaw(45.0, Vec3.ZERO));
+        var box = unitBox(yawAtOrigin(45.0));
         // This corridor overlaps the rotated cube's world AABB but stays outside the diamond.
         var entity = new AABB(0.0, 0.1, 0.5, 0.3, 1.7, 0.7);
         assertTrue(box.bounds().intersects(entity), "test must start inside the world AABB");
@@ -46,7 +46,7 @@ class SubLevelOrientedCollisionTest {
 
     @Test
     void rotatedFaceStopsBeforeWorldAabbHull() {
-        var box = unitBox(yaw(45.0, Vec3.ZERO));
+        var box = unitBox(yawAtOrigin(45.0));
         var entity = new AABB(1.4, 0.1, 0.3, 1.9, 1.7, 0.7);
         var clip = SubLevelOrientedCollision.clip(box, entity, Direction.Axis.X, -0.5);
         assertTrue(clip.blocked());
@@ -80,7 +80,7 @@ class SubLevelOrientedCollisionTest {
 
     @Test
     void almostParallelAxesDoNotEraseARealOverlap() {
-        var box = unitBox(yaw(0.001, Vec3.ZERO));
+        var box = unitBox(yawAtOrigin(0.001));
         var entity = new AABB(0.25, 0.9, 0.25, 0.75, 1.7, 0.75);
         var push = SubLevelOrientedCollision.depenetration(box, entity);
         assertEquals(0.1, push.y, 2.0E-6);
@@ -100,7 +100,7 @@ class SubLevelOrientedCollisionTest {
 
     @Test
     void rotatedContactReportsTheSurfaceNormalInsteadOfTheMovementAxis() {
-        var box = unitBox(yaw(45.0, Vec3.ZERO));
+        var box = unitBox(yawAtOrigin(45.0));
         var entity = new AABB(1.4, 0.1, 0.3, 1.9, 1.7, 0.7);
         var clip = SubLevelOrientedCollision.clip(box, entity, Direction.Axis.X, -0.5);
         assertTrue(clip.blocked());

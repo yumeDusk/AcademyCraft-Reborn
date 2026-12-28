@@ -67,17 +67,17 @@ public final class Player {
     @SerializedName("retainedSkillProficiencies")
     private final Map<String, Float> retainedSkillProficiencies = new HashMap<>();
     @SerializedName("abilityProgramBooks")
-    private Map<String, String> abilityProgramBooks = new HashMap<>();
+    private @Nullable Map<String, String> abilityProgramBooks = new HashMap<>();
     @SerializedName("programStarterDismissed")
     private boolean programStarterDismissed;
     @SerializedName("programSharedVariables")
-    private Map<String, Map<String, ProgramSharedVariables.SavedValue>> programSharedVariables = new HashMap<>();
+    private @Nullable Map<String, Map<String, ProgramSharedVariables.SavedValue>> programSharedVariables = new HashMap<>();
     @SerializedName("skills")
     private @Nullable Set<String> legacySkills;
     @SerializedName("abilityCategory")
     private @Nullable String abilityCategory;
     @SerializedName("propsData")
-    private PropsData propsData = new PropsData();
+    private @Nullable PropsData propsData = new PropsData();
 
     // CP
     @SerializedName("cpOccupations")
@@ -85,7 +85,7 @@ public final class Player {
     @SerializedName("cpData")
     private AbilityData cpData = new AbilityData();
     @SerializedName("darkmatterState")
-    private DarkmatterStateData darkmatterState = new DarkmatterStateData();
+    private @Nullable DarkmatterStateData darkmatterState = new DarkmatterStateData();
     @SerializedName("electromasterMigrated")
     private boolean electromasterMigrated;
     @SerializedName("ironSandInitialized")

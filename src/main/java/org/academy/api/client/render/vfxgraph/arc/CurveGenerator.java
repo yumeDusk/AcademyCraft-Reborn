@@ -348,7 +348,7 @@ public final class CurveGenerator {
 
         for (var bi = 0; bi < attachCount; bi++) {
             var t = 0.2f + 0.6f * (float) bi / Math.max(1, attachCount - 1);
-            var idx = Math.max(1, Math.min(total - 2, Math.round(t * (total - 1))));
+            var idx = Math.clamp(Math.round(t * (total - 1)), 1, total - 2);
             var pointIdx = genPoints.get(idx)[0];
 
             var bx = arc.x(pointIdx);

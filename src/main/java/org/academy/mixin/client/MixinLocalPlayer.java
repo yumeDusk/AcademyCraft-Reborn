@@ -30,23 +30,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinLocalPlayer extends AbstractClientPlayer implements ImagineBreakerHealthAccess, VectorHealthSnapshot.Receiver {
     @Override
     public VectorHealthSnapshot.@Nullable Session academy$vectorSession() {
-        var player = (LocalPlayer) (Object) this;
+        var player = LocalPlayer.class.cast(this);
         return (Object) player.connection instanceof VectorHealthSnapshot.Session session ? session : null;
     }
 
     @Inject(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/ClientInput;tick()V"))
     private void academy$stepProbe(CallbackInfo ignoredCi) {
-        InputSovereignty.stepped((LocalPlayer) (Object) this);
+        InputSovereignty.stepped(LocalPlayer.class.cast(this));
     }
 
     @Inject(method = "tick", at = @At("RETURN"))
     private void academy$recoverTick(CallbackInfo ignoredCi) {
-        InputSovereignty.recover((LocalPlayer) (Object) this, this::academy$baseStep);
+        InputSovereignty.recover(LocalPlayer.class.cast(this), this::academy$baseStep);
     }
 
     @Inject(method = "sendPosition", at = @At("HEAD"))
     private void academy$recoverBeforeSend(CallbackInfo ignoredCi) {
-        InputSovereignty.recover((LocalPlayer) (Object) this, this::academy$baseStep);
+        InputSovereignty.recover(LocalPlayer.class.cast(this), this::academy$baseStep);
     }
 
     @Unique
@@ -78,12 +78,12 @@ public abstract class MixinLocalPlayer extends AbstractClientPlayer implements I
 
     @Override
     public void imaginebreaker(float amount) {
-        VectorReflectionClientRuntime.imaginebreaker((LocalPlayer) (Object) this, amount);
+        VectorReflectionClientRuntime.imaginebreaker(LocalPlayer.class.cast(this), amount);
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void academy$carrySubLevelSupportBeforeMovement(CallbackInfo ignoredCi) {
-        SubLevelClientState.carryLocalPlayer((LocalPlayer) (Object) this);
+        SubLevelClientState.carryLocalPlayer(LocalPlayer.class.cast(this));
     }
 
     @Inject(
@@ -95,7 +95,7 @@ public abstract class MixinLocalPlayer extends AbstractClientPlayer implements I
             )
     )
     private void academy$applyAuthorizedPlayerControlInputBeforeActions(CallbackInfo ignoredCi) {
-        var player = (LocalPlayer) (Object) this;
+        var player = LocalPlayer.class.cast(this);
         PlayerControlClientState.applyAuthorizedInput(player);
         if (PlayerControlClientState.prepareAuthorizedFlight(player)) {
             // An authorized vertical input is not a physical double-tap request. Keeping this at
@@ -106,6 +106,6 @@ public abstract class MixinLocalPlayer extends AbstractClientPlayer implements I
 
     @Inject(method = "applyInput", at = @At("HEAD"))
     private void academy$applyAuthorizedPlayerControlInput(CallbackInfo ignoredCi) {
-        PlayerControlClientState.applyAuthorizedInput((LocalPlayer) (Object) this);
+        PlayerControlClientState.applyAuthorizedInput(LocalPlayer.class.cast(this));
     }
 }

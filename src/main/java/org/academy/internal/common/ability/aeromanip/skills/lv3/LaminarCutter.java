@@ -622,18 +622,6 @@ public final class LaminarCutter extends Skill {
                     && ViewTargetScanner.matches(start, normalized, range, area, targetBounds);
         }
 
-        private static boolean intersectsBlade(LivingEntity target, Vec3 start, Vec3 direction,
-                                               Vec3 bladeRight, Vec3 bladeNormal, double range,
-                                               double halfWidth) {
-            return ViewTargetScanner.matches(
-                    start,
-                    direction,
-                    range,
-                    new BladeArea(bladeRight, bladeNormal, halfWidth),
-                    target.getBoundingBox()
-            );
-        }
-
         private record BladeArea(
                 Vec3 bladeRight,
                 Vec3 bladeNormal,

@@ -28,7 +28,7 @@ public abstract class MixinC2SPacketNativeStructureOrder {
                 || type != null && OrderedPlayerInput.class.isAssignableFrom(type.packetClass())) {
             // In 26.2 vanilla uses PacketProcessor, while the wrapper uses server.execute.
             // Route this wrapper into the same ordered queue before its normal decode/dispatch.
-            PacketUtils.ensureRunningOnSameThread((C2SPacket) (Object) this, listener, listener.player.level());
+            PacketUtils.ensureRunningOnSameThread(C2SPacket.class.cast(this), listener, listener.player.level());
         }
     }
 }

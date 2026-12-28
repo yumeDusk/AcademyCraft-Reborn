@@ -139,7 +139,7 @@ public final class BlackWingClientSmoke {
                     server.getPlayerList().placeNewPlayer(connection, actor, cookie);
                     actor.connection.markClientLoaded();
                     actor.teleportTo(viewer.level(), center.x + (i % 4 - 1.5) * 11,
-                            center.y, center.z - (i / 4) * 14, Set.of(), 0, 0, false);
+                            center.y, center.z - Math.floorDiv(i, 4) * 14, Set.of(), 0, 0, false);
                     enable(actor); actors.add(actor);
                 }
                 System.out.println("[black-wing-smoke] eight tracked server players ready");

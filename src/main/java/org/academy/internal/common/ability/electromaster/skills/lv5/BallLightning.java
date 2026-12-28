@@ -561,7 +561,7 @@ public class BallLightning extends Skill {
                                             new TaperModifier(TAPER_CURVE, 1.0f)
                                     ),
                                     2.5f,
-                                    generateRandomBranches(2.0f)
+                                    generateRandomBranches()
                             ));
                         }
                     }
@@ -590,18 +590,18 @@ public class BallLightning extends Skill {
                                     new TaperModifier(TAPER_CURVE, 1.0f)
                             ),
                             2f,
-                            generateSmallAngleBranches(tangent, 0.7f)
+                            generateSmallAngleBranches(tangent)
                     ));
                 }
             }
 
-            private List<Branch> generateSmallAngleBranches(Vector3f mainTangent, float scale) {
+            private List<Branch> generateSmallAngleBranches(Vector3f mainTangent) {
                 List<Branch> branches = new ArrayList<>();
                 if (MathUtil.RANDOM.nextFloat() < 0.6f) {
                     var angle = MathUtil.RANDOM.nextFloat() * 0.1f;
                     var rotAxis = generateOrthoVector(mainTangent);
                     var branchDir = new Vector3f(mainTangent).rotateAxis(angle, rotAxis.x, rotAxis.y, rotAxis.z)
-                            .normalize().mul(scale * 0.4f);
+                            .normalize().mul(0.7f * 0.4f);
 
                     var mainBranchPath = new ArcPath(
                             new LinePath(new Vector3f(), branchDir),
@@ -619,7 +619,7 @@ public class BallLightning extends Skill {
                         var subRotAxis = generateOrthoVector(branchDir);
                         var subAngle = 0.1f + MathUtil.RANDOM.nextFloat() * 0.2f;
                         var subDir = new Vector3f(branchDir).rotateAxis(subAngle, subRotAxis.x, subRotAxis.y, subRotAxis.z)
-                                .normalize().mul(scale * 0.2f);
+                                .normalize().mul(0.7f * 0.2f);
 
                         var subBranchPath = new ArcPath(
                                 new LinePath(new Vector3f(), subDir),
@@ -636,7 +636,7 @@ public class BallLightning extends Skill {
                 return branches;
             }
 
-            private List<Branch> generateRandomBranches(float scale) {
+            private List<Branch> generateRandomBranches() {
                 List<Branch> branches = new ArrayList<>();
                 if (MathUtil.RANDOM.nextFloat() < 0.3f) {
                     var count = 1 + MathUtil.RANDOM.nextInt(2);
@@ -645,7 +645,7 @@ public class BallLightning extends Skill {
                                 (float) MathUtil.RANDOM.nextGaussian(),
                                 (float) MathUtil.RANDOM.nextGaussian(),
                                 (float) MathUtil.RANDOM.nextGaussian()
-                        ).normalize().mul(scale);
+                        ).normalize().mul(2.0f);
 
                         branches.add(new Branch(
                                 0.2f + MathUtil.RANDOM.nextFloat() * 0.6f,

@@ -480,10 +480,10 @@ public final class PrecisionPerformanceSmoke {
             ProgramNodePalette.register(id, supplier);
             check(ProgramNodePalette.registrationRevision() > revision, "provider registration revision did not advance");
             check(presetValues(id).equals(Set.of(0.0, 3.0)), "registered presets were hidden behind the warmed palette cache");
-            check(nodeLabel(7).equals("cache-probe-A0"), "provider registration did not refresh an existing node label");
+            check(probeNodeLabel().equals("cache-probe-A0"), "provider registration did not refresh an existing node label");
             phase.set(true);
             check(presetValues(id).equals(Set.of(0.0, 7.0)), "dynamic supplier changes were cached despite unchanged query");
-            check(nodeLabel(7).equals("cache-probe-B0"), "dynamic supplier label changes were cached");
+            check(probeNodeLabel().equals("cache-probe-B0"), "dynamic supplier label changes were cached");
             result.put("provider_registration_revision_and_live_supplier_bypass", true);
         } finally {
             var providersField = ProgramNodePalette.class.getDeclaredField("PROVIDERS"); providersField.setAccessible(true);
@@ -509,8 +509,8 @@ public final class PrecisionPerformanceSmoke {
         return Set.copyOf(values);
     }
 
-    private static String nodeLabel(int id) throws Exception {
-        var view = call("node", new Class<?>[]{int.class}, id);
+    private static String probeNodeLabel() throws Exception {
+        var view = call("node", new Class<?>[]{int.class}, 7);
         return ((Component) call("nodeLabel", new Class<?>[]{ProgramEditorNodeCatalog.Entry.class},
                 property(view, "entry"))).getString();
     }

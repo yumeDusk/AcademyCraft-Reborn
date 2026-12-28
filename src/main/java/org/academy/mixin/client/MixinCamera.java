@@ -35,12 +35,12 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
 
     @Inject(method = "getCameraEntityPartialTicks", at = @At("RETURN"), cancellable = true)
     private void academy$sampleTemporalCamera(DeltaTracker ignoredDeltaTracker, CallbackInfoReturnable<Float> cir) {
-        cir.setReturnValue(TemporalClientRuntime.cameraPhase(cir.getReturnValueF(), (Camera) (Object) this));
+        cir.setReturnValue(TemporalClientRuntime.cameraPhase(cir.getReturnValueF(), Camera.class.cast(this)));
     }
 
     @Inject(method = "alignWithEntity", at = @At("HEAD"), cancellable = true)
     private void academy$protectAlignment(float phase, CallbackInfo ci) {
-        if (!TemporalClientRuntime.protectsCamera((Camera) (Object) this)) return;
+        if (!TemporalClientRuntime.protectsCamera(Camera.class.cast(this))) return;
         academy$alignPlayer(phase);
         ci.cancel();
     }
@@ -57,7 +57,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
 
     @Unique
     private void academy$alignPlayer(float phase) {
-        var camera = (Camera) (Object) this;
+        var camera = Camera.class.cast(this);
         var entity = camera.entity();
         if (entity == null) return;
         academy$setReplayRotation(entity.getViewYRot(phase), entity.getViewXRot(phase), 0);
@@ -110,7 +110,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
 
     @Unique
     private void academy$applyReplay(float partialTick) {
-        var camera = (Camera) (Object) this;
+        var camera = Camera.class.cast(this);
         var entity = camera.entity();
         if (entity == null || !TemporalAnimationHistory.playing(entity)) return;
         float frame = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
@@ -131,9 +131,9 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
     @Unique
     private void academy$finishProtected(CameraRenderState renderState, float partialTick) {
         if (academy$skipCollision()) renderState.smartCull = false;
-        AbilityDeveloperSleepClient.stabilizeCamera((Camera) (Object) this, renderState);
+        AbilityDeveloperSleepClient.stabilizeCamera(Camera.class.cast(this), renderState);
         if (!TemporalReplayClient.active()) return;
-        var entity = ((Camera) (Object) this).entity();
+        var entity = Camera.class.cast(this).entity();
         if (entity != null) {
             TemporalAnimationHistory.camera(entity, renderState.entityRenderState,
                     Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false),
@@ -186,7 +186,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
         var offset = CameraShakeManager.sample();
         var castImpulse = SkillCastCameraImpulse.sample();
         if (offset.isZero() && castImpulse.isZero()) return;
-        var camera = (Camera) (Object) this;
+        var camera = Camera.class.cast(this);
         float yaw = camera.yRot() + offset.yaw() + castImpulse.rollDeg() * 0.35f;
         float pitch = Mth.clamp(
                 camera.xRot() + offset.pitch() + castImpulse.pitchDeg(), -90.0f, 90.0f);
@@ -200,7 +200,7 @@ public abstract class MixinCamera implements CameraSmoothingBridge {
 
     @Unique
     private void academy$applyPod(DeltaTracker deltaTracker) {
-        var camera = (Camera) (Object) this;
+        var camera = Camera.class.cast(this);
         if (camera.entity() == null) return;
         var adjustment = AbilityDeveloperSleepClient.cameraAdjustment(
                 camera,

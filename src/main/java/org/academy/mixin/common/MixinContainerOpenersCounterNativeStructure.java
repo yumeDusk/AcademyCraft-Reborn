@@ -31,7 +31,7 @@ public abstract class MixinContainerOpenersCounterNativeStructure {
         if (NativeStructureDimensions.isStorageLevel(level.dimension()) && state.is(Blocks.CHEST)
                 && level.hasChunkAt(position) && level.getBlockEntity(position) instanceof ChestBlockEntity chest
                 && chest.getClass() == ChestBlockEntity.class
-                && ((ContainerOpenersCounter) (Object) this).getOpenerCount() <= 0) callback.cancel();
+                && ContainerOpenersCounter.class.cast(this).getOpenerCount() <= 0) callback.cancel();
     }
 
     @Inject(method = "getEntitiesWithContainerOpen", at = @At("RETURN"), cancellable = true)
@@ -39,7 +39,7 @@ public abstract class MixinContainerOpenersCounterNativeStructure {
             CallbackInfoReturnable<List<ContainerUser>> callback) {
         var additional = NativeStructureChestSessions.viewers(level, position);
         if (additional.isEmpty()) return;
-        var counter = (ContainerOpenersCounter) (Object) this;
+        var counter = ContainerOpenersCounter.class.cast(this);
         var result = new ArrayList<>(callback.getReturnValue());
         for (var user : additional) {
             if (user instanceof Player player

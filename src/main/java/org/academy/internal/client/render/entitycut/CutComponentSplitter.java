@@ -74,7 +74,7 @@ final class CutComponentSplitter {
                 target = new Group(local);
                 allGroups.add(target);
             } else if (candidates.size() == 1) {
-                target = candidates.iterator().next();
+                target = candidates.getFirst();
             } else {
                 var ordered = new ArrayList<>(candidates);
                 ordered.sort(Comparator

@@ -71,7 +71,7 @@ public abstract class MixinMinecraft {
 
     @WrapMethod(method = "renderFrame")
     private void academy$withRenderClock(boolean advanceGameTime, Operation<Void> original) {
-        TemporalClientClocks.beginFrame((Minecraft) (Object) this, deltaTracker, advanceGameTime);
+        TemporalClientClocks.beginFrame(Minecraft.class.cast(this), deltaTracker, advanceGameTime);
         try {
             original.call(advanceGameTime);
         } finally {
@@ -100,39 +100,39 @@ public abstract class MixinMinecraft {
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void academy$blockMentalIntrusionAttack(CallbackInfoReturnable<Boolean> cir) {
-        if (TerminalHud.Companion.blocksWorldAction(((Minecraft) (Object) this).options.keyAttack)
+        if (TerminalHud.Companion.blocksWorldAction(Minecraft.class.cast(this).options.keyAttack)
                 || MentalIntrusionClientState.blocksWorldInteraction()
                 || PlayerControlClientState.blocksWorldInteraction(true)) {
-            NativeStructureMiningClient.abort((Minecraft) (Object) this);
+            NativeStructureMiningClient.abort(Minecraft.class.cast(this));
             cir.setReturnValue(false);
             return;
         }
-        if (SubLevelClientInteraction.attack((Minecraft) (Object) this)) {
+        if (SubLevelClientInteraction.attack(Minecraft.class.cast(this))) {
             ActionReplay.markAttack();
             cir.setReturnValue(false);
             return;
         }
-        if (NativeStructureMiningClient.startAttack((Minecraft) (Object) this, missTime)) cir.setReturnValue(false);
+        if (NativeStructureMiningClient.startAttack(Minecraft.class.cast(this), missTime)) cir.setReturnValue(false);
     }
 
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void academy$blockMentalIntrusionMining(boolean down, CallbackInfo ci) {
         if (MentalIntrusionClientState.blocksWorldInteraction()
                 || PlayerControlClientState.blocksWorldInteraction(down)) {
-            NativeStructureMiningClient.abort((Minecraft) (Object) this);
+            NativeStructureMiningClient.abort(Minecraft.class.cast(this));
             ci.cancel();
             return;
         }
-        if (SubLevelClientInteraction.continueAttack((Minecraft) (Object) this, down)) {
+        if (SubLevelClientInteraction.continueAttack(Minecraft.class.cast(this), down)) {
             ci.cancel();
             return;
         }
-        if (NativeStructureMiningClient.continueAttack((Minecraft) (Object) this, down, missTime)) ci.cancel();
+        if (NativeStructureMiningClient.continueAttack(Minecraft.class.cast(this), down, missTime)) ci.cancel();
     }
 
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void startUseItem(CallbackInfo ci) {
-        if (TerminalHud.Companion.blocksWorldAction(((Minecraft) (Object) this).options.keyUse)
+        if (TerminalHud.Companion.blocksWorldAction(Minecraft.class.cast(this).options.keyUse)
                 || NativeStructureMiningClient.isActive() || SubLevelClientInteraction.isMining()) {
             ci.cancel();
             return;
@@ -142,21 +142,21 @@ public abstract class MixinMinecraft {
             ci.cancel();
             return;
         }
-        if (SubLevelClientInteraction.use((Minecraft) (Object) this)) {
+        if (SubLevelClientInteraction.use(Minecraft.class.cast(this))) {
             ActionReplay.markUse();
             ci.cancel();
             return;
         }
         if (NativeStructureClientInteraction.tryUse(
-                (Minecraft) (Object) this)) ci.cancel();
+                Minecraft.class.cast(this))) ci.cancel();
     }
 
     @Inject(method = "runTick", at = @At("HEAD"))
     private void runTick(CallbackInfo ignoredInfo) {
-        AbilityAttackInput.tick((Minecraft) (Object) this);
+        AbilityAttackInput.tick(Minecraft.class.cast(this));
         NeoForge.EVENT_BUS.post(new MainLoopEvent());
-        VectorReflectionClientRuntime.tick((Minecraft) (Object) this);
-        SubLevelClientInteraction.tick((Minecraft) (Object) this);
+        VectorReflectionClientRuntime.tick(Minecraft.class.cast(this));
+        SubLevelClientInteraction.tick(Minecraft.class.cast(this));
         MentalIntrusionClientState.tick();
         MentalResistanceClientState.tick();
         PlayerControlClientState.tick();

@@ -169,12 +169,12 @@ public final class DarkmatterShapingScreen extends UiScreen {
                 .size(2, 10).gravity(Gravity.TOP_LEFT).margin(pad, 7, 0, 0));
         panel.addChild("title_accent", accentTick);
         panel.addChild("header_rule", rule(panelW - pad * 2, SkillGuiTokens.DIVIDER_STRONG,
-                Gravity.TOP_LEFT, pad, 25));
+                pad, 25));
         panel.addChild("footer_rule", rule(panelW - pad * 2, SkillGuiTokens.DIVIDER_INNER,
-                Gravity.TOP_LEFT, pad, layout.footerTop()));
+                pad, layout.footerTop()));
         int sepH = Math.max(1, layout.bodyBottom() - layout.bodyTop());
-        panel.addChild("left_separator", verticalRule(SkillGuiTokens.DIVIDER_INNER, layout.leftSepX(), layout.bodyTop(), sepH));
-        panel.addChild("right_separator", verticalRule(SkillGuiTokens.DIVIDER_INNER, layout.rightSepX(), layout.bodyTop(), sepH));
+        panel.addChild("left_separator", verticalRule(layout.leftSepX(), layout.bodyTop(), sepH));
+        panel.addChild("right_separator", verticalRule(layout.rightSepX(), layout.bodyTop(), sepH));
 
         var title = label("screen.academy.darkmatter_shaping.title", SkillGuiTokens.FONT_TITLE);
         if (panelW < 300) title.setTextSize(SkillGuiTokens.FONT_BODY);
@@ -974,15 +974,15 @@ public final class DarkmatterShapingScreen extends UiScreen {
         return label;
     }
 
-    private static FillWidget rule(int width, int color, int gravity, int x, int y) {
+    private static FillWidget rule(int width, int color, int x, int y) {
         var widget = new FillWidget(color);
         widget.setLayoutParams(new FrameLayoutWidget.LayoutParams()
-                .size(width, 1).gravity(gravity).margin(x, y, 0, 0));
+                .size(width, 1).gravity(Gravity.TOP_LEFT).margin(x, y, 0, 0));
         return widget;
     }
 
-    private static FillWidget verticalRule(int color, int x, int y, int height) {
-        var widget = new FillWidget(color);
+    private static FillWidget verticalRule(int x, int y, int height) {
+        var widget = new FillWidget(SkillGuiTokens.DIVIDER_INNER);
         widget.setLayoutParams(new FrameLayoutWidget.LayoutParams()
                 .size(1, height).gravity(Gravity.TOP_LEFT).margin(x, y, 0, 0));
         return widget;

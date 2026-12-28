@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinTransferLevelIsolation {
     @Inject(method = "destroyBlock", at = @At("HEAD"), cancellable = true)
     private void academy$beforeDrops(BlockPos pos, boolean ignoredDrop, Entity ignoredEntity, int ignoredLimit, CallbackInfoReturnable<Boolean> result) {
-        if (PayloadIsolation.denied((Level) (Object) this, pos)) result.setReturnValue(false);
+        if (PayloadIsolation.denied(Level.class.cast(this), pos)) result.setReturnValue(false);
     }
 }

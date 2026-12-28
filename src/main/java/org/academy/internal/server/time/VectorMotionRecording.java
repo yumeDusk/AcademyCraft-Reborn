@@ -55,13 +55,13 @@ final class VectorMotionRecording extends VectorTimeRuntime.Session implements V
         return !redirect || hostile(target);
     }
 
-    private boolean recording() {
-        return current() && admitted() && timeline.mode() == TemporalTimeline.Mode.RECORDING
-                && now() - started < limit && canStart(target, 0);
+    private boolean cannotRecord() {
+        return !current() || !admitted() || timeline.mode() != TemporalTimeline.Mode.RECORDING
+                || now() - started >= limit || !canStart(target, 0);
     }
 
     private boolean sample() {
-        if (!recording() || expected.distanceToSqr(target.position()) > MAX_STEP * MAX_STEP) return false;
+        if (cannotRecord() || expected.distanceToSqr(target.position()) > MAX_STEP * MAX_STEP) return false;
         if (sampled != now()) {
             frames.add(TemporalMotion.capture(target));
             sampled = now();
@@ -72,7 +72,7 @@ final class VectorMotionRecording extends VectorTimeRuntime.Session implements V
 
     @Override public List<Vec3> preview(double yawDegrees) {
         checkThread();
-        if (!Double.isFinite(yawDegrees) || !recording()) return List.of();
+        if (!Double.isFinite(yawDegrees) || cannotRecord()) return List.of();
         var cursor = frames.getFirst().position();
         var projection = VectorMotionPath.of(cursor, redirect ? yawDegrees : 0);
         var points = new ArrayList<Vec3>(frames.size());

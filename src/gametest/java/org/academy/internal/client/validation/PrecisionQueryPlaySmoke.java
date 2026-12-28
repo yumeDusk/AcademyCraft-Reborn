@@ -1108,7 +1108,7 @@ public final class PrecisionQueryPlaySmoke {
                 CHECKS.add("One real delayed division failure per HUD surface, then restored error at the producer in the saved editor.");
                 CHECKS.add("Successful delayed division returned exactly 3 and did not add another failure.");
                 ProgramNetworkMetrics.sendToServer(new AbilityProgramManager.ExecutePacket(CATEGORY, 3, 3));
-                nextToDiagnosticPhase(11);
+                enterDiagnosticPhase();
             }
             case 11 -> {
                 if (client.gui.screen() == null) AbilityProgramEditorClient.openEditor();
@@ -1159,8 +1159,8 @@ public final class PrecisionQueryPlaySmoke {
         }
     }
 
-    private static void nextToDiagnosticPhase(int nextPhase) {
-        phase = nextPhase;
+    private static void enterDiagnosticPhase() {
+        phase = 11;
         phaseTicks = 0;
     }
 

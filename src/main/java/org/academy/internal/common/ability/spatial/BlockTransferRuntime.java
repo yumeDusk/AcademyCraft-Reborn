@@ -133,7 +133,7 @@ public final class BlockTransferRuntime {
             for (var position : positions) {
                 if (!source.isLoaded(position) || direct && !neighborsLoaded(source, position))
                     return failure(Status.UNAVAILABLE, "source_unloaded");
-                if (!permitted(actor, source, position, permission)) return failure(Status.DENIED, "source_permission");
+                if (isTransferBlocked(actor, source, position, permission)) return failure(Status.DENIED, "source_permission");
                 var image = StructureCellPayload.read(source, position);
                 if (image.state().isAir()) { vacancies.add(position); continue; }
                 var offset = rotate(position.subtract(origin), width, depth, request.rotation());
@@ -141,7 +141,7 @@ public final class BlockTransferRuntime {
                 if (source == destination && positions.contains(target)) return failure(Status.BLOCKED, "selection_overlap");
                 if (!destination.isLoaded(target) || direct && !neighborsLoaded(destination, target))
                     return failure(Status.UNAVAILABLE, "destination_unloaded");
-                if (!permitted(actor, destination, target, permission)) return failure(Status.DENIED, "destination_permission");
+                if (isTransferBlocked(actor, destination, target, permission)) return failure(Status.DENIED, "destination_permission");
                 if (PayloadIsolation.locked(source, position) || PayloadIsolation.locked(destination, target)) {
                     return failure(Status.BLOCKED, "payload_locked");
                 }
@@ -190,7 +190,7 @@ public final class BlockTransferRuntime {
         var refreshed = new ArrayList<Cell>();
         for (var cell : plan.cells) {
             if (!plan.source.isLoaded(cell.from) || !plan.destination.isLoaded(cell.to)) return failure(Status.UNAVAILABLE, "chunk_unloaded");
-            if (!permitted(actor, plan.source, cell.from, permission) || !permitted(actor, plan.destination, cell.to, permission)) {
+            if (isTransferBlocked(actor, plan.source, cell.from, permission) || isTransferBlocked(actor, plan.destination, cell.to, permission)) {
                 return failure(Status.DENIED, "permission_changed");
             }
             if (PayloadIsolation.locked(plan.source, cell.from) || PayloadIsolation.locked(plan.destination, cell.to)) {
@@ -275,13 +275,13 @@ public final class BlockTransferRuntime {
                 && ((z & 15) != 15 || chunks.getChunkNow(x >> 4, (z + 1) >> 4) != null);
     }
 
-    private static boolean permitted(LivingEntity actor, ServerLevel level, BlockPos position,
+    private static boolean isTransferBlocked(LivingEntity actor, ServerLevel level, BlockPos position,
                                      BiPredicate<ServerLevel, BlockPos> permission) {
-        return position.getY() >= level.getMinY() && position.getY() < level.getMaxY()
-                && !StructureBackendRouter.privateBlockPosition(level, position)
-                && level.getWorldBorder().isWithinBounds(position)
-                && (!(actor instanceof ServerPlayer player) || player.getAbilities().mayBuild)
-                && actor.mayInteract(level, position) && level.mayInteract(actor, position) && permission.test(level, position);
+        return position.getY() < level.getMinY() || position.getY() >= level.getMaxY()
+                || StructureBackendRouter.privateBlockPosition(level, position)
+                || !level.getWorldBorder().isWithinBounds(position)
+                || (actor instanceof ServerPlayer player && !player.getAbilities().mayBuild)
+                || !actor.mayInteract(level, position) || !level.mayInteract(actor, position) || !permission.test(level, position);
     }
 
     private static boolean replaceable(StructureBlockData data) {

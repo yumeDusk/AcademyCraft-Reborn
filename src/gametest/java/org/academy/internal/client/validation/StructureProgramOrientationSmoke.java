@@ -118,7 +118,7 @@ public final class StructureProgramOrientationSmoke {
             player.resetFallDistance();
             if (awaitingArena) { awaitArena(server); return; }
             check(++age < 800, "VM graph timed out category=" + category + " nodes=" + COMPLETED);
-            if (termination != null) { finishCategory(server); return; }
+            if (termination != null) { finishCategory(); return; }
             if (control != null) holdTranslation();
             if (age % 40 == 0) AcademyCraft.LOGGER.info(
                     "STRUCTURE_PROGRAM_ORIENTATION_PROGRESS category={} backend={} age={} completed={} spin_after_200={} late_speed={}",
@@ -358,7 +358,7 @@ public final class StructureProgramOrientationSmoke {
                     check(now - STARTED.get(context.nodeId()) >= 20, "single movement continued before its force window ended");
                     check(control.equals(step.outputs().get("control").value()), "single movement lost the next action's control");
                 } else if (id.equals(action("rotate"))) {
-                    rotationError = angleError(motion().pose(), ROTATION);
+                    rotationError = rotationError(motion().pose());
                     check(now > STARTED.get(context.nodeId()), "rotate reported immediate success without physics steps");
                     check(rotationError <= ANGLE_TOLERANCE && motion().angularVelocity().length() <= 0.03,
                             "rotate completed outside angular tolerance: " + rotationError);
@@ -446,7 +446,7 @@ public final class StructureProgramOrientationSmoke {
         });
     }
 
-    private static void finishCategory(MinecraftServer server) {
+    private static void finishCategory() {
         check(settlementFailure == null, "VM settlement failed: " + settlementFailure);
         check(termination.kind() == ProgramSessionScheduler.TerminationKind.COMPLETED,
                 "VM terminated: " + termination + " completed=" + COMPLETED);
@@ -617,8 +617,8 @@ public final class StructureProgramOrientationSmoke {
         return new ProgramGraph.Edge(new ProgramGraph.Endpoint(from, output), new ProgramGraph.Endpoint(to, input));
     }
     private static StructureDynamics.State motion() { return StructureDynamics.motion(player.level(), reference).orElseThrow(); }
-    private static double angleError(StructurePose actual, StructurePose target) {
-        return 2 * Math.acos(Math.min(1, Math.abs(actual.rotation().dot(target.rotation()))));
+    private static double rotationError(StructurePose actual) {
+        return 2 * Math.acos(Math.min(1, Math.abs(actual.rotation().dot(ROTATION.rotation()))));
     }
 
     private static void cleanupBody() {

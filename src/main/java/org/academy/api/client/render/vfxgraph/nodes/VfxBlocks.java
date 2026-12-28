@@ -369,8 +369,7 @@ public final class VfxBlocks {
         metadata.register(type("vfx.block.collision_ground", "collision", "Ground Collision", BOUNCE_KILL));
         blocks.register("vfx.block.collision_ground", VfxBlocks::collisionGround);
 
-        metadata.register(type("vfx.block.collision_plane", "collision", "Plane Collision",
-                List.of(prop("height", ValueType.FLOAT, Value.of(0f))), BOUNCE_KILL));
+        metadata.register(type(List.of(prop("height", ValueType.FLOAT, Value.of(0f))), BOUNCE_KILL));
         blocks.register("vfx.block.collision_plane", VfxBlocks::collisionPlane);
 
         metadata.register(type("vfx.block.collision_sphere", "collision", "Sphere Collision",
@@ -2870,11 +2869,11 @@ public final class VfxBlocks {
         return new NodeType(id, category, name, List.of(), props);
     }
 
-    private static NodeType type(String id, String category, String name, List<PropertySpec> head, List<PropertySpec> tail) {
+    private static NodeType type(List<PropertySpec> head, List<PropertySpec> tail) {
         var props = new ArrayList<PropertySpec>(head.size() + tail.size());
         props.addAll(head);
         props.addAll(tail);
-        return new NodeType(id, category, name, List.of(), List.copyOf(props));
+        return new NodeType("vfx.block.collision_plane", "collision", "Plane Collision", List.of(), List.copyOf(props));
     }
 
     private static NodeType typeWithPorts(String id, String category, String name, List<PortSpec> ports,

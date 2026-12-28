@@ -25,7 +25,7 @@ public final class PrecisionIdentityPagesSmoke {
                 fixtures.add(stand);
                 expected.add(new ProgramFactor.Entity(stand.getUUID()));
             }
-            return verify(player, "entity", low, expected);
+            return verifyEntities(player, low, expected);
         } finally {
             fixtures.forEach(ArmorStand::discard);
         }
@@ -36,7 +36,8 @@ public final class PrecisionIdentityPagesSmoke {
     }
 
     @SuppressWarnings("unchecked")
-    private static String verify(ServerPlayer player, String kind, BlockPos low, Set<ProgramFactor> expected) {
+    private static String verifyEntities(ServerPlayer player, BlockPos low, Set<ProgramFactor> expected) {
+        var kind = "entity";
         var program = UUID.randomUUID();
         var box = (ProgramNodeExecutor<ProgramFactorSpatialNodes.BoxConfiguration>)
                 Objects.requireNonNull(AbilityProgramDefinitions

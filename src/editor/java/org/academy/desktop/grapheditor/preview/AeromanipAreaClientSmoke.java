@@ -250,7 +250,7 @@ public final class AeromanipAreaClientSmoke {
             var mob = new Cow(EntityTypes.COW, p.level()) {
                 @Override public boolean isPushable() { return false; }
             };
-            mob.setPos((i % 24 - 12) * .7, 205 + (i / 24 % 16) * .5 - 4, 170 + i / 384);
+            mob.setPos((i % 24 - 12) * .7, 205 + (Math.floorDiv(i, 24) % 16) * .5 - 4, 170 + Math.floorDiv(i, 384));
             mob.setNoAi(true); mob.setNoGravity(true); mob.setInvulnerable(true); mob.setInvisible(i % 2 == 0);
             mob.setSilent(true); mob.addTag("academy_area_smoke");
             SmokeClient.setMaxHealth(mob, 1000);

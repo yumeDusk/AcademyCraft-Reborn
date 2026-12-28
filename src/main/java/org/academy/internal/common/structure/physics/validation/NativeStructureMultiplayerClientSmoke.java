@@ -68,7 +68,6 @@ public final class NativeStructureMultiplayerClientSmoke {
     private static long lastPhaseSequence;
     private static Properties lastPhaseRecord;
     private static StructureHit placeHit, raceHit;
-    private static String acknowledgement;
     private static long firstRevision = -1;
     private static int movingRevisions;
 
@@ -131,7 +130,7 @@ public final class NativeStructureMultiplayerClientSmoke {
         reference = state.getProperty("reference");
         if (phase != next) {
             releaseMining(mc);
-            phase = next; age = 0; sent = false; done = false; stable = 0; requestId = 0; acknowledgement = "";
+            phase = next; age = 0; sent = false; done = false; stable = 0; requestId = 0;
             chestScreen = null; chestScreenTicks = 0;
             AcademyCraft.LOGGER.info("NATIVE_STRUCTURE_MULTIPLAYER_CLIENT_PHASE role={} phase={}", role, phase);
         }
@@ -204,7 +203,7 @@ public final class NativeStructureMultiplayerClientSmoke {
                 }
                 var ack = NativeStructureClientInteraction.lastAcknowledgement();
                 if (sent && ack != null && ack.requestId() == requestId) {
-                    acknowledgement = ack.status().name();
+                    var acknowledgement = ack.status().name();
                     require(ack.status() == NativeStructureUseResultPacket.Status.APPLIED
                                     || ack.status() == NativeStructureUseResultPacket.Status.STALE
                                     || ack.status() == NativeStructureUseResultPacket.Status.DENIED,

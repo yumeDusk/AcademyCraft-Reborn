@@ -73,7 +73,7 @@ public final class DarkmatterModifiers {
         register(BURNING, 3, 1, 4, allOffense, Set.of(FREEZING));
         register(LUCKY, 3, 1, 3, allOffense);
         register(REACH, 3, 1, 4, melee);
-        registerNativeOnly(RETURNING, EnumSet.of(DarkmatterShape.TRIDENT));
+        registerNativeOnly(EnumSet.of(DarkmatterShape.TRIDENT));
         register(ECHO, 3, 2, 5, allOffense);
         register(LIGHTNING, 3, 2, 4, allOffense);
         register(LAW_EROSION, 3, 1, 5, allOffense);
@@ -97,10 +97,9 @@ public final class DarkmatterModifiers {
     }
 
     private static void registerNativeOnly(
-            String id,
             Set<DarkmatterShape> shapes
     ) {
         DarkmatterShapingRegistries.register(new DarkmatterModifierType(
-                id, 1, 1, 3, shapes, Set.of()));
+                RETURNING, 1, 1, 3, shapes, Set.of()));
     }
 }

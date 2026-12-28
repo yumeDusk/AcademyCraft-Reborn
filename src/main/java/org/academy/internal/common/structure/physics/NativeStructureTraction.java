@@ -43,14 +43,14 @@ public final class NativeStructureTraction {
         var handle = runtime.resolve(reference).orElse(null);
         if (handle == null || !handle.runtimeId().equals(proposed.runtimeId())) return failure(NOT_AVAILABLE);
         if (!permission.test(actor, handle)) return failure(DENIED);
-        if (!available(runtime, host, nativeRegion, handle, guard)) return failure(NOT_AVAILABLE);
+        if (unavailable(runtime, host, nativeRegion, handle, guard)) return failure(NOT_AVAILABLE);
         var eye = actor.getEyePosition();
         var look = actor.getLookAngle();
         if (isInvalidVector(eye) || isInvalidVector(look) || look.lengthSqr() < 1.0E-12) return failure(INVALID_TARGET);
         var validated = StructureQueries.validate(host, eye, eye.add(look.normalize().scale(settings.maxRange())), proposed);
         if (!validated.succeeded()) return failure(NOT_VISIBLE);
         var hit = validated.currentHit().orElseThrow();
-        if (!available(runtime, host, nativeRegion, handle, guard)) return failure(NOT_AVAILABLE);
+        if (unavailable(runtime, host, nativeRegion, handle, guard)) return failure(NOT_AVAILABLE);
         var motion = region.motion(reference).orElse(null);
         if (motion == null) return failure(NOT_AVAILABLE);
         if (motion.mass() > settings.maxMass()) return failure(TOO_HEAVY);
@@ -65,7 +65,7 @@ public final class NativeStructureTraction {
         Optional<StructurePhysicsLease> acquired;
         try { acquired = region.acquireEntityControl(reference, actor, controllerId, control, settings.leaseTicks()); }
         catch (IllegalStateException | IllegalArgumentException rejection) {
-            if (!available(runtime, host, nativeRegion, handle, guard) || !nativeRegion.tractionAvailable(reference)) {
+            if (unavailable(runtime, host, nativeRegion, handle, guard) || !nativeRegion.tractionAvailable(reference)) {
                 return failure(NOT_AVAILABLE);
             }
             throw rejection;
@@ -139,10 +139,10 @@ public final class NativeStructureTraction {
                     || targetVelocity.length() > StructurePhysicsControl.MAX_TARGET_SPEED) return finish(INVALID_TARGET);
             updating = true;
             try {
-                if (!available(runtime, host, region, handle, guard)) return finish(NOT_AVAILABLE);
+                if (unavailable(runtime, host, region, handle, guard)) return finish(NOT_AVAILABLE);
                 if (!permission.test(actor, handle)) return finish(DENIED);
                 // A policy callback may remove the actor, unload the handle or stop the backend.
-                if (!available(runtime, host, region, handle, guard) || lease.state() != StructurePhysicsLease.State.ACTIVE) {
+                if (unavailable(runtime, host, region, handle, guard) || lease.state() != StructurePhysicsLease.State.ACTIVE) {
                     return finish(NOT_AVAILABLE);
                 }
                 var pose = handle.pose();
@@ -157,7 +157,7 @@ public final class NativeStructureTraction {
                 var visible = StructureQueries.raycast(host, eye, end).orElse(null);
                 if (visible == null || !visible.block().structure().equals(reference)
                         || !visible.runtimeId().equals(runtimeId)) return finish(NOT_VISIBLE);
-                if (!available(runtime, host, region, handle, guard) || !handle.pose().equals(pose)
+                if (unavailable(runtime, host, region, handle, guard) || !handle.pose().equals(pose)
                         || lease.state() != StructurePhysicsLease.State.ACTIVE) return finish(NOT_AVAILABLE);
                 var motion = region.motion(reference).orElse(null);
                 if (motion == null) return finish(NOT_AVAILABLE);
@@ -188,7 +188,7 @@ public final class NativeStructureTraction {
                     lease.renew(settings.leaseTicks());
                 } catch (IllegalStateException | IllegalArgumentException rejection) {
                     if (lease.state() != StructurePhysicsLease.State.ACTIVE
-                            || !available(runtime, host, region, handle, guard)
+                            || unavailable(runtime, host, region, handle, guard)
                             || !region.tractionAvailable(reference)) return finish(NOT_AVAILABLE);
                     throw rejection;
                 }
@@ -224,12 +224,12 @@ public final class NativeStructureTraction {
         }
     }
 
-    private static boolean available(NativeStructureRuntime runtime, ServerLevel host,
+    private static boolean unavailable(NativeStructureRuntime runtime, ServerLevel host,
                                      NativeStructurePhysics.Region region, StructureHandle handle,
                                      NativeStructureControlActor guard) {
-        return NativeStructureRuntime.existing(host.getServer()).orElse(null) == runtime && guard.available()
-                && runtime.resolve(handle.reference()).orElse(null) == handle
-                && runtime.activePhysicsRegion(host, handle.reference()).orElse(null) == region;
+        return NativeStructureRuntime.existing(host.getServer()).orElse(null) != runtime || !guard.available()
+                || runtime.resolve(handle.reference()).orElse(null) != handle
+                || runtime.activePhysicsRegion(host, handle.reference()).orElse(null) != region;
     }
 
     private static Optional<AABB> bodyBounds(NativeStructurePhysics.Region region, StructureHandle handle) {

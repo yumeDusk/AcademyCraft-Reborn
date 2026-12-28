@@ -68,8 +68,8 @@ class DarkmatterProgramExecutionBridgeTest {
     void openDarkmatterCutRootStagesAndCommitsTypedDirection() {
         var graph = new ProgramGraph(
                 List.of(
-                        directionNode(1),
-                        powerNode(2, DarkmatterProgramNodeIds.DARKMATTER_CUT)
+                        node(1, CommonProgramNodeIds.DIRECTION_CONSTANT, directionConfiguration()),
+                        node(2, DarkmatterProgramNodeIds.DARKMATTER_CUT, powerConfiguration())
                 ),
                 List.of(edge(1, "direction", 2, "direction"))
         );
@@ -92,8 +92,8 @@ class DarkmatterProgramExecutionBridgeTest {
     void createBeetleReceivesTypedWorldPosition() {
         var graph = new ProgramGraph(
                 List.of(
-                        worldPositionNode(1),
-                        powerNode(2, DarkmatterProgramNodeIds.CREATE_BEETLE)
+                        node(1, CommonProgramNodeIds.WORLD_POSITION_CONSTANT, worldPositionConfiguration()),
+                        node(2, DarkmatterProgramNodeIds.CREATE_BEETLE, powerConfiguration())
                 ),
                 List.of(edge(1, "position", 2, "position"))
         );
@@ -123,7 +123,7 @@ class DarkmatterProgramExecutionBridgeTest {
         var graph = new ProgramGraph(
                 List.of(
                         node(1, collection, new JsonObject()),
-                        powerNode(2, DarkmatterProgramNodeIds.DISASSEMBLE)
+                        node(2, DarkmatterProgramNodeIds.DISASSEMBLE, powerConfiguration())
                 ), List.of(
                         edge(1, "value", 2, "targets")
                 )
@@ -157,27 +157,27 @@ class DarkmatterProgramExecutionBridgeTest {
         return new ProgramGraph.Node(id, type, nodeType.schemaVersion(), configuration);
     }
 
-    private static ProgramGraph.Node powerNode(int id, Identifier type) {
+    private static JsonObject powerConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("power", 2);
-        return node(id, type, configuration);
+        return configuration;
     }
 
-    private static ProgramGraph.Node directionNode(int id) {
+    private static JsonObject directionConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("x", 0.0);
         configuration.addProperty("y", 0.0);
         configuration.addProperty("z", 1.0);
-        return node(id, CommonProgramNodeIds.DIRECTION_CONSTANT, configuration);
+        return configuration;
     }
 
-    private static ProgramGraph.Node worldPositionNode(int id) {
+    private static JsonObject worldPositionConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
         configuration.addProperty("x", 4.5);
         configuration.addProperty("y", 70.0);
         configuration.addProperty("z", -2.5);
-        return node(id, CommonProgramNodeIds.WORLD_POSITION_CONSTANT, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Edge edge(

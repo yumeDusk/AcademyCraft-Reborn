@@ -149,12 +149,12 @@ public class Shackle extends Skill {
             if (!(player.level().getEntity(packet.getTargetEntityId()) instanceof LivingEntity target)
                     || target == player || !target.isAlive()
                     || !target.isPickable()
-                    || !canShackle(player, target)
+                    || isShackleBlocked(player, target)
                     || player.distanceToSqr(target) > range * range) return;
 
             Skills.SHACKLE.get().executeActive(player, (ctx, actualCost) -> {
                 if (!target.isAlive() || target.level() != player.level()
-                        || !canShackle(player, target)
+                        || isShackleBlocked(player, target)
                         || player.distanceToSqr(target) > range * range) return;
                 target.stopRiding();
                 var duration = ctx.milestone() >= 2 && !(target instanceof Player) ? 200 : SHACKLE_DURATION;
@@ -183,10 +183,10 @@ public class Shackle extends Skill {
             });
         }
 
-        private static boolean canShackle(LivingEntity source, LivingEntity target) {
-            return EntityMotionGuard.canBeImprisoned(target)
-                    && (EntityMotionGuard.isImprisoned(target)
-                    || EntityMotionGuard.canApplyMotionFrom(source, target));
+        private static boolean isShackleBlocked(LivingEntity source, LivingEntity target) {
+            return !EntityMotionGuard.canBeImprisoned(target)
+                    || (!EntityMotionGuard.isImprisoned(target)
+                    && !EntityMotionGuard.canApplyMotionFrom(source, target));
         }
     }
 

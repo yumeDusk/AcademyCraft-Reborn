@@ -459,7 +459,7 @@ public final class QqLoginService {
             var parsed = JsonParser.parseString(responseBody == null ? "" : responseBody);
             if (parsed.isJsonObject()) {
                 var root = parsed.getAsJsonObject();
-                rootCode = getInt(root, Integer.MIN_VALUE);
+                rootCode = readResponseCode(root);
                 var serviceResponse = getObject(root, "req");
                 if (serviceResponse != null) {
                     responseKey = "req";
@@ -470,7 +470,7 @@ public final class QqLoginService {
                     }
                 }
                 if (serviceResponse != null) {
-                    serviceCode = getInt(serviceResponse, Integer.MIN_VALUE);
+                    serviceCode = readResponseCode(serviceResponse);
                     if (serviceCode == 0) {
                         data = getObject(serviceResponse, "data");
                     }
@@ -550,14 +550,14 @@ public final class QqLoginService {
         }
     }
 
-    private static int getInt(JsonObject object, int fallback) {
+    private static int readResponseCode(JsonObject object) {
         if (object == null || !object.has("code") || object.get("code").isJsonNull()) {
-            return fallback;
+            return Integer.MIN_VALUE;
         }
         try {
             return object.get("code").getAsInt();
         } catch (RuntimeException ignored) {
-            return fallback;
+            return Integer.MIN_VALUE;
         }
     }
 

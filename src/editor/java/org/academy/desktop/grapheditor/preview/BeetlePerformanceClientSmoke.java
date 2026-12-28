@@ -227,7 +227,7 @@ public final class BeetlePerformanceClientSmoke {
             var connection = new Connection(PacketFlow.SERVERBOUND);
             new EmbeddedChannel(connection); NetworkRegistry.configureMockConnection(connection);
             server.getPlayerList().placeNewPlayer(connection, actor, cookie); actor.connection.markClientLoaded();
-            actor.teleportTo(level, 80 + (i % 4 - 1.5) * .5, 81, 185 + i / 4, Set.of(), 0, 0, false);
+            actor.teleportTo(level, 80 + (i % 4 - 1.5) * .5, 81, 185 + Math.floorDiv(i, 4), Set.of(), 0, 0, false);
             actor.setGameMode(GameType.CREATIVE); actor.setNoGravity(true); actor.setInvulnerable(true);
             learn(actor); actors.add(actor);
         }
@@ -284,7 +284,7 @@ public final class BeetlePerformanceClientSmoke {
             resource.setAlphaPoints(actor, 180);
             if (COMBAT) actor.setLastHurtMob(target);
             var at = new Vec3(80 + (rank % 8 - 3.5) * 2, torso == 0 ? 81 : 82,
-                    (torso == 0 ? 176 : torso == 1 ? 183 : 192) + rank / 8);
+                    (torso == 0 ? 176 : torso == 1 ? 183 : 192) + Math.floorDiv(rank, 8));
             var id = DarkmatterCreation.Server.tryProgramCreate(actor, at, 16, 0).orElseThrow(() -> new IllegalStateException("Real performance summon rejected at " + at));
             var creature = actor.level().getEntity(id);
             if (creature == null) throw new IllegalStateException("Summoned performance entity is missing: " + id);

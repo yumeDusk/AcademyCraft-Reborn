@@ -38,7 +38,7 @@ final class NativeStructurePhysicsEntityControlSmokeChecks implements AutoClosea
     private final ServerLevel host;
     private final MinecraftServer server;
     private final StructurePhysicsRegion region;
-    private final StructureHandle handle, companion;
+    private final StructureHandle handle;
     private final DoubleSupplier minY;
     private final double floorTop;
     private final Vec3 fixturePosition, localCom, initialCom, target;
@@ -60,7 +60,7 @@ final class NativeStructurePhysicsEntityControlSmokeChecks implements AutoClosea
                                                    ServerPlayer camera, StringBuilder evidence) {
         require(Boolean.getBoolean("academy.nativeStructurePhysicsSmoke"), "Entity control probe is opt-in only");
         this.host = host; server = host.getServer(); this.region = region;
-        this.handle = handle; this.companion = companion; this.minY = minY;
+        this.handle = handle; this.minY = minY;
         this.floorTop = floorTop; this.fixturePosition = fixturePosition; this.evidence = evidence;
         var motion = motion();
         localCom = motion.localCenterOfMass(); initialCom = worldCom(motion); target = initialCom.add(0, 2, 0);

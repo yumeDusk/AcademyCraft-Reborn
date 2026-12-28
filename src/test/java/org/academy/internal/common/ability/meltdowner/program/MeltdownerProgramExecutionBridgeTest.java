@@ -148,8 +148,8 @@ class MeltdownerProgramExecutionBridgeTest {
     void miningBeamReceivesTypedBlockPosition() {
         var graph = new ProgramGraph(
                 List.of(
-                        blockPositionNode(1),
-                        powerNode(2, MeltdownerProgramNodeIds.MINING_BEAM)
+                        node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, blockPositionConfiguration()),
+                        node(2, MeltdownerProgramNodeIds.MINING_BEAM, powerConfiguration())
                 ),
                 List.of(edge(1, "position", 2, "block"))
         );
@@ -213,10 +213,10 @@ class MeltdownerProgramExecutionBridgeTest {
         return new ProgramGraph.Node(id, type, nodeType.schemaVersion(), configuration);
     }
 
-    private static ProgramGraph.Node powerNode(int id, Identifier type) {
+    private static JsonObject powerConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("power", 0);
-        return node(id, type, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Node directionNode(
@@ -232,13 +232,13 @@ class MeltdownerProgramExecutionBridgeTest {
         return node(id, CommonProgramNodeIds.DIRECTION_CONSTANT, configuration);
     }
 
-    private static ProgramGraph.Node blockPositionNode(int id) {
+    private static JsonObject blockPositionConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
         configuration.addProperty("x", 8);
         configuration.addProperty("y", 70);
         configuration.addProperty("z", 3);
-        return node(id, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Edge edge(

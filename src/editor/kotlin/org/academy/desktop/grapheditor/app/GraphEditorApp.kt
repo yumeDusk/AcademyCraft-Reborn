@@ -567,7 +567,7 @@ class GraphEditorApp(private val environment: DesktopEnvironment) : EditorApp {
         if (mode == GraphMode.VFX) return
         val ctx = canvas.contextRequest
         canvas.clearContextRequest()
-        renderCanvasContext(ctx)
+        renderCanvasContext()
         renderNodeContext(ctx)
         renderEdgeContext(ctx)
         renderFrameContext(ctx)
@@ -738,7 +738,7 @@ class GraphEditorApp(private val environment: DesktopEnvironment) : EditorApp {
     }
 
 
-    private fun renderCanvasContext(ctx: NodeCanvas.ContextRequest?) {
+    private fun renderCanvasContext() {
         if (ImGui.beginPopup(NodeCanvas.POPUP_CANVAS)) {
             if (ImGui.menuItem("Paste")) canvas.pasteAtCursor()
             ImGui.separator()

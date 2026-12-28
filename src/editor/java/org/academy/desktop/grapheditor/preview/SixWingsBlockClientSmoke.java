@@ -107,7 +107,7 @@ public final class SixWingsBlockClientSmoke {
         if (ticks == 10) server(p -> require(DarkmatterSixWings.Server.debugSetActive(p, true), "Authoritative gamma state enabled"));
         if (ticks == 25) {
             wings = DarkmatterSixWingsVfxClient.attach(mc.player);
-            diagnoseBoundary("open");
+            diagnoseOpenBoundary();
             require(mc.player.onGround() && !mc.player.isNoGravity() && !mc.player.getAbilities().flying,
                     "Open view uses a real grounded player with gravity enabled");
             require(clipped() == 0, "Open space has no artificial clip plane"); capture("angles_open");
@@ -220,10 +220,10 @@ public final class SixWingsBlockClientSmoke {
                 + Math.abs(buffer.surfaceClipZ(i)) > .001f) count++;
         return count;
     }
-    private static void diagnoseBoundary(String stage) {
+    private static void diagnoseOpenBoundary() {
         var actor = SmokeClient.getPlayer();
         var graph = wings.effect();
-        System.out.println("[six-wings-block-smoke] Diagnostic " + stage + " position=" + actor.position()
+        System.out.println("[six-wings-block-smoke] Diagnostic open position=" + actor.position()
                 + " onGround=" + actor.onGround() + " flying=" + actor.getAbilities().flying
                 + " noGravity=" + actor.isNoGravity()
                 + " fallFlying=" + actor.isFallFlying() + " anchor=" + wings.position() + " rotation=" + wings.rotation()

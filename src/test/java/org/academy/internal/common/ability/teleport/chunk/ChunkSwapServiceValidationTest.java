@@ -33,14 +33,14 @@ class ChunkSwapServiceValidationTest {
         return ResourceKey.create(Registries.DIMENSION, Identifier.parse(id));
     }
 
-    private static ChunkLeapSelection rectangle(ResourceKey<Level> dimension, int x, int z, int w, int h) {
-        return ChunkLeapSelection.rectangle(dimension, new ChunkPos(x, z), new ChunkPos(x + w - 1, z + h - 1));
+    private static ChunkLeapSelection overworldRectangle(int x, int z, int w, int h) {
+        return ChunkLeapSelection.rectangle(OVERWORLD, new ChunkPos(x, z), new ChunkPos(x + w - 1, z + h - 1));
     }
 
     @Test
     void rejectsNullSelections() {
         assertEquals("chunk_leap.reason.invalid_region", ChunkSwapService.validateSelections(null, null));
-        assertNotNull(ChunkSwapService.validateSelections(rectangle(OVERWORLD, 0, 0, 2, 2), null));
+        assertNotNull(ChunkSwapService.validateSelections(overworldRectangle(0, 0, 2, 2), null));
     }
 
     @Test
@@ -73,7 +73,7 @@ class ChunkSwapServiceValidationTest {
 
     @Test
     void rejectsATargetOnTopOfItsSource() {
-        var source = rectangle(OVERWORLD, 10, 10, 3, 3);
+        var source = overworldRectangle(10, 10, 3, 3);
         var samePlace = source.anchoredAt(OVERWORLD, new ChunkPos(10, 10));
         assertEquals("chunk_leap.reason.overlap", ChunkSwapService.validateSelections(source, samePlace));
     }
@@ -94,14 +94,14 @@ class ChunkSwapServiceValidationTest {
 
     @Test
     void acceptsADisjointSameDimensionTarget() {
-        var source = rectangle(OVERWORLD, 0, 0, 3, 3);
+        var source = overworldRectangle(0, 0, 3, 3);
         assertNull(ChunkSwapService.validateSelections(source,
                 source.anchoredAt(OVERWORLD, new ChunkPos(100, 100))));
     }
 
     @Test
     void acceptsCrossDimensionBecauseTheSharedBandIsExchanged() {
-        var source = rectangle(OVERWORLD, 0, 0, 2, 2);
+        var source = overworldRectangle(0, 0, 2, 2);
         assertNull(ChunkSwapService.validateSelections(source,
                 source.anchoredAt(NETHER, new ChunkPos(40, 40))));
     }

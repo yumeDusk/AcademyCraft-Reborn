@@ -305,7 +305,7 @@ public final class StructureGroupSmoke {
                         check(motion.pose().localToWorldPoint(motion.localCenterOfMass()).z - CENTERS.get(target.reference()).z > .1, "member did not translate");
                         continue;
                     }
-                    if (context.nodeId() == 8) check(angleError(motion.pose(), ROTATION) < .025, "member rotation did not reach target");
+                    if (context.nodeId() == 8) check(rotationError(motion.pose()) < .025, "member rotation did not reach target");
                     if (context.nodeId() == 9) check(motion.pose().localToWorldDirection(new Vec3(0,1,0)).distanceTo(new Vec3(0,1,0)) < .025, "member reset failed");
                     check(motion.angularVelocity().length() < .03, "group completed without braking");
                 }
@@ -372,7 +372,9 @@ public final class StructureGroupSmoke {
 
     private static boolean occupied() { return TARGETS.stream().anyMatch(target -> StructureDirectControl.occupied(target.reference(), target.runtimeId())); }
     private static StructureDynamics.State motion(ProgramStructureReference target) { return StructureDynamics.motion(player.level(), target.reference()).orElseThrow(); }
-    private static double angleError(StructurePose a, StructurePose b) { return 2*Math.acos(Math.min(1,Math.abs(a.rotation().dot(b.rotation())))); }
+    private static double rotationError(StructurePose actual) {
+        return 2 * Math.acos(Math.min(1, Math.abs(actual.rotation().dot(ROTATION.rotation()))));
+    }
     private static Identifier action(String suffix) { return Identifier.parse("academy:program/" + category.getPath() + "/action/structure/" + suffix); }
     private static ProgramGraph.Node node(int id, Identifier type, JsonObject config) { return new ProgramGraph.Node(id,type,1,config); }
     private static ProgramGraph.Edge edge(int from,String output,int to,String input) { return new ProgramGraph.Edge(new ProgramGraph.Endpoint(from,output),new ProgramGraph.Endpoint(to,input)); }

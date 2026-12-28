@@ -199,7 +199,7 @@ public final class SubLevelDirectControl {
             error.z = -error.z;
             error.w = -error.w;
         }
-        double w = Math.max(-1.0, Math.min(1.0, error.w));
+        double w = Math.clamp(error.w, -1.0, 1.0);
         double sin = Math.sqrt(Math.max(0.0, 1.0 - w * w));
         double angle = 2.0 * Math.acos(w);
         if (angle < ORIENTATION_DEADBAND_ANGLE

@@ -148,7 +148,6 @@ public record RenderSpec(
         var blend = switch (node.properties().getOrDefault("blend", "").trim()) {
             case "additive" -> Blend.ADDITIVE;
             case "glow" -> Blend.GLOW;
-            case "translucent" -> Blend.TRANSLUCENT;
             default -> Blend.TRANSLUCENT;
         };
         // 中性兜底按几何结构（非外观枚举）：ARC 顶点格式与 particle 不兼容，缺省走 arc 辉光光带 shader

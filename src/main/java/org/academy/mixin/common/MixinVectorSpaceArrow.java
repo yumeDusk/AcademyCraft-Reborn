@@ -28,7 +28,7 @@ public abstract class MixinVectorSpaceArrow {
     private BlockHitResult academy$routeArrow(Level level, ClipContext context, Operation<BlockHitResult> original,
                                               @Share("spaceFlight") LocalRef<VectorFlightGate.Flight> shared) {
         var hit = original.call(level, context);
-        var arrow = (AbstractArrow) (Object) this;
+        var arrow = AbstractArrow.class.cast(this);
         var flight = VectorFlightGate.cross(arrow, hit, context.getTo().subtract(context.getFrom()),
                 point -> findHitEntities(context.getFrom(), point).isEmpty());
         if (flight == null) return hit;

@@ -182,7 +182,7 @@ class PrecisionProgramExecutionBridgeTest {
                         precisionNode(2, PrecisionGraph.NodeKind.CASTER),
                         genericNode(3, CommonProgramNodeIds.ENTITY_POSITION),
                         genericNode(4, CommonProgramNodeIds.WORLD_POSITION_COMPONENTS),
-                        floatNode(5),
+                        new ProgramGraph.Node(5, CommonProgramNodeIds.FLOAT_CONSTANT, 1, floatConfiguration()),
                         genericNode(6, CommonProgramNodeIds.FLOAT_GREATER),
                         genericNode(7, CommonProgramNodeIds.BRANCH),
                         precisionNode(8, PrecisionGraph.NodeKind.END_INTRUSION)
@@ -225,7 +225,7 @@ class PrecisionProgramExecutionBridgeTest {
                         precisionNode(2, PrecisionGraph.NodeKind.CASTER),
                         genericNode(3, CommonProgramNodeIds.ENTITY_POSITION),
                         genericNode(4, CommonProgramNodeIds.WORLD_POSITION_COMPONENTS),
-                        floatNode(5),
+                        new ProgramGraph.Node(5, CommonProgramNodeIds.FLOAT_CONSTANT, 1, floatConfiguration()),
                         genericNode(6, CommonProgramNodeIds.FLOAT_GREATER),
                         genericNode(7, CommonProgramNodeIds.BRANCH),
                         precisionNode(8, PrecisionGraph.NodeKind.END_INTRUSION)
@@ -375,10 +375,10 @@ class PrecisionProgramExecutionBridgeTest {
         return new ProgramGraph.Node(id, PrecisionProgramNodeIds.id(kind), 1, configuration);
     }
 
-    private static ProgramGraph.Node floatNode(int id) {
+    private static JsonObject floatConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("value", 0.0);
-        return new ProgramGraph.Node(id, CommonProgramNodeIds.FLOAT_CONSTANT, 1, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Edge genericEdge(

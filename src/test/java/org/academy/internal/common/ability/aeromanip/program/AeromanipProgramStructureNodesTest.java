@@ -144,13 +144,13 @@ class AeromanipProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 AeromanipProgramNodeCatalog.AEROMANIP), new JsonObject()),
-                        blockPositionNode(1),
+                        node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, blockPositionConfiguration()),
                         node(2, AeromanipProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(4, 64)),
                         node(3, AeromanipProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
                         node(4, AeromanipProgramNodeIds.STRUCTURE_MOVE, moveConfiguration()),
                         node(6, AeromanipProgramNodeIds.STRUCTURE_RELEASE, new JsonObject()),
                         node(7, AeromanipProgramNodeIds.STRUCTURE_RELEASE, new JsonObject()),
-                        worldPositionNode(8)
+                        node(8, CommonProgramNodeIds.WORLD_POSITION_CONSTANT, worldPositionConfiguration())
                 ),
                 List.of(
                         edge(0, "flow", 2, "flow"),
@@ -196,7 +196,7 @@ class AeromanipProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 AeromanipProgramNodeCatalog.AEROMANIP), new JsonObject()),
-                        blockPositionNode(1),
+                        node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, blockPositionConfiguration()),
                         node(2, AeromanipProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(2, 0)),
                         node(3, AeromanipProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
                         node(4, AeromanipProgramNodeIds.STRUCTURE_MOVE, moveConfiguration()),
@@ -245,7 +245,7 @@ class AeromanipProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 AeromanipProgramNodeCatalog.AEROMANIP), new JsonObject()),
-                        blockPositionNode(1),
+                        node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, blockPositionConfiguration()),
                         node(2, AeromanipProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(2, 64)),
                         node(3, AeromanipProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
                         node(4, AeromanipProgramNodeIds.STRUCTURE_LAUNCH, launchConfiguration()),
@@ -295,12 +295,12 @@ class AeromanipProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 AeromanipProgramNodeCatalog.AEROMANIP), new JsonObject()),
-                        blockPositionNode(1),
+                        node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, blockPositionConfiguration()),
                         node(2, AeromanipProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(2, 0)),
                         node(3, AeromanipProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
                         node(4, AeromanipProgramNodeIds.STRUCTURE_MOVE, moveConfiguration()),
                         node(5, AeromanipProgramNodeIds.STRUCTURE_ROTATE, new JsonObject()),
-                        worldPositionNode(8)
+                        node(8, CommonProgramNodeIds.WORLD_POSITION_CONSTANT, worldPositionConfiguration())
                 ),
                 List.of(
                         edge(0, "flow", 2, "flow"),
@@ -338,7 +338,7 @@ class AeromanipProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 AeromanipProgramNodeCatalog.AEROMANIP), new JsonObject()),
-                        blockPositionNode(1),
+                        node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, blockPositionConfiguration()),
                         node(2, AeromanipProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(2, 0)),
                         node(3, AeromanipProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
                         node(6, AeromanipProgramNodeIds.STRUCTURE_RELEASE, new JsonObject()),
@@ -394,7 +394,7 @@ class AeromanipProgramStructureNodesTest {
                         List.of(
                                 node(0, BaseAbilityProgramDefinition.entryId(
                                         AeromanipProgramNodeCatalog.AEROMANIP), new JsonObject()),
-                                blockPositionNode(1),
+                                node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, blockPositionConfiguration()),
                                 node(2, AeromanipProgramNodeIds.LAUNCH_BLOCK_STRUCTURE,
                                         legacyConfiguration),
                                 directionNode(3)
@@ -436,7 +436,7 @@ class AeromanipProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 AeromanipProgramNodeCatalog.AEROMANIP), new JsonObject()),
-                        blockPositionNode(1),
+                        node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, blockPositionConfiguration()),
                         node(2, AeromanipProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(2, 64)),
                         node(3, AeromanipProgramNodeIds.STRUCTURE_CONTROL, new JsonObject()),
                         node(5, AeromanipProgramNodeIds.STRUCTURE_STATICIZE, new JsonObject())
@@ -480,7 +480,7 @@ class AeromanipProgramStructureNodesTest {
                 List.of(
                         node(0, BaseAbilityProgramDefinition.entryId(
                                 AeromanipProgramNodeCatalog.AEROMANIP), new JsonObject()),
-                        blockPositionNode(1),
+                        node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, blockPositionConfiguration()),
                         node(2, AeromanipProgramNodeIds.STRUCTURE_EXTRACT, extractConfiguration(2, 0))
                 ),
                 List.of(
@@ -808,22 +808,22 @@ class AeromanipProgramStructureNodesTest {
         return new ProgramGraph.Node(id, type, nodeType.schemaVersion(), configuration);
     }
 
-    private static ProgramGraph.Node worldPositionNode(int id) {
+    private static JsonObject worldPositionConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
         configuration.addProperty("x", 12.5);
         configuration.addProperty("y", 70.0);
         configuration.addProperty("z", 10.5);
-        return node(id, CommonProgramNodeIds.WORLD_POSITION_CONSTANT, configuration);
+        return configuration;
     }
 
-    private static ProgramGraph.Node blockPositionNode(int id) {
+    private static JsonObject blockPositionConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
         configuration.addProperty("x", 10);
         configuration.addProperty("y", 64);
         configuration.addProperty("z", 10);
-        return node(id, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Node directionNode(int id) {

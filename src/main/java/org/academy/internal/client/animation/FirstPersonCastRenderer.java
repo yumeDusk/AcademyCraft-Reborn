@@ -876,7 +876,7 @@ public final class FirstPersonCastRenderer {
 
     private static float computeCubeCenterX(List<ModelPart.Cube> cubes, float fallback) {
         if (cubes.isEmpty()) return fallback;
-        ModelPart.Cube first = cubes.get(0);
+        ModelPart.Cube first = cubes.getFirst();
         return 0.5f * (first.minX + first.maxX);
     }
 

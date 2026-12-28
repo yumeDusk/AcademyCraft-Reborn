@@ -524,7 +524,7 @@ public final class ProgramFactorAbilityNodes {
             var unit = vector.direction();
             aim = origin.add(unit.x() * distance, unit.y() * distance, unit.z() * distance);
         } else {
-            aim = point(context, inputs, "position");
+            aim = point(context, inputs);
             if (origin.distanceToSqr(aim) > effectiveRange * effectiveRange) {
                 throw new ProgramActionFailure(ProgramVmDiagnostic.TARGET_OUT_OF_RANGE, targetPort);
             }
@@ -773,8 +773,8 @@ public final class ProgramFactorAbilityNodes {
         return new BlockPos(position.x(), position.y(), position.z());
     }
 
-    private static Vec3 point(ProgramVmContext context, ProgramInputView inputs, String port) {
-        var position = (ProgramVector) inputs.requireCompatible(port, VECTOR).value();
+    private static Vec3 point(ProgramVmContext context, ProgramInputView inputs) {
+        var position = (ProgramVector) inputs.requireCompatible("position", VECTOR).value();
         if (position.dimension() != null && !position.dimension().equals(caster(context).level().dimension().identifier())) {
             throw ProgramProjection.unavailable();
         }

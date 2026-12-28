@@ -32,12 +32,12 @@ public abstract class MixinMisakaLifecycleEntity {
     }
     @Inject(method = "setLevelCallback", at = @At("HEAD"), cancellable = true)
     private void academy$guardMisakaCallback(EntityInLevelCallback callback, CallbackInfo ci) {
-        if (!MisakaLifecycleGuard.allowLevelCallback((Entity) (Object) this, callback)) ci.cancel();
+        if (!MisakaLifecycleGuard.allowLevelCallback(Entity.class.cast(this), callback)) ci.cancel();
     }
 
     @Inject(method = "onRemoval", at = @At("RETURN"))
     private void academy$finishMisakaRemoval(Entity.RemovalReason reason, CallbackInfo ignoredCi) {
-        MisakaLifecycleGuard.onRemoval((Entity) (Object) this, reason);
+        MisakaLifecycleGuard.onRemoval(Entity.class.cast(this), reason);
     }
 
 }

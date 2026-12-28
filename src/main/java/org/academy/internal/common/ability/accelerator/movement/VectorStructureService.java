@@ -1707,7 +1707,7 @@ public final class VectorStructureService {
         var bounds = StructureImpactSweep.sweptBounds(local, previous, motion.pose(), motion.localCenterOfMass());
         var now = level.getGameTime();
         for (var target : level.getEntities(player, bounds.inflate(0.1))) {
-            if (target.noPhysics || !canAffect(player, target)) continue;
+            if (target.noPhysics || isTargetExcluded(player, target)) continue;
             var last = held.impactTicks.get(target.getUUID());
             if (last != null && now - last < IMPACT_COOLDOWN_TICKS) continue;
             var targetBox = target.getBoundingBox();
@@ -1806,7 +1806,7 @@ public final class VectorStructureService {
         var sweep = held.velocity.scale(-0.05);
         var targets = new ArrayList<Entity>();
         for (var target : level.getEntities(player, union.inflate(1.5))) {
-            if (target == projection || target.noPhysics || !canAffect(player, target)) continue;
+            if (target == projection || target.noPhysics || isTargetExcluded(player, target)) continue;
             var last = held.impactTicks.get(target.getUUID());
             if (last != null && now - last < IMPACT_COOLDOWN_TICKS) continue;
             var targetBox = target.getBoundingBox();
@@ -1854,12 +1854,12 @@ public final class VectorStructureService {
         }
     }
 
-    private static boolean canAffect(ServerPlayer player, Entity target) {
-        return target != player
-                && target.isAlive()
-                && !target.isSpectator()
-                && !TeamRelations.areAllied(player, target)
-                && !PvpSetting.shouldPrevent(player, target);
+    private static boolean isTargetExcluded(ServerPlayer player, Entity target) {
+        return target == player
+                || !target.isAlive()
+                || target.isSpectator()
+                || TeamRelations.areAllied(player, target)
+                || PvpSetting.shouldPrevent(player, target);
     }
 
     private static BlockStructureCaptureOptions.CapturePolicy capturePolicy(ServerPlayer player) {

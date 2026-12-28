@@ -14,6 +14,6 @@ public abstract class MixinChunkSectionsSurfaceMask {
     @Inject(method = "renderGroup", at = @At("RETURN"))
     private void academy$transparentSurface(ChunkSectionLayerGroup group, GpuSampler sampler, CallbackInfo ignoredCi) {
         if (group == ChunkSectionLayerGroup.TRANSLUCENT)
-            WorldSurfaceMasks.captureTransparent((ChunkSectionsToRender) (Object) this, sampler);
+            WorldSurfaceMasks.captureTransparent(ChunkSectionsToRender.class.cast(this), sampler);
     }
 }

@@ -26,12 +26,12 @@ public abstract class MixinAbstractArrowVectorRedirect {
 
     @Inject(method = "tick", at = @At("RETURN"))
     private void academy$captureTemporalArrow(CallbackInfo ignoredCi) {
-        TemporalEntityTracking.afterMove((AbstractArrow) (Object) this);
+        TemporalEntityTracking.afterMove(AbstractArrow.class.cast(this));
     }
 
     @Inject(method = "playerTouch", at = @At("HEAD"), cancellable = true)
     private void academy$allowOriginalOwnerPickup(Player player, CallbackInfo ci) {
-        var arrow = (AbstractArrow) (Object) this;
+        var arrow = AbstractArrow.class.cast(this);
         var accessor = (AbstractArrowVectorAccessor) arrow;
         if (arrow.level().isClientSide()
                 || !(accessor.academy$isInGround() || arrow.isNoPhysics())
@@ -48,7 +48,7 @@ public abstract class MixinAbstractArrowVectorRedirect {
 
     @Inject(method = "onHitEntity", at = @At("HEAD"), cancellable = true)
     private void academy$redirectArrowAtImpact(EntityHitResult hitResult, CallbackInfo ci) {
-        var arrow = (AbstractArrow) (Object) this;
+        var arrow = AbstractArrow.class.cast(this);
         if (!arrow.level().isClientSide() && hitResult.getEntity() instanceof LivingEntity target
                 && VectorGuardActions.intercept(arrow, target)) {
             ci.cancel();

@@ -26,7 +26,7 @@ public abstract class MixinServerAdvancementManager {
             ProfilerFiller ignoredProfiler,
             CallbackInfo ignoredCi
     ) {
-        var manager = (ServerAdvancementManager) (Object) this;
+        var manager = ServerAdvancementManager.class.cast(this);
         var root = manager.get(AbilityAdvancements.ROOT);
         if (root != null) {
             root.value().display().ifPresent(display -> display.setLocation(0.0f, 0.0f));

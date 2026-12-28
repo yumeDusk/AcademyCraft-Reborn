@@ -65,7 +65,7 @@ public final class PerceptionService {
         boolean wasReconstruction = record.isReconstruction || record.perception >= 101;
         int next = Math.min(record.perceptionCap, record.perception + amount);
         if (next >= 101 && hasOtherReconstructionWork(server, record)) {
-            next = Math.min(next, 100);
+            next = 100;
         }
         int gained = next - record.perception;
         record.perception = next;

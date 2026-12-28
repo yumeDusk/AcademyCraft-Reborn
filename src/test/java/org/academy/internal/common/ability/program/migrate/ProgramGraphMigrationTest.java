@@ -59,10 +59,10 @@ class ProgramGraphMigrationTest {
                 AeromanipProgramNodeCatalog.AEROMANIP,
                 List.of(
                         node(0, entryId, entryId, new JsonObject()),
-                        blockPositionNode(1),
+                        new ProgramGraph.Node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, 1, blockPositionConfiguration()),
                         node(2, AeromanipProgramNodeIds.LAUNCH_BLOCK_STRUCTURE,
                                 definition.nodeLookup(), legacyConfiguration),
-                        directionNode(3)
+                        new ProgramGraph.Node(3, CommonProgramNodeIds.DIRECTION_CONSTANT, 1, directionConfiguration())
                 ),
                 List.of(
                         edge(0, "flow", 2, "flow"),
@@ -164,10 +164,10 @@ class ProgramGraphMigrationTest {
                 AeromanipProgramNodeCatalog.AEROMANIP,
                 List.of(
                         node(0, entryId, entryId, new JsonObject()),
-                        blockPositionNode(1),
+                        new ProgramGraph.Node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, 1, blockPositionConfiguration()),
                         node(2, AeromanipProgramNodeIds.LAUNCH_BLOCK_STRUCTURE,
                                 definition.nodeLookup(), legacyLaunchConfiguration(1.0f, 2, 8, true)),
-                        directionNode(3)
+                        new ProgramGraph.Node(3, CommonProgramNodeIds.DIRECTION_CONSTANT, 1, directionConfiguration())
                 ),
                 List.of(
                         edge(0, "flow", 2, "flow"),
@@ -342,10 +342,10 @@ class ProgramGraphMigrationTest {
                 AeromanipProgramNodeCatalog.AEROMANIP,
                 List.of(
                         node(0, entryId, entryId, new JsonObject()),
-                        blockPositionNode(1),
+                        new ProgramGraph.Node(1, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, 1, blockPositionConfiguration()),
                         node(2, AeromanipProgramNodeIds.LAUNCH_BLOCK_STRUCTURE,
                                 definition.nodeLookup(), legacyLaunchConfiguration(1.5f, 4, 6, false)),
-                        directionNode(3),
+                        new ProgramGraph.Node(3, CommonProgramNodeIds.DIRECTION_CONSTANT, 1, directionConfiguration()),
                         node(4, AeromanipProgramNodeIds.LAUNCH_BLOCK_STRUCTURE,
                                 definition.nodeLookup(), legacyLaunchConfiguration(1.0f, 99, 8, true))
                 ),
@@ -465,23 +465,21 @@ class ProgramGraphMigrationTest {
         return new ProgramGraph.Node(id, type, 1, configuration);
     }
 
-    private static ProgramGraph.Node blockPositionNode(int id) {
+    private static JsonObject blockPositionConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("dimension", "minecraft:overworld");
         configuration.addProperty("x", 10);
         configuration.addProperty("y", 64);
         configuration.addProperty("z", 10);
-        return new ProgramGraph.Node(
-                id, CommonProgramNodeIds.BLOCK_POSITION_CONSTANT, 1, configuration);
+        return configuration;
     }
 
-    private static ProgramGraph.Node directionNode(int id) {
+    private static JsonObject directionConfiguration() {
         var configuration = new JsonObject();
         configuration.addProperty("x", 0.0);
         configuration.addProperty("y", 1.0);
         configuration.addProperty("z", 0.0);
-        return new ProgramGraph.Node(
-                id, CommonProgramNodeIds.DIRECTION_CONSTANT, 1, configuration);
+        return configuration;
     }
 
     private static ProgramGraph.Edge edge(

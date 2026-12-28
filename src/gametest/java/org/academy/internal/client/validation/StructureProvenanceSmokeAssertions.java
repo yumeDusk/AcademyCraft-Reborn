@@ -26,7 +26,7 @@ final class StructureProvenanceSmokeAssertions {
                 .orElseThrow(() -> new IllegalStateException("Skill capture is not marked: " + reference));
         if (metadata.source() != StructureProvenance.CreationKind.SKILL_CAPTURE
                 || !metadata.skillId().equals(skill)
-                || !metadata.ownerId().filter(attributedOwner::equals).isPresent()
+                || metadata.ownerId().filter(attributedOwner::equals).isEmpty()
                 || !metadata.restorePolicy().id().equals(StructureProvenance.SKILL_REST_POLICY)
                 || metadata.restorePolicy().version() != 1 || metadata.parent().isPresent()
                 || !metadata.creationOperationId().equals(metadata.rootLineageId())) {

@@ -344,7 +344,7 @@ public final class ProgramQueryBenchmarkGameTests {
         }
 
         private void verifyLiveStructureChange() {
-            var target = structures.get(0);
+            var target = structures.getFirst();
             var handle = StructureSpaces.resolve(host.getServer(), target.reference()).orElseThrow();
             check(handle instanceof SubLevelStructureHandle, "physical capture must use plot-backed structures");
             var bounds = ((SubLevelStructureHandle) handle).subLevel().localBounds();

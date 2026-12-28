@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinClientLevelPhaseBlocks {
     @Inject(method = "setBlocksDirty", at = @At("TAIL"))
     private void academy$updatePhaseBlocks(BlockPos pos, BlockState before, BlockState after, CallbackInfo ignoredCi) {
-        PhasedIronRenderer.blockChanged((ClientLevel) (Object) this, pos, before, after);
+        PhasedIronRenderer.blockChanged(ClientLevel.class.cast(this), pos, before, after);
     }
 }

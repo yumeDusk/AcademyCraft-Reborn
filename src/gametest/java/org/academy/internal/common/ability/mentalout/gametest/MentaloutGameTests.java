@@ -343,9 +343,10 @@ public final class MentaloutGameTests {
         });
     }
 
-    private static void acrRidingInput(GameTestHelper helper, String id) {
+    private static void deerRidingInput(GameTestHelper helper) {
         prepareArena(helper);
         var controller = createController(helper);
+        var id = "twilightforest:deer";
         var subject = spawnAcrMob(helper, id, 3);
         var relation = impression(controller, subject);
         helper.assertValueEqual(ImpressionRidingManager.requestMount(controller, subject),
@@ -399,7 +400,7 @@ public final class MentaloutGameTests {
             @Override void run(GameTestHelper helper) { acrWork(helper, "touhou_little_maid:maid", true); }
         },
         ACR_DIRECT_TWILIGHT("acr_direct_twilight", 60) {
-            @Override void run(GameTestHelper helper) { acrRidingInput(helper, "twilightforest:deer"); }
+            @Override void run(GameTestHelper helper) { deerRidingInput(helper); }
         },
         DIRECT_IDLE_VIEW("direct_idle_view", 20) {
             @Override void run(GameTestHelper helper) {

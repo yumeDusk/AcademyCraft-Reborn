@@ -157,7 +157,7 @@ public final class DarkmatterConceptClientSmoke {
         if (ticks == 100) captureGraph("darkmatter_shaping", "02_shaping");
         if (ticks == 110) mc.options.setCameraType(CameraType.FIRST_PERSON);
         if (ticks == 115) server(p -> {
-            refill(p, 100); resetTarget(p, new Vec3(0, 81, 178));
+            refill(p, 100); resetTarget(new Vec3(0, 81, 178));
             require(DarkmatterDisassemble.Server.tryProgramAttack(p, target, 16, .01f, 0), "Real nonterminal disassemble succeeds");
         });
         if (ticks == 119) captureGraph("darkmatter_disassemble", "04_disassemble_surface");
@@ -193,7 +193,7 @@ public final class DarkmatterConceptClientSmoke {
         });
         if (ticks == 215) mc.options.setCameraType(CameraType.FIRST_PERSON);
         if (ticks == 220) server(p -> {
-            refill(p, 100); resetTarget(p, p.position().add(0, 0, 3));
+            refill(p, 100); resetTarget(p.position().add(0, 0, 3));
             require(DarkmatterCut.Server.tryCast(p, new Vec3(0, 0, 1)), "Real single cut succeeds");
         });
         if (ticks == 223) captureGraph("darkmatter_cut", "05_cut");
@@ -201,7 +201,7 @@ public final class DarkmatterConceptClientSmoke {
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             server(p -> {
                 refill(p, 100);
-                resetTarget(p, new Vec3(8, 81, 179));
+                resetTarget(new Vec3(8, 81, 179));
                 Skills.DARKMATTER_SIX_WINGS.get().toggle(p);
             });
         }
@@ -215,7 +215,7 @@ public final class DarkmatterConceptClientSmoke {
         if (ticks == 258) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         if (ticks == 260) server(p -> {
             refill(p, 100); require(DarkmatterSixWings.Server.isActive(p), "Authoritative gamma state is active");
-            resetTarget(p, p.position().add(0, 0, 1.7));
+            resetTarget(p.position().add(0, 0, 1.7));
             p.attack(target); p.swing(InteractionHand.MAIN_HAND);
         });
         if (ticks >= 262 && ticks <= 270 && ticks % 2 == 0) capture("motion/wing_strike_" + ticks);
@@ -224,7 +224,7 @@ public final class DarkmatterConceptClientSmoke {
         if (ticks == 280) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             server(p -> {
-                refill(p, 100); resetTarget(p, p.position().add(0, 0, 3));
+                refill(p, 100); resetTarget(p.position().add(0, 0, 3));
                 require(DarkmatterCut.Server.tryCast(p, new Vec3(0, 0, 1)), "Real gamma cut succeeds");
             });
         }
@@ -241,7 +241,7 @@ public final class DarkmatterConceptClientSmoke {
             server(p -> p.teleportTo(p.level(), -5, 81, 180, Set.of(), yaw, pitch, false));
         }
         if (ticks == 340) server(p -> {
-            resetTarget(p, new Vec3(0, 81, 189));
+            resetTarget(new Vec3(0, 81, 189));
             var walker = summon(p, 0, 0, 0, 1, new Vec3(0, 81, 184));
             walkingId = walker.getUUID();
             walkingStart = walker.position();
@@ -282,7 +282,7 @@ public final class DarkmatterConceptClientSmoke {
             });
         }
         if (ticks == 430) server(p -> {
-            resetTarget(p, new Vec3(0, 82, 189));
+            resetTarget(new Vec3(0, 82, 189));
             // Run the actual program summon, then arrange the successful entity in the water fixture.
             var swimmer = summon(p, 2, 2, 2, 3, new Vec3(6, 81, 185));
             swimmingId = swimmer.getUUID();
@@ -433,7 +433,7 @@ public final class DarkmatterConceptClientSmoke {
         p.teleportTo(p.level(), feet.x, feet.y, feet.z, Set.of(), yaw, pitch, false);
     }
 
-    private static void resetTarget(ServerPlayer p, Vec3 position) {
+    private static void resetTarget(Vec3 position) {
         target.setPos(position); target.setDeltaMovement(Vec3.ZERO); target.setHealth(target.getMaxHealth()); target.invulnerableTime = 0;
     }
 

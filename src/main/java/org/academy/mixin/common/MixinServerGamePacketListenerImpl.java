@@ -27,14 +27,14 @@ public abstract class MixinServerGamePacketListenerImpl {
 
     @Inject(method = "teleport(Lnet/minecraft/world/entity/PositionMoveRotation;Ljava/util/Set;)V", at = @At("HEAD"), cancellable = true)
     private void academy$guardSpatialTeleport(PositionMoveRotation change, Set<Relative> relatives, CallbackInfo ci) {
-        var player = ((ServerGamePacketListenerImpl) (Object) this).player;
+        var player = ServerGamePacketListenerImpl.class.cast(this).player;
         var destination = PositionMoveRotation.calculateAbsolute(PositionMoveRotation.of(player), change, relatives).position();
         if (EntityMotionGuard.shouldBlockSpatialTeleport(player, destination)) ci.cancel();
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void academy$allowActiveMagneticHover(CallbackInfo ignoredCi) {
-        var player = ((ServerGamePacketListenerImpl) (Object) this).player;
+        var player = ServerGamePacketListenerImpl.class.cast(this).player;
         if (MagnetManipulation.Server.isControllingSelfMovement(player)
                 || WingFlightPose.hasActiveWing(player)) clientIsFloating = false;
     }
@@ -55,7 +55,7 @@ public abstract class MixinServerGamePacketListenerImpl {
             ServerboundMovePlayerPacket packet,
             CallbackInfo ci
     ) {
-        var listener = (ServerGamePacketListenerImpl) (Object) this;
+        var listener = ServerGamePacketListenerImpl.class.cast(this);
         var player = listener.player;
         if (AbilityHitEffects.electricalInterruptionTicks(player) > 0) {
             player.connection.teleport(player.getX(), player.getY(), player.getZ(),
@@ -125,7 +125,7 @@ public abstract class MixinServerGamePacketListenerImpl {
     }
 
     private boolean academy$blocksUntrustedAction() {
-        var player = ((ServerGamePacketListenerImpl) (Object) this).player;
+        var player = ServerGamePacketListenerImpl.class.cast(this).player;
         var context = (MinecraftServerContext) player.level().getServer();
         var temporallyPaused = context.hasAcademyCraftServer()
                 && !((TemporalRuntime) context.getAcademyCraftServer()

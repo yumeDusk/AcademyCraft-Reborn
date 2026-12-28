@@ -188,7 +188,7 @@ public final class SkillRepairClientSmoke {
         });
         if (ticks == 510) startTakeover();
         if (ticks == 540) verifyTakeover("standing");
-        if (ticks == 560) server(player -> PlayerControlSessionManager.toggle(player));
+        if (ticks == 560) server(PlayerControlSessionManager::toggle);
         if (ticks == 590) server(player -> {
             relation = MentalControlApi.apply(
                     ControlRequest.permanent(player, subject,

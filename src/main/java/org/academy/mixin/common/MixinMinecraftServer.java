@@ -123,6 +123,6 @@ public abstract class MixinMinecraftServer implements MinecraftServerContext {
 
     @Override
     public MinecraftServer getMinecraftServer() {
-        return (MinecraftServer) (Object) this;
+        return MinecraftServer.class.cast(this);
     }
 }

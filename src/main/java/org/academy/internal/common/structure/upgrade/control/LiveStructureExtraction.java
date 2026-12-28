@@ -68,7 +68,7 @@ public final class LiveStructureExtraction implements StructureExtraction {
         requireThread(context.host());
         var host = context.host();
         var actor = context.actor();
-        if (!actorAvailable(host, actor)) return failure(StructureOperation.Status.DENIED, "capture_actor_unavailable");
+        if (actorUnavailable(host, actor)) return failure(StructureOperation.Status.DENIED, "capture_actor_unavailable");
         if (host.getServer().getLevel(host.dimension()) != host) {
             return failure(StructureOperation.Status.DENIED, "capture_host_dimension_mismatch");
         }
@@ -120,7 +120,7 @@ public final class LiveStructureExtraction implements StructureExtraction {
         requireThread(context.host());
         var host = context.host();
         var actor = context.actor();
-        if (!actorAvailable(host, actor)) return failure(StructureOperation.Status.DENIED, "capture_actor_unavailable");
+        if (actorUnavailable(host, actor)) return failure(StructureOperation.Status.DENIED, "capture_actor_unavailable");
         if (!context.reference().dimension().equals(host.dimension().identifier())) {
             return failure(StructureOperation.Status.DENIED, "capture_reference_dimension_mismatch");
         }
@@ -439,9 +439,9 @@ public final class LiveStructureExtraction implements StructureExtraction {
         return REGISTRIES.computeIfAbsent(server, ignored -> new CapturePlanRegistry());
     }
 
-    private static boolean actorAvailable(ServerLevel host, Entity actor) {
-        return actor != null && actor.isAlive() && !actor.isRemoved() && actor.level() == host
-                && !(actor instanceof ServerPlayer player && player.hasDisconnected());
+    private static boolean actorUnavailable(ServerLevel host, Entity actor) {
+        return actor == null || !actor.isAlive() || actor.isRemoved() || actor.level() != host
+                || (actor instanceof ServerPlayer player && player.hasDisconnected());
     }
 
     private static void requireThread(ServerLevel host) {

@@ -133,12 +133,12 @@ public final class AbilityVfxClientSmoke {
         if (ticks == 20) { pitch = -77; MisakaNetworkClient.send(PlasmaGeneration.StartPacket.INSTANCE); }
         if (ticks == 78) { require("plasma_cannon_focus"); capture("client_plasma_converging"); }
         if (ticks == 82) {
-            releaseSize = layerSize(require("plasma_cannon_focus"), "plasma_core");
+            releaseSize = plasmaCoreSize(require("plasma_cannon_focus"));
             require(releaseSize < 4f, "Three-second focus remains compact");
             MisakaNetworkClient.send(PlasmaGeneration.ReleasePacket.INSTANCE);
         }
         if (ticks == 85) {
-            float projectile = layerSize(require("plasma_cannon_projectile"), "plasma_core");
+            float projectile = plasmaCoreSize(require("plasma_cannon_projectile"));
             require(Math.abs(projectile - releaseSize) < 0.45, "Release preserves core size");
             capture("client_plasma_early_launch");
         }
@@ -312,7 +312,8 @@ public final class AbilityVfxClientSmoke {
         for (int i = 0; i < buffer.count(); i++) max = Math.max(max, buffer.alpha(i));
         return max;
     }
-    private static float layerSize(ActiveEffect effect, String layer) {
+    private static float plasmaCoreSize(ActiveEffect effect) {
+        var layer = "plasma_core";
         var buffer = effect.effect().buffer();
         for (int i = 0; i < buffer.count(); i++) if (buffer.layer(i) == ParticleBuffer.layerByte(layer)) return buffer.size(i);
         throw new IllegalStateException("Missing layer " + layer);

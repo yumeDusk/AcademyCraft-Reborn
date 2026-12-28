@@ -936,7 +936,7 @@ public final class PlayerControlSessionManager {
         if (wasActive && session.kind == Kind.DIRECT) MentalIntrusionManager.stopAny(session.controller);
     }
 
-    private static void stop(MobSession session, EndReason reason, boolean notify) {
+    private static void stop(@Nullable MobSession session, EndReason reason, boolean notify) {
         if (session == null || session.state == State.CLOSED) return;
         var wasActive = session.state == State.ACTIVE;
         session.state = State.CLOSED;
@@ -1947,7 +1947,7 @@ public final class PlayerControlSessionManager {
             attackStrength = Float.isFinite(attackStrength)
                     ? Math.clamp(attackStrength, 0.0f, 1.0f)
                     : 0.0f;
-            useHand = Objects.requireNonNull(useHand, "useHand");
+            Objects.requireNonNull(useHand, "useHand");
             useRemainingTicks = Math.max(0, useRemainingTicks);
         }
 

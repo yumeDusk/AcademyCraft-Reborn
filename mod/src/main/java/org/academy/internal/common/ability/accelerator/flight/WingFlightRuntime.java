@@ -80,7 +80,7 @@ public final class WingFlightRuntime {
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) SESSIONS.remove(player);
+        SESSIONS.remove(event.getEntity());
     }
 
     @SubscribeEvent

@@ -349,13 +349,15 @@ public final class BlackWing extends Skill {
 
         @SubscribeEvent
         public static void onStartTracking(PlayerEvent.StartTracking event) {
-            if (event.getEntity() instanceof ServerPlayer observer && event.getTarget() instanceof ServerPlayer target)
+            var observer = event.getEntity();
+            if (event.getTarget() instanceof ServerPlayer target)
                 Server.startTracking(observer, target);
         }
 
         @SubscribeEvent
         public static void onStopTracking(PlayerEvent.StopTracking event) {
-            if (event.getEntity() instanceof ServerPlayer observer && event.getTarget() instanceof ServerPlayer target)
+            var observer = event.getEntity();
+            if (event.getTarget() instanceof ServerPlayer target)
                 Server.stopTracking(observer, target);
         }
 
@@ -367,7 +369,7 @@ public final class BlackWing extends Skill {
 
         @SubscribeEvent
         public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.disconnected(player);
+            Server.disconnected(event.getEntity());
         }
 
         @SubscribeEvent

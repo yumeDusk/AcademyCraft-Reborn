@@ -18,6 +18,7 @@ import java.math.BigInteger;
 import java.util.*;
 import java.util.function.LongSupplier;
 
+import static org.academy.internal.common.ability.program.registry.DeclaredProgramDefinitionFixture.assertCompiled;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgramNumericUpgradeEquivalenceTest {
@@ -126,7 +127,7 @@ class ProgramNumericUpgradeEquivalenceTest {
         List<Integer> previous = null;
         for (var program : List.of(old, replacement)) {
             var log = new ArrayList<Integer>();
-            ProgramExecutorLookup counted = id -> recording(executors().find(id), id, log);
+            ProgramExecutorLookup counted = id -> recording(Objects.requireNonNull(executors().find(id)), id, log);
             var run = run(program, null, counted, 0);
             assertEquals(ProgramVmResult.Status.SUSPENDED, run.result.status());
             assertEquals(ProgramVmResult.Status.COMPLETED, run.session.run(2, 1024, counted, run.frame).status());
@@ -170,12 +171,11 @@ class ProgramNumericUpgradeEquivalenceTest {
                         edge(3, "result", 4, "value"), edge(3, "result", 7, "value"), edge(6, "value", 5, "ticks"))));
     }
     private record Run(ProgramVm.Session session, ProgramVmResult result, ProgramExecutionFrame frame, ProgramActionTransaction transaction) {}
-    private static Run run(AbilityProgram program, LongSupplier clock, @Nullable ProgramExecutorLookup lookup, long tick) {
+    private static Run run(AbilityProgram program, @Nullable LongSupplier clock, @Nullable ProgramExecutorLookup lookup, long tick) {
         var definition = AbilityProgramDefinitions.require(CATEGORY);
-        var compiled = ProgramCompiler.compile(program.graph(), new ProgramCompileContext(CATEGORY, Set.of(), ProgramLimits.DEFAULT), definition.nodeLookup());
-        assertTrue(compiled.valid(), () -> compiled.diagnostics().toString());
+        var compiled = assertCompiled(ProgramCompiler.compile(program.graph(), new ProgramCompileContext(CATEGORY, Set.of(), ProgramLimits.DEFAULT), definition.nodeLookup()));
         var transaction = ProgramActionTransaction.sequential(); var frame = new ProgramExecutionFrame(transaction, null, null, clock);
-        var session = new ProgramVm.Session(Objects.requireNonNull(compiled.program()));
+        var session = new ProgramVm.Session(compiled);
         return new Run(session, session.run(tick, 1024, lookup == null ? executors() : lookup, frame), frame, transaction);
     }
     private static AbilityProgram upgraded(AbilityProgram old) {

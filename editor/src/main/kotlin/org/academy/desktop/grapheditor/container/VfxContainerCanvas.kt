@@ -279,7 +279,6 @@ class VfxContainerCanvas(
     private fun blockBatchPortPos(nodeId: String, portId: String): Pair<Float, Float>? {
         val contextId = model.contextOf(nodeId) ?: return null
         val ctx = model.contexts[contextId] ?: return null
-        val block = ctx.blocks[nodeId] ?: return null
         val x = camera.graphToScreenX(ctx.x)
         val y = camera.graphToScreenY(ctx.y)
         val headerH = 24f
@@ -784,7 +783,6 @@ class VfxContainerCanvas(
         val hp = hoverPort ?: return
         if (hp.second == "@flow") {
             val upstream = model.flowEdges.filter { it.fromContext == hp.first }.map { it.toContext }
-            val downstream = model.flowEdges.filter { it.toContext == hp.first }.map { it.fromContext }
             ImGui.setTooltip("Flow out → sends particle batches to: ${upstream.joinToString { nameOfContext(it) }}")
             return
         }

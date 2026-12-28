@@ -16,15 +16,15 @@ public final class VectorOperationService {
     private VectorOperationService() {}
 
     public static void registerProvider(ExternalEffectProvider provider) {
-        VectorOperationService.provider.registerProvider(provider);
+        provider().registerProvider(provider);
     }
 
     public static EffectDescriptor describe(Projectile projectile) {
-        return provider.describe(projectile);
+        return provider().describe(projectile);
     }
 
     public static EffectObservation observe(Projectile projectile) {
-        return provider.observe(projectile);
+        return provider().observe(projectile);
     }
 
     public static CompoundTag copyPersistentDataForNewProjectile(CompoundTag sourceData) {
@@ -37,15 +37,15 @@ public final class VectorOperationService {
 
     public static VectorOperationPreparation prepare(AbilityActorContext actor, VectorOperationAuthority authority,
                                                      EffectHandle effect, VectorOperationRequest request) {
-        return provider.prepare(actor, authority, effect, request);
+        return provider().prepare(actor, authority, effect, request);
     }
 
     public static VectorOperationResult apply(AbilityActorContext actor, VectorOperationPlan plan) {
-        return provider.apply(actor, plan);
+        return provider().apply(actor, plan);
     }
 
     public static boolean mayAffect(Projectile projectile, Entity target) {
-        return provider.mayAffect(projectile, target);
+        return provider().mayAffect(projectile, target);
     }
 
     public static void stop(AbilityExecutionHandle handle) {
@@ -63,6 +63,10 @@ public final class VectorOperationService {
     }
 
     private static volatile @Nullable Provider provider;
+
+    private static Provider provider() {
+        return Objects.requireNonNull(provider, "VectorOperationService has not been initialized");
+    }
 
     public static synchronized void install(Provider implementation) {
         if (provider != null) throw new IllegalStateException("VectorOperationService already initialized");

@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.AABB;
@@ -32,11 +33,7 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.academy.AcademyCraft;
-import org.academy.api.common.structure.SpaceBlockRef;
-import org.academy.api.common.structure.StructureBlockData;
-import org.academy.api.common.structure.StructureHit;
-import org.academy.api.common.structure.StructurePose;
-import org.academy.api.common.structure.StructureRef;
+import org.academy.api.common.structure.*;
 import org.academy.internal.common.structure.space.NativeStructureBreakDrops;
 import org.academy.internal.common.structure.space.NativeStructureDimensions;
 import org.jspecify.annotations.Nullable;
@@ -61,7 +58,7 @@ public final class SubLevelMiningDropsGameTests {
     private static void registerTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(TYPE, new TestEnvironmentDefinition.AllOf(List.of()));
         event.registerTest(AcademyCraft.academy("sublevel_mining_drops"),
-                new Instance(new TestData<>(environment, net.minecraft.world.level.Level.OVERWORLD, Identifier.withDefaultNamespace("empty"),
+                new Instance(new TestData<>(environment, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"),
                         100, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 

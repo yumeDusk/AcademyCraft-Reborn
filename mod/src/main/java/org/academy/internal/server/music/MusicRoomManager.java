@@ -71,7 +71,7 @@ public final class MusicRoomManager {
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (server == null || shuttingDown) return;
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var player = event.getEntity();
         var code = PLAYER_ROOMS.get(player.getUUID());
         if (code == null) return;
         var room = ROOMS.get(code);
@@ -102,7 +102,7 @@ public final class MusicRoomManager {
             return;
         }
         if (shuttingDown) return;
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var player = event.getEntity();
         leaveInternal(player, true);
     }
 

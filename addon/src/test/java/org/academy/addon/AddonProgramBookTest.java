@@ -5,6 +5,7 @@ import org.academy.addon.common.mentalout.skills.lv5.PrecisionOperation;
 import org.academy.api.common.ability.program.precision.PrecisionGraph;
 import org.academy.api.common.ability.program.registry.PrecisionProgramNodeCatalog;
 import org.academy.api.common.ability.program.registry.PrecisionProgramNodeIds;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AddonProgramBookTest {
-    @org.junit.jupiter.api.BeforeAll
+    @BeforeAll
     static void registerPrograms() {
         AddonPrograms.setup();
     }

@@ -10,18 +10,22 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.entity.EntityInLevelCallback;
 import net.minecraft.world.level.entity.EntityLookup;
-import net.minecraft.world.level.entity.PersistentEntitySectionManager;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -29,13 +33,18 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.academy.AcademyCraft;
+import org.academy.internal.common.entitycontrol.EntityControlApi;
 import org.academy.internal.common.world.damagesource.CTAEntityActuallyHurt;
 import org.academy.internal.common.world.entity.EntityTypes;
 import org.academy.internal.common.world.entity.misaka.MisakaSisterEntity;
+import org.academy.internal.common.world.entity.misaka.MisakaSisterRosterSync;
 import org.academy.internal.common.world.entity.misaka.protection.MisakaVitalState;
+import org.academy.internal.server.damage.HealthLossGuards;
 import org.academy.internal.server.misaka.MisakaLoadedSisterIndex;
+import org.academy.internal.server.world.level.storage.MisakaSisterRoster;
 import org.jspecify.annotations.Nullable;
 
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 
@@ -56,7 +65,7 @@ public final class MisakaProtectionGameTests {
         var environment = event.registerEnvironment(AcademyCraft.academy("misaka_protection"),
                 new TestEnvironmentDefinition.AllOf(List.of()));
         event.registerTest(AcademyCraft.academy("misaka_protection"), new Instance(new TestData<>(
-                environment, net.minecraft.world.level.Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 160, 0, true,
+                environment, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 160, 0, true,
                 Rotation.NONE, false, 1, 1, false, 32)));
     }
 
@@ -70,7 +79,7 @@ public final class MisakaProtectionGameTests {
     }
 
     private static void health(GameTestHelper helper, MisakaSisterEntity sister) {
-        var id = net.minecraft.world.entity.LivingEntity.DATA_HEALTH_ID;
+        var id = LivingEntity.DATA_HEALTH_ID;
         for (float value : new float[]{0, 1, 8, 100, Float.NaN, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY}) {
             sister.setHealth(value);
             sister.getEntityData().set(id, value);
@@ -157,12 +166,12 @@ public final class MisakaProtectionGameTests {
     private static void trueDamage(GameTestHelper helper, MisakaSisterEntity sister) {
         helper.assertFalse(MisakaVitalState.trueDamage(sister, sister.damageSources().generic(), 1),
                 "direct vital true-damage submission has no engine permit");
-        helper.assertFalse(org.academy.internal.server.damage.HealthLossGuards.maintenance(sister,
-                        () -> org.academy.internal.common.entitycontrol.EntityControlApi.forceSetTrueHealth(sister, 1)),
+        helper.assertFalse(HealthLossGuards.maintenance(sister,
+                        () -> EntityControlApi.forceSetTrueHealth(sister, 1)),
                 "resource maintenance is not health authorization");
         try {
-            var writer = CTAEntityActuallyHurt.class.getDeclaredMethod("apply", net.minecraft.server.level.ServerLevel.class,
-                    net.minecraft.world.damagesource.DamageSource.class, float.class);
+            var writer = CTAEntityActuallyHurt.class.getDeclaredMethod("apply", ServerLevel.class,
+                    DamageSource.class, float.class);
             writer.setAccessible(true);
             helper.assertFalse((boolean) writer.invoke(new CTAEntityActuallyHurt(sister), helper.getLevel(),
                     sister.damageSources().generic(), 100.0f), "reflection cannot skip true-damage reduction pipeline");
@@ -181,7 +190,7 @@ public final class MisakaProtectionGameTests {
         near(helper, 10, sister.getHealth(), "command recovery commits half maximum");
         helper.assertFalse(sister.isIncapacitated(), "committed recovery leaves incap");
         helper.assertFalse(sister.rosterRecord().orElseThrow().incapacitated, "recovery syncs the roster");
-        var restored = EntityTypes.MISAKA_SISTER.get().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.DIMENSION_TRAVEL);
+        var restored = EntityTypes.MISAKA_SISTER.get().create(helper.getLevel(), EntitySpawnReason.DIMENSION_TRAVEL);
         helper.assertTrue(restored != null, "dimension replacement factory");
         restored.restoreFrom(sister);
         near(helper, 10, restored.getHealth(), "save and restore preserve accepted health without an implicit heal");
@@ -192,23 +201,23 @@ public final class MisakaProtectionGameTests {
         var identity = sister.getMisakaUuid();
         int serial = sister.getSerial();
         var record = sister.rosterRecord().orElseThrow();
-        var roster = org.academy.internal.server.world.level.storage.MisakaSisterRoster.get(helper.getLevel().getServer());
+        var roster = MisakaSisterRoster.get(helper.getLevel().getServer());
         var other = roster.all().stream().filter(candidate -> !candidate.misakaUuid.equals(identity)).findFirst().orElseThrow();
         sister.bindToRecord(other);
-        org.academy.internal.common.world.entity.misaka.MisakaSisterRosterSync.syncFromRecord(sister, other);
+        MisakaSisterRosterSync.syncFromRecord(sister, other);
         helper.assertTrue(identity.equals(sister.getMisakaUuid()) && serial == sister.getSerial(),
                 "public bind and sync cannot replace admitted roster identity");
         helper.assertTrue(sister.rosterRecord().orElseThrow() == record, "roster lookup retains original identity");
         record.incapacitated = true;
-        org.academy.internal.common.world.entity.misaka.MisakaSisterRosterSync.syncFromRecord(sister, record);
+        MisakaSisterRosterSync.syncFromRecord(sister, record);
         helper.assertFalse(sister.isIncapacitated(), "raw roster incap cannot replace the health state");
         try {
             var serialField = MisakaSisterEntity.class.getDeclaredField("SERIAL");
             var incapField = MisakaSisterEntity.class.getDeclaredField("INCAPACITATED");
             serialField.setAccessible(true);
             incapField.setAccessible(true);
-            var serialKey = (net.minecraft.network.syncher.EntityDataAccessor<?>) serialField.get(null);
-            var incapKey = (net.minecraft.network.syncher.EntityDataAccessor<?>) incapField.get(null);
+            var serialKey = (EntityDataAccessor<?>) serialField.get(null);
+            var incapKey = (EntityDataAccessor<?>) incapField.get(null);
             var items = (Object[]) field(sister.getEntityData(), "itemsById");
             write(items[serialKey.id()], "value", "invalid serial");
             write(items[incapKey.id()], "value", "invalid incap");
@@ -306,7 +315,7 @@ public final class MisakaProtectionGameTests {
         }
     }
 
-    private static java.lang.reflect.Field declaredField(Class<?> owner, String name) throws NoSuchFieldException {
+    private static Field declaredField(Class<?> owner, String name) throws NoSuchFieldException {
         for (var type = owner; type != null; type = type.getSuperclass()) {
             try { return type.getDeclaredField(name); } catch (NoSuchFieldException ignored) {}
         }

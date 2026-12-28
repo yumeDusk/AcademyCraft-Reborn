@@ -37,10 +37,10 @@ public final class FlowSenseRuntime {
         if (observation != null) observation.query.close();
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) stop(player);
+        stop(event.getEntity());
     }
     @SubscribeEvent public static void changedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) stop(player);
+        stop(event.getEntity());
     }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { ACTIVE.clear(); }
     private record Sent(FlowSensePacket.Sample sample, long tick) { }
@@ -80,7 +80,7 @@ public final class FlowSenseRuntime {
             var removed = new ArrayList<Integer>();
             var cursor = removals.iterator();
             while (cursor.hasNext() && removed.size() < FlowSensePacket.MAX_BATCH) { removed.add(cursor.next()); cursor.remove(); }
-            int lease = (int) Math.clamp(Math.max(60, query.maximumDelayTicks() * 2 + 40
+            int lease = Math.clamp(Math.max(60, query.maximumDelayTicks() * 2 + 40
                     + (long) query.trackedCount() * interval * 2 / maximum), 60, 600);
             new FlowSensePacket(dimension.dimension().identifier(), session, tick, lease, (float) range,
                     false, updates, removed).sendTo(owner);

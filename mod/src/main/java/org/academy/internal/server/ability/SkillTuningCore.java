@@ -1,7 +1,6 @@
 package org.academy.internal.server.ability;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -145,9 +144,8 @@ public final class SkillTuningCore implements SkillTuning.Provider {
 
         @SubscribeEvent
         public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) {
-                MisakaNetworkServer.send(player, snapshot(config(player.level().getServer())));
-            }
+            var player = event.getEntity();
+            MisakaNetworkServer.send(player, snapshot(config(player.level().getServer())));
         }
     }
 

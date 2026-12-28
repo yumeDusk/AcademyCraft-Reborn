@@ -19,8 +19,10 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -38,15 +40,8 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.academy.AcademyCraft;
-import org.academy.api.common.structure.BlockStructure;
+import org.academy.api.common.structure.*;
 import org.academy.api.common.structure.BlockStructureApi;
-import org.academy.api.common.structure.BlockStructureCaptureOptions;
-import org.academy.api.common.structure.BlockStructureCaptureResult;
-import org.academy.api.common.structure.BlockStructureRestoreResult;
-import org.academy.api.common.structure.BlockStructureSettlementMode;
-import org.academy.api.common.structure.BlockStructureSettlementResult;
-import org.academy.api.common.structure.BlockStructureSnapshot;
-import org.academy.api.common.structure.SavedBlockState;
 import org.academy.internal.common.world.entity.structure.BlockStructureEntity;
 
 import java.util.List;
@@ -70,7 +65,7 @@ public final class BlockStructureSafetyGameTests {
     private static void registerTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(TYPE, new TestEnvironmentDefinition.AllOf(List.of()));
         event.registerTest(AcademyCraft.academy("block_structure_safety"),
-                new StructureSafetyTest(new TestData<>(environment, net.minecraft.world.level.Level.OVERWORLD,
+                new StructureSafetyTest(new TestData<>(environment, Level.OVERWORLD,
                         Identifier.withDefaultNamespace("empty"), 100, 0, true,
                         Rotation.NONE, false, 1, 1, false, 16)));
     }
@@ -596,7 +591,7 @@ public final class BlockStructureSafetyGameTests {
     }
 
     private static void assertChestInventory(
-            GameTestHelper helper, BlockPos position, net.minecraft.world.item.Item item, int count
+            GameTestHelper helper, BlockPos position, Item item, int count
     ) {
         var blockEntity = helper.getLevel().getBlockEntity(position);
         helper.assertTrue(blockEntity instanceof ChestBlockEntity,

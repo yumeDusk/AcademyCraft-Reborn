@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.LivingEntity;
@@ -489,7 +488,7 @@ public final class BioelectricOperation extends Skill {
         }
 
         public static void broadcast(ServerPlayer source, boolean active) {
-            if (!(source.level() instanceof ServerLevel level)) return;
+            var level = source.level();
             var dimension = level.dimension().identifier();
             var packet = new SurfacePacket(dimension, source.getId(), active);
             var center = source.position();

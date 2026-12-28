@@ -36,9 +36,7 @@ public final class StructureStaticizationRunner {
     ) {
         Objects.requireNonNull(player, "player");
         Objects.requireNonNull(structure, "structure");
-        if (!(player.level() instanceof ServerLevel level)) {
-            return ProgramStructureOperationResult.unavailable("host_unavailable");
-        }
+        var level = player.level();
         var handle = StructureSpaces.resolve(level.getServer(), structure.reference()).orElse(null);
         if (handle == null || handle.lifecycle() != StructureLifecycle.ACTIVE) {
             return ProgramStructureOperationResult.rejected("structure_unavailable");

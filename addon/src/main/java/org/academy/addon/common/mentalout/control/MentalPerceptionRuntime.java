@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import org.academy.api.common.entitycontrol.PerceptionDecision;
 import org.academy.addon.common.mentalout.resistance.MentalResistanceManager;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
@@ -73,7 +74,7 @@ public final class MentalPerceptionRuntime {
         return new Handle(id);
     }
 
-    public static PerceptionDecision decision(LivingEntity observer, LivingEntity target) {
+    public static PerceptionDecision decision(LivingEntity observer, @Nullable LivingEntity target) {
         if (observer == null || target == null || observer == target) return PerceptionDecision.PASS;
         if (observer instanceof Mob mob && MentalControlRuntime.getForcedTarget(mob) == target) {
             return PerceptionDecision.PASS;

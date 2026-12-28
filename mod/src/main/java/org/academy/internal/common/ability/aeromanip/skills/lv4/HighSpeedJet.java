@@ -330,7 +330,8 @@ public final class HighSpeedJet extends Skill {
         public static void handlePlace(PlacePacket packet) {
             var player = packet.getPacketListener().getPlayer();
             var skill = Skills.HIGH_SPEED_JET.get();
-            if (!(player.level() instanceof ServerLevel level) || !skill.isEnabled(player)) return;
+            var level = player.level();
+            if (!skill.isEnabled(player)) return;
             var target = resolvePlacementTarget(player, 0.0f);
             if (target == null) return;
             var loaded = ownedNozzles(level, player);
@@ -355,7 +356,8 @@ public final class HighSpeedJet extends Skill {
         public static void handleActivate(ActivatePacket packet) {
             var player = packet.getPacketListener().getPlayer();
             var skill = Skills.HIGH_SPEED_JET.get();
-            if (!(player.level() instanceof ServerLevel level) || !skill.isEnabled(player)) return;
+            var level = player.level();
+            if (!skill.isEnabled(player)) return;
             if (packet.launchStructure()) {
                 var target = resolvePlacementTarget(player, 0.0f);
                 if (target instanceof EntityPlacement entity
@@ -685,16 +687,12 @@ public final class HighSpeedJet extends Skill {
 
         @SubscribeEvent
         public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) {
-                HighSpeedJetStructureService.clear(player);
-            }
+            HighSpeedJetStructureService.clear(event.getEntity());
         }
 
         @SubscribeEvent
         public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) {
-                HighSpeedJetStructureService.clear(player);
-            }
+            HighSpeedJetStructureService.clear(event.getEntity());
         }
 
         @SubscribeEvent

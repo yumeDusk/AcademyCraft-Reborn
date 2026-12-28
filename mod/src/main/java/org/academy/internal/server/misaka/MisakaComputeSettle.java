@@ -332,7 +332,6 @@ public final class MisakaComputeSettle {
                     allocated.merge(nj, fair, Float::sum);
                     remainingDemand.put(nj, remainingDemand.getOrDefault(nj, 0.0f) - fair);
                 }
-                remaining = 0.0f;
                 break;
             }
         }
@@ -375,7 +374,6 @@ public final class MisakaComputeSettle {
                         remainingDemand.put(name, remainingDemand.getOrDefault(name, 0.0f) - take);
                     }
                 }
-                remaining = 0.0f;
                 break;
             }
             saturated.sort(String::compareTo);

@@ -6,7 +6,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.*;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestInstance;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -29,8 +32,6 @@ import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.academy.AcademyCraft;
-import org.academy.internal.server.wireless.EquipmentEnergy;
-import org.academy.internal.server.wireless.SatelliteEnergyService;
 import org.academy.internal.common.misaka.MisakaNetworkPermission;
 import org.academy.internal.common.world.item.AbilityControlTabletItem;
 import org.academy.internal.common.world.item.ItemDataComponents;
@@ -39,11 +40,11 @@ import org.academy.internal.common.world.level.block.Blocks;
 import org.academy.internal.common.world.level.block.entity.EnergyLaserTowerBlockEntity;
 import org.academy.internal.common.world.level.block.entity.SolarGenBlockEntity;
 import org.academy.internal.common.world.level.block.entity.WirelessNodeBlockEntity;
+import org.academy.internal.server.misaka.MisakaEquipmentCharging;
 import org.academy.internal.server.misaka.MisakaOrbitalStrikeSupport;
-import org.academy.internal.server.world.level.storage.MisakaNetworkGovernance;
-import org.academy.internal.server.world.level.storage.MisakaRelayEntry;
-import org.academy.internal.server.world.level.storage.MisakaRelayRegistry;
-import org.academy.internal.server.world.level.storage.WirelessNetworkData;
+import org.academy.internal.server.wireless.EquipmentEnergy;
+import org.academy.internal.server.wireless.SatelliteEnergyService;
+import org.academy.internal.server.world.level.storage.*;
 
 import java.util.List;
 import java.util.Map;
@@ -75,7 +76,7 @@ public final class SatelliteEnergyGameTests {
     private static void registerTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(TYPE, new TestEnvironmentDefinition.AllOf(List.of()));
         event.registerTest(AcademyCraft.academy("satellite_energy"), new Instance(new TestData<>(
-                environment, net.minecraft.world.level.Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 200, 0, true,
+                environment, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 200, 0, true,
                 Rotation.NONE, false, 1, 1, false, 16)));
     }
 
@@ -166,9 +167,9 @@ public final class SatelliteEnergyGameTests {
                 item.setStoredEnergy(tablet, 0);
                 var governance = MisakaNetworkGovernance.get(server);
                 governance.revoke(fixture.network(), receiver.getUUID(), MisakaNetworkPermission.ENERGY_USE);
-                var preferences = org.academy.internal.server.world.level.storage.MisakaEquipmentChargingData.get(server);
+                var preferences = MisakaEquipmentChargingData.get(server);
                 preferences.configure(receiver.getUUID(), fixture.network(), true);
-                org.academy.internal.server.misaka.MisakaEquipmentCharging.configure(receiver, fixture.network(), false);
+                MisakaEquipmentCharging.configure(receiver, fixture.network(), false);
                 helper.assertTrue(!preferences.settings(receiver.getUUID()).enabled(),
                         "A player can disable charging after energy permission has been revoked");
                 governance.grant(fixture.network(), receiver.getUUID(), receiver.getGameProfile().name(), MisakaNetworkPermission.ACCESS);

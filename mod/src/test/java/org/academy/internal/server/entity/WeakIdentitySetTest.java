@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.lang.ref.Reference;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -89,10 +90,10 @@ class WeakIdentitySetTest {
         synchronized (values) {
             values.add(value);
             assertTrue(CompletableFuture.supplyAsync(() -> values.contains(value))
-                    .get(2, java.util.concurrent.TimeUnit.SECONDS));
+                    .get(2, TimeUnit.SECONDS));
         }
         values.removeIf(candidate -> candidate == value);
         assertFalse(CompletableFuture.supplyAsync(() -> values.contains(value))
-                .get(2, java.util.concurrent.TimeUnit.SECONDS));
+                .get(2, TimeUnit.SECONDS));
     }
 }

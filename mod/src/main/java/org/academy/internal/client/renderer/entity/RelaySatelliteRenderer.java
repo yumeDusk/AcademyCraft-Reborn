@@ -2,7 +2,6 @@ package org.academy.internal.client.renderer.entity;
 
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.GeoEntityRenderer;
-import com.geckolib.renderer.base.GeoRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -53,7 +52,7 @@ public final class RelaySatelliteRenderer
         }
 
         public void apply(EntityRenderState state) {
-            asGeo(state).addGeckolibData(MOTION, this);
+            state.addGeckolibData(MOTION, this);
         }
     }
 
@@ -64,7 +63,7 @@ public final class RelaySatelliteRenderer
             SubmitNodeCollector collector,
             CameraRenderState camera
     ) {
-        var motion = asGeo(state).getOrDefaultGeckolibData(MOTION, IDLE);
+        var motion = state.getOrDefaultGeckolibData(MOTION, IDLE);
         boolean crashing = motion.crashing();
         boolean launching = motion.launching();
         float spin = state.ageInTicks * 4.0f;
@@ -167,9 +166,5 @@ public final class RelaySatelliteRenderer
                 .setColor(red, green, blue, 0.0f);
         consumer.addVertex(matrix, tailX - hx * 0.15f, tailY - hy * 0.15f, tailZ - hz * 0.15f)
                 .setColor(red, green, blue, 0.0f);
-    }
-
-    private static GeoRenderState asGeo(EntityRenderState state) {
-        return (GeoRenderState) (Object) state;
     }
 }

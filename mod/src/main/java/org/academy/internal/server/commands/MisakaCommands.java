@@ -80,7 +80,7 @@ public final class MisakaCommands {
 
     private static int rescue(CommandContext<CommandSourceStack> ctx, int count) throws CommandSyntaxException {
         var player = ctx.getSource().getPlayerOrException();
-        var level = (ServerLevel) player.level();
+        var level = player.level();
         int day = MisakaDayTime.dayIndex(level);
         var roster = MisakaSisterRoster.get(level.getServer());
         int spawned = 0;
@@ -259,7 +259,7 @@ public final class MisakaCommands {
             return 0;
         }
 
-        var level = (ServerLevel) player.level();
+        var level = player.level();
         var sister = MisakaSisterMaterializer.materializeAt(
                 level, record, player.getX(), player.getY(), player.getZ(), player.getYRot()
         );

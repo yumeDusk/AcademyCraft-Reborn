@@ -159,7 +159,7 @@ public class PlasmaGeneration extends Skill {
                 public void accept(long id, SkillVfxState state, long tick) {
                     if (state instanceof SkillVfxState.Plasma plasma) {
                         acceptPlasma(id, plasma, tick);
-                    } else if (state instanceof SkillVfxState.End end) {
+                    } else if (state instanceof SkillVfxState.End) {
                         var replica = PLASMA_REPLICAS.remove(id);
                         if (replica != null) replica.release();
                     }
@@ -437,7 +437,7 @@ public class PlasmaGeneration extends Skill {
                 if (plasma.isRemoved() || plasma.isLaunched()) {
                     return 0.0f;
                 }
-                var eased = (float) Mth.smoothstep(Math.clamp(plasma.getGatherProgress(), 0.0f, 1.0f));
+                var eased = Mth.smoothstep(Math.clamp(plasma.getGatherProgress(), 0.0f, 1.0f));
                 return Math.clamp(0.32f + eased * 0.68f, 0.0f, 1.0f);
             }
 
@@ -566,8 +566,8 @@ public class PlasmaGeneration extends Skill {
         public static boolean startCharge(ServerPlayer player) {
             var skill = Skills.PLASMA_GENERATION.get();
             if (!player.isAlive() || player.hasDisconnected() || !skill.isEnabled(player)
-                    || TemporalApi.get(player).effectiveScale(player, TemporalChannel.ENTITY) <= 0.0
-                    || !(player.level() instanceof ServerLevel level)) return false;
+                    || TemporalApi.get(player).effectiveScale(player, TemporalChannel.ENTITY) <= 0.0) return false;
+            var level = player.level();
             clearCharge(player);
             var plasma = new Plasma(EntityTypes.PLASMA.get(), level);
             var focus = chargeFocus(player, level);
@@ -779,12 +779,12 @@ public class PlasmaGeneration extends Skill {
 
         @SubscribeEvent
         public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.clearCharge(player);
+            Server.clearCharge(event.getEntity());
         }
 
         @SubscribeEvent
         public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.clearCharge(player);
+            Server.clearCharge(event.getEntity());
         }
 
         @SubscribeEvent

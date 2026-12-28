@@ -326,7 +326,7 @@ public final class VectorExternalInterceptionService {
 
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var player = event.getEntity();
         VectorInterceptionTickets.clear(player);
         VectorContinuousInterceptionLeases.clear(player);
         VectorDefenseCpBudget.clear(player);

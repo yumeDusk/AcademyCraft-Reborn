@@ -448,7 +448,7 @@ public class KineticEnergyApplied extends Skill {
         }
 
         private static void attackAir(ServerPlayer player) {
-            if (!(player.level() instanceof ServerLevel level)) return;
+            var level = player.level();
             if (!serverSeesAir(player, level)) return;
             if (!claimImpactTrigger(player)) return;
 
@@ -1110,12 +1110,12 @@ public class KineticEnergyApplied extends Skill {
 
         @SubscribeEvent
         public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) clearTransientState(player);
+            clearTransientState(event.getEntity());
         }
 
         @SubscribeEvent
         public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) clearTransientState(player);
+            clearTransientState(event.getEntity());
         }
 
         @SubscribeEvent

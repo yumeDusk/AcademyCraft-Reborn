@@ -1,11 +1,19 @@
 package org.academy.internal.common.ability.program;
 
-import org.academy.api.common.profiler.AcademyProfiler;
+import com.google.gson.JsonParser;
+import org.academy.api.common.ability.program.AbilityProgram;
+import org.academy.api.common.ability.program.ProgramBook;
+import org.academy.api.common.ability.program.ProgramGraph;
 import org.academy.api.common.ability.program.compile.ProgramBookCodec;
-import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
+import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
+import org.academy.api.common.profiler.AcademyProfiler;
 import org.academy.internal.common.ability.accelerator.program.AcceleratorProgramNodeCatalog;
+import org.academy.internal.common.ability.program.migrate.ProgramGraphMigrations;
+import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
 import org.junit.jupiter.api.Test;
 
+import java.lang.management.ThreadMXBean;
+import java.lang.reflect.Proxy;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -24,9 +32,9 @@ class ProgramAutomaticMetricsTest {
         try {
             ProgramAutomaticMetrics.start(Set.of(outer, inner));
             originalCpu = cpuField.get(null); originalAllocation = allocationField.get(null);
-            cpuField.set(null, java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
-                    new Class<?>[]{java.lang.management.ThreadMXBean.class}, (_, _, _) -> { throw new SecurityException("unavailable clock"); }));
-            allocationField.set(null, java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+            cpuField.set(null, Proxy.newProxyInstance(getClass().getClassLoader(),
+                    new Class<?>[]{ThreadMXBean.class}, (_, _, _) -> { throw new SecurityException("unavailable clock"); }));
+            allocationField.set(null, Proxy.newProxyInstance(getClass().getClassLoader(),
                     new Class<?>[]{com.sun.management.ThreadMXBean.class}, (_, _, _) -> { throw new UnsupportedOperationException("unavailable allocation"); }));
             var expected = new IllegalStateException("business failure");
             try (var ignored = ProgramAutomaticMetrics.dispatch(outer, ProgramTriggers.Type.LOOP)) {
@@ -97,7 +105,7 @@ class ProgramAutomaticMetricsTest {
             var graph = ProgramAutomaticTestGraphs.program(0, wait);
             var compiled = definition.compile(graph, Set.of());
             assertTrue(compiled.valid(), compiled.diagnostics().toString());
-            var book = org.academy.api.common.ability.program.ProgramBook.empty(10).replaceSlot(0, graph);
+            var book = ProgramBook.empty(10).replaceSlot(0, graph);
             var decoded = ProgramBookCodec.decode(ProgramBookCodec.encode(book));
             assertTrue(decoded.valid());
             assertEquals(graph.graph(), decoded.book().slot(0).program().graph());
@@ -107,21 +115,21 @@ class ProgramAutomaticMetricsTest {
     @Test void legacyScalarAndArithmeticAliasesRemainASeparateCompatibleControl() {
         var modern = ProgramAutomaticTestGraphs.program(0, 4);
         var nodes = modern.graph().nodes().stream().map(node -> switch (node.id()) {
-            case 3, 13 -> new org.academy.api.common.ability.program.ProgramGraph.Node(node.id(),
-                    org.academy.api.common.ability.program.registry.CommonProgramNodeIds.INTEGER_CONSTANT,
-                    1, com.google.gson.JsonParser.parseString("{\"value\":" + (node.id() == 3 ? 1 : 4) + "}"));
-            case 5 -> new org.academy.api.common.ability.program.ProgramGraph.Node(node.id(),
-                    org.academy.api.common.ability.program.registry.CommonProgramNodeIds.INTEGER_ADD, 1,
-                    com.google.gson.JsonParser.parseString("{}"));
-            case 9 -> new org.academy.api.common.ability.program.ProgramGraph.Node(node.id(),
-                    org.academy.api.common.ability.program.registry.CommonProgramNodeIds.FLOAT_CONSTANT, 1,
-                    com.google.gson.JsonParser.parseString("{\"value\":16.0}"));
+            case 3, 13 -> new ProgramGraph.Node(node.id(),
+                    CommonProgramNodeIds.INTEGER_CONSTANT,
+                    1, JsonParser.parseString("{\"value\":" + (node.id() == 3 ? 1 : 4) + "}"));
+            case 5 -> new ProgramGraph.Node(node.id(),
+                    CommonProgramNodeIds.INTEGER_ADD, 1,
+                    JsonParser.parseString("{}"));
+            case 9 -> new ProgramGraph.Node(node.id(),
+                    CommonProgramNodeIds.FLOAT_CONSTANT, 1,
+                    JsonParser.parseString("{\"value\":16.0}"));
             default -> node;
         }).toList();
-        var legacy = new org.academy.api.common.ability.program.AbilityProgram(modern.schemaVersion(), modern.id(), modern.name(), modern.category(),
-                new org.academy.api.common.ability.program.ProgramGraph(nodes, modern.graph().edges()), modern.editorLayout());
+        var legacy = new AbilityProgram(modern.schemaVersion(), modern.id(), modern.name(), modern.category(),
+                new ProgramGraph(nodes, modern.graph().edges()), modern.editorLayout());
         var definition = AbilityProgramDefinitions.require(modern.category());
-        var migrated = org.academy.internal.common.ability.program.migrate.ProgramGraphMigrations.migrate(legacy, definition.nodeLookup());
+        var migrated = ProgramGraphMigrations.migrate(legacy, definition.nodeLookup());
         assertFalse(migrated.changed(), "Accelerator EMPTY migrator preserves supported scalar aliases");
         assertEquals(legacy.graph(), migrated.program().graph());
         assertTrue(definition.compile(legacy, Set.of()).valid());

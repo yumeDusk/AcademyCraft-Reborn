@@ -1,28 +1,25 @@
 package org.academy.internal.common.ability.program.registry;
 
-import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
-import org.academy.api.common.ability.program.registry.ProgramNodeLookup;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.Identifier;
 import org.academy.api.common.ability.program.*;
+import org.academy.api.common.ability.program.compile.ProgramCompileResult;
+import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
+import org.academy.api.common.ability.program.registry.ProgramNodeLookup;
 import org.academy.api.common.profiler.AcademyProfiler;
 import org.academy.internal.common.ability.program.PrecisionPerformanceGraphs;
-import org.academy.api.common.ability.program.compile.ProgramCompileResult;
 import org.academy.internal.common.ability.program.compile.ProgramCompiler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -192,7 +189,7 @@ class ProgramCompilationCacheTest {
     @Test
     void everyCurrentNativeDefaultHasAnExplicitlyAuditedConfigurationShape() {
         int checked = 0;
-        var unsupported = new java.util.TreeSet<String>();
+        var unsupported = new TreeSet<String>();
         for (var definition : AbilityProgramDefinitions.all()) {
             for (var entry : definition.editorCatalog().entries()) {
                 if (entry.type() instanceof ProgramNodeExtension<?>) continue;
@@ -256,7 +253,7 @@ class ProgramCompilationCacheTest {
         var calls = new AtomicInteger();
         var start = new CountDownLatch(1);
         try (var executor = Executors.newFixedThreadPool(8)) {
-            var futures = new ArrayList<java.util.concurrent.Future<ProgramCompileResult>>();
+            var futures = new ArrayList<Future<ProgramCompileResult>>();
             for (int i = 0; i < 32; i++) futures.add(executor.submit(() -> {
                 assertTrue(start.await(5, TimeUnit.SECONDS));
                 return compile(cache, graph, Set.of(), calls);
@@ -326,7 +323,7 @@ class ProgramCompilationCacheTest {
                 new ProgramGraph.Endpoint(0, "flow"), new ProgramGraph.Endpoint(1, "flow"))) : List.of());
     }
 
-    private static <C> C decodedDefault(ProgramNodeType<C> type, com.google.gson.JsonElement encoded) {
+    private static <C> C decodedDefault(ProgramNodeType<C> type, JsonElement encoded) {
         return type.configurationCodec().parse(JsonOps.INSTANCE, encoded).getOrThrow();
     }
 

@@ -400,7 +400,7 @@ public final class ScatterBomb extends Skill {
 
         @SubscribeEvent
         public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.cancel(player);
+            Server.cancel(event.getEntity());
         }
     }
 

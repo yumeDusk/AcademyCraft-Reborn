@@ -372,12 +372,12 @@ public final class DarkmatterGeneration extends Skill {
 
         @SubscribeEvent
         public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.clear(player);
+            Server.clear(event.getEntity());
         }
 
         @SubscribeEvent
         public static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.clear(player);
+            Server.clear(event.getEntity());
         }
     }
 

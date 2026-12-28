@@ -20,8 +20,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -32,8 +36,10 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.common.ability.Skill;
+import org.academy.api.common.ability.sovereignty.ControlSovereignty;
 import org.academy.api.common.attribute.PlayerAttributes;
 import org.academy.api.common.damage.SkillDamageSource;
+import org.academy.api.common.gametest.GameTestData;
 import org.academy.api.server.ability.GravityControl;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.electromaster.arc.ElectromasterArcActions;
@@ -45,18 +51,13 @@ import org.academy.internal.common.ability.shared.linear.LinearAttackPayload;
 import org.academy.internal.common.ability.shared.linear.LinearReflectionResolver;
 import org.academy.internal.common.ability.shared.linear.LinearSegment;
 import org.academy.internal.common.attachment.AttachmentTypes;
-import org.academy.api.common.gametest.GameTestData;
 import org.academy.internal.common.world.entity.skill.HighSpeedElectronBeam;
-import org.academy.internal.server.ability.electromaster.MagneticLevitation;
-import org.academy.api.common.ability.sovereignty.ControlSovereignty;
 import org.academy.internal.server.ability.SovereigntyRecheck;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import org.academy.internal.server.ability.electromaster.MagneticLevitation;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * Exercises the live damage mixins, beam resolver and server magnetic movement.
@@ -106,7 +107,7 @@ public final class ShieldAndMagneticRegressionGameTests {
         var hand = InteractionHand.MAIN_HAND;
         player.setItemInHand(hand, stack);
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ARROW));
-        java.util.function.Supplier<InteractionResult> replay = () -> SovereigntyRecheck.use(player, hand, stack);
+        Supplier<InteractionResult> replay = () -> SovereigntyRecheck.use(player, hand, stack);
         check(helper, SovereigntyRecheck.check(player, () -> InteractionResult.FAIL, replay) == InteractionResult.FAIL
                 && !player.isUsingItem(), "Ordinary failure is preserved");
         try (var lease = ControlSovereignty.grant(player, TYPE)) {

@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WirelessManagerTest {
@@ -76,7 +77,9 @@ class WirelessManagerTest {
         assertTrue(data.getNodeConfig(firstNode).connectedUsers.isEmpty());
         assertTrue(data.getNodeConfig(secondNode).connectedUsers.containsKey(user));
         assertTrue(data.disconnectUserFromAllNodes(user));
-        assertTrue(data.getNodeConfig(secondNode).connectedUsers.isEmpty());
+        var disconnected = data.getNodeConfig(secondNode);
+        assertNotNull(disconnected);
+        assertTrue(disconnected.connectedUsers.isEmpty());
     }
 
     private static final class TestNode implements WirelessNode {

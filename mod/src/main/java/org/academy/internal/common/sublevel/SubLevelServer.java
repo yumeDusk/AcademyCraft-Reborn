@@ -289,28 +289,25 @@ public final class SubLevelServer {
     @SubscribeEvent
     public static void dimensionChanged(PlayerEvent.PlayerChangedDimensionEvent event) {
         SENT_VIEWS.remove(event.getEntity());
-        if (event.getEntity() instanceof ServerPlayer player) {
-            SubLevelEnhancementBootstrap.INTERACTIONS.cancelActor(player,
-                    StructureInteractionController.CancelReason.ACTOR_UNAVAILABLE, MINING_FEEDBACK);
-        }
+        var player = event.getEntity();
+        SubLevelEnhancementBootstrap.INTERACTIONS.cancelActor(player,
+                StructureInteractionController.CancelReason.ACTOR_UNAVAILABLE, MINING_FEEDBACK);
     }
 
     @SubscribeEvent
     public static void playerRespawned(PlayerEvent.PlayerRespawnEvent event) {
         SENT_VIEWS.remove(event.getEntity());
-        if (event.getEntity() instanceof ServerPlayer player) {
-            SubLevelEnhancementBootstrap.INTERACTIONS.cancelActor(player,
-                    StructureInteractionController.CancelReason.ACTOR_UNAVAILABLE, MINING_FEEDBACK);
-        }
+        var player = event.getEntity();
+        SubLevelEnhancementBootstrap.INTERACTIONS.cancelActor(player,
+                StructureInteractionController.CancelReason.ACTOR_UNAVAILABLE, MINING_FEEDBACK);
     }
 
     @SubscribeEvent
     public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         SENT_VIEWS.remove(event.getEntity());
-        if (event.getEntity() instanceof ServerPlayer player) {
-            SubLevelEnhancementBootstrap.INTERACTIONS.cancelActor(player,
-                    StructureInteractionController.CancelReason.ACTOR_UNAVAILABLE, MINING_FEEDBACK);
-        }
+        var player = event.getEntity();
+        SubLevelEnhancementBootstrap.INTERACTIONS.cancelActor(player,
+                StructureInteractionController.CancelReason.ACTOR_UNAVAILABLE, MINING_FEEDBACK);
     }
 
     private static void requestStop(MinecraftServer server) {
@@ -350,7 +347,7 @@ public final class SubLevelServer {
                 var previousBounds = NativeStructureCollisionBoxes.transformBox(subLevel.localBounds(), previous);
                 var sweep = previousBounds.minmax(subLevel.worldBounds()).inflate(1.0);
 
-                var entities = host.getEntities((Entity) null, sweep);
+                var entities = host.getEntities(null, sweep);
                 for (var entity : entities) {
                     SubLevelContactResolver.carry(host, entity, previous, current, boxes, applied, null);
                 }

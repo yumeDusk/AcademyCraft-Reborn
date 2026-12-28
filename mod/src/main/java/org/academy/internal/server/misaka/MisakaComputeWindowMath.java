@@ -66,7 +66,6 @@ public final class MisakaComputeWindowMath {
                 grant[i] += extra;
                 rem2 -= extra;
             }
-            rem = rem2;
         }
         for (int i = 0; i < calls.size(); i++) {
             if (grant[i] > 1.0e-7f) {

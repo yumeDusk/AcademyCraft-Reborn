@@ -315,7 +315,7 @@ public final class DarkmatterBeetle extends Monster {
         return ownerUUID != null && ownerUUID.equals(player.getUUID());
     }
 
-    public boolean isOwnerAlly(Entity entity) {
+    public boolean isOwnerAlly(@Nullable Entity entity) {
         var owner = getOwnerPlayer();
         if (owner == null || entity == null) return false;
         if (entity == owner || COMBAT.areAllied(owner, entity)) return true;
@@ -352,10 +352,9 @@ public final class DarkmatterBeetle extends Monster {
         }
 
         if (owner.level() != level()) {
-            if (owner.level() instanceof ServerLevel destination) {
-                teleportTo(destination, owner.getX(), owner.getY(), owner.getZ(),
-                        Set.of(), getYRot(), getXRot(), false);
-            }
+            var destination = owner.level();
+            teleportTo(destination, owner.getX(), owner.getY(), owner.getZ(),
+                    Set.of(), getYRot(), getXRot(), false);
             return;
         }
 

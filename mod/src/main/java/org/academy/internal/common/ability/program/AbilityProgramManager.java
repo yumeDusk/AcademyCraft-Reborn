@@ -393,11 +393,10 @@ public final class AbilityProgramManager {
                 key -> key.ownerId().equals(event.getEntity().getUUID()));
         AUTOMATIC_RUN_BUDGETS.remove(event.getEntity().getUUID());
         NEXT_AUTOMATIC_SLOT.remove(event.getEntity().getUUID());
-        if (event.getEntity() instanceof ServerPlayer player) {
-            ProgramRunObservations.invalidate(player);
-            ServerProgramScheduler.cancelOwner(player.level().getServer(), player.getUUID());
-            ServerElectromasterProgramRuntime.releaseControlled(player);
-        }
+        var player = event.getEntity();
+        ProgramRunObservations.invalidate(player);
+        ServerProgramScheduler.cancelOwner(player.level().getServer(), player.getUUID());
+        ServerElectromasterProgramRuntime.releaseControlled(player);
     }
 
     @SubscribeEvent

@@ -188,7 +188,7 @@ public final class Render {
             try (var memoryStack = MemoryStack.stackPush()) {
                 var samples = getGaussianSamples(radius);
                 var builder = Std140Builder.onStack(memoryStack, UBO_SIZE);
-                new Render.BlurUniforms(outSize, new Vector2f(dirX, dirY), samples.sampleCount(), samples.samples()).write(builder);
+                new BlurUniforms(outSize, new Vector2f(dirX, dirY), samples.sampleCount(), samples.samples()).write(builder);
                 var byteBuffer = builder.get();
                 RenderSystem.getDevice().createCommandEncoder().writeToBuffer(getBlurUniformsBuffer().slice(), byteBuffer);
             }
@@ -232,7 +232,7 @@ public final class Render {
 
             var device = RenderSystem.getDevice();
             var uboUsage = GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST;
-            blurUniformsBuffer = device.createBuffer(() -> "Blur UBO", uboUsage, Render.BlurUniforms.UBO_SIZE);
+            blurUniformsBuffer = device.createBuffer(() -> "Blur UBO", uboUsage, BlurUniforms.UBO_SIZE);
         }
 
         public static void init() {
@@ -1099,7 +1099,7 @@ public final class Render {
 
         public static final RenderType STORM_WING = create(
                 "storm_wing",
-                RenderSetup.nonOitBuilder(Render.RenderPipelines.LEVEL_POS_TEX_COLOR)
+                RenderSetup.nonOitBuilder(RenderPipelines.LEVEL_POS_TEX_COLOR)
                         .withTexture(
                                 "Sampler0", R.textures.ability.accelerator.skill.storm_wing.effect.tornado_ring,
                                 () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
@@ -1110,7 +1110,7 @@ public final class Render {
 
         public static final RenderType BLACK_WING_FIRST_PERSON = create(
                 "black_wing_first_person",
-                RenderSetup.nonOitBuilder(Render.RenderPipelines.LEVEL_POS_TEX_COLOR_NO_DEPTH_WRITE)
+                RenderSetup.nonOitBuilder(RenderPipelines.LEVEL_POS_TEX_COLOR_NO_DEPTH_WRITE)
                         .withTexture(
                                 "Sampler0", R.textures.black_wing,
                                 () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
@@ -1121,7 +1121,7 @@ public final class Render {
 
         public static final RenderType IRON_SAND_FIRST_PERSON = create(
                 "iron_sand_first_person",
-                RenderSetup.nonOitBuilder(Render.RenderPipelines.LEVEL_POS_TEX_COLOR_NO_DEPTH_WRITE)
+                RenderSetup.nonOitBuilder(RenderPipelines.LEVEL_POS_TEX_COLOR_NO_DEPTH_WRITE)
                         .withTexture("Sampler0", R.textures.iron_sand_arsenal_effect)
                         .sortOnUpload()
                         .createRenderSetup()
@@ -1129,7 +1129,7 @@ public final class Render {
 
         public static final RenderType WHITE_WING_FIRST_PERSON = create(
                 "white_wing_first_person",
-                RenderSetup.nonOitBuilder(Render.RenderPipelines.LEVEL_POS_TEX_COLOR_NO_DEPTH_WRITE)
+                RenderSetup.nonOitBuilder(RenderPipelines.LEVEL_POS_TEX_COLOR_NO_DEPTH_WRITE)
                         .withTexture(
                                 "Sampler0", R.textures.white_wing,
                                 () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
@@ -1140,7 +1140,7 @@ public final class Render {
 
         public static final RenderType PLATINUM_WING_FIRST_PERSON = create(
                 "platinum_wing_first_person",
-                RenderSetup.nonOitBuilder(Render.RenderPipelines.PLATINUM_COSMIC_WING_NO_DEPTH_WRITE)
+                RenderSetup.nonOitBuilder(RenderPipelines.PLATINUM_COSMIC_WING_NO_DEPTH_WRITE)
                         .withTexture(
                                 "Sampler0", R.textures.white_wing,
                                 () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
@@ -1155,7 +1155,7 @@ public final class Render {
 
         public static final RenderType PLATINUM_WING_BYPASS = create(
                 "platinum_wing_bypass",
-                RenderSetup.nonOitBuilder(Render.RenderPipelines.PLATINUM_COSMIC_WING_NO_DEPTH_WRITE)
+                RenderSetup.nonOitBuilder(RenderPipelines.PLATINUM_COSMIC_WING_NO_DEPTH_WRITE)
                         .withTexture(
                                 "Sampler0", R.textures.white_wing,
                                 () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)

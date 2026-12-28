@@ -47,16 +47,16 @@ import org.academy.api.common.attribute.PlayerAttributes;
 import org.academy.api.common.damage.DamageComposition;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.common.entitycontrol.MentalControlTags;
+import org.academy.api.common.gametest.GameTestData;
 import org.academy.api.server.entity.SurvivalDefenseProfile;
-import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.aeromanip.AeromanipSuffocationRuntime;
 import org.academy.internal.common.ability.aeromanip.targeting.AeromanipTargeting;
+import org.academy.internal.common.ability.program.ProgramDamageGameTests;
 import org.academy.internal.common.attribute.PlayerAttributeRuntime;
 import org.academy.internal.common.entitycontrol.EntityControlApi;
 import org.academy.internal.common.entitycontrol.TrueHealthOffsetRuntime;
-import org.academy.api.common.gametest.GameTestData;
 import org.academy.internal.server.entity.SurvivalDefense;
 
 import java.util.ArrayList;
@@ -289,7 +289,7 @@ public final class DamagePenetrationGameTests {
             closeTo(helper, target.getAbsorptionAmount(), 50.0f,
                     "VEC-grade discharge leaves absorption untouched");
 
-            var config = ((MinecraftServerContext) helper.getLevel().getServer())
+            var config = helper.getLevel().getServer()
                     .getAcademyCraftServer().getAbilityConfig();
             var settings = config.electromaster;
             var previousMultiplier = config.damageMultiplier;
@@ -345,7 +345,7 @@ public final class DamagePenetrationGameTests {
         var target = helper.spawn(EntityTypes.COW, 6, 2, 5);
         target.setNoAi(true);
         var source = SkillDamageSource.of(attacker, Skills.ARC_GENERATE.get());
-        var settings = ((MinecraftServerContext) helper.getLevel().getServer())
+        var settings = helper.getLevel().getServer()
                 .getAcademyCraftServer().getAbilityConfig().electromaster;
         var previousEnabled = settings.paralysisDamageEnabled;
         var registry = BuiltInRegistries.ENTITY_TYPE;
@@ -375,7 +375,7 @@ public final class DamagePenetrationGameTests {
                 }
             }
             settings.paralysisDamageEnabled = true;
-            var config = ((MinecraftServerContext) helper.getLevel().getServer())
+            var config = helper.getLevel().getServer()
                     .getAcademyCraftServer().getAbilityConfig();
             var previousMultiplier = config.damageMultiplier;
             try {
@@ -498,7 +498,7 @@ public final class DamagePenetrationGameTests {
             verifyDischarge(helper, attacker);
             verifyParalysisImmunity(helper, attacker);
             verifyDirectEntryValidation(helper, attacker);
-            org.academy.internal.common.ability.program.ProgramDamageGameTests.verify(helper, attacker, cow, defender);
+            ProgramDamageGameTests.verify(helper, attacker, cow, defender);
         } finally {
             cow.discard();
             helper.getLevel().getServer().getPlayerList().remove(defender);

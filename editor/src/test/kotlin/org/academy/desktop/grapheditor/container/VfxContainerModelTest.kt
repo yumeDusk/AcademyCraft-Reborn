@@ -157,7 +157,7 @@ class VfxContainerModelTest {
     @Test
     fun setOutputTogglesMultipleOutputs() {
         val model = VfxContainerModel(containerRegistry())
-        val spawn = model.addContext(VfxContextType.SPAWN, 0f, 0f)
+        model.addContext(VfxContextType.SPAWN, 0f, 0f)
         val out = model.addContext(VfxContextType.OUTPUT, 400f, 0f)
         val a = model.addBlock(out.id, "vfx.block.output_quad_glow")
         val b = model.addBlock(out.id, "vfx.block.output_quad")

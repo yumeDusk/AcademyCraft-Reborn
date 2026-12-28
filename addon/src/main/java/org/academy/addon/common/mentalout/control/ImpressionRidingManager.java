@@ -104,7 +104,7 @@ public final class ImpressionRidingManager {
                 feedback(session.rider, MountResult.SHIFT_TIMEOUT.feedbackKey);
                 continue;
             }
-            var input = Optional.ofNullable(session.rider.getLastClientInput()).orElse(Input.EMPTY);
+            var input = session.rider.getLastClientInput();
             if (input.shift()) continue;
             activate(session);
         }
@@ -224,7 +224,7 @@ public final class ImpressionRidingManager {
     private static PlayerControlFrame controlFrame(RideSession session) {
         var rider = session.rider;
         var mount = session.mount;
-        var input = Optional.ofNullable(rider.getLastClientInput()).orElse(Input.EMPTY);
+        var input = rider.getLastClientInput();
         var forward = (input.forward() ? 1.0f : 0.0f) - (input.backward() ? 1.0f : 0.0f);
         var strafe = (input.left() ? 1.0f : 0.0f) - (input.right() ? 1.0f : 0.0f);
         var mode = movementMode(mount, input);

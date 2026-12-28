@@ -1,14 +1,16 @@
 package org.academy.internal.common.ability.program.editor;
 
-import org.academy.api.common.ability.program.ProgramCatalogs;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.Identifier;
+import org.academy.AcademyCraft;
 import org.academy.api.common.ability.program.AbilityProgram;
+import org.academy.api.common.ability.program.ProgramCatalogs;
 import org.academy.api.common.ability.program.ProgramEditorLayout;
 import org.academy.api.common.ability.program.ProgramGraph;
 import org.academy.api.common.ability.program.compile.ProgramBookCodec;
-import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
 import org.academy.api.common.ability.program.registry.CommonProgramNodeIds;
+import org.academy.internal.common.ability.program.registry.AbilityProgramDefinitions;
+import org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,12 +23,12 @@ class ProgramEditorPresentationTest {
 
     @Test
     void hiddenCompatibilityNodesStillLoadEditRoundTripAndCompile() {
-        var definition = AbilityProgramDefinitions.require(org.academy.AcademyCraft.academy("accelerator"));
+        var definition = AbilityProgramDefinitions.require(AcademyCraft.academy("accelerator"));
         var document = new ProgramEditorDocument(new AbilityProgram(
                 AbilityProgram.CURRENT_SCHEMA_VERSION, UUID.randomUUID(), "Compatibility presentation",
-                org.academy.AcademyCraft.academy("accelerator"), ProgramGraph.EMPTY, ProgramEditorLayout.EMPTY),
+                AcademyCraft.academy("accelerator"), ProgramGraph.EMPTY, ProgramEditorLayout.EMPTY),
                 definition, Set.of());
-        for (var type : List.of(org.academy.internal.common.ability.program.registry.BaseAbilityProgramDefinition.entryId(org.academy.AcademyCraft.academy("accelerator")), CommonProgramNodeIds.INTEGER_CONSTANT,
+        for (var type : List.of(BaseAbilityProgramDefinition.entryId(AcademyCraft.academy("accelerator")), CommonProgramNodeIds.INTEGER_CONSTANT,
                 CommonProgramNodeIds.INTEGER_LESS, CommonProgramNodeIds.BRANCH)) {
             document = document.addNode(type, 0, 0).orElseThrow();
         }
@@ -58,7 +60,7 @@ class ProgramEditorPresentationTest {
 
     @Test
     void presentationKeysAreIndependentOfVisibilityAndLookup() {
-        var entry = AbilityProgramDefinitions.require(org.academy.AcademyCraft.academy("accelerator")).editorCatalog().entry(CommonProgramNodeIds.INTEGER_ADD);
+        var entry = AbilityProgramDefinitions.require(AcademyCraft.academy("accelerator")).editorCatalog().entry(CommonProgramNodeIds.INTEGER_ADD);
         assertNotNull(entry);
         assertNotNull(entry.presentationStatus().titleTranslationKey());
         assertNotNull(entry.presentationStatus().descriptionTranslationKey());

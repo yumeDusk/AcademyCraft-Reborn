@@ -413,7 +413,7 @@ public final class LiveStructureDamage implements StructureDamage {
         prepare(operation);
         return new StructureOperation.Result<>(!operation.active() ? StructureOperation.Status.BLOCKED
                 : operation.batch == null ? StructureOperation.Status.RUNNING : StructureOperation.Status.READY,
-                "damage_query", Optional.of(operation.id), Optional.ofNullable(operation.batch));
+                "damage_query", Optional.of(operation.id), Optional.<Batch>ofNullable(operation.batch));
     }
 
     @Override public StructureOperation.Result<Receipt> apply(Authority authority, Batch batch) {

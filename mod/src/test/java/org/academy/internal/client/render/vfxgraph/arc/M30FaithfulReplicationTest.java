@@ -1,12 +1,6 @@
 package org.academy.internal.client.render.vfxgraph.arc;
 
 import org.academy.VfxSeriesTestRegistration;
-import org.academy.internal.client.render.vfxgraph.arc.CurveGenerator;
-import org.academy.internal.client.render.vfxgraph.arc.BlenderCurves;
-import org.academy.internal.client.render.vfxgraph.arc.NoiseAnimator;
-import org.academy.internal.client.render.vfxgraph.arc.SurfaceConstraint;
-import org.academy.internal.client.render.vfxgraph.arc.BlenderArcReference;
-
 import org.academy.api.client.render.graph.registry.SimpleNodeRegistry;
 import org.academy.api.client.render.vfxgraph.model.*;
 import org.academy.api.client.render.vfxgraph.nodes.VfxBlockRegistry;

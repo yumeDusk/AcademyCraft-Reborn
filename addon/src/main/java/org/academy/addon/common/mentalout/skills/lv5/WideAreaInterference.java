@@ -656,9 +656,7 @@ public final class WideAreaInterference extends Skill {
 
         @SubscribeEvent
         public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) {
-                Server.clearPositioning(player.getUUID());
-            }
+            Server.clearPositioning(event.getEntity().getUUID());
         }
 
         @SubscribeEvent

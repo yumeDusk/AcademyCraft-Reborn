@@ -92,7 +92,7 @@ public final class MagneticFieldRuntime {
 
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var player = event.getEntity();
         var flight = FLIGHTS.get(player);
         if (flight != null) flight.unregister();
         MagneticFieldEffects.setPassives(player, false);

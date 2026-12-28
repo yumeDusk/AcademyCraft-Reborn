@@ -326,10 +326,10 @@ public final class VacuumDomain extends Skill {
         }
 
         @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.stop(player);
+            Server.stop(event.getEntity());
         }
         @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.stop(player);
+            Server.stop(event.getEntity());
         }
         @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
             Server.ACTIVE.values().forEach(domain -> domain.query.close()); Server.ACTIVE.clear();

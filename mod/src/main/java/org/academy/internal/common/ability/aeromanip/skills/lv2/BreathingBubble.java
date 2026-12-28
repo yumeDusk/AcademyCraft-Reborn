@@ -167,12 +167,12 @@ public final class BreathingBubble extends Skill {
 
         @SubscribeEvent
         public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.stop(player);
+            Server.stop(event.getEntity());
         }
 
         @SubscribeEvent
         public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.stop(player);
+            Server.stop(event.getEntity());
         }
 
         @SubscribeEvent

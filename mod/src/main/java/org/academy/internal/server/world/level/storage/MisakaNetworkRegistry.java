@@ -130,7 +130,7 @@ public final class MisakaNetworkRegistry extends SavedData {
         return true;
     }
 
-    public UUID resolveOrCreate(ServerLevel level, BlockPos anyNodeInComponent) {
+    public UUID resolveOrCreate(ServerLevel level, @Nullable BlockPos anyNodeInComponent) {
         if (anyNodeInComponent == null) {
             return new UUID(0L, 0L);
         }

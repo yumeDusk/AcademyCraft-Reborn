@@ -1039,7 +1039,7 @@ public final class NativeStructureRuntime implements StructureBackend {
     }
 
     @SubscribeEvent public static void controllerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity().level() instanceof ServerLevel level) invalidateController(level, event.getEntity());
+        invalidateController(event.getEntity().level(), event.getEntity());
     }
 
     private static void invalidateController(ServerLevel level, Entity controller) {

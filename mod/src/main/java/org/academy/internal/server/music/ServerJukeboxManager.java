@@ -56,14 +56,15 @@ public final class ServerJukeboxManager {
 
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || server == null) return;
+        var player = event.getEntity();
+        if (server == null) return;
         subscribers.add(player.getUUID());
         sendStateTo(player);
     }
 
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var player = event.getEntity();
         subscribers.remove(player.getUUID());
         requestCooldowns.remove(player.getUUID());
         if (votes != null && votes.removeVote(player.getUUID()) && votes.voteCount() == 0) {

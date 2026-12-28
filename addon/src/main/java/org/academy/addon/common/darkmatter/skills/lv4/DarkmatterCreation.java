@@ -292,9 +292,10 @@ public final class DarkmatterCreation extends Skill {
 
         private static SummonResult prepareAndSummon(ServerPlayer player, int slot,
                                                      @Nullable DarkmatterCreatureBlueprint submitted) {
-            if (!isUsable(player) || !(player.level() instanceof ServerLevel level)) {
+            if (!isUsable(player)) {
                 return SummonResult.UNAVAILABLE;
             }
+            var level = player.level();
             var abilityLevel = abilityLevel(player);
             var normalizedSlot = Math.clamp(slot, 0, DarkmatterCreationData.BLUEPRINT_SLOTS - 1);
             if (submitted != null) {
@@ -699,7 +700,7 @@ public final class DarkmatterCreation extends Skill {
 
         @SubscribeEvent
         public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.discardAll(player);
+            Server.discardAll(event.getEntity());
         }
 
         @SubscribeEvent

@@ -726,12 +726,12 @@ public class MagnetManipulation extends Skill {
 
         @SubscribeEvent
         public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.clear(player);
+            Server.clear(event.getEntity());
         }
 
         @SubscribeEvent
         public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.clear(player);
+            Server.clear(event.getEntity());
         }
 
         @SubscribeEvent

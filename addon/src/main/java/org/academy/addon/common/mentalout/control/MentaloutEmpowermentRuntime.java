@@ -320,9 +320,8 @@ public final class MentaloutEmpowermentRuntime {
 
     @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            stop(player.getUUID(), player.level().getServer());
-        }
+        var player = event.getEntity();
+        stop(player.getUUID(), player.level().getServer());
     }
 
     @SubscribeEvent

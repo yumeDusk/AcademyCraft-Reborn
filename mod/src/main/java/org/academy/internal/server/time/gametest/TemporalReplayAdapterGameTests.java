@@ -3,7 +3,10 @@ package org.academy.internal.server.time.gametest;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.*;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestInstance;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -15,12 +18,14 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.academy.AcademyCraft;
+import org.academy.api.common.gametest.GameTestData;
 import org.academy.api.server.time.*;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 @EventBusSubscriber
 public final class TemporalReplayAdapterGameTests {
@@ -34,7 +39,7 @@ public final class TemporalReplayAdapterGameTests {
 
     @SubscribeEvent public static void registerTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(TYPE, new TestEnvironmentDefinition.AllOf(List.of()));
-        event.registerTest(AcademyCraft.academy("time_replay_adapters"), new Instance(org.academy.api.common.gametest.GameTestData.of(
+        event.registerTest(AcademyCraft.academy("time_replay_adapters"), new Instance(GameTestData.of(
                 environment, Identifier.withDefaultNamespace("empty"), 40, 0, true,
                 Rotation.NONE, false, 1, 1, false, 16)));
     }
@@ -121,7 +126,7 @@ public final class TemporalReplayAdapterGameTests {
 
     private static void verifyOwnership(GameTestHelper helper, TemporalReplayAdapter.Registration registration) {
         try {
-            java.util.stream.Stream.empty().onClose(registration::close).close();
+            Stream.empty().onClose(registration::close).close();
         } catch (SecurityException expected) {
             return;
         }

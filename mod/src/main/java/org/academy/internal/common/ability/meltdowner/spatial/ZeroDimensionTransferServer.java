@@ -337,7 +337,7 @@ public final class ZeroDimensionTransferServer {
     }
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var player = event.getEntity();
         var active = SpatialTransferOperations.current(player);
         if (active != null) active.cancel();
         var profile = profile(player);
@@ -345,14 +345,14 @@ public final class ZeroDimensionTransferServer {
     }
 
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            var profile = profile(player);
-            save(player, new Profile(profile.settings().mode(Mode.CUT), profile.marks(), profile.consent()));
-        }
+        var player = event.getEntity();
+        var profile = profile(player);
+        save(player, new Profile(profile.settings().mode(Mode.CUT), profile.marks(), profile.consent()));
     }
 
     @SubscribeEvent public static void clonePlayer(PlayerEvent.Clone event) {
-        if (!(event.getOriginal() instanceof ServerPlayer old) || !(event.getEntity() instanceof ServerPlayer replacement)) return;
+        if (!(event.getOriginal() instanceof ServerPlayer old)) return;
+        var replacement = event.getEntity();
         var saved = old.getPersistentData().getString(PROFILE).orElse("");
         if (!saved.isEmpty()) replacement.getPersistentData().putString(PROFILE, saved);
         var active = SpatialTransferOperations.current(old);

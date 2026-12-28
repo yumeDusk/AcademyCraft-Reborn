@@ -407,7 +407,7 @@ public final class ChunkMapViewService {
 
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var player = event.getEntity();
         ADVERTISED_ENTITIES.remove(player.getUUID());
         var session = SESSIONS.remove(player.getUUID());
         if (session != null) releaseSession(session);

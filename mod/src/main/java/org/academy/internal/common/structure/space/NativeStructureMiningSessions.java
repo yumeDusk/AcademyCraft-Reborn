@@ -452,27 +452,27 @@ public final class NativeStructureMiningSessions {
             lastWorldPoint = hit.worldPoint();
         }
 
-        private boolean unchanged() {
+        private boolean changed() {
             if (cancelRequested || client.session != this || player.level() != host || mustStopMining(player)
                     || player.gameMode.getGameModeForPlayer() != gameType
                     || player.getInventory().selected != selectedSlot || player.getMainHandItem() != tool
                     || !ItemStack.matches(tool, expectedTool) || localUnavailable(storage, position)
-                    || NativeStructureChanges.revision(storage) != contentRevision) return false;
+                    || NativeStructureChanges.revision(storage) != contentRevision) return true;
             var runtime = NativeStructureRuntime.backend(server);
-            return runtime.resolve(handle.reference()).orElse(null) == handle
-                    && handle.runtimeId().equals(initialHit.runtimeId()) && runtime.isAvailableForMenu(handle.reference())
-                    && runtime.storageLevel(handle.reference()).orElse(null) == storage
-                    && storage.getBlockEntity(position) == blockEntity
-                    && before.equals(handle.world().read(position))
-                    && NativeStructureMiningPolicy.canMine(before.state(), blockEntity);
+            return runtime.resolve(handle.reference()).orElse(null) != handle
+                    || !handle.runtimeId().equals(initialHit.runtimeId()) || !runtime.isAvailableForMenu(handle.reference())
+                    || runtime.storageLevel(handle.reference()).orElse(null) != storage
+                    || storage.getBlockEntity(position) != blockEntity
+                    || !before.equals(handle.world().read(position))
+                    || !NativeStructureMiningPolicy.canMine(before.state(), blockEntity);
         }
 
         private @Nullable StructureHit currentHit() {
             try {
-                if (!unchanged()) return null;
+                if (changed()) return null;
                 var hit = receipt == null ? NativeStructurePlayerTarget.current(player, observation) : receipt.revalidate();
                 if (hit == null || !hit.block().equals(initialHit.block()) || !hit.runtimeId().equals(initialHit.runtimeId())
-                        || hostDenies(player, host, handle, position) || !unchanged()) return null;
+                        || hostDenies(player, host, handle, position) || changed()) return null;
                 lastWorldPoint = hit.worldPoint();
                 return hit;
             } catch (IllegalStateException unavailable) {

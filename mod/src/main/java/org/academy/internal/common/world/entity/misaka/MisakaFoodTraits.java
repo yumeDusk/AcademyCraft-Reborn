@@ -12,6 +12,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.academy.AcademyCraft;
+import org.jspecify.annotations.Nullable;
 
 public final class MisakaFoodTraits {
     public static final TagKey<Block> FORAGE_CONTAINERS =
@@ -86,7 +87,7 @@ public final class MisakaFoodTraits {
         }
     }
 
-    public static boolean isForageContainer(BlockEntity blockEntity) {
+    public static boolean isForageContainer(@Nullable BlockEntity blockEntity) {
         return blockEntity != null && blockEntity.getBlockState().is(FORAGE_CONTAINERS);
     }
 }

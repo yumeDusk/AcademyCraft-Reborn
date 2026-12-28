@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.aeromanip.skills.lv3;
 
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
@@ -78,7 +79,7 @@ public final class TailwindField extends Skill {
         };
     }
 
-    static Vec3 flowDirection(Mode mode, Vec3 center, Vec3 facing, Vec3 target) {
+    static Vec3 flowDirection(Mode mode, @Nullable Vec3 center, @Nullable Vec3 facing, @Nullable Vec3 target) {
         if (mode == Mode.FOLLOW_RADIAL) {
             if (center == null || target == null) return Vec3.ZERO;
             var radial = target.subtract(center);

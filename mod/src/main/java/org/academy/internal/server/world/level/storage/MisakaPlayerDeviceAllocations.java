@@ -114,7 +114,7 @@ public final class MisakaPlayerDeviceAllocations extends SavedData {
         return map == null ? Map.of() : Map.copyOf(map);
     }
 
-    public void setLastPercents(UUID playerUuid, Map<ResourceLocation, Integer> percents) {
+    public void setLastPercents(@Nullable UUID playerUuid, Map<ResourceLocation, Integer> percents) {
         if (playerUuid == null) {
             return;
         }
@@ -127,7 +127,7 @@ public final class MisakaPlayerDeviceAllocations extends SavedData {
         setDirty();
     }
 
-    public void setLastPercent(UUID playerUuid, ResourceLocation deviceId, int percent) {
+    public void setLastPercent(@Nullable UUID playerUuid, @Nullable ResourceLocation deviceId, int percent) {
         if (playerUuid == null || deviceId == null) {
             return;
         }

@@ -155,7 +155,7 @@ public final class GroupControlRuntime {
         }
     }
 
-    public static synchronized Optional<GroupControlInspection> inspect(LivingEntity subject) {
+    public static synchronized Optional<GroupControlInspection> inspect(@Nullable LivingEntity subject) {
         if (subject == null) return Optional.empty();
         return TASKS.values().stream()
                 .filter(task -> task.subject.getUUID().equals(subject.getUUID()))
@@ -175,7 +175,7 @@ public final class GroupControlRuntime {
     public static synchronized void cancelSubjects(
             UUID controllerId,
             ResourceLocation source,
-            Set<UUID> subjectIds
+            @Nullable Set<UUID> subjectIds
     ) {
         if (subjectIds == null || subjectIds.isEmpty()) return;
         for (var task : List.copyOf(TASKS.values())) {

@@ -54,7 +54,7 @@ public final class EntityMotionGuard {
         return shouldBlockMotion(entity);
     }
 
-    public static boolean shouldBlockMovement(Entity entity, Vec3 movement) {
+    public static boolean shouldBlockMovement(Entity entity, @Nullable Vec3 movement) {
         if (entity != null && movement != null) {
             noteAttemptedPosition(entity, entity.position().add(movement));
         }
@@ -134,7 +134,7 @@ public final class EntityMotionGuard {
 
     private record CooperativeMotion(Entity source, UUID target) {}
 
-    public static boolean wouldBlockTeleportFrom(Entity source, Entity target) {
+    public static boolean wouldBlockTeleportFrom(Entity source, @Nullable Entity target) {
         if (target == null) return true;
         if (target.level().isClientSide()) return false;
         return SpatialInterference.blocksTeleport(target)
@@ -164,7 +164,7 @@ public final class EntityMotionGuard {
         return shouldBlockMotion(entity);
     }
 
-    public static boolean canApplyMotionFrom(Entity source, @Nullable Entity target) {
+    public static boolean canApplyMotionFrom(@Nullable Entity source, @Nullable Entity target) {
         if (target == null) return false;
         if (target.level().isClientSide()) return true;
         if (source instanceof ServerPlayer player
@@ -186,7 +186,7 @@ public final class EntityMotionGuard {
         return false;
     }
 
-    public static boolean canManipulateEquipmentFrom(Entity source, LivingEntity target) {
+    public static boolean canManipulateEquipmentFrom(Entity source, @Nullable LivingEntity target) {
         if (target == null) return false;
         if (target.level().isClientSide()) return true;
         if (source instanceof ServerPlayer player
@@ -201,7 +201,7 @@ public final class EntityMotionGuard {
         return false;
     }
 
-    public static boolean canBeImprisoned(LivingEntity entity) {
+    public static boolean canBeImprisoned(@Nullable LivingEntity entity) {
         return entity != null
                 && !entity.level().isClientSide()
                 && !ignoresImprisonment(entity);
@@ -212,7 +212,7 @@ public final class EntityMotionGuard {
     }
 
     public static void imprison(
-            LivingEntity entity,
+            @Nullable LivingEntity entity,
             String sourceId,
             long durationTicks,
             double forcedDisplacementThreshold,
@@ -275,7 +275,7 @@ public final class EntityMotionGuard {
                 Integer.MAX_VALUE);
     }
 
-    public static void release(LivingEntity entity, String sourceId) {
+    public static void release(@Nullable LivingEntity entity, @Nullable String sourceId) {
         if (entity == null || entity.level().isClientSide() || sourceId == null) return;
         IMPRISONMENTS.computeIfPresent(entity.getUUID(), (ignored, state) -> {
             state.expirations.remove(sourceId);
@@ -285,13 +285,13 @@ public final class EntityMotionGuard {
         });
     }
 
-    public static boolean isImprisoned(LivingEntity entity) {
+    public static boolean isImprisoned(@Nullable LivingEntity entity) {
         if (entity == null || entity.level().isClientSide()) return false;
         var state = activeState(entity);
         return state != null && !ignoresImprisonment(entity);
     }
 
-    public static void tick(LivingEntity entity) {
+    public static void tick(@Nullable LivingEntity entity) {
         if (entity == null || entity.level().isClientSide()) return;
         var state = activeState(entity);
         if (state == null || ignoresImprisonment(entity)) return;
@@ -308,7 +308,7 @@ public final class EntityMotionGuard {
         entity.hurtMarked = true;
     }
 
-    public static boolean correctImprisonedPlayer(ServerPlayer player, float yRot, float xRot) {
+    public static boolean correctImprisonedPlayer(@Nullable ServerPlayer player, float yRot, float xRot) {
         if (player == null) return false;
         var state = activeState(player);
         if (state == null || ignoresImprisonment(player)) return false;
@@ -370,7 +370,7 @@ public final class EntityMotionGuard {
         }
     }
 
-    public static <T extends @Nullable Object> T callWithMotionSource(Entity source, Supplier<T> action) {
+    public static <T extends @Nullable Object> T callWithMotionSource(@Nullable Entity source, Supplier<T> action) {
         if (action == null) return null;
         if (source == null) return action.get();
         var sources = MOTION_SOURCES.get();

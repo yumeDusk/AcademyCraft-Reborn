@@ -20,7 +20,7 @@ public final class MentalControlRecall {
     private MentalControlRecall() {
     }
 
-    public static void suppressUntilExit(ServerPlayer controller, Mob subject) {
+    public static void suppressUntilExit(@Nullable ServerPlayer controller, @Nullable Mob subject) {
         if (controller == null || subject == null) return;
         suppressUntilExit(controller.getUUID(), subject.getUUID());
     }
@@ -30,7 +30,7 @@ public final class MentalControlRecall {
         SUPPRESSED_UNTIL_EXIT.computeIfAbsent(controllerId, unused -> new HashSet<>()).add(subjectId);
     }
 
-    public static void allow(ServerPlayer controller, Mob subject) {
+    public static void allow(@Nullable ServerPlayer controller, @Nullable Mob subject) {
         if (controller == null || subject == null) return;
         allow(controller.getUUID(), subject.getUUID());
     }
@@ -48,7 +48,7 @@ public final class MentalControlRecall {
         return SUPPRESSED_UNTIL_EXIT.getOrDefault(controllerId, Set.of()).contains(subjectId);
     }
 
-    public static void releaseController(UUID controllerId) {
+    public static void releaseController(@Nullable UUID controllerId) {
         if (controllerId != null) SUPPRESSED_UNTIL_EXIT.remove(controllerId);
     }
 

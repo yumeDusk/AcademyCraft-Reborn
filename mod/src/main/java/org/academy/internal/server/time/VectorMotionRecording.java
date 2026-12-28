@@ -37,25 +37,25 @@ final class VectorMotionRecording extends VectorTimeRuntime.Session implements V
         this.target = target;
         this.redirect = redirect;
         limit = redirect ? 40 : 60;
-        if (!admitted() || !canStart(target, 0)) throw new IllegalArgumentException("Target cannot be recorded");
+        if (disallowed() || !canStart(target, 0)) throw new IllegalArgumentException("Target cannot be recorded");
         frames.add(TemporalMotion.capture(target));
         expected = target.position();
         sampled = started;
         timeline = time.record(TemporalScope.entities(Set.of(target.getUUID())), limit);
     }
 
-    private boolean admitted() {
+    private boolean disallowed() {
         if (teleportAttempted || !eligible(target, true) || target.noPhysics
                 || (binding == null ? actor.distanceToSqr(target) > CONTROL_RANGE * CONTROL_RANGE
-                : !binding.valid())) return false;
-        if (actor == target) return !redirect;
+                : !binding.valid())) return true;
+        if (actor == target) return redirect;
         if (target instanceof Player || TeamRelations.areAllied(actor, target) || TeamRelations.areAllied(target, actor)
-                || actor instanceof Player player && FriendlyFireSetting.shouldPrevent(player, target)) return false;
-        return !redirect || hostile(target);
+                || actor instanceof Player player && FriendlyFireSetting.shouldPrevent(player, target)) return true;
+        return redirect && !hostile(target);
     }
 
     private boolean cannotRecord() {
-        return !current() || !admitted() || timeline.mode() != TemporalTimeline.Mode.RECORDING
+        return !current() || disallowed() || timeline.mode() != TemporalTimeline.Mode.RECORDING
                 || now() - started >= limit || !canStart(target, 0);
     }
 
@@ -108,7 +108,7 @@ final class VectorMotionRecording extends VectorTimeRuntime.Session implements V
 
     @Override boolean advance() {
         if (control == null) return sample();
-        if (!admitted() || timeline.mode() != TemporalTimeline.Mode.PAUSED
+        if (disallowed() || timeline.mode() != TemporalTimeline.Mode.PAUSED
                 || target.position().distanceToSqr(expected) > 1.0e-8) return false;
         if (sampled == now()) return true;
         sampled = now();
@@ -122,7 +122,7 @@ final class VectorMotionRecording extends VectorTimeRuntime.Session implements V
     }
 
     private boolean move(TemporalMotion frame) {
-        if (!admitted()) return false;
+        if (disallowed()) return false;
         double fraction = travel(target.position(), frame.position());
         if (fraction <= 0) return false;
         var next = fraction == 1 ? frame : new TemporalMotion(frame.entityId(),

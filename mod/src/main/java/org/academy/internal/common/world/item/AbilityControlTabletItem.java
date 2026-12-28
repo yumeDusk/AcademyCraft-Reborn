@@ -18,6 +18,7 @@ import org.academy.internal.common.world.entity.misaka.MisakaSisterEntity;
 import org.academy.internal.common.world.level.block.AbilityDeveloperBlock;
 import org.academy.internal.common.world.level.block.entity.AbilityDeveloperBlockEntity;
 import org.academy.internal.server.misaka.MisakaPanelSupport;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 
 public final class AbilityControlTabletItem extends Item implements AcademyEnergyItem {
@@ -74,12 +75,12 @@ public final class AbilityControlTabletItem extends Item implements AcademyEnerg
         return InteractionResult.CONSUME;
     }
 
-    public static int storedEnergy(ItemStack stack) {
+    public static int storedEnergy(@Nullable ItemStack stack) {
         if (stack == null || !stack.is(Items.ABILITY_CONTROL_TABLET.get())) return 0;
         return Math.clamp(stack.getOrDefault(ItemDataComponents.ENERGY.get(), 0), 0, ENERGY_CAPACITY);
     }
 
-    public static void setStoredEnergy(ItemStack stack, int energy) {
+    public static void setStoredEnergy(@Nullable ItemStack stack, int energy) {
         if (stack == null || !stack.is(Items.ABILITY_CONTROL_TABLET.get())) return;
         stack.set(ItemDataComponents.ENERGY.get(), Math.clamp(energy, 0, ENERGY_CAPACITY));
     }

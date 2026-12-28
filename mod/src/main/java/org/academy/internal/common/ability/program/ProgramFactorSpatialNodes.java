@@ -68,7 +68,7 @@ public final class ProgramFactorSpatialNodes {
                         if (redirected != null && resolver.positionOf(redirected).isPresent()) {
                             return value(new ProgramFactor.Entity(redirected.getUUID()));
                         }
-                        var subject = inputs.first("entity").isPresent() ? entity(context, inputs, "entity") : caster(context);
+                        var subject = inputs.first("entity").isPresent() ? entity(context, inputs) : caster(context);
                         var eye = resolver.positionOf(subject, ProgramEntityPositionAnchor.EYES);
                         var direction = resolver.lookDirectionOf(subject);
                         return eye.isEmpty() || direction.isEmpty() ? value(ProgramFactor.Empty.INSTANCE)
@@ -163,7 +163,7 @@ public final class ProgramFactorSpatialNodes {
             query("query/factor_entity_exists", UNIT, false, List.of(requiredInput("entity", FACTOR), optionalInput("radius", FLOAT)),
                     List.of(output("exists", BOOLEAN), output("alive", BOOLEAN)), ProgramNodeScope.COMMON, (context, config, inputs) -> {
                         var player = caster(context);
-                        var entity = entity(context, inputs, "entity");
+                        var entity = entity(context, inputs);
                         var area = ProgramReach.query(player).resolve();
                         var exists = false;
                         if (entity != null && !entity.isRemoved()) {
@@ -192,7 +192,7 @@ public final class ProgramFactorSpatialNodes {
                             .map(target -> blockData(context, target, text(inputs, kind))).orElse(ProgramFactor.Empty.INSTANCE))),
             query("query/factor_entity_data", DATA, "registry_name", List.of(requiredInput("entity", FACTOR), optionalInput("text", TEXT)),
                     output("value", FACTOR), ProgramNodeScope.COMMON,
-                    (context, kind, inputs) -> value(entityMetric(context, entity(context, inputs, "entity"), text(inputs, kind)))),
+                    (context, kind, inputs) -> value(entityMetric(context, entity(context, inputs), text(inputs, kind)))),
             query("collection/factor_sort_entity_data", DATA, "max_hp",
                     List.of(requiredInput("collection", FACTOR_COLLECTION), optionalInput("text", TEXT),
                             optionalInput("descending", BOOLEAN)), output("value", FACTOR_COLLECTION),
@@ -731,8 +731,8 @@ public final class ProgramFactorSpatialNodes {
         throw new IllegalStateException("Spatial factor query requires a server player");
     }
 
-    private static @Nullable Entity entity(ProgramVmContext context, ProgramInputView inputs, String port) {
-        return entity(context, (ProgramFactor) inputs.requireCompatible(port, FACTOR).value());
+    private static @Nullable Entity entity(ProgramVmContext context, ProgramInputView inputs) {
+        return entity(context, (ProgramFactor) inputs.requireCompatible("entity", FACTOR).value());
     }
 
     static @Nullable Entity entity(ProgramVmContext context, ProgramFactor value) {

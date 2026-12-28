@@ -90,14 +90,14 @@ public final class MisakaComputeIndex extends SavedData {
         MisakaNetworkCoverage.invalidate();
     }
 
-    public void putPlayerName(String name, UUID uuid) {
+    public void putPlayerName(@Nullable String name, @Nullable UUID uuid) {
         if (name == null || name.isEmpty() || uuid == null) {
             return;
         }
         playerNameToUuid.put(name, uuid);
     }
 
-    public void removePlayerName(String name) {
+    public void removePlayerName(@Nullable String name) {
         if (name == null || name.isEmpty()) {
             return;
         }
@@ -218,7 +218,7 @@ public final class MisakaComputeIndex extends SavedData {
         return misakaUuid == null ? null : coverageContributing.get(misakaUuid);
     }
 
-    public void seedCoverageContributing(UUID misakaUuid, boolean inCoverage) {
+    public void seedCoverageContributing(@Nullable UUID misakaUuid, boolean inCoverage) {
         if (misakaUuid != null) {
             coverageContributing.put(misakaUuid, inCoverage);
         }
@@ -226,7 +226,7 @@ public final class MisakaComputeIndex extends SavedData {
 
     public void adjustCoverageContribution(
             MinecraftServer server,
-            MisakaSisterRecord record,
+            @Nullable MisakaSisterRecord record,
             boolean wasIn,
             boolean nowIn
     ) {
@@ -289,7 +289,7 @@ public final class MisakaComputeIndex extends SavedData {
         return Arrays.asList(key.split(GROUP_KEY_SEP, -1));
     }
 
-    public static String encodeGroupKey(List<String> names) {
+    public static String encodeGroupKey(@Nullable List<String> names) {
         if (names == null || names.isEmpty()) {
             return UNASSIGNED;
         }

@@ -1,5 +1,6 @@
 package org.academy.addon.common.darkmatter.skills.lv4;
 
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
@@ -143,7 +144,7 @@ public final class DarkmatterRepair extends Skill {
             toggle(packet.getPacketListener().getPlayer());
         }
 
-        public static boolean toggle(ServerPlayer player) {
+        public static boolean toggle(@Nullable ServerPlayer player) {
             if (player == null) return false;
             var skill = AddonSkills.DARKMATTER_REPAIR.get();
             var before = skill.isEnabled(player);
@@ -198,7 +199,7 @@ public final class DarkmatterRepair extends Skill {
             tryPulse(player);
         }
 
-        public static boolean tryPulse(ServerPlayer player) {
+        public static boolean tryPulse(@Nullable ServerPlayer player) {
             if (player == null) return false;
             var skill = AddonSkills.DARKMATTER_REPAIR.get();
             if (!skill.isEnabled(player) || !player.isAlive()) return false;
@@ -306,7 +307,7 @@ public final class DarkmatterRepair extends Skill {
             if (remaining == effect.getDuration()) return false;
             var type = effect.getEffect();
             player.removeEffect(type);
-            if (remaining <= 0) return true;
+            if (remaining == 0) return true;
             player.addEffect(new MobEffectInstance(
                     type, remaining, effect.getAmplifier(), effect.isAmbient(),
                     effect.isVisible(), effect.showIcon()));

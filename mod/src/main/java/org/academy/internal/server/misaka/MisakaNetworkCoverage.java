@@ -25,7 +25,7 @@ public final class MisakaNetworkCoverage {
             radiusSqr = Math.max(0.0, radiusSqr);
         }
 
-        public boolean contains(BlockPos pos) {
+        public boolean contains(@Nullable BlockPos pos) {
             return pos != null && nodePos.distSqr(pos) <= radiusSqr;
         }
     }
@@ -68,7 +68,7 @@ public final class MisakaNetworkCoverage {
         return built;
     }
 
-    public static boolean isInEnergyCoverage(ServerLevel energyHome, UUID networkId, BlockPos pos) {
+    public static boolean isInEnergyCoverage(@Nullable ServerLevel energyHome, UUID networkId, @Nullable BlockPos pos) {
         if (pos == null || energyHome == null) {
             return false;
         }
@@ -148,7 +148,7 @@ public final class MisakaNetworkCoverage {
         return level != null ? level : server.overworld();
     }
 
-    public static @Nullable MisakaSisterEntity findLoadedSister(MinecraftServer server, @Nullable UUID misakaUuid) {
+    public static @Nullable MisakaSisterEntity findLoadedSister(@Nullable MinecraftServer server, @Nullable UUID misakaUuid) {
         if (server == null || misakaUuid == null) {
             return null;
         }
@@ -156,7 +156,7 @@ public final class MisakaNetworkCoverage {
     }
 
     public static @Nullable MisakaSisterEntity findLoadedSister(
-            MinecraftServer server,
+            @Nullable MinecraftServer server,
             UUID misakaUuid,
             int serial
     ) {

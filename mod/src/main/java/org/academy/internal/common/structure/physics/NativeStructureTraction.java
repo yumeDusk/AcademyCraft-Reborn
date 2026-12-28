@@ -223,7 +223,7 @@ public final class NativeStructureTraction {
                                      NativeStructureControlActor guard) {
         return NativeStructureRuntime.existing(host.getServer()).orElse(null) != runtime || !guard.available()
                 || runtime.resolve(handle.reference()).orElse(null) != handle
-                || runtime.activePhysicsRegion(host, handle.reference()).orElse(null) != region;
+                || runtime.activePhysicsRegion(host, handle.reference()).filter(current -> current == region).isEmpty();
     }
 
     private static Optional<AABB> bodyBounds(NativeStructurePhysics.Region region, StructureHandle handle) {
@@ -236,12 +236,12 @@ public final class NativeStructureTraction {
         if (!NativeStructureTractionBounds.accepts(region.bounds(), body, point, target, velocity)) return true;
         var moved = body.move(target.subtract(point));
         var predicted = moved.move(velocity.scale(0.05));
-        return !insideHost(host, body) || !insideHost(host, moved) || !insideHost(host, predicted);
+        return outsideHost(host, body) || outsideHost(host, moved) || outsideHost(host, predicted);
     }
 
-    private static boolean insideHost(ServerLevel host, AABB bounds) {
-        return bounds.minY >= host.getMinBuildHeight() && bounds.maxY <= (host.getMaxBuildHeight() - 1)
-                && host.getWorldBorder().isWithinBounds(bounds);
+    private static boolean outsideHost(ServerLevel host, AABB bounds) {
+        return !(bounds.minY >= host.getMinBuildHeight() && bounds.maxY <= (host.getMaxBuildHeight() - 1)
+                && host.getWorldBorder().isWithinBounds(bounds));
     }
 
     private static StructurePhysicsControl.Anchor anchor(Vec3 point, Vec3 target, Vec3 velocity,

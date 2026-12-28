@@ -1150,7 +1150,7 @@ public final class CommonProgramExecutors implements ProgramExecutorLookup {
             var scaled = vector(inputs, "value", configuration.kind())
                     .scale(floatValue(inputs, "scalar"));
             return vectorResult(configuration.kind(), scaled,
-                    worldDimension(inputs, "value", configuration.kind()));
+                    worldDimension(inputs, configuration.kind()));
         }
 
         var left = vector(inputs, "left", configuration.kind());
@@ -1199,11 +1199,10 @@ public final class CommonProgramExecutors implements ProgramExecutorLookup {
 
     private static @Nullable ResourceLocation worldDimension(
             ProgramInputView inputs,
-            String port,
             CommonProgramNodeCatalog.Vec3Kind kind
     ) {
         return kind == CommonProgramNodeCatalog.Vec3Kind.WORLD_POSITION
-                ? worldPosition(inputs, port).dimension() : null;
+                ? worldPosition(inputs, "value").dimension() : null;
     }
 
     private static @Nullable ResourceLocation sharedWorldDimension(

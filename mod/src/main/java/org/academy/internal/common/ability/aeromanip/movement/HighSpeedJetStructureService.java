@@ -400,7 +400,7 @@ public final class HighSpeedJetStructureService {
                         mount -> mount.supportOffset.equals(moveAnchorOffset))) {
             return ProgramResult.rejected("anchor_unresolved");
         }
-        if (!mountsResolve(player, held)) {
+        if (hasUnresolvedMounts(player, held)) {
             return ProgramResult.rejected("support_unresolved");
         }
         held.programMove = true;
@@ -436,7 +436,7 @@ public final class HighSpeedJetStructureService {
         if (held.region == null || held.region.status() == StructurePhysicsRegion.Status.FAILED) {
             return ProgramResult.rejected("region_unavailable");
         }
-        if (!mountsResolve(player, held)) {
+        if (hasUnresolvedMounts(player, held)) {
             return ProgramResult.rejected("support_unresolved");
         }
         held.programMove = false;
@@ -514,9 +514,9 @@ public final class HighSpeedJetStructureService {
         return held;
     }
 
-    private static boolean mountsResolve(ServerPlayer player, Session session) {
-        if (session.mounts.isEmpty()) return false;
-        return session.mounts.stream().allMatch(mount -> supportCellResolves(player, session, mount));
+    private static boolean hasUnresolvedMounts(ServerPlayer player, Session session) {
+        if (session.mounts.isEmpty()) return true;
+        return !session.mounts.stream().allMatch(mount -> supportCellResolves(player, session, mount));
     }
 
     private static boolean supportCellResolves(ServerPlayer player, Session session, NozzleMount mount) {
@@ -737,7 +737,7 @@ public final class HighSpeedJetStructureService {
 
     static @Nullable AABB regionBounds(
             List<BlockPos> positions,
-            Vec3 movementDirection,
+            @Nullable Vec3 movementDirection,
             double minimumY,
             double maximumY,
             AABB limits
@@ -916,7 +916,7 @@ public final class HighSpeedJetStructureService {
             return;
         }
         if (session.program && !session.engaged) return;
-        if (!nozzleGate(player, session) || !mountsResolve(player, session)) {
+        if (nozzleUnavailable(player, session) || hasUnresolvedMounts(player, session)) {
             stopSession(player.getUUID(), session.launchId, "nozzle_ended");
             return;
         }
@@ -1003,7 +1003,7 @@ public final class HighSpeedJetStructureService {
         tracker.ticks.entrySet().removeIf(entry -> now - entry.getValue() > IMPACT_COOLDOWN_TICKS * 4L);
     }
 
-    public static void clear(ServerPlayer player) {
+    public static void clear(@Nullable ServerPlayer player) {
         if (player == null) return;
         var playerId = player.getUUID();
         MountedJetStructureControls.clear(playerId);
@@ -1365,7 +1365,7 @@ public final class HighSpeedJetStructureService {
             return;
         }
         session.graceTicks = 0;
-        if (!nozzleGate(player, session)) {
+        if (nozzleUnavailable(player, session)) {
             stopSession(player.getUUID(), session.launchId, "nozzle_ended");
             return;
         }
@@ -1467,13 +1467,13 @@ public final class HighSpeedJetStructureService {
     private record ThrustCommand(Vec3 force, Vec3 localPoint) {
     }
 
-    private static boolean nozzleGate(ServerPlayer player, Session session) {
+    private static boolean nozzleUnavailable(ServerPlayer player, Session session) {
         var nozzle = session.targetNozzle;
-        if (nozzle == null) return !session.program;
-        return !nozzle.isRemoved()
-                && nozzle.activeTicks() > 0
-                && nozzle.isOwnedBy(player)
-                && nozzle.isAttachedTo(session.reference);
+        if (nozzle == null) return session.program;
+        return nozzle.isRemoved()
+                || nozzle.activeTicks() <= 0
+                || !nozzle.isOwnedBy(player)
+                || !nozzle.isAttachedTo(session.reference);
     }
 
     private static void followRegion(ServerPlayer player, Session session, StructurePhysicsRegion region,
@@ -1499,12 +1499,12 @@ public final class HighSpeedJetStructureService {
         if (edgeDistance(bounds, predicted) >= FOLLOW_TRIGGER) return true;
         var limits = new AABB(level.getWorldBorder().getMinX(), level.getMinBuildHeight(), level.getWorldBorder().getMinZ(),
                 level.getWorldBorder().getMaxX(), (level.getMaxBuildHeight() - 1), level.getWorldBorder().getMaxZ());
-        var candidate = followBounds(bounds, predicted, motion.linearVelocity(), FOLLOW_LOOKAHEAD_SECONDS,
-                FOLLOW_TRAILING_MARGIN, level.getMinBuildHeight(), (level.getMaxBuildHeight() - 1), limits);
+        var candidate = followBounds(bounds, predicted, motion.linearVelocity(),
+                level.getMinBuildHeight(), level.getMaxBuildHeight() - 1, limits);
         if (candidate == null || candidate.equals(bounds) || !tryRebind(region, candidate)) {
 
-            var conservative = followBounds(bounds, occupied, motion.linearVelocity(), FOLLOW_LOOKAHEAD_SECONDS,
-                    FOLLOW_TRAILING_MARGIN, level.getMinBuildHeight(), (level.getMaxBuildHeight() - 1), limits);
+            var conservative = followBounds(bounds, occupied, motion.linearVelocity(),
+                    level.getMinBuildHeight(), level.getMaxBuildHeight() - 1, limits);
             if (conservative == null || conservative.equals(bounds) || !tryRebind(region, conservative)) {
                 AcademyCraft.LOGGER.warn("High-Speed Jet region follow could not rebase {}; ending thrust safely",
                         reference);
@@ -1615,8 +1615,6 @@ public final class HighSpeedJetStructureService {
             AABB region,
             AABB occupied,
             Vec3 velocity,
-            double lookaheadSeconds,
-            double trailingMargin,
             double minimumY,
             double maximumY,
             AABB limits
@@ -1624,9 +1622,9 @@ public final class HighSpeedJetStructureService {
         double sizeX = region.getXsize(), sizeY = region.getYsize(), sizeZ = region.getZsize();
         if (limits.getXsize() < sizeX || limits.getZsize() < sizeZ || maximumY - minimumY < sizeY) return null;
         var center = occupied.getCenter().add(
-                limitedShift(velocity.x * lookaheadSeconds, sizeX, occupied.getXsize(), trailingMargin),
-                limitedShift(velocity.y * lookaheadSeconds, sizeY, occupied.getYsize(), trailingMargin),
-                limitedShift(velocity.z * lookaheadSeconds, sizeZ, occupied.getZsize(), trailingMargin));
+                limitedShift(velocity.x * FOLLOW_LOOKAHEAD_SECONDS, sizeX, occupied.getXsize(), FOLLOW_TRAILING_MARGIN),
+                limitedShift(velocity.y * FOLLOW_LOOKAHEAD_SECONDS, sizeY, occupied.getYsize(), FOLLOW_TRAILING_MARGIN),
+                limitedShift(velocity.z * FOLLOW_LOOKAHEAD_SECONDS, sizeZ, occupied.getZsize(), FOLLOW_TRAILING_MARGIN));
         double x = Mth.clamp(center.x, limits.minX + sizeX / 2.0, limits.maxX - sizeX / 2.0);
         double y = Mth.clamp(center.y, minimumY + sizeY / 2.0, maximumY - sizeY / 2.0);
         double z = Mth.clamp(center.z, limits.minZ + sizeZ / 2.0, limits.maxZ - sizeZ / 2.0);

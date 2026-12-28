@@ -181,8 +181,8 @@ public final class DarkmatterDisassemble extends Skill {
         }
 
         public static boolean tryDestroyBlock(
-                ServerPlayer player,
-                BlockPos position,
+                @Nullable ServerPlayer player,
+                @Nullable BlockPos position,
                 @Nullable Direction hitFace
         ) {
             if (player == null || position == null
@@ -230,7 +230,7 @@ public final class DarkmatterDisassemble extends Skill {
             return programBlockDestroyStatus(player, position, reachable, null);
         }
 
-        public static ProgramBlockDestroyStatus programBlockDestroyStatus(ServerPlayer player, BlockPos position,
+        public static ProgramBlockDestroyStatus programBlockDestroyStatus(@Nullable ServerPlayer player, @Nullable BlockPos position,
                 Predicate<Vec3> reachable, @Nullable Projection projection) {
             if (player == null || position == null) {
                 return ProgramBlockDestroyStatus.INVALID_TARGET;
@@ -335,7 +335,7 @@ public final class DarkmatterDisassemble extends Skill {
             return DarkmatterTargeting.isAttackableBy(player, target);
         }
 
-        public static boolean tryAutomatedAttack(ServerPlayer player, LivingEntity target) {
+        public static boolean tryAutomatedAttack(ServerPlayer player, @Nullable LivingEntity target) {
             var reach = AddonSkills.DARKMATTER_DISASSEMBLE.get().scaledRange(player, RANGE);
             if (!(player.level() instanceof ServerLevel level)
                     || target == null || target.level() != level || !target.isAlive()
@@ -802,7 +802,7 @@ public final class DarkmatterDisassemble extends Skill {
             UNBREAKABLE_OR_PROTECTED
         }
 
-        public static ItemStack createLootTool(RegistryAccess access, int fortune) {
+        public static ItemStack createLootTool(@Nullable RegistryAccess access, int fortune) {
             var tool = new ItemStack(
                     AddonItems.DARKMATTER_TOOL.get());
             if (access != null && fortune > 0) {

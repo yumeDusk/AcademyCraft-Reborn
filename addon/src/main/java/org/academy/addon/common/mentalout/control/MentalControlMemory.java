@@ -14,14 +14,14 @@ public final class MentalControlMemory {
     private MentalControlMemory() {
     }
 
-    public static void remember(ServerPlayer controller, LivingEntity subject) {
+    public static void remember(@Nullable ServerPlayer controller, LivingEntity subject) {
         if (controller == null || !(subject instanceof Mob) || MentalControlRuntime.isProtectedTarget(subject)) {
             return;
         }
         subject.addTag(tag(controller.getUUID()));
     }
 
-    public static void forget(ServerPlayer controller, @Nullable LivingEntity subject) {
+    public static void forget(@Nullable ServerPlayer controller, @Nullable LivingEntity subject) {
         if (controller == null || subject == null) return;
         subject.removeTag(tag(controller.getUUID()));
         setRole(controller, subject, MentalRosterRole.GENERAL);
@@ -48,7 +48,7 @@ public final class MentalControlMemory {
         return tag(controller.getUUID()) + "." + role.id();
     }
 
-    public static boolean wasControlledBy(Mob subject, @Nullable UUID controllerId) {
+    public static boolean wasControlledBy(@Nullable Mob subject, @Nullable UUID controllerId) {
         return subject != null && controllerId != null && subject.getTags().contains(tag(controllerId));
     }
 

@@ -206,7 +206,7 @@ public final class MindDestruction extends Skill {
         }
     }
 
-    public static void releaseEntity(UUID entityId) {
+    public static void releaseEntity(@Nullable UUID entityId) {
         if (entityId == null) return;
         for (var effect : List.copyOf(ACTIVE.values())) {
             if (effect.key.controllerId.equals(entityId) || effect.key.targetId.equals(entityId)) {
@@ -428,7 +428,7 @@ public final class MindDestruction extends Skill {
             return candidates.size() > MAX_AREA_TARGETS ? candidates.subList(0, MAX_AREA_TARGETS) : candidates;
         }
 
-        public static boolean isHostileTarget(ServerPlayer player, LivingEntity candidate) {
+        public static boolean isHostileTarget(ServerPlayer player, @Nullable LivingEntity candidate) {
             if (candidate == null || candidate == player || !candidate.isAlive()) return false;
             if (candidate instanceof Mob mob) {
                 var target = mob.getTarget();

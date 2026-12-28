@@ -60,7 +60,7 @@ public final class MisakaComputeSettle {
 
     public static Result settle(
             List<GroupBucket> groups,
-            Map<String, Float> demandMskByName,
+            @Nullable Map<String, Float> demandMskByName,
             Map<String, Boolean> onlineByName,
             @Nullable Map<String, Float> consumerWeights,
             int @Nullable [] sinkPercents,
@@ -178,7 +178,7 @@ public final class MisakaComputeSettle {
 
     public static Result settleUnintegrated(
             List<GroupBucket> groups,
-            Map<String, Float> demandMskByName,
+            @Nullable Map<String, Float> demandMskByName,
             Map<String, Boolean> onlineByName,
             @Nullable Map<String, Float> consumerWeights,
             float cpPerMsk,
@@ -274,7 +274,7 @@ public final class MisakaComputeSettle {
     }
 
     public static Map<String, Float> applyCpDeltas(
-            Map<String, PlayerCpState> before,
+            @Nullable Map<String, PlayerCpState> before,
             @Nullable Result result
     ) {
         var after = new HashMap<String, Float>();

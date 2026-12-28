@@ -198,7 +198,7 @@ public final class AtmosphereShield extends Skill {
             if (!Skills.ATMOSPHERE_SHIELD.get().isEnabled(player)) stop(player);
         }
 
-        public static boolean isActive(ServerPlayer player) {
+        public static boolean isActive(@Nullable ServerPlayer player) {
             return player != null && ACTIVE.contains(player)
                     && Skills.ATMOSPHERE_SHIELD.get().isEnabled(player);
         }

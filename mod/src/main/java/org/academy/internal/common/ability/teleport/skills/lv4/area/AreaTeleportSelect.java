@@ -209,7 +209,7 @@ public final class AreaTeleportSelect extends Skill {
 
         private static int maximumAxis(ServerPlayer player) {
             var milestone = Skills.AREA_TELEPORT_SELECT.get().getEffectiveProficiencyMilestone(player);
-            var designed = milestone >= 3 ? 40 : milestone >= 2 ? 36 : 32;
+            var designed = milestone >= 3 ? 40 : milestone == 2 ? 36 : 32;
             return Math.min(designed, ProficiencyPolicy.server(player).maxAreaTeleportAxis());
         }
 

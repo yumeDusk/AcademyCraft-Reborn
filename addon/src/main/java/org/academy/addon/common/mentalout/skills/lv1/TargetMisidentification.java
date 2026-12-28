@@ -82,7 +82,7 @@ public final class TargetMisidentification extends Skill {
 
     public static ApplicationResult applyToSubjects(
             ServerPlayer player,
-            LivingEntity target,
+            @Nullable LivingEntity target,
             @Nullable Set<UUID> subjectIds
     ) {
         var context = MentaloutControlContext.get(player);

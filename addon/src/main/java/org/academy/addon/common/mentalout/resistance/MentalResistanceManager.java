@@ -57,7 +57,7 @@ public final class MentalResistanceManager {
         else markTaggedAffected(controller, subject);
     }
 
-    public static void markTaggedAffected(ServerPlayer controller, LivingEntity subject) {
+    public static void markTaggedAffected(@Nullable ServerPlayer controller, @Nullable LivingEntity subject) {
         if (controller == null || subject == null || controller == subject
                 || !controller.isAlive() || !subject.isAlive() || subject.isRemoved()
                 || controller.serverLevel().getServer() != subject.level().getServer()
@@ -66,7 +66,7 @@ public final class MentalResistanceManager {
         AUTOMATIC.mark(subject.getUUID(), subject.level().getGameTime());
     }
 
-    public static void markAffected(ServerPlayer controller, ServerPlayer subject, boolean takeover) {
+    public static void markAffected(@Nullable ServerPlayer controller, @Nullable ServerPlayer subject, boolean takeover) {
         markTaggedAffected(controller, subject);
         if (controller == null || subject == null || controller == subject
                 || !controller.isAlive() || !subject.isAlive()
@@ -125,7 +125,7 @@ public final class MentalResistanceManager {
                 || subject instanceof ServerPlayer player && isManuallyResistant(player);
     }
 
-    public static boolean isManuallyResistant(ServerPlayer subject) {
+    public static boolean isManuallyResistant(@Nullable ServerPlayer subject) {
         if (subject == null || MentalImmunity.isSuppressed(subject)) return false;
         var until = RESISTANCE_UNTIL.getOrDefault(subject.getUUID(), Long.MIN_VALUE);
         if (until <= subject.level().getGameTime()) {
@@ -173,7 +173,7 @@ public final class MentalResistanceManager {
         return challenge == null ? 1 : challenge.threshold;
     }
 
-    public static void clearProtection(LivingEntity subject) {
+    public static void clearProtection(@Nullable LivingEntity subject) {
         if (subject == null || subject.level().isClientSide()) return;
         var id = subject.getUUID();
         AUTOMATIC.remove(id);
@@ -182,7 +182,7 @@ public final class MentalResistanceManager {
         if (subject instanceof ServerPlayer player) sendInactive(player);
     }
 
-    public static void releaseEntity(UUID entityId) {
+    public static void releaseEntity(@Nullable UUID entityId) {
         if (entityId == null) return;
         AUTOMATIC.remove(entityId);
         CHALLENGES.remove(entityId);

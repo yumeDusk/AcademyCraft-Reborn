@@ -142,7 +142,7 @@ public final class NativeStructureRuntime implements StructureBackend {
             if (manifest.slotClaimed(slot) || manifest.hasRecovery(slot)
                     || manifest.entries().stream().anyMatch(entry -> entry.slot() == candidate)) continue;
             var level = server.getLevel(NativeStructureDimensions.slotKey(slot));
-            if (level == null || NativeStructureStorageErrors.failed(level) || !emptyContainer(level)
+            if (level == null || NativeStructureStorageErrors.failed(level) || hasContents(level)
                     || NativeStructureStorageErrors.failed(level)) continue;
             var reference = new StructureRef(UUID.randomUUID(), hostLevel.dimension().location(), ID, 0);
             var entry = new Entry(reference, slot, pose, true, false);
@@ -273,13 +273,13 @@ public final class NativeStructureRuntime implements StructureBackend {
         var level = server.getLevel(NativeStructureDimensions.slotKey(entry.slot()));
         if (level == null || NativeStructureStorageErrors.failed(level)) return false;
         try {
-            if (!emptyContainer(level)) return false;
+            if (hasContents(level)) return false;
             var area = new BoundingBox(-32, level.getMinBuildHeight(), -32,
                     31, (level.getMaxBuildHeight() - 1), 31);
             level.getBlockTicks().clearArea(area);
             level.getFluidTicks().clearArea(area);
             level.save(null, true, false);
-            if (NativeStructureStorageErrors.failed(level) || !emptyContainer(level)) return false;
+            if (NativeStructureStorageErrors.failed(level) || hasContents(level)) return false;
             manifest.removeEntry(reference.id());
             manifest.releaseSlot(entry.slot(), reference.id());
             AcademyCraft.LOGGER.info("Released empty native structure slot {} for {}", entry.slot(), reference);
@@ -685,14 +685,14 @@ public final class NativeStructureRuntime implements StructureBackend {
         return List.copyOf(result);
     }
 
-    private static boolean emptyContainer(ServerLevel level) {
-        if (level.getAllEntities().iterator().hasNext()) return false;
+    private static boolean hasContents(ServerLevel level) {
+        if (level.getAllEntities().iterator().hasNext()) return true;
         for (var position : CHUNKS) {
             var chunk = level.getChunk(position.x, position.z);
-            if (!chunk.getBlockEntities().isEmpty()) return false;
-            for (var section : chunk.getSections()) if (!section.hasOnlyAir()) return false;
+            if (!chunk.getBlockEntities().isEmpty()) return true;
+            for (var section : chunk.getSections()) if (!section.hasOnlyAir()) return true;
         }
-        return true;
+        return false;
     }
 
     private void flushRecovery() throws IOException {
@@ -817,7 +817,7 @@ public final class NativeStructureRuntime implements StructureBackend {
             for (var chunk : CHUNKS) {
                 if (!level.isPositionTickingWithEntitiesLoaded(chunk.toLong())) return;
             }
-            if (freshAllocation && !emptyContainer(level)) {
+            if (freshAllocation && hasContents(level)) {
                 quarantine(new BlockStructureTransferState(false),
                         new IllegalStateException("Previously occupied storage discovered after entity loading"));
                 return;

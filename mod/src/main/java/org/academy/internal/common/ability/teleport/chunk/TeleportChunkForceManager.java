@@ -6,6 +6,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,7 +27,7 @@ public final class TeleportChunkForceManager {
         forceRegion(level, operationId, blockX, blockZ, blockX, blockZ, timeoutTicks);
     }
 
-    public static void forceRegion(ServerLevel level, String operationId,
+    public static void forceRegion(@Nullable ServerLevel level, String operationId,
                                    int minBlockX, int minBlockZ,
                                    int maxBlockX, int maxBlockZ,
                                    long timeoutTicks) {

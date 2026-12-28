@@ -68,7 +68,7 @@ public final class AcademyTeamData extends SavedData {
                 .findFirst();
     }
 
-    public boolean areTeammates(UUID first, UUID second) {
+    public boolean areTeammates(@Nullable UUID first, @Nullable UUID second) {
         if (first == null || second == null) return false;
         if (first.equals(second)) return true;
         var firstTeam = teamFor(first);

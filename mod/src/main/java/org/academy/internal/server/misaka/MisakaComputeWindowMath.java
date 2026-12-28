@@ -1,6 +1,7 @@
 package org.academy.internal.server.misaka;
 
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +16,7 @@ public final class MisakaComputeWindowMath {
     public record Grant(ResourceLocation id, float amount) {
     }
 
-    public static List<Grant> flushActualCalls(float remaining, List<Call> calls) {
+    public static List<Grant> flushActualCalls(float remaining, @Nullable List<Call> calls) {
         var out = new ArrayList<Grant>();
         if (calls == null || calls.isEmpty() || !(remaining > 0.0f)) {
             return out;
@@ -74,7 +75,7 @@ public final class MisakaComputeWindowMath {
         return out;
     }
 
-    public static float totalGranted(List<Grant> grants) {
+    public static float totalGranted(@Nullable List<Grant> grants) {
         float sum = 0.0f;
         if (grants == null) {
             return 0.0f;

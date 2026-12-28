@@ -271,7 +271,7 @@ public final class SubLevelClientState {
                 : snapshot.view().getBlockState(local);
     }
 
-    public static synchronized @Nullable Hit raycast(ClientLevel level, Vec3 from, Vec3 to) {
+    public static synchronized @Nullable Hit raycast(ClientLevel level, @Nullable Vec3 from, @Nullable Vec3 to) {
         var states = STATES.get(level);
         if (states == null || from == null || to == null) return null;
         double best = Double.POSITIVE_INFINITY;

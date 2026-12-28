@@ -18,7 +18,7 @@ public final class AbilityDeveloperSources {
     private AbilityDeveloperSources() {
     }
 
-    public static @Nullable WirelessUser resolve(ServerPlayer player, @Nullable DevelopmentSource source) {
+    public static @Nullable WirelessUser resolve(@Nullable ServerPlayer player, @Nullable DevelopmentSource source) {
         if (player == null || source == null) return null;
         if (source instanceof DevelopmentSource.BlockDevelopmentSource(var pos)) {
             if (player.position().distanceToSqr(Vec3.atCenterOf(pos)) > 64.0) return null;

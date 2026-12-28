@@ -38,8 +38,8 @@ public final class NativeStructurePlayerTarget {
 
         var originalPoint = proposed == null ? hit.worldPoint() : proposed.worldPoint();
         if (isInteractionBlocked(player, actor.host, originalPoint) || isInteractionBlocked(player, actor.host, hit.worldPoint())
-                || !clearEntities(player, actor.host, actor.eye, end, actor.eye.distanceToSqr(originalPoint))
-                || !clearEntities(player, actor.host, actor.eye, hit.worldPoint(), actor.eye.distanceToSqr(hit.worldPoint()))
+                || blockedByEntity(player, actor.host, actor.eye, end, actor.eye.distanceToSqr(originalPoint))
+                || blockedByEntity(player, actor.host, actor.eye, hit.worldPoint(), actor.eye.distanceToSqr(hit.worldPoint()))
                 || !actor.matches(player)) return null;
         return hit;
     }
@@ -50,13 +50,13 @@ public final class NativeStructurePlayerTarget {
                 || !host.mayInteract(player, position);
     }
 
-    private static boolean clearEntities(ServerPlayer player, ServerLevel host, Vec3 from, Vec3 to,
+    private static boolean blockedByEntity(ServerPlayer player, ServerLevel host, Vec3 from, Vec3 to,
                                          double maximumDistanceSquared) {
         for (var entity : host.getEntities(player, new AABB(from, to).inflate(1),
                 candidate -> !candidate.isSpectator() && candidate.isPickable())) {
-            if (occludes(entity.getBoundingBox(), entity.getPickRadius(), from, to, maximumDistanceSquared)) return false;
+            if (occludes(entity.getBoundingBox(), entity.getPickRadius(), from, to, maximumDistanceSquared)) return true;
         }
-        return true;
+        return false;
     }
 
     static boolean occludes(AABB bounds, double pickRadius, Vec3 from, Vec3 to, double maximumDistanceSquared) {

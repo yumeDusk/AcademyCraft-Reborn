@@ -17,7 +17,7 @@ public final class DarkmatterCreatureBlueprint {
     @SerializedName("version")
     private final int version = VERSION;
     @SerializedName("name")
-    private String name = "Blueprint";
+    private @Nullable String name = "Blueprint";
     @SerializedName("investment")
     private int investment = 5;
     @SerializedName("head")
@@ -42,7 +42,7 @@ public final class DarkmatterCreatureBlueprint {
     public DarkmatterCreatureBlueprint() {
     }
 
-    public DarkmatterCreatureBlueprint(String name, int investment, String head, String torso,
+    public DarkmatterCreatureBlueprint(@Nullable String name, int investment, String head, String torso,
                                        String limbs, String additional, int headAlpha, int torsoAlpha,
                                        int limbsAlpha, int additionalAlpha, @Nullable List<String> modules) {
         this.name = name;
@@ -217,7 +217,7 @@ public final class DarkmatterCreatureBlueprint {
         return modules == null ? List.of() : List.copyOf(modules);
     }
 
-    private static String sanitizeName(String raw) {
+    private static String sanitizeName(@Nullable String raw) {
         if (raw == null || raw.isBlank()) return "Blueprint";
         var stripped = raw.strip();
         return stripped.length() <= 32 ? stripped : stripped.substring(0, 32);

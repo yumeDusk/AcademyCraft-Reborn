@@ -15,7 +15,7 @@ public final class MisakaNetworkLasers {
     private MisakaNetworkLasers() {
     }
 
-    public static List<BlockPos> listUnbound(ServerLevel level, @Nullable BlockPos connectedNodePos) {
+    public static List<BlockPos> listUnbound(@Nullable ServerLevel level, @Nullable BlockPos connectedNodePos) {
         var result = new ArrayList<BlockPos>();
         if (level == null || connectedNodePos == null) {
             return result;

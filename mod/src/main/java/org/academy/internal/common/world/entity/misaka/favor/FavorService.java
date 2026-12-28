@@ -40,7 +40,7 @@ public final class FavorService {
         return adjusted;
     }
 
-    public static void modifyFavor(MisakaSisterRecord record, String name, int delta) {
+    public static void modifyFavor(MisakaSisterRecord record, @Nullable String name, int delta) {
         if (!record.awakened || name == null || name.isEmpty()) {
             return;
         }
@@ -59,7 +59,7 @@ public final class FavorService {
     public static void modifyFavorLan(
             MinecraftServer server,
             Collection<MisakaSisterRecord> seeds,
-            String name,
+            @Nullable String name,
             int delta
     ) {
         if (name == null || name.isEmpty() || seeds == null || seeds.isEmpty()) {

@@ -433,7 +433,7 @@ public final class SkillTuning {
         return clientEntry(skill).blockDestruction();
     }
 
-    public static Entry clientEntry(Skill skill) {
+    public static Entry clientEntry(@Nullable Skill skill) {
         if (skill == null) return Entry.DEFAULT;
         var byPath = clientSnapshot.get(skill.getKey().getPath());
         return byPath != null ? byPath : clientSnapshot.getOrDefault(skill.getKeyString(), Entry.DEFAULT);

@@ -252,7 +252,7 @@ public final class AirflowJet extends Skill {
             MACE_MOMENTUM.remove(player);
         }
 
-        static double accumulateMaceMomentum(double current, double fallDistance, Vec3 velocity) {
+        static double accumulateMaceMomentum(double current, double fallDistance, @Nullable Vec3 velocity) {
             var baseline = Math.max(0.0, Math.max(current, fallDistance));
             if (velocity == null) return baseline;
             var speed = velocity.length();

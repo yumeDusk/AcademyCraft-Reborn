@@ -307,7 +307,9 @@ public final class MarkedGridRestoration implements StructureGridRestoration {
 
     @Override
     public StructureOperation.Result<Hold> hold(StructureOperation.Context context, HoldRequest request) {
-        if (!controller(context, request.controllerId())) return failure(StructureOperation.Status.DENIED, "restoration_hold_authority");
+        if (invalidController(context, request.controllerId())) {
+            return failure(StructureOperation.Status.DENIED, "restoration_hold_authority");
+        }
         var host = context.host();
         var registry = registry(host.getServer());
         if (registry == null) return failure(StructureOperation.Status.BLOCKED, "restoration_hold_capacity");
@@ -324,9 +326,11 @@ public final class MarkedGridRestoration implements StructureGridRestoration {
         var host = context.host();
         var registry = registry(host.getServer());
         var held = registry == null ? null : registry.holds.get(holdId);
-        if (!owns(held, context) || !held.hold().controllerId().equals(request.controllerId())
+        if (wrongOwner(held, context) || !held.hold().controllerId().equals(request.controllerId())
                 || held.hold().expiresAtGameTime() <= host.getGameTime()
-                || !controller(context, request.controllerId())) return failure(StructureOperation.Status.DENIED, "restoration_hold_authority");
+                || invalidController(context, request.controllerId())) {
+            return failure(StructureOperation.Status.DENIED, "restoration_hold_authority");
+        }
         var hold = new Hold(holdId, context.reference(), request.controllerId(), request.reason(),
                 host.getGameTime() + request.leaseTicks());
         registry.holds.put(holdId, new Held(context, hold));
@@ -338,22 +342,25 @@ public final class MarkedGridRestoration implements StructureGridRestoration {
         var host = context.host();
         requireThread(host);
         var registry = registry(host.getServer());
-        if (registry == null || !owns(registry.holds.get(holdId), context)) return failure(StructureOperation.Status.DENIED, "restoration_hold_authority");
+        if (registry == null || wrongOwner(registry.holds.get(holdId), context)) {
+            return failure(StructureOperation.Status.DENIED, "restoration_hold_authority");
+        }
         registry.holds.remove(holdId);
         return result(StructureOperation.Status.COMPLETED, "restoration_hold_released", null, null);
     }
 
-    private static boolean controller(StructureOperation.Context context, UUID controlId) {
+    private static boolean invalidController(StructureOperation.Context context, UUID controlId) {
         requireThread(context.host());
         var body = StructureBackendRouter.orientationAccess(context.host(), context.reference())
                 .flatMap(value -> value.observe(context.host(), context.reference())).orElse(null);
-        return body != null && body.runtimeId().equals(context.runtimeId()) && body.contentRevision() == context.expectedContentRevision()
-                && StructureDirectControl.validate(context.host(), context.reference(), context.actor(), controlId) == StructureDirectControl.Status.ACTIVE;
+        return body == null || !body.runtimeId().equals(context.runtimeId()) || body.contentRevision() != context.expectedContentRevision()
+                || StructureDirectControl.validate(context.host(), context.reference(), context.actor(), controlId)
+                != StructureDirectControl.Status.ACTIVE;
     }
 
-    private static boolean owns(@Nullable Held held, StructureOperation.Context context) {
-        return held != null && held.context().host() == context.host() && held.context().reference().equals(context.reference())
-                && held.context().runtimeId().equals(context.runtimeId()) && held.context().actor() == context.actor();
+    private static boolean wrongOwner(@Nullable Held held, StructureOperation.Context context) {
+        return held == null || held.context().host() != context.host() || !held.context().reference().equals(context.reference())
+                || !held.context().runtimeId().equals(context.runtimeId()) || held.context().actor() != context.actor();
     }
 
     private static Optional<StructureProvenance.Metadata> authorized(Access access) {
@@ -619,7 +626,7 @@ public final class MarkedGridRestoration implements StructureGridRestoration {
     private static void prune(ServerLevel host, Registry registry) {
         registry.previews.values().removeIf(value -> value.access().host() == host && host.getGameTime() - value.tick() > PREVIEW_TICKS);
         registry.holds.values().removeIf(value -> value.context().host() == host
-                && (value.hold().expiresAtGameTime() <= host.getGameTime() || !controller(value.context(), value.hold().controllerId())));
+                && (value.hold().expiresAtGameTime() <= host.getGameTime() || invalidController(value.context(), value.hold().controllerId())));
     }
 
     private static void trim(Registry registry) throws IOException {

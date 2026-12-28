@@ -647,7 +647,7 @@ public final class MagneticStructureService {
         }
     }
 
-    public static void releasePrograms(ServerPlayer player) {
+    public static void releasePrograms(@Nullable ServerPlayer player) {
         if (player == null) return;
         releaseProgram(player.getUUID(), "controller_unavailable");
     }

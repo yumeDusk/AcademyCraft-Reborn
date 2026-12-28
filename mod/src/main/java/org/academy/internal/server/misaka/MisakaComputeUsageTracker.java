@@ -13,14 +13,14 @@ public final class MisakaComputeUsageTracker {
     private MisakaComputeUsageTracker() {
     }
 
-    public static void addUsage(UUID playerUuid, float msk) {
+    public static void addUsage(@Nullable UUID playerUuid, float msk) {
         if (playerUuid == null || !(msk > 0.0f) || !Float.isFinite(msk)) {
             return;
         }
         USAGE_MSK.merge(playerUuid, msk, Float::sum);
     }
 
-    public static void addChargeUsage(UUID playerUuid, float msk) {
+    public static void addChargeUsage(@Nullable UUID playerUuid, float msk) {
         if (playerUuid == null || !Float.isFinite(msk) || msk == 0.0f) {
             return;
         }
@@ -31,7 +31,7 @@ public final class MisakaComputeUsageTracker {
         }
     }
 
-    public static void setChargeUsage(UUID playerUuid, float msk) {
+    public static void setChargeUsage(@Nullable UUID playerUuid, float msk) {
         if (playerUuid == null) {
             return;
         }
@@ -42,7 +42,7 @@ public final class MisakaComputeUsageTracker {
         }
     }
 
-    public static void addNetworkUsage(UUID networkId, float msk) {
+    public static void addNetworkUsage(@Nullable UUID networkId, float msk) {
         if (networkId == null || !(msk > 0.0f) || !Float.isFinite(msk)) {
             return;
         }
@@ -92,7 +92,7 @@ public final class MisakaComputeUsageTracker {
         NETWORK_USAGE_MSK.clear();
     }
 
-    public static void clearPlayer(UUID playerUuid) {
+    public static void clearPlayer(@Nullable UUID playerUuid) {
         if (playerUuid != null) {
             USAGE_MSK.remove(playerUuid);
             CHARGE_USAGE_MSK.remove(playerUuid);

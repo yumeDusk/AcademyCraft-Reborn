@@ -237,7 +237,7 @@ public final class AeromanipProgramExecutionBridge {
                  AeromanipProgramNodeCatalog.MoveStructureConfiguration configuration,
                  ProgramInputView inputs) -> ProgramStructureMovementExecutors.run(context, runtime(context),
                         () -> new ProgramStructureMovementExecutors.Request(structureControl(inputs),
-                                optionalWorldPosition(inputs, "target"), optionalStructureAnchor(inputs, "anchor"),
+                                optionalWorldPosition(inputs, "target"), optionalStructureAnchor(inputs),
                                 optionalFloat(inputs, configuration.durationSeconds())),
                         request -> runtime(context).moveStructure(request.control(), request.target(),
                                 request.anchor(), request.seconds()).result()));
@@ -275,7 +275,7 @@ public final class AeromanipProgramExecutionBridge {
                 (context, _, inputs) -> structureResult(
                         runtime(context).staticizeStructure(
                                 structureReference(inputs),
-                                optionalBlockPosition(inputs, "target")),
+                                optionalBlockPosition(inputs)),
                         false,
                         false));
         return Map.copyOf(result);
@@ -415,20 +415,18 @@ public final class AeromanipProgramExecutionBridge {
     }
 
     private static @Nullable ProgramStructureAnchor optionalStructureAnchor(
-            ProgramInputView inputs,
-            String port
+            ProgramInputView inputs
     ) {
-        return inputs.first(port)
+        return inputs.first("anchor")
                 .filter(value -> value.type().equals(ProgramValueTypes.STRUCTURE_ANCHOR))
                 .map(value -> (ProgramStructureAnchor) value.value())
                 .orElse(null);
     }
 
     private static @Nullable ProgramBlockPosition optionalBlockPosition(
-            ProgramInputView inputs,
-            String port
+            ProgramInputView inputs
     ) {
-        return inputs.first(port)
+        return inputs.first("target")
                 .filter(value -> ProgramValueTypes.canConnect(
                         value.type(), ProgramValueTypes.BLOCK_POSITION))
                 .map(value -> (ProgramBlockPosition) value.value())

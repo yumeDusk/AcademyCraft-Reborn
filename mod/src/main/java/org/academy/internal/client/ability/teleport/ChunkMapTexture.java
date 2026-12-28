@@ -49,7 +49,7 @@ public final class ChunkMapTexture {
         dirty = true;
     }
 
-    public void setChunk(int chunkX, int chunkZ, int[] texels) {
+    public void setChunk(int chunkX, int chunkZ, int @Nullable [] texels) {
         if (texels == null || texels.length < MapTileBuilder.texelCount()) return;
         var detail = MapTileBuilder.DETAIL;
         var baseX = (chunkX - originChunkX) * detail;

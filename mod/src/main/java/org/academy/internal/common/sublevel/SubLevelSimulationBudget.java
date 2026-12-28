@@ -104,7 +104,7 @@ public final class SubLevelSimulationBudget implements StructureSimulationBudget
         return new FrameMetrics(serverTick, state(host).metricsFor(serverTick));
     }
 
-    public synchronized void closeHost(ServerLevel host) {
+    public synchronized void closeHost(@Nullable ServerLevel host) {
         if (host != null) HOSTS.remove(host);
     }
 

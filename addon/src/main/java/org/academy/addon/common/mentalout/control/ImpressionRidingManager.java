@@ -52,7 +52,7 @@ public final class ImpressionRidingManager {
         event.setCancellationResult(InteractionResult.SUCCESS);
     }
 
-    public static MountResult requestMount(ServerPlayer rider, LivingEntity target) {
+    public static MountResult requestMount(@Nullable ServerPlayer rider, @Nullable LivingEntity target) {
         if (rider == null || target == null || rider == target
                 || !rider.isAlive() || rider.hasDisconnected()
                 || !target.isAlive() || target.isRemoved()
@@ -110,7 +110,7 @@ public final class ImpressionRidingManager {
         }
     }
 
-    public static Optional<PlayerControlSessionManager.MobDirectInput> directInput(Mob mount) {
+    public static Optional<PlayerControlSessionManager.MobDirectInput> directInput(@Nullable Mob mount) {
         if (mount == null) return Optional.empty();
         var session = BY_MOUNT.get(mount.getUUID());
         if (session == null || !session.active || session.rider.getVehicle() != mount
@@ -123,7 +123,7 @@ public final class ImpressionRidingManager {
         ));
     }
 
-    public static boolean validateControlledPlayerMovement(ServerPlayer player) {
+    public static boolean validateControlledPlayerMovement(@Nullable ServerPlayer player) {
         if (player == null) return false;
         var session = BY_MOUNT.get(player.getUUID());
         if (session == null || !session.active || session.mount != player || !isRetained(session)) {
@@ -138,7 +138,7 @@ public final class ImpressionRidingManager {
         return true;
     }
 
-    public static boolean blocksUntrustedWorldAction(ServerPlayer player) {
+    public static boolean blocksUntrustedWorldAction(@Nullable ServerPlayer player) {
         if (player == null) return false;
         var session = BY_MOUNT.get(player.getUUID());
         return session != null && session.active && session.mount == player && isRetained(session);
@@ -149,7 +149,7 @@ public final class ImpressionRidingManager {
         return attempt != null && attempt.rider == rider && attempt.mount == vehicle;
     }
 
-    public static void releaseEntity(UUID entityId) {
+    public static void releaseEntity(@Nullable UUID entityId) {
         if (entityId == null) return;
         var session = BY_RIDER.get(entityId);
         if (session == null) session = BY_MOUNT.get(entityId);

@@ -221,7 +221,7 @@ public final class AdiabaticCompression extends Skill {
 
         public static @Nullable Runnable startAt(ServerPlayer player, Vec3 center, int durationTicks,
                                                 Predicate<Vec3> reachable) {
-            if (durationTicks < 20 || durationTicks > 60 || !reachable.test(center) || !pointVisible(player, center)) return null;
+            if (durationTicks < 20 || durationTicks > 60 || !reachable.test(center) || pointObscured(player, center)) return null;
             var context = start(player, center, durationTicks, reachable);
             return context == null ? null : context::end;
         }
@@ -267,10 +267,10 @@ public final class AdiabaticCompression extends Skill {
                     (_, _) -> { }, true);
         }
 
-        private static boolean pointVisible(ServerPlayer player, Vec3 center) {
+        private static boolean pointObscured(ServerPlayer player, Vec3 center) {
             var eye = player.getEyePosition();
             var hit = WorldBlockTargets.clip(player, eye, center, ClipContext.Block.COLLIDER);
-            return !hit.hit() || hit.position().distanceToSqr(center) <= 1.0e-6;
+            return hit.hit() && !(hit.position().distanceToSqr(center) <= 1.0e-6);
         }
 
         @SubscribePacket
@@ -326,7 +326,7 @@ public final class AdiabaticCompression extends Skill {
                 }
                 var center = lockedTarget == null ? lockedPoint : lockedTarget.getBoundingBox().getCenter();
                 if (!reachable.test(center)
-                        || projection == null && durationTicks != Integer.MAX_VALUE && !pointVisible(player, center)
+                        || projection == null && durationTicks != Integer.MAX_VALUE && pointObscured(player, center)
                         || (lockedTarget != null && (lockedTarget.level() != player.level()
                         || !canAffect(lockedTarget) || !player.hasLineOfSight(lockedTarget)))) {
                     end();

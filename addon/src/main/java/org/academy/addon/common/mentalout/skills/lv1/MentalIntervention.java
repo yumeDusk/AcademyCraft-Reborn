@@ -83,7 +83,7 @@ public final class MentalIntervention extends Skill {
 
     public static double selectionRange(ServerPlayer player) {
         var milestone = AddonSkills.MENTAL_INTERVENTION.get().getEffectiveProficiencyMilestone(player);
-        return milestone >= 2 ? 24.0 : milestone >= 1 ? 20.0 : 16.0;
+        return milestone >= 2 ? 24.0 : milestone == 1 ? 20.0 : 16.0;
     }
 
     public static final class Client {

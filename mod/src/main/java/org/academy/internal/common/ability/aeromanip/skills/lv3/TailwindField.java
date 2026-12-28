@@ -41,6 +41,7 @@ import org.academy.internal.common.entitycontrol.EntityMotionGuard;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.server.ability.AbilitySystemServer;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -77,7 +78,7 @@ public final class TailwindField extends Skill {
         };
     }
 
-    static Vec3 flowDirection(Mode mode, Vec3 center, Vec3 facing, Vec3 target) {
+    static Vec3 flowDirection(Mode mode, @Nullable Vec3 center, @Nullable Vec3 facing, @Nullable Vec3 target) {
         if (mode == Mode.FOLLOW_RADIAL) {
             if (center == null || target == null) return Vec3.ZERO;
             var radial = target.subtract(center);

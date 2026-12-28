@@ -285,7 +285,7 @@ public final class MisakaComputeContribution {
         MisakaDeviceQuotaSync.syncAll(server);
     }
 
-    public static void syncPlayerDeviceBudget(ServerPlayer player, UUID networkId) {
+    public static void syncPlayerDeviceBudget(@Nullable ServerPlayer player, @Nullable UUID networkId) {
         if (player == null || networkId == null) {
             return;
         }
@@ -299,7 +299,7 @@ public final class MisakaComputeContribution {
         access.reopenWindow(player);
     }
 
-    static float computeDeviceBudgetMsk(MinecraftServer server, ServerPlayer player, @Nullable UUID networkId) {
+    static float computeDeviceBudgetMsk(MinecraftServer server, @Nullable ServerPlayer player, @Nullable UUID networkId) {
         if (server == null || player == null || networkId == null) {
             return 0.0f;
         }
@@ -402,7 +402,7 @@ public final class MisakaComputeContribution {
         return lastAllocatedMskByName.getOrDefault(name, 0.0f);
     }
 
-    public static float networkDemandMsk(MinecraftServer server, @Nullable UUID networkId) {
+    public static float networkDemandMsk(@Nullable MinecraftServer server, @Nullable UUID networkId) {
         if (networkId == null) {
             return 0.0f;
         }

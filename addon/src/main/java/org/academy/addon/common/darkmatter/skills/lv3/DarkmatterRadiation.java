@@ -229,7 +229,7 @@ public final class DarkmatterRadiation extends Skill {
             beginChannel(packet.getPacketListener().getPlayer());
         }
 
-        public static boolean beginChannel(ServerPlayer player) {
+        public static boolean beginChannel(@Nullable ServerPlayer player) {
             if (player == null) return false;
             var skill = AddonSkills.DARKMATTER_RADIATION.get();
             if (!skill.isEnabled(player)) return false;
@@ -302,11 +302,11 @@ public final class DarkmatterRadiation extends Skill {
             if (state != null) endChannel(player, state);
         }
 
-        public static boolean isChanneling(ServerPlayer player) {
+        public static boolean isChanneling(@Nullable ServerPlayer player) {
             return player != null && ACTIVE.containsKey(player.getUUID());
         }
 
-        public static int getExposureTicks(ServerPlayer player, LivingEntity target) {
+        public static int getExposureTicks(@Nullable ServerPlayer player, @Nullable LivingEntity target) {
             if (player == null || target == null || player.level() != target.level()) return 0;
             var exposure = EXPOSURES.getOrDefault(player, Map.of()).get(target.getUUID());
             return exposure == null || exposure.expired(target.level().getGameTime()) ? 0 : exposure.ticks();

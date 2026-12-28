@@ -27,7 +27,7 @@ public final class MisakaLoadedSisterIndex {
     private MisakaLoadedSisterIndex() {
     }
 
-    public static void put(MisakaSisterEntity sister) {
+    public static void put(@Nullable MisakaSisterEntity sister) {
         if (sister == null || sister.isRemoved() || sister.level().isClientSide() || !MisakaLifecycleGuard.isPresent(sister)) {
             return;
         }
@@ -60,7 +60,7 @@ public final class MisakaLoadedSisterIndex {
         }
     }
 
-    public static void remove(MisakaSisterEntity sister) {
+    public static void remove(@Nullable MisakaSisterEntity sister) {
         if (sister == null || !MisakaLifecycleGuard.canRemoveRosterIndex(sister)) {
             return;
         }

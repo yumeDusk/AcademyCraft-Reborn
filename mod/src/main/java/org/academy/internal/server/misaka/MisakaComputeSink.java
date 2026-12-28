@@ -55,7 +55,7 @@ public enum MisakaComputeSink {
         return result;
     }
 
-    public static int sum(int[] percents) {
+    public static int sum(int @Nullable [] percents) {
         if (percents == null) {
             return 0;
         }

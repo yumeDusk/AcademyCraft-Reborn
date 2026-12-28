@@ -368,7 +368,7 @@ public class AbilityConfig implements AbilitySettings {
             var delegate = gson.getAdapter(AbilityConfig.class);
             return new TypeAdapter<>() {
                 @Override
-                public void write(JsonWriter out, AbilityConfig value)
+                public void write(JsonWriter out, @Nullable AbilityConfig value)
                         throws IOException {
                     if (value == null) {
                         out.nullValue();

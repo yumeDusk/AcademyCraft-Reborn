@@ -20,7 +20,7 @@ public final class CpSponsorshipService {
         sponsor = Objects.requireNonNull(implementation);
     }
 
-    public static boolean tryPayShortfall(UUID targetPlayerId, float shortfall) {
+    public static boolean tryPayShortfall(@Nullable UUID targetPlayerId, float shortfall) {
         var current = sponsor;
         if (current == null || targetPlayerId == null || !Float.isFinite(shortfall) || shortfall <= 0.0f) {
             return false;

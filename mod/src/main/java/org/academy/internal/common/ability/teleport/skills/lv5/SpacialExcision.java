@@ -2075,7 +2075,7 @@ public final class SpacialExcision extends Skill {
                     var cameraPos = camera.pos();
                     var count = 0;
                     for (var i = 1; i + 1 < clipped.size(); i++) {
-                        putMaskVertex(target, clipped.get(0), cameraPos);
+                        putMaskVertex(target, clipped.getFirst(), cameraPos);
                         putMaskVertex(target, clipped.get(i), cameraPos);
                         putMaskVertex(target, clipped.get(i + 1), cameraPos);
                         count += 3;

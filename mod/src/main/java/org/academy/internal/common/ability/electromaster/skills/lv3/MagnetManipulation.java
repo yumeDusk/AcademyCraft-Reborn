@@ -146,10 +146,6 @@ public class MagnetManipulation extends Skill {
         );
     }
 
-    private static boolean isFinite(Vec3 value) {
-        return Double.isFinite(value.x) && Double.isFinite(value.y) && Double.isFinite(value.z);
-    }
-
     public static boolean isIronRelatedPath(String path) { return MagneticTargets.isIronRelatedPath(path); }
     public static boolean hasMagneticKeyword(String path) { return MagneticTargets.hasMagneticKeyword(path); }
     public static boolean isMagneticTagPath(String path) { return MagneticTargets.isMagneticTagPath(path); }

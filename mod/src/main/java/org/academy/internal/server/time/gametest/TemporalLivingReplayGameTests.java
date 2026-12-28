@@ -20,6 +20,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Rotation;
 import org.academy.AcademyCraft;
 import org.academy.api.server.time.*;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.Set;
@@ -55,7 +56,7 @@ public final class TemporalLivingReplayGameTests {
         private final Mob immune;
         private final TemporalService service;
         private final TemporalImmunityLease immunity;
-        private TemporalImmunityLease gap;
+        private @Nullable TemporalImmunityLease gap;
         private int gapTick;
         private final Inventory inventory;
         private final ItemStack plain = new ItemStack(Items.APPLE, 3);
@@ -107,7 +108,7 @@ public final class TemporalLivingReplayGameTests {
                     .thenExecuteAfter(1, () -> gap = service.acquireTimeStopImmunity(target))
                     .thenExecuteAfter(1, () -> {
                         gapTick = timeline.availableTicks();
-                        gap.close();
+                        Objects.requireNonNull(gap).close();
                         target.setHealth(3);
                     })
                     .thenExecuteAfter(2, () -> timeline.rewind(timeline.availableTicks() - gapTick, 1))

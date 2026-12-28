@@ -112,21 +112,21 @@ public final class ElectromasterProgramExecutionBridge {
                         ProgramValueTypes.BLOCK_POSITION_SET,
                         runtime(context).chargeableBlocksAround(
                                 worldPosition(inputs, "center"),
-                                floatValue(inputs, "radius"))));
+                                floatValue(inputs))));
         put(result, ElectromasterProgramNodeIds.MAGNETIC_ENTITIES,
                 (context, unused, inputs) -> data(
                         "entities",
                         ProgramValueTypes.ENTITY_SET,
                         runtime(context).magneticEntitiesAround(
                                 worldPosition(inputs, "center"),
-                                floatValue(inputs, "radius"))));
+                                floatValue(inputs))));
         put(result, ElectromasterProgramNodeIds.ENERGY_DETECTION,
                 (ProgramVmContext context,
                  ElectromasterProgramNodeCatalog.EnergyDetectionConfiguration configuration,
                  ProgramInputView inputs) -> {
                     var fraction = configuration.targetType()
                             == ElectromasterProgramNodeCatalog.EnergyTargetType.ENTITY
-                            ? runtime(context).entityEnergyFraction(entity(inputs, "entity"))
+                            ? runtime(context).entityEnergyFraction(entity(inputs))
                             : runtime(context).blockEnergyFraction(blockPosition(inputs, "block"));
                     var threshold = configuration.percent() / 100.0;
                     var matches = fraction.isPresent() && switch (configuration.mode()) {
@@ -141,7 +141,7 @@ public final class ElectromasterProgramExecutionBridge {
                  ProgramInputView inputs) -> {
                     var fraction = configuration.targetType()
                             == ElectromasterProgramNodeCatalog.EnergyTargetType.ENTITY
-                            ? runtime(context).entityEnergyFraction(entity(inputs, "entity"))
+                            ? runtime(context).entityEnergyFraction(entity(inputs))
                             : runtime(context).blockEnergyFraction(blockPosition(inputs, "block"));
                     return ProgramNodeStep.data(Map.of(
                             "percent", new ProgramValue<>(ProgramValueTypes.FLOAT,
@@ -166,7 +166,7 @@ public final class ElectromasterProgramExecutionBridge {
                  ElectromasterProgramNodeCatalog.PowerConfiguration configuration,
                  ProgramInputView inputs) -> {
                     stage(context, runtime(context).arcDischarge(
-                            entity(inputs, "entity"), configuration.power()));
+                            entity(inputs), configuration.power()));
                     return ProgramNodeStep.next("flow");
                 });
         put(result, ElectromasterProgramNodeIds.CHAIN_DISCHARGE,
@@ -174,7 +174,7 @@ public final class ElectromasterProgramExecutionBridge {
                  ElectromasterProgramNodeCatalog.ChainConfiguration configuration,
                  ProgramInputView inputs) -> {
                     var runtime = runtime(context);
-                    var targets = entities(inputs, "entities");
+                    var targets = entities(inputs);
                     var origin = runtime.caster();
                     for (var index = 0;
                          index < Math.min(targets.size(), configuration.maximumJumps());
@@ -200,7 +200,7 @@ public final class ElectromasterProgramExecutionBridge {
                     stage(context, runtime(context).magneticMove(
                             configuration.targetType()
                                     == ElectromasterProgramNodeCatalog.EnergyTargetType.ENTITY
-                                    ? entity(inputs, "entity")
+                                    ? entity(inputs)
                                     : blockPosition(inputs, "block"),
                             worldPosition(inputs, "destination"),
                             configuration.power(),
@@ -216,7 +216,7 @@ public final class ElectromasterProgramExecutionBridge {
                     stage(context, runtime(context).currentRecharge(
                             configuration.targetType()
                                     == ElectromasterProgramNodeCatalog.EnergyTargetType.ENTITY
-                                    ? entity(inputs, "entity")
+                                    ? entity(inputs)
                                     : blockPosition(inputs, "block"),
                             configuration.targetType()));
                     return ProgramNodeStep.next("flow");
@@ -351,12 +351,12 @@ public final class ElectromasterProgramExecutionBridge {
                 action, "Electromaster runtime returned a null action"));
     }
 
-    private static Object entity(ProgramInputView inputs, String port) {
-        return inputs.requireCompatible(port, ProgramValueTypes.ENTITY_REFERENCE).value();
+    private static Object entity(ProgramInputView inputs) {
+        return inputs.requireCompatible("entity", ProgramValueTypes.ENTITY_REFERENCE).value();
     }
 
-    private static List<?> entities(ProgramInputView inputs, String port) {
-        var value = inputs.requireCompatible(port, ProgramValueTypes.ENTITY_SET).value();
+    private static List<?> entities(ProgramInputView inputs) {
+        var value = inputs.requireCompatible("entities", ProgramValueTypes.ENTITY_SET).value();
         if (!(value instanceof List<?> list)) {
             throw new IllegalArgumentException("Program entity set input is invalid");
         }
@@ -428,8 +428,8 @@ public final class ElectromasterProgramExecutionBridge {
                 .orElse(fallback);
     }
 
-    private static double floatValue(ProgramInputView inputs, String port) {
-        var raw = inputs.requireCompatible(port, ProgramValueTypes.FLOAT).value();
+    private static double floatValue(ProgramInputView inputs) {
+        var raw = inputs.requireCompatible("radius", ProgramValueTypes.FLOAT).value();
         if (!(raw instanceof Number number) || !Double.isFinite(number.doubleValue())) {
             throw new IllegalArgumentException("Program float input is invalid");
         }

@@ -20,7 +20,7 @@ public abstract class MixinTemporalEquipmentSync implements TemporalEquipmentSyn
     @Unique private boolean academy$equipmentReplayed;
 
     @Override public boolean academy$hasStandardEquipment() {
-        var entity = (LivingEntity) (Object) this;
+        var entity = LivingEntity.class.cast(this);
         return entity instanceof Player || entity instanceof Mob || entity instanceof ArmorStand;
     }
 

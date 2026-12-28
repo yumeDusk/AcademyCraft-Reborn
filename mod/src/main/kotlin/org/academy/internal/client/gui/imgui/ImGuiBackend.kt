@@ -352,9 +352,6 @@ class ImGuiBackend(
         var vertexOffset = 0L
         var indexOffset = 0L
 
-        val physicalWidth = areaWidth
-        val physicalHeight = areaHeight
-
         for (n in 0 until drawData.cmdListsCount) {
             val vtxCount = drawData.getCmdListVtxBufferSize(n)
             val idxCount = drawData.getCmdListIdxBufferSize(n)
@@ -382,10 +379,10 @@ class ImGuiBackend(
                 val scissorH = (clipMaxY - clipMinY).toInt()
 
                 if (scissorW > 0 && scissorH > 0) {
-                    val clampedX = scissorX.coerceIn(0, physicalWidth)
-                    val clampedY = scissorY.coerceIn(0, physicalHeight)
-                    val clampedRight = (scissorX + scissorW).coerceIn(0, physicalWidth)
-                    val clampedBottom = (scissorY + scissorH).coerceIn(0, physicalHeight)
+                    val clampedX = scissorX.coerceIn(0, areaWidth)
+                    val clampedY = scissorY.coerceIn(0, areaHeight)
+                    val clampedRight = (scissorX + scissorW).coerceIn(0, areaWidth)
+                    val clampedBottom = (scissorY + scissorH).coerceIn(0, areaHeight)
                     val clampedWidth = clampedRight - clampedX
                     val clampedHeight = clampedBottom - clampedY
                     if (clampedWidth > 0 && clampedHeight > 0) {

@@ -853,14 +853,14 @@ public final class NativeStructureRuntime implements StructureBackend {
             dirty = true;
         }
 
-        private boolean contains(BlockPos position) {
-            return NativeStructureDimensions.contains(position) && !level.isOutsideBuildHeight(position);
+        private boolean outOfBounds(BlockPos position) {
+            return !NativeStructureDimensions.contains(position) || level.isOutsideBuildHeight(position);
         }
 
         @Override public StructureBlockData read(BlockPos position) {
             requireActive();
             Objects.requireNonNull(position, "position");
-            if (!contains(position)) throw new IllegalArgumentException("Cell is outside the native container");
+            if (outOfBounds(position)) throw new IllegalArgumentException("Cell is outside the native container");
             return readCell(position);
         }
 
@@ -882,7 +882,7 @@ public final class NativeStructureRuntime implements StructureBackend {
             if (stopping || physicsStepping || writing || saving || closing || state != StructureLifecycle.ACTIVE || loaded.get(reference.id()) != this) {
                 return StructureWriteResult.NOT_READY;
             }
-            if (!contains(position)) return StructureWriteResult.OUT_OF_BOUNDS;
+            if (outOfBounds(position)) return StructureWriteResult.OUT_OF_BOUNDS;
             var before = readCell(position);
             if (!expected.equals(before)) return StructureWriteResult.CONFLICT;
             var data = replacement.blockEntityData();

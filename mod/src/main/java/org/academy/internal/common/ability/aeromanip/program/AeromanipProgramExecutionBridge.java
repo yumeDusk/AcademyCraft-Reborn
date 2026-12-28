@@ -112,8 +112,8 @@ public final class AeromanipProgramExecutionBridge {
                  AeromanipProgramNodeCatalog.PowerConfiguration configuration,
                  ProgramInputView inputs) -> {
                     var runtime = runtime(context);
-                    var target = entity(inputs, "entity");
-                    var direction = direction(inputs, "direction");
+                    var target = entity(inputs);
+                    var direction = direction(inputs);
                     var velocity = inputs.first("velocity");
                     stage(context, velocity.isPresent()
                             ? runtime.pushVelocity(target, direction, ((Number) velocity.get().value()).doubleValue(),
@@ -127,7 +127,7 @@ public final class AeromanipProgramExecutionBridge {
                  ProgramInputView inputs) -> {
                     var runtime = runtime(context);
                     var center = worldPosition(inputs, "center");
-                    var targets = entities(inputs, "entities");
+                    var targets = entities(inputs);
                     for (var index = 0;
                          index < Math.min(targets.size(), configuration.maximumTargets());
                          index++) {
@@ -149,7 +149,7 @@ public final class AeromanipProgramExecutionBridge {
                  ProgramInputView inputs) -> {
                     stage(context, runtime(context).laminarCut(
                             optionalWorldPosition(inputs, "origin"),
-                            direction(inputs, "direction"),
+                            direction(inputs),
                             configuration.power(),
                             chargeTier(configuration.chargeTier()),
                             configuration.chargeAcceleration().costMultiplier(),
@@ -178,11 +178,11 @@ public final class AeromanipProgramExecutionBridge {
                  ProgramInputView inputs) -> {
                     var target = configuration.targetType()
                             == AeromanipProgramNodeCatalog.NozzleTargetType.ENTITY
-                            ? entity(inputs, "entity")
+                            ? entity(inputs)
                             : blockPosition(inputs, "block");
                     stage(context, runtime(context).placeTemporaryJetNozzle(
                             target,
-                            direction(inputs, "direction"),
+                            direction(inputs),
                             configuration.targetType()));
                     return ProgramNodeStep.next("flow");
                 });
@@ -199,7 +199,7 @@ public final class AeromanipProgramExecutionBridge {
                         ProgramValueTypes.INTEGER,
                         runtime(context).ownedJetNozzleCount(
                                 worldPosition(inputs, "center"),
-                                floatValue(inputs, "radius"),
+                                floatValue(inputs),
                                 optionalDirection(inputs, "direction")
                         )
                 ));
@@ -209,7 +209,7 @@ public final class AeromanipProgramExecutionBridge {
                  ProgramInputView inputs) -> {
                     stage(context, runtime(context).launchBlockStructure(
                             blockPosition(inputs, "block"),
-                            direction(inputs, "direction"),
+                            direction(inputs),
                             configuration
                     ));
                     return ProgramNodeStep.next("flow");
@@ -261,7 +261,7 @@ public final class AeromanipProgramExecutionBridge {
                  ProgramInputView inputs) -> structureResult(
                         runtime(context).launchStructure(
                                 structureControl(inputs),
-                                direction(inputs, "direction"),
+                                direction(inputs),
                                 configuration.power(),
                                 configuration.durationSeconds()),
                         false,
@@ -347,12 +347,12 @@ public final class AeromanipProgramExecutionBridge {
                 action, "Aeromanip runtime returned a null action"));
     }
 
-    private static Object entity(ProgramInputView inputs, String port) {
-        return inputs.requireCompatible(port, ProgramValueTypes.ENTITY_REFERENCE).value();
+    private static Object entity(ProgramInputView inputs) {
+        return inputs.requireCompatible("entity", ProgramValueTypes.ENTITY_REFERENCE).value();
     }
 
-    private static List<?> entities(ProgramInputView inputs, String port) {
-        var value = inputs.requireCompatible(port, ProgramValueTypes.ENTITY_SET).value();
+    private static List<?> entities(ProgramInputView inputs) {
+        var value = inputs.requireCompatible("entities", ProgramValueTypes.ENTITY_SET).value();
         if (!(value instanceof List<?> list)) {
             throw new IllegalArgumentException("Program entity set input is invalid");
         }
@@ -374,9 +374,9 @@ public final class AeromanipProgramExecutionBridge {
         return x * x + y * y + z * z;
     }
 
-    private static ProgramDirection direction(ProgramInputView inputs, String port) {
+    private static ProgramDirection direction(ProgramInputView inputs) {
         return (ProgramDirection) inputs.requireCompatible(
-                port, ProgramValueTypes.DIRECTION).value();
+                "direction", ProgramValueTypes.DIRECTION).value();
     }
 
     private static @Nullable ProgramDirection optionalDirection(ProgramInputView inputs, String port) {
@@ -385,8 +385,8 @@ public final class AeromanipProgramExecutionBridge {
                 .orElse(null);
     }
 
-    private static double floatValue(ProgramInputView inputs, String port) {
-        var value = inputs.requireCompatible(port, ProgramValueTypes.FLOAT).value();
+    private static double floatValue(ProgramInputView inputs) {
+        var value = inputs.requireCompatible("radius", ProgramValueTypes.FLOAT).value();
         if (!(value instanceof Number number) || !Double.isFinite(number.doubleValue())) {
             throw new IllegalArgumentException("Program float input is invalid");
         }

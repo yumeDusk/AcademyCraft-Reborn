@@ -55,7 +55,7 @@ public final class LocationTeleportData extends SkillData {
         }
         migrateLegacySelection();
         for (var index = last; index >= first; index--) {
-            marks.remove(index);
+            getMarks().remove(index);
             adjustSelectionsAfterRemoval(index);
         }
         marksRevision++;

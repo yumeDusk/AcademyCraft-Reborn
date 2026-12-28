@@ -63,7 +63,7 @@ public abstract class MixinPlayerRenderer {
     private void academy$captureFirstPersonArm(PoseStack pose, MultiBufferSource ignoredBuffers, int ignoredLight,
                                                AbstractClientPlayer player, ModelPart arm, ModelPart ignoredSleeve,
                                                CallbackInfo ignoredCi) {
-        var model = ((PlayerRenderer) (Object) this).getModel();
+        var model = PlayerRenderer.class.cast(this).getModel();
         var side = arm == model.rightArm ? HumanoidArm.RIGHT
                 : arm == model.leftArm ? HumanoidArm.LEFT : null;
         if (side == null) return;

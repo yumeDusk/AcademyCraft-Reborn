@@ -526,10 +526,6 @@ public final class MentalIntrusionManager {
             switch (MentalIntrusionManager.toggle(player)) {
                 case INVALID_TARGET -> feedback(player, "message.academy.mentalout.invalid_target");
                 case PROTECTED -> feedback(player, "message.academy.mentalout.protected_target");
-                case PROTECTED_NOTIFIED -> {
-                }
-                case PVP_NOTIFIED -> {
-                }
                 case COOLDOWN -> feedback(player, "message.academy.mentalout.intrusion_cooldown");
                 case INSUFFICIENT_CP -> feedback(player, "message.academy.mentalout.insufficient_cp");
                 case UNAVAILABLE -> feedback(player, "message.academy.mentalout.skill_unavailable");
@@ -549,10 +545,6 @@ public final class MentalIntrusionManager {
             switch (MentalIntrusionManager.toggleDistortion(player)) {
                 case INVALID_TARGET -> feedback(player, "message.academy.mentalout.invalid_target");
                 case PROTECTED -> feedback(player, "message.academy.mentalout.protected_target");
-                case PROTECTED_NOTIFIED -> {
-                }
-                case PVP_NOTIFIED -> {
-                }
                 case INSUFFICIENT_CP -> feedback(player, "message.academy.mentalout.insufficient_cp");
                 case UNAVAILABLE -> feedback(player, "message.academy.mentalout.skill_unavailable");
                 default -> {

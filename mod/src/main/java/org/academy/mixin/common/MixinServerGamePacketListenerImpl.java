@@ -24,7 +24,7 @@ public abstract class MixinServerGamePacketListenerImpl {
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void academy$allowActiveMagneticHover(CallbackInfo ignoredCi) {
-        var player = ((ServerGamePacketListenerImpl) (Object) this).player;
+        var player = ServerGamePacketListenerImpl.class.cast(this).player;
         if (MagnetManipulation.Server.isControllingSelfMovement(player)
                 || WingFlightPose.hasActiveWing(player)) clientIsFloating = false;
     }
@@ -46,7 +46,7 @@ public abstract class MixinServerGamePacketListenerImpl {
             ServerboundMovePlayerPacket packet,
             CallbackInfo ci
     ) {
-        var listener = (ServerGamePacketListenerImpl) (Object) this;
+        var listener = ServerGamePacketListenerImpl.class.cast(this);
         var player = listener.player;
         if (AbilityCategories.ELECTROMASTER.get().electricalInterruptionTicks(player) > 0) {
             player.connection.teleport(player.getX(), player.getY(), player.getZ(),
@@ -112,7 +112,7 @@ public abstract class MixinServerGamePacketListenerImpl {
     }
 
     private boolean academy$blocksUntrustedAction() {
-        var player = ((ServerGamePacketListenerImpl) (Object) this).player;
+        var player = ServerGamePacketListenerImpl.class.cast(this).player;
         var context = (MinecraftServerContext) player.level().getServer();
         var temporallyPaused = context.hasAcademyCraftServer()
                 && !((TemporalRuntime) context.getAcademyCraftServer()

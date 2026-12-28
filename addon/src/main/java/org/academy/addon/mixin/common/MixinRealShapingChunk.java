@@ -17,7 +17,7 @@ abstract class MixinRealShapingChunk {
     private void academy$removeShapingOrigin(BlockPos pos, BlockState state, boolean ignoredMoving, CallbackInfoReturnable<BlockState> callback) {
         var previous = callback.getReturnValue();
         if (previous != null && previous != state)
-            WORLD_ACTIONS.blockChanged((LevelChunk)(Object)this, pos, state);
-        if (previous != null) RealShapingOrigins.changed((LevelChunk)(Object)this, pos, previous, state);
+            WORLD_ACTIONS.blockChanged(LevelChunk.class.cast(this), pos, state);
+        if (previous != null) RealShapingOrigins.changed(LevelChunk.class.cast(this), pos, previous, state);
     }
 }

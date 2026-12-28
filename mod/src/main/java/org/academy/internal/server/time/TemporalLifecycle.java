@@ -46,18 +46,18 @@ final class TemporalLifecycle {
 
     boolean pending(@Nullable UUID id) {
         var death = deaths.get(id);
-        return death != null && !immune(death.actor);
+        return death != null && susceptible(death.actor);
     }
 
-    private boolean immune(Entity entity) {
-        return runtime.isImmune(entity, TemporalPauseSource.ACADEMY_PAUSE)
-                || runtime.isRateImmune(entity, TemporalPauseSource.ACADEMY_PAUSE);
+    private boolean susceptible(Entity entity) {
+        return !runtime.isImmune(entity, TemporalPauseSource.ACADEMY_PAUSE)
+                && !runtime.isRateImmune(entity, TemporalPauseSource.ACADEMY_PAUSE);
     }
 
     private boolean supported(Mob mob) {
         return mob.level() == level && SUPPORTED.contains(mob.getType()) && !mob.isPassenger()
                 && (scope instanceof TemporalScope.Entities || !runtime.hasSingleTimeline(mob.getUUID()))
-                && !mob.isVehicle() && !mob.isLeashed() && !immune(mob)
+                && !mob.isVehicle() && !mob.isLeashed() && susceptible(mob)
                 && scope.contains(level.dimension(), mob.position(), mob.getUUID())
                 && !EntityExecutionRuntime.isTerminal(mob) && !EntityExecutionRuntime.isDeathCommit(mob)
                 && !EntityExecutionRuntime.isPreparing(mob) && !EntityDeathRuntime.isLethal(mob);

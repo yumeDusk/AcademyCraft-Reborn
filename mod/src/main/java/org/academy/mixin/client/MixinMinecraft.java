@@ -40,7 +40,7 @@ public abstract class MixinMinecraft {
 
     @WrapMethod(method = "runTick")
     private void academy$withRenderClock(boolean advanceGameTime, Operation<Void> original) {
-        TemporalClientClocks.beginFrame((Minecraft) (Object) this, timer, advanceGameTime);
+        TemporalClientClocks.beginFrame(Minecraft.class.cast(this), timer, advanceGameTime);
         try {
             original.call(advanceGameTime);
         } finally {
@@ -83,11 +83,11 @@ public abstract class MixinMinecraft {
 
     @Inject(method = "runTick", at = @At("HEAD"))
     private void runTick(CallbackInfo ignoredInfo) {
-        AbilityAttackInput.tick((Minecraft) (Object) this);
+        AbilityAttackInput.tick(Minecraft.class.cast(this));
         NeoForge.EVENT_BUS.post(new MainLoopEvent());
-        SubLevelClientInteraction.tick((Minecraft) (Object) this);
-        VectorReflectionClientRuntime.tick((Minecraft) (Object) this);
-        InputSystem.updateImGuiMouseCapture((Minecraft) (Object) this);
+        SubLevelClientInteraction.tick(Minecraft.class.cast(this));
+        VectorReflectionClientRuntime.tick(Minecraft.class.cast(this));
+        InputSystem.updateImGuiMouseCapture(Minecraft.class.cast(this));
     }
 
     @Inject(method = "close", at = @At("HEAD"), require = 0)
@@ -133,7 +133,7 @@ public abstract class MixinMinecraft {
 
     @Inject(method = "handleKeybinds", at = @At("HEAD"))
     private void academy$dispatchAttackInput(CallbackInfo ignoredCi) {
-        var minecraft = (Minecraft) (Object) this;
+        var minecraft = Minecraft.class.cast(this);
         TemporalClientRuntime.runInputFallback(() -> AbilityAttackInput.handleKeybinds(minecraft));
         if (!TemporalClientRuntime.worldInputFrozen(minecraft)) return;
         var options = minecraft.options;
@@ -153,7 +153,7 @@ public abstract class MixinMinecraft {
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void academy$routeStructureAttack(CallbackInfoReturnable<Boolean> cir) {
-        var minecraft = (Minecraft) (Object) this;
+        var minecraft = Minecraft.class.cast(this);
         if (TerminalHud.Companion.blocksWorldAction(minecraft.options.keyAttack)
                 || TemporalClientRuntime.worldInputFrozen(minecraft)
                 || ClientAddonHooks.blocksWorldInteraction(true)) {
@@ -173,7 +173,7 @@ public abstract class MixinMinecraft {
 
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void academy$routeStructureMining(boolean down, CallbackInfo ci) {
-        var minecraft = (Minecraft) (Object) this;
+        var minecraft = Minecraft.class.cast(this);
         if (TerminalHud.Companion.blocksWorldAction(minecraft.options.keyAttack)
                 || TemporalClientRuntime.worldInputFrozen(minecraft)
                 || ClientAddonHooks.blocksWorldInteraction(down)) {
@@ -193,7 +193,7 @@ public abstract class MixinMinecraft {
 
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void startUseItem(CallbackInfo ci) {
-        var minecraft = (Minecraft) (Object) this;
+        var minecraft = Minecraft.class.cast(this);
         if (TerminalHud.Companion.blocksWorldAction(minecraft.options.keyUse)
                 || NativeStructureMiningClient.isActive() || SubLevelClientInteraction.isMining()
                 || TemporalClientRuntime.worldInputFrozen(minecraft)

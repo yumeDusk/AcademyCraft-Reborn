@@ -740,7 +740,7 @@ public final class VectorStructureService {
                     level.mayInteract(player, seed));
             return new PlanOutcome(null, "selection_blocked_or_seed_missing");
         }
-        var budget = cellBudget();
+        var budget = NATIVE_CELL_BUDGET;
 
         if (budgetOverride > 0) budget = Math.min(budget, budgetOverride);
         double liftHeight = KineticThrow.liftHeight(tier);
@@ -770,9 +770,8 @@ public final class VectorStructureService {
     private static StructureCaptureResult startCapture(ServerPlayer player, CapturePlan plan,
                                                        boolean report, boolean program) {
         var level = player.serverLevel();
-        var budget = cellBudget();
         var request = new StructureCaptureRequest(
-                plan.positions(), budget, StructureCaptureRequest.MAXIMUM_SPAN, capturePermission(player), true)
+                plan.positions(), NATIVE_CELL_BUDGET, StructureCaptureRequest.MAXIMUM_SPAN, capturePermission(player), true)
                 .withSkillCreation(player.getUUID(), AcademyCraft.academy("kinetic_throw"));
         var result = StructureCaptureExtractions.enabled()
                 ? StructureCaptureExtractions.capture(level, player, request, plan.liftHeight(),
@@ -1463,7 +1462,7 @@ public final class VectorStructureService {
         var bounds = StructureImpactSweep.sweptBounds(local, previous, motion.pose(), motion.localCenterOfMass());
         var now = level.getGameTime();
         for (var target : level.getEntities(player, bounds.inflate(0.1))) {
-            if (target.noPhysics || !canAffect(player, target)) continue;
+            if (target.noPhysics || isTargetExcluded(player, target)) continue;
             var last = held.impactTicks.get(target.getUUID());
             if (last != null && now - last < IMPACT_COOLDOWN_TICKS) continue;
             var targetBox = target.getBoundingBox();
@@ -1559,7 +1558,7 @@ public final class VectorStructureService {
         var sweep = held.velocity.scale(-0.05);
         var targets = new ArrayList<Entity>();
         for (var target : level.getEntities(player, union.inflate(1.5))) {
-            if (target == projection || target.noPhysics || !canAffect(player, target)) continue;
+            if (target == projection || target.noPhysics || isTargetExcluded(player, target)) continue;
             var last = held.impactTicks.get(target.getUUID());
             if (last != null && now - last < IMPACT_COOLDOWN_TICKS) continue;
             var targetBox = target.getBoundingBox();
@@ -1607,12 +1606,12 @@ public final class VectorStructureService {
         }
     }
 
-    private static boolean canAffect(ServerPlayer player, Entity target) {
-        return target != player
-                && target.isAlive()
-                && !target.isSpectator()
-                && !TeamRelations.areAllied(player, target)
-                && !PvpSetting.shouldPrevent(player, target);
+    private static boolean isTargetExcluded(ServerPlayer player, Entity target) {
+        return target == player
+                || !target.isAlive()
+                || target.isSpectator()
+                || TeamRelations.areAllied(player, target)
+                || PvpSetting.shouldPrevent(player, target);
     }
 
     private static BlockStructureCaptureOptions.CapturePolicy capturePolicy(ServerPlayer player) {
@@ -1626,10 +1625,6 @@ public final class VectorStructureService {
 
     private static BiPredicate<ServerLevel, BlockPos> capturePermission(ServerPlayer player) {
         return (level, position) -> level.mayInteract(player, position);
-    }
-
-    private static int cellBudget() {
-        return NATIVE_CELL_BUDGET;
     }
 
     private static boolean isIndependent(StructureRef reference) {

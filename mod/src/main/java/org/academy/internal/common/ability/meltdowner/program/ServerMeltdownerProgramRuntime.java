@@ -189,19 +189,17 @@ public final class ServerMeltdownerProgramRuntime implements MeltdownerProgramRu
             boolean destroyProjectiles
     ) {
         return new ProgramActionTransaction.ProgramAction() {
-            private BeamPlan plan;
-
             @Override
             public void validate() {
                 requireCasterReady(Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get());
-                plan = requireBeamPlan(origin, direction, target, electronBeamLength(power));
+                requireBeamPlan(origin, direction, target, electronBeamLength(power));
             }
 
             @Override
             public ProgramActionTransaction.Undo apply() {
                 var skill = Skills.SINGLE_HIGH_SPEED_ELECTRON_BEAM.get();
                 requireCasterReady(skill);
-                plan = requireBeamPlan(origin, direction, target, electronBeamLength(power));
+                var plan = requireBeamPlan(origin, direction, target, electronBeamLength(power));
                 var cancel = scheduleBeam(
                         skill,
                         electronBeamCost(power),
@@ -232,19 +230,17 @@ public final class ServerMeltdownerProgramRuntime implements MeltdownerProgramRu
             float power
     ) {
         return new ProgramActionTransaction.ProgramAction() {
-            private MiningPlan plan;
-
             @Override
             public void validate() {
                 requireCasterReady(Skills.MINING_BEAM.get());
-                plan = requireMiningPlan(origin, direction, target, legacyBlock, miningBeamRange(power));
+                requireMiningPlan(origin, direction, target, legacyBlock, miningBeamRange(power));
             }
 
             @Override
             public ProgramActionTransaction.Undo apply() {
                 var skill = Skills.MINING_BEAM.get();
                 requireCasterReady(skill);
-                plan = requireMiningPlan(origin, direction, target, legacyBlock, miningBeamRange(power));
+                var plan = requireMiningPlan(origin, direction, target, legacyBlock, miningBeamRange(power));
                 var cancel = scheduleBeam(
                         skill,
                         miningBeamCost(power),

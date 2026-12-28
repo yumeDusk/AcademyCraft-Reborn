@@ -189,7 +189,7 @@ public final class DarkmatterDisassemble extends Skill {
                     || !(player.level() instanceof ServerLevel level)) {
                 return false;
             }
-            var reach = AddonSkills.DARKMATTER_DISASSEMBLE.get().scaledRange(player, maximumRange());
+            var reach = AddonSkills.DARKMATTER_DISASSEMBLE.get().scaledRange(player, RANGE);
             if (Vec3.atCenterOf(position).distanceToSqr(player.getEyePosition())
                     > reach * reach
                     || !COMBAT.canDestroyBlocks(
@@ -429,10 +429,6 @@ public final class DarkmatterDisassemble extends Skill {
         private static boolean validProgramRange(double range) {
             return Double.isFinite(range) && range > 0.0
                     && range <= ServerDarkmatterProgramRuntime.MAX_ACTION_RANGE;
-        }
-
-        private static double maximumRange() {
-            return RANGE;
         }
 
         static double maximumRange(float alpha, int milestone) {

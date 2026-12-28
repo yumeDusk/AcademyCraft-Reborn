@@ -30,7 +30,7 @@ public abstract class MixinAddonLivingEntity {
             float ignoredDamage,
             CallbackInfoReturnable<Boolean> cir
     ) {
-        var victim = (LivingEntity) (Object) this;
+        var victim = LivingEntity.class.cast(this);
         if (victim.level() instanceof ServerLevel && !COMBAT.isHurtProbe(victim, source)
                 && source.getEntity() instanceof LivingEntity attacker
                 && attacker != victim
@@ -49,7 +49,7 @@ public abstract class MixinAddonLivingEntity {
             CallbackInfoReturnable<Boolean> cir
     ) {
         if (target instanceof LivingEntity living
-                && !MentalPerceptionApi.canPerceive((LivingEntity) (Object) this, living)) {
+                && !MentalPerceptionApi.canPerceive(LivingEntity.class.cast(this), living)) {
             cir.setReturnValue(false);
         }
     }
@@ -59,7 +59,7 @@ public abstract class MixinAddonLivingEntity {
             LivingEntity target,
             CallbackInfoReturnable<Boolean> cir
     ) {
-        var decision = MentalControlRuntime.attackDecision((LivingEntity) (Object) this, target);
+        var decision = MentalControlRuntime.attackDecision(LivingEntity.class.cast(this), target);
         if (decision == AttackDecision.ALLOW) cir.setReturnValue(true);
         if (decision == AttackDecision.DENY) cir.setReturnValue(false);
     }
@@ -70,7 +70,7 @@ public abstract class MixinAddonLivingEntity {
             Vec3 ignoredSelfInput,
             CallbackInfo ci
     ) {
-        if ((Object) this instanceof Mob mob && MentalControlRuntime.isFrozen(mob)) {
+        if (LivingEntity.class.cast(this) instanceof Mob mob && MentalControlRuntime.isFrozen(mob)) {
             mob.travel(Vec3.ZERO);
             ci.cancel();
         }

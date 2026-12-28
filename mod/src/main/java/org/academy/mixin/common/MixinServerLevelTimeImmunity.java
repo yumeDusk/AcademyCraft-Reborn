@@ -17,7 +17,7 @@ public abstract class MixinServerLevelTimeImmunity {
             BooleanSupplier ignoredHaveTime,
             CallbackInfo ignoredCi
     ) {
-        var level = (ServerLevel) (Object) this;
+        var level = ServerLevel.class.cast(this);
         var context = (MinecraftServerContext) level.getServer();
         if (!context.hasAcademyCraftServer()) return;
         ((TemporalRuntime) context.getAcademyCraftServer().getTemporalService())
@@ -29,7 +29,7 @@ public abstract class MixinServerLevelTimeImmunity {
             BooleanSupplier ignoredHaveTime,
             CallbackInfo ignoredCi
     ) {
-        var level = (ServerLevel) (Object) this;
+        var level = ServerLevel.class.cast(this);
         var context = (MinecraftServerContext) level.getServer();
         if (!context.hasAcademyCraftServer()) return;
         ((TemporalRuntime) context.getAcademyCraftServer().getTemporalService())

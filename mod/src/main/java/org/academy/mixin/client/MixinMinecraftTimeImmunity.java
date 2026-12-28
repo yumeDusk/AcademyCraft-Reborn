@@ -11,17 +11,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinMinecraftTimeImmunity {
     @Inject(method = "tick", at = @At("HEAD"))
     private void academy$beforeTemporalClientTick(CallbackInfo ignoredCi) {
-        TemporalClientRuntime.beforeVanillaTick((Minecraft) (Object) this);
+        TemporalClientRuntime.beforeVanillaTick(Minecraft.class.cast(this));
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void academy$afterTemporalClientTick(CallbackInfo ignoredCi) {
-        TemporalClientRuntime.afterVanillaTick((Minecraft) (Object) this);
+        TemporalClientRuntime.afterVanillaTick(Minecraft.class.cast(this));
     }
 
     @Inject(method = "runTick", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/MouseHandler;handleAccumulatedMovement()V"))
     private void academy$beforeTemporalFrame(boolean advanceGameTime, CallbackInfo ignoredCi) {
-        if (advanceGameTime) TemporalClientRuntime.beforeFrame((Minecraft) (Object) this);
+        if (advanceGameTime) TemporalClientRuntime.beforeFrame(Minecraft.class.cast(this));
     }
 }

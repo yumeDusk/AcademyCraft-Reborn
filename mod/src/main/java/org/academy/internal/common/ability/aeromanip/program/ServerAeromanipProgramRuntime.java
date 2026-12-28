@@ -391,22 +391,19 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             AeromanipProgramNodeCatalog.BlockStructureLaunchConfiguration configuration
     ) {
         return new ProgramActionTransaction.ProgramAction() {
-            private BlockPos seed;
-            private Vec3 launchDirection;
-
             @Override
             public void validate() {
                 requireCasterReady(Skills.HIGH_SPEED_JET.get());
-                seed = requireLaunchSeed(seedReference);
-                launchDirection = normalizedVector(direction);
+                requireLaunchSeed(seedReference);
+                normalizedVector(direction);
                 Objects.requireNonNull(configuration, "configuration");
             }
 
             @Override
             public ProgramActionTransaction.Undo apply() {
                 requireCasterReady(Skills.HIGH_SPEED_JET.get());
-                seed = requireLaunchSeed(seedReference);
-                launchDirection = normalizedVector(direction);
+                var seed = requireLaunchSeed(seedReference);
+                var launchDirection = normalizedVector(direction);
                 var launched = HighSpeedJetStructureService.launch(
                         player,
                         new HighSpeedJetStructureService.LaunchRequest(

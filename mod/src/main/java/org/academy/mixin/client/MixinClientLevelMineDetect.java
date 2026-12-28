@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinClientLevelMineDetect {
     @Inject(method = "setBlocksDirty", at = @At("TAIL"))
     private void academy$updateOre(BlockPos pos, BlockState ignoredBefore, BlockState after, CallbackInfo ignoredCi) {
-        MineDetectClient.blockChanged((ClientLevel) (Object) this, pos, after);
+        MineDetectClient.blockChanged(ClientLevel.class.cast(this), pos, after);
     }
 }

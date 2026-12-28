@@ -249,7 +249,7 @@ public final class LaminarBuffer extends Skill {
                     }
                     case FULL -> {
                         var platformPos = platformPosition(player);
-                        if (!canPlacePlatform(player.serverLevel(), platformPos)) {
+                        if (isPlatformObstructed(player.serverLevel(), platformPos)) {
                             player.sendSystemMessage(Component.translatable("message.academy.aeromanip.platform_blocked"));
                             return;
                         }
@@ -319,8 +319,8 @@ public final class LaminarBuffer extends Skill {
                     player.getZ());
         }
 
-        private static boolean canPlacePlatform(ServerLevel level, BlockPos pos) {
-            return level.getBlockState(pos).isAir() && level.getFluidState(pos).isEmpty();
+        private static boolean isPlatformObstructed(ServerLevel level, BlockPos pos) {
+            return !level.getBlockState(pos).isAir() || !level.getFluidState(pos).isEmpty();
         }
 
         public static boolean tryPlacePlatform(ServerPlayer player, BlockPos pos) {
@@ -347,7 +347,7 @@ public final class LaminarBuffer extends Skill {
                     || !level.hasChunkAt(pos) || !level.isInWorldBounds(pos) || !level.getWorldBorder().isWithinBounds(pos)
                     || !player.mayBuild() || !level.mayInteract(player, pos)
                     || player.blockActionRestricted(level, pos, player.gameMode.getGameModeForPlayer())
-                    || !canPlacePlatform(level, pos)) return false;
+                    || isPlatformObstructed(level, pos)) return false;
             var skill = Skills.LAMINAR_BUFFER.get();
             return skill.executeActiveWithResource(
                     player, unused -> cpCost(player, PLATFORM_CP_COST), unused -> PLATFORM_AIR_COST,
@@ -355,7 +355,7 @@ public final class LaminarBuffer extends Skill {
         }
 
         private static void placePlatform(ServerPlayer player, LaminarBuffer skill, ServerLevel level, BlockPos pos) {
-            if (!canPlacePlatform(level, pos)) return;
+            if (isPlatformObstructed(level, pos)) return;
             level.setBlockAndUpdate(pos, Blocks.COMPRESSED_AIR_PLATFORM.get().defaultBlockState());
             AbilityCastPresentation.triggerPose(player, SkillCastPoseId.AERO_DOME_HOLD, 10);
             var baseDuration = platformDuration(skill.hasProficiencyMilestone(player, 3));
@@ -368,7 +368,7 @@ public final class LaminarBuffer extends Skill {
         }
         private static void placePlatform(ServerPlayer player, LaminarBuffer skill, BlockPos pos) {
             var level = player.serverLevel();
-            if (!canPlacePlatform(level, pos)) return;
+            if (isPlatformObstructed(level, pos)) return;
             level.setBlockAndUpdate(pos, Blocks.COMPRESSED_AIR_PLATFORM.get().defaultBlockState());
             var baseDuration = platformDuration(skill.hasProficiencyMilestone(player, 3));
             var duration = Math.max(1, Math.round(baseDuration

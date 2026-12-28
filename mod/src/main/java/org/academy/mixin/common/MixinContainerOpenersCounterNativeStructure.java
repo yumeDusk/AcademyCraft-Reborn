@@ -31,7 +31,7 @@ public abstract class MixinContainerOpenersCounterNativeStructure {
         if (NativeStructureDimensions.isStorageLevel(level.dimension()) && state.is(Blocks.CHEST)
                 && level.hasChunkAt(position) && level.getBlockEntity(position) instanceof ChestBlockEntity chest
                 && chest.getClass() == ChestBlockEntity.class
-                && ((ContainerOpenersCounter) (Object) this).getOpenerCount() <= 0) callback.cancel();
+                && ContainerOpenersCounter.class.cast(this).getOpenerCount() <= 0) callback.cancel();
     }
 
     @Inject(method = "getPlayersWithContainerOpen", at = @At("RETURN"), cancellable = true)

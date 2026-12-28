@@ -151,14 +151,14 @@ public final class NativeStructurePhysicsGeometry {
         var half = box.halfExtents();
         var center = box.center();
         if (!box.rotation().equals(PhysicsQuaternion.IDENTITY)
-                || !near(half.x(), 0.5) || !near(half.y(), 0.5) || !near(half.z(), 0.5)) return false;
-        return near(center.x() - Math.floor(center.x()), 0.5)
-                && near(center.y() - Math.floor(center.y()), 0.5)
-                && near(center.z() - Math.floor(center.z()), 0.5);
+                || !near(half.x()) || !near(half.y()) || !near(half.z())) return false;
+        return near(center.x() - Math.floor(center.x()))
+                && near(center.y() - Math.floor(center.y()))
+                && near(center.z() - Math.floor(center.z()));
     }
 
-    private static boolean near(double value, double expected) {
-        return Math.abs(value - expected) <= 1.0E-9;
+    private static boolean near(double value) {
+        return Math.abs(value - 0.5) <= 1.0E-9;
     }
 
     public static Snapshot captureTerrain(ServerLevel host, AABB worldBounds, PhysicsVector origin, int maxBoxes) {

@@ -24,7 +24,7 @@ public abstract class MixinMisakaEntityTickList {
 
     @Inject(method = "ensureActiveIsNotIterated", at = @At("HEAD"), cancellable = true)
     private void academy$copyProtectedTickStorage(CallbackInfo ci) {
-        MisakaGuardedCollections.prepareTickListMutation((EntityTickList) (Object) this);
+        MisakaGuardedCollections.prepareTickListMutation(EntityTickList.class.cast(this));
         ci.cancel();
     }
 

@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinPlayerMentalPerception {
     @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
     private void academy$rejectHiddenAttack(Entity target, CallbackInfo ci) {
-        if ((Object) this instanceof ServerPlayer observer
+        if (Player.class.cast(this) instanceof ServerPlayer observer
                 && target instanceof LivingEntity living
                 && !MentalPerceptionApi.canPerceive(observer, living)) {
             ci.cancel();
@@ -30,7 +30,7 @@ public abstract class MixinPlayerMentalPerception {
             InteractionHand ignoredHand,
             CallbackInfoReturnable<InteractionResult> cir
     ) {
-        if ((Object) this instanceof ServerPlayer observer
+        if (Player.class.cast(this) instanceof ServerPlayer observer
                 && target instanceof LivingEntity living
                 && !MentalPerceptionApi.canPerceive(observer, living)) {
             cir.setReturnValue(InteractionResult.FAIL);

@@ -152,7 +152,7 @@ public final class DarkmatterModifierRuntime {
             for (var index = 0; index < feathers; index++) {
                 var feather = AddonEntityTypes.DARKMATTER_FEATHER_PROJECTILE.get().create(level);
                 if (feather == null) continue;
-                var angle = Math.PI * 2.0 * index / Math.max(1, feathers);
+                var angle = Math.PI * 2.0 * index / feathers;
                 feather.configure(attacker, target,
                         new Vec3(Math.cos(angle), 0.1, Math.sin(angle)),
                         0.5f + 0.35f * DarkmatterItemUtil.effectAlphaPower(weapon),

@@ -538,7 +538,7 @@ public class KineticEnergyApplied extends Skill {
                 Vec3 direction,
                 int impactLevel
         ) {
-            if (!validProgramImpact(player, center, direction)) return false;
+            if (invalidProgramImpact(player, center, direction)) return false;
             var level = player.serverLevel();
             var clampedLevel = clampImpactLevel(impactLevel);
             applyImpactEffects(
@@ -613,7 +613,7 @@ public class KineticEnergyApplied extends Skill {
                 Vec3 direction,
                 int impactLevel
         ) {
-            if (!validProgramImpact(player, center, direction)) {
+            if (invalidProgramImpact(player, center, direction)) {
                 return false;
             }
             return executeImpact(
@@ -626,8 +626,8 @@ public class KineticEnergyApplied extends Skill {
             );
         }
 
-        private static boolean validProgramImpact(ServerPlayer player, Vec3 center, Vec3 direction) {
-            return canCreateShockwave(player) && validProgramImpactGeometry(center, direction);
+        private static boolean invalidProgramImpact(ServerPlayer player, Vec3 center, Vec3 direction) {
+            return !canCreateShockwave(player) || !validProgramImpactGeometry(center, direction);
         }
 
         private static boolean validConfiguredProgramImpact(

@@ -582,7 +582,7 @@ public final class Accelerator extends AbilityCategory {
                     var m4 = new Matrix4f(tornado).mul(new Matrix4f().rotate(new Quaternionf().rotateZ(-30.0f * Mth.DEG_TO_RAD).rotateX(-30.0f * Mth.DEG_TO_RAD)));
                     renderTornado(target, m4, time + TORNADO_OFFSET_4, widthScale);
                 } else {
-                    buildAdvancedWings(target, tornado, time, widthScale, 1.0f, 1.0f, 30.0f, 30.0f);
+                    buildAdvancedWings(target, tornado, time, widthScale, 30.0f, 30.0f);
                 }
             }
 
@@ -591,8 +591,6 @@ public final class Accelerator extends AbilityCategory {
                     Matrix4f tornado,
                     float time,
                     float widthScale,
-                    float radialScale,
-                    float lengthScale,
                     float spreadDegrees,
                     float pitchDegrees
             ) {
@@ -600,13 +598,13 @@ public final class Accelerator extends AbilityCategory {
                         .rotate(new Quaternionf()
                                 .rotateZ(spreadDegrees * Mth.DEG_TO_RAD)
                                 .rotateX(pitchDegrees * Mth.DEG_TO_RAD))
-                        .scale(radialScale, lengthScale, radialScale);
+                        .scale(1.0f, 1.0f, 1.0f);
                 renderTornado(target, left, time + TORNADO_OFFSET_LEFT, widthScale);
                 var right = new Matrix4f(tornado)
                         .rotate(new Quaternionf()
                                 .rotateZ(-spreadDegrees * Mth.DEG_TO_RAD)
                                 .rotateX(pitchDegrees * Mth.DEG_TO_RAD))
-                        .scale(radialScale, lengthScale, radialScale);
+                        .scale(1.0f, 1.0f, 1.0f);
                 renderTornado(target, right, time + TORNADO_OFFSET_RIGHT, widthScale);
             }
 

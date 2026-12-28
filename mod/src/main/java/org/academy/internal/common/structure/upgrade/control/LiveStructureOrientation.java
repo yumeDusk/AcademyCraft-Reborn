@@ -32,7 +32,7 @@ public final class LiveStructureOrientation implements StructureOrientation {
 
     public static Optional<StructureOperation.Context> context(ServerLevel host, StructureRef reference, Entity actor) {
         requireThread(host);
-        if (!actorAvailable(host, actor) || !reference.dimension().equals(host.dimension().location())) return Optional.empty();
+        if (actorUnavailable(host, actor) || !reference.dimension().equals(host.dimension().location())) return Optional.empty();
         var access = StructureBackendRouter.orientationAccess(host, reference);
         return access.flatMap(backend -> backend.observe(host, reference)).map(body ->
                 new StructureOperation.Context(host, reference, body.runtimeId(), actor, body.contentRevision()));
@@ -225,7 +225,7 @@ public final class LiveStructureOrientation implements StructureOrientation {
         if (registry == null) return;
         for (var entry : List.copyOf(registry.active.values())) {
             var context = entry.context;
-            if (!actorAvailable(context.host(), context.actor())
+            if (actorUnavailable(context.host(), context.actor())
                     || event.getServer().getLevel(context.host().dimension()) != context.host()
                     || !StructureDirectControl.matches(context.reference(), context.actor().getUUID(),
                     entry.binding.controlId(), context.runtimeId())) {
@@ -241,7 +241,7 @@ public final class LiveStructureOrientation implements StructureOrientation {
     public static void stopped(ServerStoppedEvent event) { SERVERS.remove(event.getServer()); }
 
     private static Optional<OrientationBackendAccess.Body> authorized(StructureOperation.Context context, UUID control) {
-        if (!actorAvailable(context.host(), context.actor())
+        if (actorUnavailable(context.host(), context.actor())
                 || context.host().getServer().getLevel(context.host().dimension()) != context.host()
                 || !context.reference().dimension().equals(context.host().dimension().location())
                 || !StructureDirectControl.matches(context.reference(), context.actor().getUUID(), control, context.runtimeId())) {
@@ -286,9 +286,9 @@ public final class LiveStructureOrientation implements StructureOrientation {
         };
     }
 
-    private static boolean actorAvailable(ServerLevel host, Entity actor) {
-        return actor != null && actor.isAlive() && !actor.isRemoved() && actor.level() == host
-                && !(actor instanceof ServerPlayer player && player.hasDisconnected());
+    private static boolean actorUnavailable(ServerLevel host, Entity actor) {
+        return actor == null || !actor.isAlive() || actor.isRemoved() || actor.level() != host
+                || (actor instanceof ServerPlayer player && player.hasDisconnected());
     }
 
     private static void requireThread(ServerLevel host) {

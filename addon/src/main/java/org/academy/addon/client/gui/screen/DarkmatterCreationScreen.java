@@ -476,8 +476,8 @@ public final class DarkmatterCreationScreen extends UiScreen {
         addButton(x, y, width, height, text, action, selected, danger, false);
     }
 
-    private ButtonWidget addButton(int x, int y, int width, int height, String text,
-                                   Runnable action, boolean selected, boolean danger, boolean primary) {
+    private void addButton(int x, int y, int width, int height, String text,
+                           Runnable action, boolean selected, boolean danger, boolean primary) {
         var button = new ButtonWidget();
         button.setLayoutParams(new FrameLayoutWidget.LayoutParams().size(width, height)
                 .gravity(Gravity.TOP_LEFT).margin(x, y, 0, 0));
@@ -497,7 +497,6 @@ public final class DarkmatterCreationScreen extends UiScreen {
                 .sizeMode(SizeMode.MATCH_PARENT).gravity(Gravity.CENTER));
         button.addChild("label", label);
         panel.addChild("button_" + widgetCounter++, button);
-        return button;
     }
 
     private void addRule(int x, int y, int width, int height, int color) {

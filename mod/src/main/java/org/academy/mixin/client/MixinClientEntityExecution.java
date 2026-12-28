@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinClientEntityExecution {
     @Inject(method = "removeEntity", at = @At("HEAD"))
     private void academy$retainCutSource(int id, Entity.RemovalReason ignoredReason, CallbackInfo ignoredCi) {
-        var target = ((ClientLevel) (Object) this).getEntity(id);
+        var target = ClientLevel.class.cast(this).getEntity(id);
         if (target != null) EntityCutClient.retainBeforeRemoval(target);
     }
 

@@ -407,9 +407,9 @@ public final class MisakaComputeIndex extends SavedData {
     }
 
     public record NetworkGroupKey(UUID networkId, String groupKey) {
-        public NetworkGroupKey {
-            networkId = networkId == null ? new UUID(0L, 0L) : networkId;
-            groupKey = groupKey == null ? UNASSIGNED : groupKey;
+        public NetworkGroupKey(@Nullable UUID networkId, @Nullable String groupKey) {
+            this.networkId = networkId == null ? new UUID(0L, 0L) : networkId;
+            this.groupKey = groupKey == null ? UNASSIGNED : groupKey;
         }
 
         public List<String> groupNames() {

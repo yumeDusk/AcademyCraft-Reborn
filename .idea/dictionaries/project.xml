@@ -1,7 +1,10 @@
 <component name="ProjectDictionaryState">
   <dictionary name="project">
     <words>
+      <w>Aeromanip</w>
       <w>Avatarlike</w>
+      <w>BlockPos</w>
+      <w>Blockbench</w>
       <w>COMPAT</w>
       <w>Compat</w>
       <w>Coord</w>
@@ -12,32 +15,60 @@
       <w>Lerp</w>
       <w>MELTDOWNER</w>
       <w>Meltdowner</w>
+      <w>Mentalout</w>
       <w>Modrinth</w>
       <w>Msdf</w>
       <w>NOCATEGORY</w>
+      <w>VFXGraph</w>
+      <w>VfxGraph</w>
       <w>Xdoclint</w>
+      <w>aarch</w>
+      <w>aeromanip</w>
+      <w>bloodflow</w>
+      <w>clinit</w>
+      <w>closestDistanceSqr</w>
+      <w>cloudroom</w>
       <w>compat</w>
+      <w>cpData</w>
+      <w>cpMultiplier</w>
       <w>cpdata</w>
       <w>cubemap</w>
       <w>darkmatter</w>
       <w>dest</w>
+      <w>distanceSqr</w>
       <w>dynamictransforms</w>
+      <w>electromaster</w>
+      <w>fract</w>
+      <w>imgui</w>
       <w>inversesqrt</w>
       <w>izzelaliz</w>
       <w>jbrsdk</w>
       <w>jdkfile</w>
       <w>jmsdfgen</w>
       <w>kosmx's</w>
+      <w>lerpMotion</w>
+      <w>linux</w>
+      <w>macos</w>
+      <w>meltdowner</w>
+      <w>mentalout</w>
       <w>microhei</w>
+      <w>mineable</w>
+      <w>minecraft</w>
       <w>misaka</w>
       <w>misans</w>
+      <w>mixinextras</w>
       <w>modid</w>
       <w>msdf</w>
       <w>msdfgen</w>
       <w>netease</w>
+      <w>setPos</w>
+      <w>setPosRaw</w>
+      <w>shockwave</w>
       <w>thedarkcolour</w>
       <w>thirdparty</w>
       <w>unqueue</w>
+      <w>vfxgraph</w>
+      <w>worldgen</w>
       <w>xpos</w>
       <w>ypos</w>
     </words>

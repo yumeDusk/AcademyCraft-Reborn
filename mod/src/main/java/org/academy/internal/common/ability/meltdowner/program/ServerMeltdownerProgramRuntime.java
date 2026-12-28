@@ -280,7 +280,7 @@ public final class ServerMeltdownerProgramRuntime implements MeltdownerProgramRu
                 if (activeProjection != null) {
                     target = activeProjection.requireEntity(player);
                 } else if (entityReference instanceof Entity raw && raw.isAlive() && !raw.isRemoved()
-                        && (raw.level() != targets.level() || !actionReach.contains(raw.position()))
+                        && (raw.level() != player.level() || !actionReach.contains(raw.position()))
                         && ProgramSpacePolicy.canProject(player)
                         && raw.level() instanceof ServerLevel rawLevel) {
                     activeProjection = ProgramProjection.targetAny(player, rawLevel, raw.position(), raw);
@@ -443,7 +443,7 @@ public final class ServerMeltdownerProgramRuntime implements MeltdownerProgramRu
         var effectiveLength = length;
         Vec3 direction;
         if (requestedTarget != null) {
-            var level = projection == null ? targets.level() : projection.level();
+            var level = projection == null ? player.level() : projection.level();
             if (!requestedTarget.dimension().equals(level.dimension().identifier()))
                 throw new ProgramActionFailure(ProgramVmDiagnostic.VOLUME_CROSS_DIMENSION, "target_position", null);
             var target = new Vec3(requestedTarget.x(), requestedTarget.y(), requestedTarget.z());
@@ -538,7 +538,7 @@ public final class ServerMeltdownerProgramRuntime implements MeltdownerProgramRu
                 ref = projection.requireHostileProjectile(player);
             } else if (reference instanceof Projectile raw
                     && raw.isAlive() && !raw.isRemoved()
-                    && (raw.level() != targets.level() || !actionReach.contains(raw.position()))
+                    && (raw.level() != player.level() || !actionReach.contains(raw.position()))
                     && ProgramSpacePolicy.canProject(player)
                     && raw.level() instanceof ServerLevel rawLevel) {
                 projection = ProgramProjection.target(player, rawLevel, raw.position(), raw);

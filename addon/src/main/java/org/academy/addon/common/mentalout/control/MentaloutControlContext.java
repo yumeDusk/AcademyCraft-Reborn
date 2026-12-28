@@ -1078,7 +1078,7 @@ public final class MentaloutControlContext extends ServerContext {
         misidentificationTargetUuid = null;
     }
 
-    private boolean clearTargetMisidentification() {
+    private void clearTargetMisidentification() {
         var changed = misidentificationTargetUuid != null;
         for (var entry : entries.values()) {
             if (!entry.globalMisidentification || entry.misidentification == null) continue;
@@ -1090,7 +1090,6 @@ public final class MentaloutControlContext extends ServerContext {
         detachMisidentificationTarget();
         misidentificationAutoTransferred = false;
         if (changed && !ended && BY_CONTROLLER.get(player.getUUID()) == this) sendFullUpdate();
-        return changed;
     }
 
     private void sendUpsertIfChanged(Entry entry) {

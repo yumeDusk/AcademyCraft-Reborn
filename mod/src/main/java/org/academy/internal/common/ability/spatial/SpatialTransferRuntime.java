@@ -52,8 +52,8 @@ public final class SpatialTransferRuntime {
         if (!validAddress(source, request.source().position()) || !validAddress(destination, request.destination().position())) return null;
         if (request.blocks().stream().anyMatch(position -> !source.getWorldBorder().isWithinBounds(position)
                 || position.getY() < source.getMinY() || position.getY() >= source.getMaxY())) return null;
-        if (request.kind() == Kind.BLOCKS && !withinSpan(request.blocks(), authority.maximumBlockSpan())) return null;
-        if (residentOnly && !Operation.loadedEndpoints(request, source, destination)) return null;
+        if (request.kind() == Kind.BLOCKS && exceedsSpan(request.blocks(), authority.maximumBlockSpan())) return null;
+        if (residentOnly && Operation.hasUnloadedEndpoint(request, source, destination)) return null;
         var fee = authority.charge().debit(20, 5);
         if (fee == null) return null;
         var operation = new Operation(caster, request, authority, fee, source, destination, residentOnly);
@@ -71,11 +71,11 @@ public final class SpatialTransferRuntime {
                 && level.getWorldBorder().isWithinBounds(BlockPos.containing(position));
     }
 
-    private static boolean withinSpan(List<BlockPos> positions, int span) {
-        if (positions.isEmpty() || positions.size() > span * span * span) return false;
+    private static boolean exceedsSpan(List<BlockPos> positions, int span) {
+        if (positions.isEmpty() || positions.size() > span * span * span) return true;
         var minimum = BlockTransferRuntime.minimum(positions);
-        return positions.stream().allMatch(position -> position.getX() - minimum.getX() < span
-                && position.getY() - minimum.getY() < span && position.getZ() - minimum.getZ() < span);
+        return positions.stream().anyMatch(position -> position.getX() - minimum.getX() >= span
+                || position.getY() - minimum.getY() >= span || position.getZ() - minimum.getZ() >= span);
     }
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {
@@ -120,9 +120,9 @@ public final class SpatialTransferRuntime {
         private boolean cooperativeTarget;
         private final boolean residentOnly;
 
-        private static boolean loadedEndpoints(Request request, ServerLevel source, ServerLevel destination) {
+        private static boolean hasUnloadedEndpoint(Request request, ServerLevel source, ServerLevel destination) {
             var from = request.kind() == Kind.BLOCKS ? blockRegion(request.blocks()) : region(request.source().position());
-            return resident(source, from) && resident(destination, region(request.destination().position()));
+            return !resident(source, from) || !resident(destination, region(request.destination().position()));
         }
 
         Operation(LivingEntity caster, Request request, Authority authority, AbilityResourceAccount.Debit fee,
@@ -189,7 +189,7 @@ public final class SpatialTransferRuntime {
                     return;
                 }
                 var sourceRegion = request.kind() == Kind.BLOCKS ? blockRegion(request.blocks()) : region(request.source().position());
-                if (!entitiesLoaded(source, sourceRegion) || !entitiesLoaded(destination, region(arrival().position()))) return;
+                if (hasUnloadedEntities(source, sourceRegion) || hasUnloadedEntities(destination, region(arrival().position()))) return;
                 if (relocating) {
                     relocating = false;
                     status = Status.CHARGING;
@@ -227,7 +227,7 @@ public final class SpatialTransferRuntime {
         private boolean unauthorized() {
             return !caster.isAlive() || caster.isRemoved() || caster.isSpectator() || caster.level() != casterLevel
                     || (caster instanceof ServerPlayer player && player.hasDisconnected())
-                    || (residentOnly && !loadedEndpoints(request, source, destination))
+                    || (residentOnly && hasUnloadedEndpoint(request, source, destination))
                     || !authority.authorized().getAsBoolean();
         }
 
@@ -310,7 +310,7 @@ public final class SpatialTransferRuntime {
                 return;
             }
             blockPlan = prepared.preview();
-            if (!withinSpan(blockPlan.sources(), authority.maximumBlockSpan())) {
+            if (exceedsSpan(blockPlan.sources(), authority.maximumBlockSpan())) {
                 finish(Status.CANCELLED, "selection_span", false);
                 return;
             }
@@ -344,7 +344,7 @@ public final class SpatialTransferRuntime {
             if (status != Status.READY) { cancel(); return false; }
             if (unauthorized() || entity != null && !targetValid()) { finish(Status.CANCELLED, "cast_interrupted", false); return false; }
             if (differentChunks(destinationRegion, region(arrival().position()))
-                    || !entitiesLoaded(destination, region(arrival().position()))) {
+                    || hasUnloadedEntities(destination, region(arrival().position()))) {
                 finish(Status.CANCELLED, "cast_interrupted", false);
                 return false;
             }
@@ -451,15 +451,15 @@ public final class SpatialTransferRuntime {
                     || (first.getLast().getZ() >> 4) != (second.getLast().getZ() >> 4);
         }
 
-        private static boolean entitiesLoaded(ServerLevel level, List<BlockPos> region) {
+        private static boolean hasUnloadedEntities(ServerLevel level, List<BlockPos> region) {
             var minimum = region.getFirst();
             var maximum = region.getLast();
             for (int x = minimum.getX() >> 4; x <= maximum.getX() >> 4; x++) {
                 for (int z = minimum.getZ() >> 4; z <= maximum.getZ() >> 4; z++) {
-                    if (!level.areEntitiesLoaded(ChunkPos.pack(x, z))) return false;
+                    if (!level.areEntitiesLoaded(ChunkPos.pack(x, z))) return true;
                 }
             }
-            return true;
+            return false;
         }
     }
 }

@@ -111,7 +111,7 @@ public final class NativeStructureQueries {
                 return RayObservation.unavailable();
             }
             for (var snapshot : snapshots) if (!snapshot.isCurrent()) return RayObservation.unavailable();
-            if (!observations.stillValid()) return RayObservation.unavailable();
+            if (observations.isStale()) return RayObservation.unavailable();
             return new RayObservation(true, hostHit.getType() == HitResult.Type.MISS, Optional.ofNullable(nearest));
         } catch (UnavailableRay | IllegalStateException unavailable) {
             return RayObservation.unavailable();
@@ -220,7 +220,7 @@ public final class NativeStructureQueries {
             }
             if (handle.geometryRevision() != revision || !handle.pose().equals(pose)
                     || runtime.previousPhysicalPose(proposed).filter(previous::equals).isEmpty()
-                    || !observations.stillValid()) {
+                    || observations.isStale()) {
                 return StructureHitValidation.failure(StructureHitValidation.Status.STALE);
             }
             return StructureHitValidation.valid(current);
@@ -369,23 +369,23 @@ public final class NativeStructureQueries {
             return entity;
         }
 
-        private boolean stillValid() {
-            if (host.getServer().getLevel(host.dimension()) != host) return false;
+        private boolean isStale() {
+            if (host.getServer().getLevel(host.dimension()) != host) return true;
             for (var entry : chunks.entrySet()) {
                 var key = entry.getKey();
-                if (host.getChunkSource().getChunkNow(key.x, key.z) != entry.getValue()) return false;
+                if (host.getChunkSource().getChunkNow(key.x, key.z) != entry.getValue()) return true;
             }
             for (var entry : states.entrySet()) {
                 var position = entry.getKey();
                 var chunk = chunks.get(new ChunkKey(position.getX() >> 4, position.getZ() >> 4));
-                if (chunk == null || chunk.getBlockState(position) != entry.getValue()) return false;
+                if (chunk == null || chunk.getBlockState(position) != entry.getValue()) return true;
             }
             for (var entry : blockEntities.entrySet()) {
                 var position = entry.getKey();
                 var chunk = chunks.get(new ChunkKey(position.getX() >> 4, position.getZ() >> 4));
-                if (chunk == null || chunk.getBlockEntities().get(position) != entry.getValue()) return false;
+                if (chunk == null || chunk.getBlockEntities().get(position) != entry.getValue()) return true;
             }
-            return true;
+            return false;
         }
     }
 

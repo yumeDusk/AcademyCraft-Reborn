@@ -142,10 +142,11 @@ final class VectorMotionRecording extends VectorTimeRuntime.Session implements V
         var body = target.getBoundingBox().move(start.subtract(target.position()));
         var swept = body.expandTowards(delta);
         var dest = BlockPos.containing(end);
-        if (!VectorTimeRuntime.loadedArea(level, swept.inflate(1)) || !VectorTimeRuntime.permitted(level, actor, dest)) {
-            return 0;
+        if (VectorTimeRuntime.loadedArea(level, swept.inflate(1))
+                && VectorTimeRuntime.permitted(level, actor, dest)) {
+            return VectorTimeRuntime.travelFraction(level, target, body, delta);
         }
-        return VectorTimeRuntime.travelFraction(level, target, body, delta);
+        return 0;
     }
 
     @Override void release() {

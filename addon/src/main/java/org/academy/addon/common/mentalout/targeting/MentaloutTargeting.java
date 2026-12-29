@@ -23,6 +23,8 @@ public final class MentaloutTargeting {
     public static final double MAX_SIGHT_RANGE = 64.0;
     public static final double PROFICIENCY_MAX_SIGHT_RANGE = 80.0;
 
+    private static final double PROJECTED_SIGHT_RANGE = 4095.0;
+
     private MentaloutTargeting() {
     }
 
@@ -36,18 +38,18 @@ public final class MentaloutTargeting {
 
     public static @Nullable LivingEntity findPrecisionLookedAtLiving(ServerPlayer player) {
         if (ProgramSpacePolicy.canProject(player)) {
-            return findProjectedLookedAtLiving(player, 4095.0);
+            return findProjectedLookedAtLiving(player);
         }
         var range = PROGRAM_RUNTIME.query(player).playerRadius();
         return findLookedAtLiving(player, range, range, true);
     }
 
-    private static @Nullable LivingEntity findProjectedLookedAtLiving(ServerPlayer player, double range) {
+    private static @Nullable LivingEntity findProjectedLookedAtLiving(ServerPlayer player) {
         var level = player.level();
         var eye = player.getEyePosition();
         var look = player.getLookAngle();
         if (look.lengthSqr() <= 1.0e-6) return null;
-        var end = eye.add(look.normalize().scale(range));
+        var end = eye.add(look.normalize().scale(PROJECTED_SIGHT_RANGE));
         var stop = WorldBlockTargets.clip(player, eye, end, ClipContext.Block.COLLIDER).position();
         int steps = Math.max(1, (int) Math.ceil(eye.distanceTo(stop) / 32.0));
         for (int i = 0; i < steps; i++) {
@@ -134,14 +136,14 @@ public final class MentaloutTargeting {
     }
 
     private static @Nullable ControlDestination findSightDestination(
-            LivingEntity observer,
+            @Nullable LivingEntity observer,
             double range,
             @Nullable ServerPlayer pvpActor
     ) {
         if (observer == null || !observer.isAlive() || observer.isRemoved()) return null;
         var projected = pvpActor != null && ProgramSpacePolicy.canProject(pvpActor);
         var maximum = pvpActor == null ? PROFICIENCY_MAX_SIGHT_RANGE
-                : projected ? 4095.0 : PROGRAM_RUNTIME.query(pvpActor).resolve().maximumRadius();
+                : projected ? PROJECTED_SIGHT_RANGE : PROGRAM_RUNTIME.query(pvpActor).resolve().maximumRadius();
         range = Math.clamp(Double.isFinite(range) ? range : maximum, 1.0, maximum);
         var level = observer.level();
         var eye = observer.getEyePosition();

@@ -71,6 +71,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 import static org.academy.AcademyServices.*;
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
 
 public final class DarkmatterDisassemble extends Skill {
     static final double RANGE = 32.0;
@@ -478,7 +479,7 @@ public final class DarkmatterDisassemble extends Skill {
                 float alpha,
                 int milestone
         ) {
-            if (!level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)
+            if (!hasChunkAt(level, pos) || !level.getWorldBorder().isWithinBounds(pos)
                     || pos.getY() < level.getMinBuildHeight() || pos.getY() >= level.getMaxBuildHeight()
                     || !level.mayInteract(player, pos)) return false;
             var state = level.getBlockState(pos);
@@ -509,8 +510,8 @@ public final class DarkmatterDisassemble extends Skill {
         }
 
         private static boolean disassembleAt(
-                ServerPlayer player,
-                Vec3 impact,
+                @Nullable ServerPlayer player,
+                @Nullable Vec3 impact,
                 @Nullable BlockPos requestedSeed,
                 @Nullable Direction hitFace
         ) {
@@ -654,7 +655,7 @@ public final class DarkmatterDisassemble extends Skill {
                     origin,
                     alphaChainTargetLimit(alpha),
                     prioritizedDirections(hitFace),
-                    candidate -> level.hasChunkAt(candidate)
+                    candidate -> hasChunkAt(level, candidate)
                             && level.getBlockState(candidate).is(originBlock)
                             && isStructurallyBreakable(
                             level, player, candidate, alpha, milestone)
@@ -700,7 +701,7 @@ public final class DarkmatterDisassemble extends Skill {
         static List<BlockPos> connectedTargets(
                 BlockPos origin,
                 int limit,
-                List<Direction> neighborOrder,
+                @Nullable List<Direction> neighborOrder,
                 Predicate<BlockPos> matches
         ) {
             if (neighborOrder == null || neighborOrder.size() != Direction.values().length
@@ -718,10 +719,10 @@ public final class DarkmatterDisassemble extends Skill {
         }
 
         private static List<BlockPos> traverseConnected(
-                BlockPos origin,
+                @Nullable BlockPos origin,
                 int limit,
-                List<Direction> neighborOrder,
-                Predicate<BlockPos> matches
+                @Nullable List<Direction> neighborOrder,
+                @Nullable Predicate<BlockPos> matches
         ) {
             if (origin == null || matches == null || neighborOrder == null
                     || neighborOrder.isEmpty() || limit <= 0 || !matches.test(origin)) {

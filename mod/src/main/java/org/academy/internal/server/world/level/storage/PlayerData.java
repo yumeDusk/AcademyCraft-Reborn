@@ -189,8 +189,7 @@ public final class PlayerData implements AbilityPlayerData {
     }
 
     public Map<String, SkillData> getMutableSkillDataMap() {
-        if (!isStateMutationCallerAllowed("getMutableSkillDataMap")) return Map.of();
-        return skillDataMap;
+        return isStateMutationCallerAllowed("getMutableSkillDataMap") ? skillDataMap : Map.of();
     }
 
     public Optional<Boolean> getPersistedSkillEnabled(String skillId) {
@@ -396,8 +395,7 @@ public final class PlayerData implements AbilityPlayerData {
     }
 
     public List<AbilityData.CpOccupationData> getMutableCpOccupations() {
-        if (!isStateMutationCallerAllowed("getMutableCpOccupations")) return List.of();
-        return cpOccupations;
+        return isStateMutationCallerAllowed("getMutableCpOccupations") ? cpOccupations : List.of();
     }
 
     public void setCpOccupations(List<AbilityData.CpOccupationData> cpOccupations) {

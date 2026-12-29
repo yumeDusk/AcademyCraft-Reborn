@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 final class TemporalDeath {
     private static final int MAX_RECEIPTS = 16;
     private static final int MAX_BYTES = 64 * 1024;
@@ -105,8 +107,8 @@ final class TemporalDeath {
         validate(level, scope, runtime);
         var position = state.motion().position();
         var pos = BlockPos.containing(position);
-        if (rejected || !level.hasChunkAt(pos) || !level.isInWorldBounds(pos)
-                || !level.getWorldBorder().isWithinBounds(pos) || !level.hasChunkAt(actor.blockPosition())
+        if (rejected || !hasChunkAt(level, pos) || !level.isInWorldBounds(pos)
+                || !level.getWorldBorder().isWithinBounds(pos) || !hasChunkAt(level, actor.blockPosition())
                 || !scope.contains(level.dimension(), position, actor.getUUID())) return null;
         for (var dimension : level.getServer().getAllLevels()) {
             var existing = dimension.getEntity(actor.getUUID());

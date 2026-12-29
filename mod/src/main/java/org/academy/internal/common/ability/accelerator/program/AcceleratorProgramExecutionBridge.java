@@ -16,7 +16,6 @@ import org.academy.internal.server.ability.AbilitySystemServer;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.LongSupplier;
 
 public final class AcceleratorProgramExecutionBridge {
     private static final int MAX_FUEL = ProgramLimits.DEFAULT.maxNodes()
@@ -87,17 +86,6 @@ public final class AcceleratorProgramExecutionBridge {
             AcceleratorProgramRuntime runtime,
             ProgramActionTransaction transaction
     ) {
-        return execute(program, gameTime, runtime, transaction, null, null);
-    }
-
-    private static ProgramVmResult execute(
-            CompiledProgram program,
-            long gameTime,
-            AcceleratorProgramRuntime runtime,
-            ProgramActionTransaction transaction,
-            @Nullable ProgramInvocationContext invocation,
-            @Nullable LongSupplier worldGameTime
-    ) {
         Objects.requireNonNull(program, "program");
         Objects.requireNonNull(runtime, "runtime");
         Objects.requireNonNull(transaction, "transaction");
@@ -106,7 +94,7 @@ public final class AcceleratorProgramExecutionBridge {
                 MAX_FUEL,
                 AbilityProgramDefinitions.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR).executors(),
-                new ProgramExecutionFrame(transaction, runtime, invocation, worldGameTime)
+                new ProgramExecutionFrame(transaction, runtime)
         );
     }
 

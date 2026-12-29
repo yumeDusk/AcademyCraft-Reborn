@@ -475,11 +475,9 @@ public final class StructureCaptureCoordinator {
             abort(capture, StructureCaptureResult.Status.PERMISSION_DENIED, "permission_revoked_before_commit");
             return false;
         }
-        if (!capture.backend.ready(capture.target)) {
-            capture.phase = Phase.AWAIT_ACTIVATION;
-            return false;
-        }
-        return true;
+        if (capture.backend.ready(capture.target)) return true;
+        capture.phase = Phase.AWAIT_ACTIVATION;
+        return false;
     }
 
     private void finishCopy(PendingCapture capture) {
@@ -601,7 +599,7 @@ public final class StructureCaptureCoordinator {
     }
 
     public static StructurePipeline.CaptureSlice advance(@Nullable ServerLevel host, @Nullable UUID transactionId,
-                                                         StructurePipeline.WorkLimit limit) {
+                                                         StructurePipeline.@Nullable WorkLimit limit) {
         if (host == null || transactionId == null || limit == null) {
             return new StructurePipeline.CaptureSlice(StructurePipeline.CaptureStage.FAILED, 0, false,
                     "invalid_request");

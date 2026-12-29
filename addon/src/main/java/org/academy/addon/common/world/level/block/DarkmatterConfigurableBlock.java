@@ -168,13 +168,13 @@ public final class DarkmatterConfigurableBlock extends FallingBlock implements E
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                          Player player, InteractionHand hand, BlockHitResult hit) {
-        if (hand == InteractionHand.MAIN_HAND) fire(level, pos, Trigger.INTERACT, player, null);
+        if (hand == InteractionHand.MAIN_HAND) fire(level, pos, Trigger.INTERACT, player);
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
 
     @Override
     protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
-        fire(level, pos, Trigger.MINE, player, null);
+        fire(level, pos, Trigger.MINE, player);
     }
 
     @Override
@@ -193,10 +193,10 @@ public final class DarkmatterConfigurableBlock extends FallingBlock implements E
             var owner = data.hasUUID("owner") ? data.getUUID("owner") : null;
             var endpoint = data.hasUUID("endpoint") ? data.getUUID("endpoint") : null;
             var behavior = DarkmatterBlockEntity.readProfile(data).orElse(DarkmatterBlockProfile.DEFAULT).behavior();
-            var hit = level.getEntitiesOfClass(LivingEntity.class,
+            level.getEntitiesOfClass(LivingEntity.class,
                             falling.getBoundingBox().inflate(.1), Entity::isAlive).stream()
-                    .min(Comparator.comparingInt(Entity::getId)).orElse(null);
-            if (hit != null) DarkmatterBlocks.fire(server, pos, owner, endpoint, behavior, Trigger.IMPACT, null, hit);
+                    .min(Comparator.comparingInt(Entity::getId))
+                    .ifPresent(hit -> DarkmatterBlocks.fire(server, pos, owner, endpoint, behavior, Trigger.IMPACT, null, hit));
         }
     }
 
@@ -210,9 +210,9 @@ public final class DarkmatterConfigurableBlock extends FallingBlock implements E
         }
     }
 
-    private static void fire(Level level, BlockPos pos, Trigger trigger, @Nullable Entity actor, @Nullable Entity hit) {
+    private static void fire(Level level, BlockPos pos, Trigger trigger, @Nullable Entity actor) {
         if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof DarkmatterBlockEntity block) {
-            DarkmatterBlocks.fire(server, pos, block, trigger, actor, hit);
+            DarkmatterBlocks.fire(server, pos, block, trigger, actor, null);
         }
     }
 

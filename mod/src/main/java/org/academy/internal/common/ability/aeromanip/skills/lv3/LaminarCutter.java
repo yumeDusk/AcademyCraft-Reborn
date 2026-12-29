@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.aeromanip.skills.lv3;
 
+import java.util.Objects;
 import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
@@ -133,7 +134,7 @@ public final class LaminarCutter extends Skill {
                 AbilityCategories.AEROMANIP.get(),
                 new AbilitySystemClient.SkillInfo(
                         Skills.LAMINAR_CUTTER.get(),
-                        List.of(PneumaticGrasp.Client.SKILL_INFO),
+                        List.of(Objects.requireNonNull(PneumaticGrasp.Client.SKILL_INFO)),
                         R.textures.laminar_cutter_icon, 75, 104));
     }
 
@@ -145,7 +146,7 @@ public final class LaminarCutter extends Skill {
     public static final class Client {
         public static final String KEY_NAME_CAST = SkillNames.LAMINAR_CUTTER + "_cast";
         public static final String KEY_DOWNGRADE = SkillNames.LAMINAR_CUTTER + "_downgrade";
-        public static AbilitySystemClient.SkillInfo SKILL_INFO;
+        public static AbilitySystemClient.@Nullable SkillInfo SKILL_INFO;
         public static Config CONFIG = new Config();
 
         private static void start() {
@@ -433,8 +434,9 @@ public final class LaminarCutter extends Skill {
                     bladePlaneDirection, airCostMultiplier, null);
         }
 
-        public static boolean tryProgramCast(@Nullable ServerPlayer player, Vec3 origin, Vec3 direction, float maximumRange,
-                float damageScale, float baseCost, AeromanipChargeTier tier, @Nullable Vec3 bladePlaneDirection,
+        public static boolean tryProgramCast(@Nullable ServerPlayer player, @Nullable Vec3 origin,
+                @Nullable Vec3 direction, float maximumRange,
+                float damageScale, float baseCost, @Nullable AeromanipChargeTier tier, @Nullable Vec3 bladePlaneDirection,
                 float airCostMultiplier, @Nullable ProgramProjection projection) {
             if (player == null || origin == null || direction == null
                     || !Double.isFinite(origin.x)

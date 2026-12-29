@@ -246,7 +246,7 @@ public final class MisakaComputeIndex extends SavedData {
         applyMskDelta(networkId, groupKey(record), delta);
     }
 
-    private void applyMskDelta(UUID networkId, String groupKey, float delta) {
+    private void applyMskDelta(@Nullable UUID networkId, String groupKey, float delta) {
         if (delta == 0.0f || networkId == null) {
             return;
         }

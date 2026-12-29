@@ -46,9 +46,6 @@ public final class MisakaComputeContribution {
 
     public static float cpPerMsk(MinecraftServer server) {
         var academy = server.getAcademyCraftServer();
-        if (academy == null) {
-            return CP_PER_MSK;
-        }
         return academy.getGenericConfig().misakaCpPerMsk;
     }
 
@@ -299,7 +296,7 @@ public final class MisakaComputeContribution {
         access.reopenWindow(player);
     }
 
-    static float computeDeviceBudgetMsk(MinecraftServer server, @Nullable ServerPlayer player, @Nullable UUID networkId) {
+    static float computeDeviceBudgetMsk(@Nullable MinecraftServer server, @Nullable ServerPlayer player, @Nullable UUID networkId) {
         if (server == null || player == null || networkId == null) {
             return 0.0f;
         }
@@ -454,13 +451,13 @@ public final class MisakaComputeContribution {
     }
 
     private static Set<String> sharedAccessNames(
-            MisakaNetworkGovernance governance,
-            UUID networkId,
+            @Nullable MisakaNetworkGovernance governance,
+            @Nullable UUID networkId,
             Set<String> demandNames,
             Map<String, ServerPlayer> playerByName
     ) {
         var access = new HashSet<String>();
-        if (governance == null || networkId == null || demandNames == null) {
+        if (governance == null || networkId == null) {
             return access;
         }
         for (String name : demandNames) {
@@ -526,7 +523,7 @@ public final class MisakaComputeContribution {
     }
 
     private static List<MisakaComputeSettle.GroupBucket> applyNetworkBurn(
-            List<MisakaComputeSettle.GroupBucket> groups,
+            @Nullable List<MisakaComputeSettle.GroupBucket> groups,
             float burnMsk
     ) {
         if (groups == null || groups.isEmpty() || !(burnMsk > 0.0f)) {
@@ -577,9 +574,6 @@ public final class MisakaComputeContribution {
 
     public static void refreshCpForNames(MinecraftServer server, Iterable<String> names) {
         var academy = server.getAcademyCraftServer();
-        if (academy == null) {
-            return;
-        }
         var ability = academy.getAbilitySystemServer();
         for (String name : names) {
             if (name == null || name.isEmpty()) {

@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BiPredicate;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 public final class SubLevelCaptureService {
     public static final int MAX_BLOCKS = 16_384;
     public static final int MAX_SPAN = 24;
@@ -70,7 +72,7 @@ public final class SubLevelCaptureService {
             throw new IllegalArgumentException("Capture span exceeds " + MAX_SPAN);
         }
         for (var position : normalized) {
-            if (!host.hasChunkAt(position) || !host.isInWorldBounds(position)) {
+            if (!hasChunkAt(host, position) || !host.isInWorldBounds(position)) {
                 throw new IllegalArgumentException("source_unavailable:" + position);
             }
             if (!permission.test(host, position)) throw new IllegalArgumentException("permission_denied:" + position);

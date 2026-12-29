@@ -268,7 +268,7 @@ public final class StructureCaptureExtractions {
     }
 
     static boolean owns(@Nullable Object expectedHost, UUID expectedActor, UUID expectedControl,
-                        Object host, UUID actor, UUID control) {
+                        @Nullable Object host, UUID actor, UUID control) {
         return expectedHost != null && expectedHost == host && expectedActor.equals(actor) && expectedControl.equals(control);
     }
 
@@ -378,7 +378,7 @@ public final class StructureCaptureExtractions {
             this.host = host; this.actor = actor; this.request = request; this.startedAt = host.getGameTime();
         }
 
-        boolean owned(ServerLevel host, Entity actor) {
+        boolean owned(ServerLevel host, @Nullable Entity actor) {
             return actor != null && this.host == host && this.actor.getUUID().equals(actor.getUUID())
                     && actor.level().getServer() == host.getServer();
         }

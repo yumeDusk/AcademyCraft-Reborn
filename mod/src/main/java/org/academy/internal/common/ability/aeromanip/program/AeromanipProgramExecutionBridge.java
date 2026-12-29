@@ -12,7 +12,6 @@ import org.academy.internal.common.ability.program.registry.ProgramNodeExecutor;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.LongSupplier;
 
 public final class AeromanipProgramExecutionBridge {
     private static final int MAX_FUEL = ProgramLimits.DEFAULT.maxNodes()
@@ -75,17 +74,6 @@ public final class AeromanipProgramExecutionBridge {
             AeromanipProgramRuntime runtime,
             ProgramActionTransaction transaction
     ) {
-        return execute(program, gameTime, runtime, transaction, null, null);
-    }
-
-    private static ProgramVmResult execute(
-            CompiledProgram program,
-            long gameTime,
-            AeromanipProgramRuntime runtime,
-            ProgramActionTransaction transaction,
-            @Nullable ProgramInvocationContext invocation,
-            @Nullable LongSupplier worldGameTime
-    ) {
         Objects.requireNonNull(program, "program");
         Objects.requireNonNull(runtime, "runtime");
         Objects.requireNonNull(transaction, "transaction");
@@ -94,7 +82,7 @@ public final class AeromanipProgramExecutionBridge {
                 MAX_FUEL,
                 AbilityProgramDefinitions.require(
                         AeromanipProgramNodeCatalog.AEROMANIP).executors(),
-                new ProgramExecutionFrame(transaction, runtime, invocation, worldGameTime)
+                new ProgramExecutionFrame(transaction, runtime)
         );
     }
 

@@ -50,6 +50,7 @@ import org.academy.api.common.util.ViewTargetScanner;
 import org.academy.api.server.ability.AbilityCastPresentation;
 import org.academy.api.server.effect.EntityCutEffects;
 import org.academy.api.server.vanilla.MinecraftServerContext;
+import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -243,8 +244,8 @@ public final class DarkmatterCut extends Skill {
         }
 
         private static boolean tryCastInternal(
-                ServerPlayer player,
-                Vec3 direction,
+                @Nullable ServerPlayer player,
+                @Nullable Vec3 direction,
                 double maximumRadius,
                 float damageScale,
                 float baseCost

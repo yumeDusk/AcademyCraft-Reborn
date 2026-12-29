@@ -80,9 +80,9 @@ public final class LinearReflectionResolver {
     }
 
     private static Optional<LinearReflectionCandidate> findCandidateWithMode(
-            ServerLevel level,
-            LinearSegment segment,
-            LinearAttackPayload payload,
+            @Nullable ServerLevel level,
+            @Nullable LinearSegment segment,
+            @Nullable LinearAttackPayload payload,
             Function<LivingEntity, LinearReflectionCandidate.@Nullable Mode> modeResolver
     ) {
         if (level == null || segment == null || payload == null || !segment.isFinite()) {
@@ -115,7 +115,7 @@ public final class LinearReflectionResolver {
                 .min(Comparator.comparingDouble(LinearReflectionCandidate::expandedEntryProgress));
     }
 
-    public static boolean tryActivate(LinearReflectionCandidate candidate) {
+    public static boolean tryActivate(@Nullable LinearReflectionCandidate candidate) {
         if (candidate == null) return false;
         return switch (candidate.mode()) {
             case REFLECTION -> candidate.reflector() instanceof ServerPlayer player ? VectorReflection.Server.tryReflectLinearAttack(
@@ -170,7 +170,7 @@ public final class LinearReflectionResolver {
         return mirrorPoint.subtract(original.direction().scale(original.length()));
     }
 
-    static Optional<LinearSegment> fullRangeReturnSegment(LinearSegment original, Vec3 mirrorPoint) {
+    static Optional<LinearSegment> fullRangeReturnSegment(@Nullable LinearSegment original, Vec3 mirrorPoint) {
         if (original == null || !original.isFinite() || isInvalidVector(mirrorPoint)) return Optional.empty();
         var incoming = original.direction();
         var returnStart = mirrorPoint;
@@ -181,7 +181,7 @@ public final class LinearReflectionResolver {
     }
 
     static Optional<LinearSegment> fullRangeRefractedSegment(
-            LinearSegment original,
+            @Nullable LinearSegment original,
             Vec3 mirrorPoint,
             Vec3 refractedDirection
     ) {
@@ -256,7 +256,7 @@ public final class LinearReflectionResolver {
         return Mth.clamp(point.subtract(start).dot(direction) / lengthSqr, 0.0, 1.0);
     }
 
-    private static boolean isInvalidVector(Vec3 value) {
+    private static boolean isInvalidVector(@Nullable Vec3 value) {
         return value == null
                 || !Double.isFinite(value.x)
                 || !Double.isFinite(value.y)

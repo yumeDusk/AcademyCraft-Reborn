@@ -183,7 +183,7 @@ public final class MisakaNetManageSupport {
     }
 
     public static boolean disconnectSister(
-            ServerPlayer actor,
+            @Nullable ServerPlayer actor,
             @Nullable UUID consoleMisakaUuid,
             @Nullable UUID targetMisakaUuid
     ) {
@@ -217,10 +217,10 @@ public final class MisakaNetManageSupport {
     }
 
     public static boolean setMemberPermission(
-            ServerPlayer actor,
+            @Nullable ServerPlayer actor,
             @Nullable UUID misakaUuid,
             @Nullable String targetPlayerName,
-            MisakaNetworkPermission permission,
+            @Nullable MisakaNetworkPermission permission,
             boolean grant
     ) {
         if (actor == null || misakaUuid == null || targetPlayerName == null || targetPlayerName.isBlank()) {

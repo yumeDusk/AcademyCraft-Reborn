@@ -19,6 +19,8 @@ import org.academy.internal.common.ability.electromaster.skills.lv3.MagnetManipu
 
 import java.util.*;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 @EventBusSubscriber
 public final class AcceleratorBlockDisplacementRuntime {
     private static final int BLOCK_UPDATE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS;
@@ -129,7 +131,7 @@ public final class AcceleratorBlockDisplacementRuntime {
                 return;
             }
             if (++controlledTicks > MAX_CONTROL_TICKS
-                    || !level.hasChunkAt(destination)
+                    || !hasChunkAt(level, destination)
                     || !level.getWorldBorder().isWithinBounds(destination)) {
                 releaseToGravity();
                 return;
@@ -192,11 +194,11 @@ public final class AcceleratorBlockDisplacementRuntime {
         void rollback() {
             finish();
             if (!fallingBlock.isRemoved()) fallingBlock.discard();
-            if (placed && level.hasChunkAt(destination)
+            if (placed && hasChunkAt(level, destination)
                     && level.getBlockState(destination).equals(state)) {
                 level.setBlock(destination, Blocks.AIR.defaultBlockState(), BLOCK_UPDATE_FLAGS);
             }
-            if (level.hasChunkAt(source) && level.getBlockState(source).isAir()) {
+            if (hasChunkAt(level, source) && level.getBlockState(source).isAir()) {
                 level.setBlock(source, state, BLOCK_UPDATE_FLAGS);
             }
         }

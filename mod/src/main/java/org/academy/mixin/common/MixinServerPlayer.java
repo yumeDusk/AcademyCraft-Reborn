@@ -81,7 +81,7 @@ public abstract class MixinServerPlayer extends Player implements ImagineBreaker
     )
     private void academy$guardPlayerTeleportTransition(
             DimensionTransition ignoredTransition,
-            CallbackInfoReturnable<Entity> cir
+            CallbackInfoReturnable<@Nullable Entity> cir
     ) {
         if (EntityMotionGuard.shouldBlockTeleport(ServerPlayer.class.cast(this))) {
             cir.setReturnValue(null);

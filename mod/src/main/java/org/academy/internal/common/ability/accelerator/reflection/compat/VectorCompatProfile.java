@@ -86,7 +86,7 @@ public record VectorCompatProfile(
                 .orElseGet(() -> source.getMsgId().toLowerCase(Locale.ROOT));
     }
 
-    private static List<String> normalize(List<String> values) {
+    private static List<String> normalize(@Nullable List<String> values) {
         if (values == null || values.isEmpty()) return List.of();
         return values.stream()
                 .filter(value -> value != null)

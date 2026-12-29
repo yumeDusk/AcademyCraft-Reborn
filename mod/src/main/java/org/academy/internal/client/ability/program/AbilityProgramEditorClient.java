@@ -264,19 +264,17 @@ public final class AbilityProgramEditorClient {
         if (encoded == null || encoded.isBlank()) return ProgramBook.empty(SLOT_COUNT);
         try {
             var decoded = ProgramBookCodec.decode(Base64.getDecoder().decode(encoded));
-            if (decoded.valid()) {
-                var book = decoded.book();
-                if (book.schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
-                        && !book.slots().isEmpty()
-                        && book.slots().size() <= SLOT_COUNT
-                        && book.hasCompatiblePrograms(category)) {
-                    var definition = AbilityProgramDefinitions.find(category);
-                    if (definition != null) {
-                        var lookup = definition.nodeLookup();
-                        book = ProgramStoredGraphRecovery.book(ProgramGraphMigrations.migrateBook(book, category, lookup), lookup);
-                    }
-                    return book.resize(SLOT_COUNT);
+            var book = decoded.valid() ? decoded.book() : null;
+            if (book != null && book.schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
+                    && !book.slots().isEmpty()
+                    && book.slots().size() <= SLOT_COUNT
+                    && book.hasCompatiblePrograms(category)) {
+                var definition = AbilityProgramDefinitions.find(category);
+                if (definition != null) {
+                    var lookup = definition.nodeLookup();
+                    book = ProgramStoredGraphRecovery.book(ProgramGraphMigrations.migrateBook(book, category, lookup), lookup);
                 }
+                return book.resize(SLOT_COUNT);
             }
         } catch (IllegalArgumentException ignored) {
 
@@ -321,9 +319,10 @@ public final class AbilityProgramEditorClient {
         if (encoded.isEmpty() || encoded.length() > ((ProgramBookCodec.MAX_BOOK_ENCODED_BYTES + 2) / 3) * 4) return null;
         try {
             var decoded = ProgramBookCodec.decode(Base64.getDecoder().decode(encoded));
-            if (decoded.valid() && decoded.book().schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
-                    && decoded.book().slots().size() == 1) {
-                var draft = decoded.book().slot(0).program();
+            var book = decoded.valid() ? decoded.book() : null;
+            if (book != null && book.schemaVersion() == ProgramBook.CURRENT_SCHEMA_VERSION
+                    && book.slots().size() == 1) {
+                var draft = book.slot(0).program();
                 if (draft != null && draft.schemaVersion() == AbilityProgram.CURRENT_SCHEMA_VERSION
                         && draft.category().equals(category)) {
                     var definition = AbilityProgramDefinitions.find(category);

@@ -60,7 +60,7 @@ final class MentalControlProtection {
         notifyBlocked(controller, subject, false);
     }
 
-    static void notifyBlocked(ServerPlayer controller, LivingEntity subject, boolean intervention) {
+    static void notifyBlocked(@Nullable ServerPlayer controller, LivingEntity subject, boolean intervention) {
         var kind = kind(subject, intervention);
         if (controller == null || subject == null || kind == null) return;
         controller.displayClientMessage(MentalControlFeedbackRegistry.resolve(

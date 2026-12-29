@@ -145,7 +145,7 @@ public final class SkillDamageUtil {
             var handler = new CTAEntityActuallyHurt(target);
             return notifyCustomHurt
                     ? handler.actuallyHurt(effectiveSource, scaledAmount, true)
-                    : handler.actuallyHurtFromHurtServer(effectiveSource, scaledAmount, true);
+                    : handler.actuallyHurtFromHurtServer(effectiveSource, scaledAmount);
         }
         return applyDirectDamage(level, attacker, target, source.getSkill(), effectiveSource, scaledAmount);
     }

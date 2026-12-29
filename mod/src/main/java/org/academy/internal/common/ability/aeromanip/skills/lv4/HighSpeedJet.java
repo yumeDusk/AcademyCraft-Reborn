@@ -601,13 +601,17 @@ public final class HighSpeedJet extends Skill {
                     (_, _) -> {
                         var nozzle = new HighSpeedJetNozzle(
                                 EntityTypes.HIGH_SPEED_JET_NOZZLE.get(), level);
-                        if (target instanceof BlockPlacement(var blockPos, var blockFace)) {
-                            nozzle.attach(player.getUUID(), blockPos, blockFace);
-                        } else if (target instanceof StructurePlacement(var hit) && hit != null) {
-                            nozzle.attachToStructure(player.getUUID(), hit.block().structure(),
-                                    hit.block().localPosition(), hit.localFace());
-                        } else if (target instanceof EntityPlacement(var targetEntity, var direction)) {
-                            nozzle.attach(player.getUUID(), targetEntity, direction);
+                        switch (target) {
+                            case BlockPlacement(var blockPos, var blockFace) ->
+                                    nozzle.attach(player.getUUID(), blockPos, blockFace);
+                            case StructurePlacement(var hit) -> {
+                                if (hit != null) {
+                                    nozzle.attachToStructure(player.getUUID(), hit.block().structure(),
+                                            hit.block().localPosition(), hit.localFace());
+                                }
+                            }
+                            case EntityPlacement(var targetEntity, var direction) ->
+                                    nozzle.attach(player.getUUID(), targetEntity, direction);
                         }
                         if (temporary) nozzle.markTemporary();
                         if (projection != null) nozzle.bindProjection(projection);

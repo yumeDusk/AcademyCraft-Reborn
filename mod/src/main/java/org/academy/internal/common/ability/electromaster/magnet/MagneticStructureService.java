@@ -88,7 +88,7 @@ public final class MagneticStructureService {
             reject(player, admission);
             return Optional.empty();
         }
-        var budget = cellBudget(level);
+        var budget = NATIVE_CELL_BUDGET;
         var cropped = cropToBudget(positions, seed, budget);
         if (cropped.isEmpty() || !cropped.contains(seed)) {
             reject(player, "budget_crop_lost_seed");
@@ -149,14 +149,6 @@ public final class MagneticStructureService {
                     (int) cells.stream().filter(cell -> MagneticTargets.isMagnetic(cell.state())).count(), cells.size());
         }
         return Optional.of(session);
-    }
-
-    static @Nullable String admit(ServerPlayer player, BlockPos pos) {
-        return admit(player, pos, false);
-    }
-
-    static @Nullable String admit(ServerPlayer player, BlockPos pos, boolean allowNonMagnetic) {
-        return admit(player, pos, allowNonMagnetic, false);
     }
 
     private static @Nullable String admitForCapture(ServerPlayer player, BlockPos pos, boolean allowNonMagnetic) {
@@ -308,10 +300,6 @@ public final class MagneticStructureService {
         return contains(candidate, occupied) ? candidate : null;
     }
 
-    static int cellBudget(ServerLevel level) {
-        return NATIVE_CELL_BUDGET;
-    }
-
     public enum ProgramStatus {
         COMPLETED, PENDING, REJECTED, UNAVAILABLE
     }
@@ -347,7 +335,7 @@ public final class MagneticStructureService {
         var immutableSeed = seed.immutable();
         var admission = admitForCapture(player, immutableSeed, forceMagnetize);
         if (admission != null) return ProgramResult.rejected(admission);
-        var limit = cellBudget(level);
+        var limit = NATIVE_CELL_BUDGET;
         if (budget > 0) limit = Math.min(limit, budget);
         var selection = magneticSelection(player, immutableSeed, limit, forceMagnetize,
                 StructureCaptureExtractions.enabled());

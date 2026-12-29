@@ -211,9 +211,8 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
         }
 
         for (var cond : skill.getDevConditions()) {
-            if (!cond.accepts(player, developer)) {
-                return new StartSkillDevPacket.Response(false, cond.getHintText());
-            }
+            if (cond.accepts(player, developer)) continue;
+            return new StartSkillDevPacket.Response(false, cond.getHintText());
         }
 
         var started = developData.start(new DevelopAction() {
@@ -1147,9 +1146,9 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
                 actualCost,
                 skill,
                 resolveIterationPoints(skill.getIterationTicks(player), cost),
-                () -> EntityMotionGuard.callWithMotionSource(
+                () -> EntityMotionGuard.testWithMotionSource(
                         player,
-                        action::getAsBoolean
+                        action
                 )
         )) {
             return false;
@@ -1192,7 +1191,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
         var actual = Math.max(0, scaled * playerCPManager.getCalculationIntensity(player.getUUID()));
         return playerCPManager.tryOccupationIf(player.getUUID(), actual, skill,
                 resolveIterationPoints(skill.getIterationTicks(player), scaled),
-                () -> EntityMotionGuard.callWithMotionSource(player, action::getAsBoolean));
+                () -> EntityMotionGuard.testWithMotionSource(player, action));
     }
 
     public boolean tryTimedOccupation(ServerPlayer player, float amount, Skill skill) {

@@ -58,9 +58,9 @@ public final class MisakaEquipmentCharging {
         else if (!SatelliteEnergyService.mayUse(player, network)) state = "no_permission";
         else if (equipment.isEmpty()) state = "no_equipment";
         else if (equipment.stream().allMatch(item -> item.stored() >= item.capacity())) state = "full";
-        else if (!SatelliteEnergyService.hasOnlineSource(player, network)) state = "source_offline";
-        else if (transferred <= 0 && SatelliteEnergyService.availableEnergy(player, network) <= 0) state = "waiting";
-        else state = "charging";
+        else if (SatelliteEnergyService.hasOnlineSource(player, network)) {
+            state = transferred <= 0 && SatelliteEnergyService.availableEnergy(player, network) <= 0 ? "waiting" : "charging";
+        } else state = "source_offline";
         return new MisakaEquipmentEnergyPacket(settings.enabled(), network, state, transferred,
                 SatelliteEnergyService.playerChargeLimit(server), SatelliteEnergyService.availableNetworks(player), equipment);
     }

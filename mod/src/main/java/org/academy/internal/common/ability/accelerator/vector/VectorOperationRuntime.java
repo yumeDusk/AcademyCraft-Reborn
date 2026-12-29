@@ -89,9 +89,10 @@ public final class VectorOperationRuntime {
     }
 
     private static Selection select(Projectile projectile) {
-        Selection selected = null;
+        ExternalEffectProvider selected = null;
+        EffectDescriptor effect = null;
         for (var provider : PROVIDERS) {
-            if (selected != null && provider.priority() < selected.provider.priority()) break;
+            if (selected != null && provider.priority() < selected.priority()) break;
             try {
                 var descriptor = provider.describe(projectile).orElse(null);
                 if (descriptor == null) continue;
@@ -99,12 +100,13 @@ public final class VectorOperationRuntime {
                     return unavailable(projectile, "provider_identity_mismatch");
                 }
                 if (selected != null) return unavailable(projectile, "ambiguous_providers");
-                selected = new Selection(provider, descriptor);
+                selected = provider;
+                effect = descriptor;
             } catch (RuntimeException failure) {
                 return unavailable(projectile, "provider_description_failed:" + provider.id());
             }
         }
-        return selected == null ? unavailable(projectile, "no_provider") : selected;
+        return effect == null ? unavailable(projectile, "no_provider") : new Selection(selected, effect);
     }
 
     private static Selection unavailable(Projectile projectile, String reason) {

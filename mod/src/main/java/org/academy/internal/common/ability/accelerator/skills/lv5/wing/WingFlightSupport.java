@@ -43,11 +43,11 @@ public final class WingFlightSupport {
     private WingFlightSupport() {
     }
 
-    static boolean tick(ServerPlayer player, Skill skill, AttachmentType<Boolean> attachment) {
+    static void tick(ServerPlayer player, Skill skill, AttachmentType<Boolean> attachment) {
         if (player.hasDisconnected()) {
             WingFlightRuntime.clear(player, skill);
             sync(player, attachment, false);
-            return false;
+            return;
         }
         var active = skill.isEnabled(player) && player.isAlive() && !player.hasDisconnected();
         if (active) {
@@ -71,7 +71,6 @@ public final class WingFlightSupport {
         if (active && skill == Skills.BLACK_WING.get()) SkillSounds.BLACK_WING_FLY.loop(player);
         if (active) WingFlightRuntime.tick(player, skill);
         else WingFlightRuntime.clear(player, skill);
-        return active;
     }
 
     static void forceDeactivateSkill(ServerPlayer player, Skill skill) {
@@ -114,9 +113,9 @@ public final class WingFlightSupport {
                 + trueMaxHealth * BLACK_SWEEP_MAX_HEALTH_DAMAGE_RATIO;
     }
 
-    static int fanAttack(ServerPlayer player, Skill skill) {
+    static void fanAttack(ServerPlayer player, Skill skill) {
         var multiplier = AbilitySystemServer.getSystem(player).getPlayerDamageMultiplier(player.getUUID());
-        return fanAttack(player, skill, skill.getEffectiveProficiencyMilestone(player), multiplier, skill.scaledRange(player, 1),
+        fanAttack(player, skill, skill.getEffectiveProficiencyMilestone(player), multiplier, skill.scaledRange(player, 1),
                 e -> !CtaFriendlyFireWhitelist.shouldProtect(player, e));
     }
 
@@ -242,7 +241,8 @@ public final class WingFlightSupport {
         return 20.0f;
     }
 
-    static void broadcastSweep(ServerPlayer player, AdvancedWingSweepPacket.WingKind kind) {
+    static void broadcastSweep(ServerPlayer player) {
+        var kind = AdvancedWingSweepPacket.WingKind.PLATINUM;
         var random = player.getRandom();
         var packet = new AdvancedWingSweepPacket(
                 kind,

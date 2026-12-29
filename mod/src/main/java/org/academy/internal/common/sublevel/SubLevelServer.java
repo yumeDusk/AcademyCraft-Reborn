@@ -288,24 +288,20 @@ public final class SubLevelServer {
 
     @SubscribeEvent
     public static void dimensionChanged(PlayerEvent.PlayerChangedDimensionEvent event) {
-        SENT_VIEWS.remove(event.getEntity());
-        if (event.getEntity() instanceof ServerPlayer player) {
-            SubLevelEnhancementBootstrap.INTERACTIONS.cancelActor(player,
-                    StructureInteractionController.CancelReason.ACTOR_UNAVAILABLE, MINING_FEEDBACK);
-        }
+        resetPlayerView(event);
     }
 
     @SubscribeEvent
     public static void playerRespawned(PlayerEvent.PlayerRespawnEvent event) {
-        SENT_VIEWS.remove(event.getEntity());
-        if (event.getEntity() instanceof ServerPlayer player) {
-            SubLevelEnhancementBootstrap.INTERACTIONS.cancelActor(player,
-                    StructureInteractionController.CancelReason.ACTOR_UNAVAILABLE, MINING_FEEDBACK);
-        }
+        resetPlayerView(event);
     }
 
     @SubscribeEvent
     public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        resetPlayerView(event);
+    }
+
+    private static void resetPlayerView(PlayerEvent event) {
         SENT_VIEWS.remove(event.getEntity());
         if (event.getEntity() instanceof ServerPlayer player) {
             SubLevelEnhancementBootstrap.INTERACTIONS.cancelActor(player,
@@ -439,8 +435,7 @@ public final class SubLevelServer {
 
     public static void publishMining(@Nullable ServerPlayer recipient, UUID actorId,
                                      StructureInteractionController.@Nullable MiningReceipt receipt) {
-        if (recipient == null || receipt == null || recipient.connection == null
-                || !recipient.connection.isAcceptingMessages()) return;
+        if (recipient == null || receipt == null || !SubLevelMiningRules.acceptsMessages(recipient)) return;
         try {
             var server = recipient.level().getServer();
             ServerPlayer actor = server == null ? null

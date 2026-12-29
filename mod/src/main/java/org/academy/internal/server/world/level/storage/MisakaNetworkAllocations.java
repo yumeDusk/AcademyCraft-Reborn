@@ -41,7 +41,7 @@ public final class MisakaNetworkAllocations extends SavedData {
     public MisakaNetworkAllocations() {
     }
 
-    private static MisakaNetworkAllocations fromCodec(int dataVersion, Map<String, Map<UUID, Integer>> raw) {
+    private static MisakaNetworkAllocations fromCodec(int dataVersion, @Nullable Map<String, Map<UUID, Integer>> raw) {
         var data = new MisakaNetworkAllocations();
         data.dataVersion = dataVersion;
         if (raw != null) {

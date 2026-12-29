@@ -519,7 +519,7 @@ public final class WideAreaInterference extends Skill {
                     > MAX_COMMAND_RANGE * MAX_COMMAND_RANGE;
         }
 
-        private static boolean unavailable(ServerPlayer player) {
+        private static boolean unavailable(@Nullable ServerPlayer player) {
             return player == null || !player.isAlive()
                     || !AddonSkills.WIDE_AREA_INTERFERENCE.get().isEnabled(player);
         }

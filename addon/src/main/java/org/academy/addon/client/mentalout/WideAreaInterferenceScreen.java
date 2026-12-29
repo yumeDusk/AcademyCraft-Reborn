@@ -62,6 +62,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     private static final int CONTROLLED = 0xFFFF7A18;
     private static final float DESIGN_WIDTH = 960.0f;
     private static final float DESIGN_HEIGHT = 540.0f;
+    private static final Rect EMPTY_RECT = new Rect(0, 0, 0, 0);
     private static final String[] OPERATION_LABELS = {
             "screen.academy.wide_area_interference.move",
             "screen.academy.wide_area_interference.misidentification",
@@ -82,13 +83,13 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     private @Nullable String hoverText;
     private int rosterScroll;
     private int rosterFilter;
-    private Rect panel;
-    private Rect roster;
-    private Rect display;
-    private Rect controls;
-    private Rect selectAllButton;
-    private Rect viewModeButton;
-    private Rect[] actionButtons;
+    private Rect panel = EMPTY_RECT;
+    private Rect roster = EMPTY_RECT;
+    private Rect display = EMPTY_RECT;
+    private Rect controls = EMPTY_RECT;
+    private Rect selectAllButton = EMPTY_RECT;
+    private Rect viewModeButton = EMPTY_RECT;
+    private Rect[] actionButtons = new Rect[0];
     private @Nullable OverlaySurface overlaySurface;
     private @Nullable LayoutKey layout;
     private float uiScale;
@@ -123,7 +124,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     private int workScroll;
     private int workQueryTicks;
     private Set<UUID> queriedSelection = Set.of();
-    private Rect workPanel;
+    private Rect workPanel = EMPTY_RECT;
     private @Nullable TextInputWidget workFilter;
     private List<TextInputWidget> workCoordinates = List.of();
     private boolean editingVertices;
@@ -973,7 +974,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
         WorkOrderClientState.settings().ifPresent(settings -> {
             workMode = settings.mode(); workRepeat = settings.repeat(); workHarvest = settings.harvest();
             workReplant = settings.replant(); workDenyList = settings.denyList(); workReach = settings.miningReach();
-            workFilter.setText(String.join(", ", settings.filters()));
+            Objects.requireNonNull(workFilter).setText(String.join(", ", settings.filters()));
             workInput = settings.input().orElse(null); workOutput = settings.output().orElse(null);
             workFirst = WorkOrderClientState.position("first").orElse(null);
             workLast = WorkOrderClientState.position("last").orElse(null);
@@ -985,7 +986,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
         if (editingVertices && !applyVertexFields()) return;
         if (workFirst == null || workLast == null || selectedTargets.isEmpty()) { workError = "need_range"; return; }
         try {
-            var filters = Arrays.stream(workFilter.getText().split("[,;\\s]+"))
+            var filters = Arrays.stream(Objects.requireNonNull(workFilter).getText().split("[,;\\s]+"))
                     .map(String::trim).filter(value -> !value.isEmpty()).distinct().toList();
             var settings = new WorkSettings(workMode, workRepeat, workHarvest, workReplant, workDenyList,
                     filters, Optional.ofNullable(workInput), Optional.ofNullable(workOutput), workReach);
@@ -1245,7 +1246,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
             var face = editableWorkBox() ? hoveredFace(mouseX, mouseY) : null;
             var step = (int) Math.signum(scrollY) * (controlDown() ? 4 : 1);
             if (face != null || dragMode == DragMode.RESIZE) {
-                resizeWorkBox(resizeFace != null ? resizeFace : face, step);
+                resizeWorkBox(resizeFace != null ? resizeFace : Objects.requireNonNull(face), step);
             } else if (dragMode == DragMode.REGION || dragMode == DragMode.HIDE) {
                 if (altDown() && dragMode != DragMode.HIDE || shiftDown()) {
                     regionVerticalOffset += step;
@@ -1429,8 +1430,10 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     }
 
     private @Nullable ScreenPoint handlePosition(Direction face, int extra) {
-        var center = Vec3.atCenterOf(workFirst).add(Vec3.atCenterOf(workLast)).scale(0.5);
-        var corner = face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? workLast : workFirst;
+        var first = Objects.requireNonNull(workFirst);
+        var last = Objects.requireNonNull(workLast);
+        var center = Vec3.atCenterOf(first).add(Vec3.atCenterOf(last)).scale(0.5);
+        var corner = face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? last : first;
         var axis = face.getAxis();
         var length = Math.abs(axis.choose(corner.getX() + 0.5 - center.x, corner.getY() + 0.5 - center.y,
                 corner.getZ() + 0.5 - center.z)) + 0.5;
@@ -1468,8 +1471,9 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     }
 
     private void dragFace(double dx, double dy) {
-        var start = handlePosition(resizeFace, 0);
-        var end = handlePosition(resizeFace, 1);
+        var face = Objects.requireNonNull(resizeFace);
+        var start = handlePosition(face, 0);
+        var end = handlePosition(face, 1);
         if (start == null || end == null) return;
         double x = end.x - start.x, y = end.y - start.y;
         var pixels = Math.hypot(x, y);
@@ -1477,13 +1481,14 @@ public final class WideAreaInterferenceScreen extends UiScreen {
         int step = (int) resizeRemainder;
         if (step == 0) return;
         resizeRemainder -= step;
-        resizeWorkBox(resizeFace, step);
+        resizeWorkBox(face, step);
     }
 
     private void resizeWorkBox(Direction face, int step) {
         var level = minecraft.level;
         if (level == null) return;
-        var next = new RtsWorkBox(workFirst, workLast).resize(face, step, level.getMinY(), level.getMaxY());
+        var box = new RtsWorkBox(Objects.requireNonNull(workFirst), Objects.requireNonNull(workLast));
+        var next = box.resize(face, step, level.getMinY(), level.getMaxY());
         workFirst = next.first();
         workLast = next.last();
         workError = "";
@@ -1899,7 +1904,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
         }
     }
 
-    private float fitFontSize(String value, float preferred, float maximumWidth) {
+    private float fitFontSize(@Nullable String value, float preferred, float maximumWidth) {
         if (value == null || value.isEmpty() || maximumWidth <= 0.0f) return preferred;
         var width = TextWidget.Companion.getTextWidth(value, preferred);
         if (width <= maximumWidth) return preferred;

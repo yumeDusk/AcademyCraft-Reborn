@@ -35,6 +35,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.*;
 import java.util.function.BiPredicate;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 public final class MagneticStructureService {
     public static final int NATIVE_CELL_BUDGET = 128;
     public static final double REGION_MARGIN = 6.0;
@@ -169,7 +171,7 @@ public final class MagneticStructureService {
             return "destruction_denied";
         }
         if (!level.isInWorldBounds(pos) || !level.getWorldBorder().isWithinBounds(pos)) return "out_of_world";
-        if (!level.hasChunkAt(pos)) return "chunk_unloaded";
+        if (!hasChunkAt(level, pos)) return "chunk_unloaded";
         if (!level.mayInteract(player, pos)) return "permission_denied";
         if (!SkillTuning.allowBlockDestruction(player, Skills.MAGNET_MANIPULATION.get())) {
             return "destruction_disabled";
@@ -432,7 +434,8 @@ public final class MagneticStructureService {
         var level = player.level();
         var session = existing.session;
         if (session.pending()) return ProgramResult.rejected("capture_pending");
-        var handle = StructureSpaces.resolve(level.getServer(), session.reference()).orElse(null);
+        var reference = session.requireReference();
+        var handle = StructureSpaces.resolve(level.getServer(), reference).orElse(null);
         if (handle == null || handle.lifecycle() != StructureLifecycle.ACTIVE) {
             releaseProgram(player.getUUID(), "structure_unavailable");
             return ProgramResult.rejected("structure_unavailable");
@@ -443,16 +446,16 @@ public final class MagneticStructureService {
             return ProgramResult.rejected("stale_structure_epoch");
         }
         if (session.directControl) {
-            var status = StructureDirectControl.validate(level, session.reference(), player, session.controllerId());
+            var status = StructureDirectControl.validate(level, reference, player, session.controllerId());
             if (status == StructureDirectControl.Status.ACTIVE) {
-                return ProgramResult.completed("control_active", session.reference());
+                return ProgramResult.completed("control_active", reference);
             }
             releaseProgram(player.getUUID(),
                     status == StructureDirectControl.Status.OCCUPIED ? "structure_controlled" : "structure_unavailable");
             return ProgramResult.rejected(status == StructureDirectControl.Status.OCCUPIED
                     ? "structure_controlled" : "structure_unavailable");
         }
-        var status = StructureDirectControl.acquire(level, session.reference(), player, session.controllerId());
+        var status = StructureDirectControl.acquire(level, reference, player, session.controllerId());
         if (status == StructureDirectControl.Status.OCCUPIED) {
             return ProgramResult.rejected("structure_controlled");
         }
@@ -461,7 +464,7 @@ public final class MagneticStructureService {
         }
         session.directControl = true;
         session.stage = Stage.SUBLEVEL_RETAINED;
-        return ProgramResult.completed("control_acquired", session.reference());
+        return ProgramResult.completed("control_acquired", reference);
     }
 
     private static ProgramResult controlSubLevel(ServerPlayer player, ServerLevel level,
@@ -512,7 +515,7 @@ public final class MagneticStructureService {
         if (isInvalidVector(target)) return ProgramResult.rejected("invalid_target");
         var level = player.level();
         var block = BlockPos.containing(target);
-        if (!level.hasChunkAt(block) || !level.getWorldBorder().isWithinBounds(block)) {
+        if (!hasChunkAt(level, block) || !level.getWorldBorder().isWithinBounds(block)) {
             return ProgramResult.rejected("target_unavailable");
         }
         var canProject = ProgramSpacePolicy.canProject(player);
@@ -587,14 +590,14 @@ public final class MagneticStructureService {
                                              Vec3 direction, double speedScale) {
         var level = player.level();
         var session = control.session;
-        var status = StructureDirectControl.validate(level, session.reference(), player, session.controllerId());
+        var reference = session.requireReference();
+        var status = StructureDirectControl.validate(level, reference, player, session.controllerId());
         if (status != StructureDirectControl.Status.ACTIVE) {
             releaseProgram(player.getUUID(),
                     status == StructureDirectControl.Status.OCCUPIED ? "structure_controlled" : "structure_unavailable");
             return ProgramResult.rejected(status == StructureDirectControl.Status.OCCUPIED
                     ? "structure_controlled" : "structure_unavailable");
         }
-        var reference = session.reference();
         var speed = launchSpeed(speedScale);
         releaseProgram(player.getUUID(), "launched");
         if (!StructureBackendRouter.launch(level, reference, direction, speed)) {
@@ -663,7 +666,7 @@ public final class MagneticStructureService {
         }
     }
 
-    public static void tickPrograms(MinecraftServer server) {
+    public static void tickPrograms(@Nullable MinecraftServer server) {
         if (server == null) return;
         for (var playerId : List.copyOf(PROGRAM_CONTROLS.keySet())) {
             var control = PROGRAM_CONTROLS.get(playerId);
@@ -678,9 +681,9 @@ public final class MagneticStructureService {
             var session = control.session;
             var gameTime = level.getGameTime();
             var angularControl = control.angularHandoff.retain(gameTime, session.controllerId(), session.directControl,
-                    session.directControl && StructureDirectControl.validate(level, session.reference(), player, session.controllerId())
+                    session.directControl && StructureDirectControl.validate(level, session.requireReference(), player, session.controllerId())
                             == StructureDirectControl.Status.ACTIVE,
-                    session.directControl && StructureOrientations.controls(level, session.reference(), session.controllerId()));
+                    session.directControl && StructureOrientations.controls(level, session.requireReference(), session.controllerId()));
             if (control.magnetizeExpiresAt != 0L && gameTime > control.magnetizeExpiresAt) {
                 control.magnetizeExpiresAt = 0L;
                 AcademyCraft.LOGGER.info(
@@ -705,13 +708,14 @@ public final class MagneticStructureService {
                 }
             }
             if (session.directControl) {
-                if (StructureDirectControl.validate(level, session.reference(), player, session.controllerId())
+                var reference = session.requireReference();
+                if (StructureDirectControl.validate(level, reference, player, session.controllerId())
                         != StructureDirectControl.Status.ACTIVE) {
                     releaseProgram(playerId, "structure_unavailable");
                     continue;
                 }
                 if (!control.moving) continue;
-                var motion = StructureDynamics.motion(level, session.reference()).orElse(null);
+                var motion = StructureDynamics.motion(level, reference).orElse(null);
                 if (motion == null) continue;
                 var point = control.localForcePoint == null
                         ? motion.localCenterOfMass() : Vec3.atCenterOf(control.localForcePoint);
@@ -721,7 +725,7 @@ public final class MagneticStructureService {
                         motion.localCenterOfMass(), motion.mass(), false, 0, 0);
                 var force = MagneticStructureControl.pullForce(state, point,
                         control.target, Vec3.ZERO, speed, PROGRAM_STOP_DISTANCE, control.participation(gameTime));
-                if (!StructureDirectControl.submit(level, session.reference(), player, session.controllerId(),
+                if (!StructureDirectControl.submit(level, reference, player, session.controllerId(),
                         new StructurePhysicsControl.Force(point, force))) {
                     releaseProgram(playerId, "control_unavailable");
                 }
@@ -765,7 +769,7 @@ public final class MagneticStructureService {
     private static boolean programControlUsable(ServerPlayer player, Session session, UUID runtimeId) {
         if (session.stage() == Stage.CAPTURING) return false;
         var level = player.level();
-        var handle = StructureSpaces.resolve(level.getServer(), session.reference()).orElse(null);
+        var handle = StructureSpaces.resolve(level.getServer(), session.requireReference()).orElse(null);
         return handle != null && handle.lifecycle() == StructureLifecycle.ACTIVE
                 && handle.runtimeId().equals(runtimeId);
     }
@@ -776,12 +780,12 @@ public final class MagneticStructureService {
         AcademyCraft.LOGGER.info("Magnetic program session {} for {} on {}",
                 detail, playerId, control.session.reference());
         if (control.session.directControl) {
-            StructureDirectControl.release(control.session.reference(), control.session.controllerId());
+            StructureDirectControl.release(control.session.requireReference(), control.session.controllerId());
         }
         control.session.close();
     }
 
-    private static boolean isInvalidVector(Vec3 value) {
+    private static boolean isInvalidVector(@Nullable Vec3 value) {
         return value == null
                 || !Double.isFinite(value.x)
                 || !Double.isFinite(value.y)
@@ -943,6 +947,10 @@ public final class MagneticStructureService {
             return reference;
         }
 
+        private StructureRef requireReference() {
+            return Objects.requireNonNull(reference, "reference");
+        }
+
         public int blockCount() {
             return positions.size();
         }
@@ -1023,6 +1031,7 @@ public final class MagneticStructureService {
                     return false;
                 }
             }
+            var reference = requireReference();
             if (stage == Stage.CAPTURING) {
                 if (!program && extractionHandle != null) {
                     var result = ProgramStructureExtraction.poll(player, reference);
@@ -1071,6 +1080,7 @@ public final class MagneticStructureService {
                 close();
                 return false;
             }
+            var reference = requireReference();
             var status = StructureDirectControl.acquire(level, reference, player, controllerId);
             if (status != StructureDirectControl.Status.ACTIVE) {
                 AcademyCraft.LOGGER.warn("Magnetic pull could not lease SubLevel body {}: {}", reference, status);
@@ -1091,6 +1101,7 @@ public final class MagneticStructureService {
                 close();
                 return false;
             }
+            var reference = requireReference();
             if (StructureDirectControl.validate(level, reference, player, controllerId)
                     != StructureDirectControl.Status.ACTIVE) {
                 close();
@@ -1102,7 +1113,7 @@ public final class MagneticStructureService {
             var center = motion.pose().localToWorldPoint(motion.localCenterOfMass());
             if (Double.isFinite(range)
                     ? player.getEyePosition().distanceToSqr(center) > range * range
-                    : (!level.hasChunkAt(BlockPos.containing(center))
+                    : (!hasChunkAt(level, BlockPos.containing(center))
                             || !level.mayInteract(player, BlockPos.containing(center)))) {
                 close();
                 return false;
@@ -1125,6 +1136,7 @@ public final class MagneticStructureService {
         }
 
         private boolean openRegion(ServerLevel level, ServerPlayer player) {
+            var reference = requireReference();
             var handle = StructureSpaces.resolve(level.getServer(), reference).orElse(null);
             if (handle == null || handle.lifecycle() != StructureLifecycle.ACTIVE) {
                 fail(player, "captured_handle_unavailable");
@@ -1192,6 +1204,7 @@ public final class MagneticStructureService {
             if (region.status() != StructurePhysicsRegion.Status.READY) {
                 return continueOrGiveUp();
             }
+            var reference = requireReference();
             var motion = region.motion(reference).orElse(null);
             if (motion == null) {
                 return continueOrGiveUp();
@@ -1241,6 +1254,7 @@ public final class MagneticStructureService {
             if (region.status() != StructurePhysicsRegion.Status.READY) {
                 return continueOrGiveUp();
             }
+            var reference = requireReference();
             var motion = region.motion(reference).orElse(null);
             if (motion == null) {
                 return continueOrGiveUp();
@@ -1255,7 +1269,7 @@ public final class MagneticStructureService {
             if (Double.isFinite(range)
                     ? player.getEyePosition().distanceToSqr(center) > range * range
                     : (!(player.level() instanceof ServerLevel hostLevel)
-                            || !hostLevel.hasChunkAt(BlockPos.containing(center))
+                            || !hasChunkAt(hostLevel, BlockPos.containing(center))
                             || !hostLevel.mayInteract(player, BlockPos.containing(center)))) {
                 close();
                 return false;
@@ -1284,7 +1298,7 @@ public final class MagneticStructureService {
         private boolean followRegion(ServerPlayer player, StructureMotionState motion) {
             var level = player.level();
             if (region == null) return true;
-            var projection = projection(level, reference, region.bounds().inflate(16.0));
+            var projection = projection(level, requireReference(), region.bounds().inflate(16.0));
             if (projection == null) return true;
             var occupied = union(projection.worldCollisionBoxes());
             if (occupied == null) return true;
@@ -1299,18 +1313,15 @@ public final class MagneticStructureService {
                     level.getWorldBorder().getMaxX(), level.getMaxY(), level.getWorldBorder().getMaxZ());
             var candidate = followBounds(bounds, predicted, motion.linearVelocity(), FOLLOW_LOOKAHEAD_SECONDS,
                     FOLLOW_TRAILING_MARGIN, level.getMinY(), level.getMaxY(), limits);
-            if (candidate == null || candidate.equals(bounds) || !tryRebind(candidate)) {
+            if (candidate != null && !candidate.equals(bounds) && tryRebind(candidate)) return true;
 
-                var conservative = followBounds(bounds, occupied, motion.linearVelocity(), FOLLOW_LOOKAHEAD_SECONDS,
-                        FOLLOW_TRAILING_MARGIN, level.getMinY(), level.getMaxY(), limits);
-                if (conservative == null || conservative.equals(bounds) || !tryRebind(conservative)) {
-                    AcademyCraft.LOGGER.warn("Magnetic pull region follow could not rebase {}; ending safely",
-                            reference);
-                    close();
-                    return false;
-                }
-            }
-            return true;
+            var conservative = followBounds(bounds, occupied, motion.linearVelocity(), FOLLOW_LOOKAHEAD_SECONDS,
+                    FOLLOW_TRAILING_MARGIN, level.getMinY(), level.getMaxY(), limits);
+            if (conservative != null && !conservative.equals(bounds) && tryRebind(conservative)) return true;
+            AcademyCraft.LOGGER.warn("Magnetic pull region follow could not rebase {}; ending safely",
+                    reference);
+            close();
+            return false;
         }
 
         private boolean tryRebind(AABB candidate) {
@@ -1344,7 +1355,7 @@ public final class MagneticStructureService {
                 lease = null;
             }
             if (directControl) {
-                StructureDirectControl.release(reference, controllerId);
+                StructureDirectControl.release(requireReference(), controllerId);
                 directControl = false;
             }
         }

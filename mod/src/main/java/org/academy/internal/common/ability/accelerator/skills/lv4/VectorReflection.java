@@ -499,7 +499,7 @@ public class VectorReflection extends Skill {
 
         static float calculateReflectedDamage(float damage, float availableCP,
                                               float calculationIntensity, boolean devMode) {
-            return calculateReflection(damage, availableCP, calculationIntensity, 3, devMode).reflectedDamage();
+            return calculateReflection(damage, availableCP, calculationIntensity, devMode).reflectedDamage();
         }
 
         public static boolean shouldPreventInvisibility(ServerPlayer player) {
@@ -514,14 +514,6 @@ public class VectorReflection extends Skill {
             return calculateReflection(
                     damage, availableCP, Float.MAX_VALUE,
                     calculationIntensity, 3, 0.0f, devMode);
-        }
-
-        static ReflectionResult calculateReflection(float damage, float availableCP,
-                                                    float calculationIntensity, int milestone,
-                                                    boolean devMode) {
-            return calculateReflection(
-                    damage, availableCP, Float.MAX_VALUE,
-                    calculationIntensity, milestone, 0.0f, devMode);
         }
 
         public static boolean isVectorDefenseActive(ServerPlayer player) {

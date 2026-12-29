@@ -33,6 +33,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 public final class ServerAeromanipProgramRuntime implements AeromanipProgramRuntime, ForwardingProgramTargetResolver {
     private final ProgramImpulseAccumulator impulses =
             new ProgramImpulseAccumulator();
@@ -106,8 +108,8 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             float power
     ) {
         return new ProgramActionTransaction.ProgramAction() {
-            private Entity target;
-            private Vec3 normalizedDirection;
+            private @Nullable Entity target;
+            private @Nullable Vec3 normalizedDirection;
             private double forceMultiplier;
 
             @Override
@@ -129,14 +131,14 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
                 charge(skill, airflowPushCost(power));
                 EntityMotionGuard.runWithMotionSource(player, () ->
                         AeromanipTargeting.steerVelocity(
-                                target,
-                                normalizedDirection,
+                                Objects.requireNonNull(target),
+                                Objects.requireNonNull(normalizedDirection),
                                 1.0,
                                 airflowPushSpeed(power) * forceMultiplier
                         ));
                 target.resetFallDistance();
                 spawnPushEffect(target);
-                return () -> restoreVelocity(target, previous);
+                return () -> restoreVelocity(Objects.requireNonNull(target), previous);
             }
         };
     }
@@ -209,8 +211,8 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
     ) {
         var projection = origin == null ? null : actionReach.projection(origin);
         return new ProgramActionTransaction.ProgramAction() {
-            private Vec3 castOrigin;
-            private Vec3 normalizedDirection;
+            private @Nullable Vec3 castOrigin;
+            private @Nullable Vec3 normalizedDirection;
 
             @Override
             public void validate() {
@@ -224,11 +226,12 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             @Override
             public ProgramActionTransaction.Undo apply() {
                 validate();
+                var normalizedDirection = Objects.requireNonNull(this.normalizedDirection);
                 var bladePlane = requireBladePlane(
                         normalizedDirection, planeDirection, planeMode, true);
                 if (!LaminarCutter.Server.tryProgramCast(
                         player,
-                        castOrigin,
+                        Objects.requireNonNull(castOrigin),
                         normalizedDirection,
                         laminarRange(power),
                         laminarDamageScale(power),
@@ -254,8 +257,8 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
         var initialProjection = targetReference instanceof ProgramProjection handle ? handle
                 : targetReference instanceof ProgramBlockPosition block ? actionReach.projection(block.center()) : null;
         return new ProgramActionTransaction.ProgramAction() {
-            private Vec3 normalizedDirection;
-            private Object support;
+            private @Nullable Vec3 normalizedDirection;
+            private @Nullable Object support;
             private @Nullable ProgramProjection activeProjection;
 
             @Override
@@ -280,6 +283,8 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             @Override
             public ProgramActionTransaction.Undo apply() {
                 validate();
+                var normalizedDirection = Objects.requireNonNull(this.normalizedDirection);
+                var support = Objects.requireNonNull(this.support);
                 var nozzle = activeProjection != null ? HighSpeedJet.Server.placeProjectedNozzle(player, support,
                         normalizedDirection, costMultiplier, activeProjection)
                         : targetType == AeromanipProgramNodeCatalog.NozzleTargetType.ENTITY
@@ -448,11 +453,12 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
                 return StructureOperation.rejected("capture_session_unavailable");
             }
         }
-        if (extractionHost != player.level()) {
+        var currentLevel = player.level();
+        if (extractionHost != currentLevel) {
             clearPendingExtraction(true);
             return StructureOperation.rejected("capture_host_changed");
         }
-        var captureFailure = captureMonitor.pollFailure(id -> StructureCaptureExtractions.poll(extractionHost, player, id));
+        var captureFailure = captureMonitor.pollFailure(id -> StructureCaptureExtractions.poll(currentLevel, player, id));
         if (captureFailure.isPresent()) {
             clearPendingExtraction(true);
             return StructureOperation.result(captureFailure.get());
@@ -873,7 +879,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
                 Math.max(0.35, target.getBbWidth() * 0.55));
     }
 
-    private static void restoreVelocity(Entity entity, Vec3 velocity) {
+    private static void restoreVelocity(@Nullable Entity entity, Vec3 velocity) {
         if (entity == null || entity.isRemoved()) return;
         EntityMotionGuard.runInternalCorrection(
                 entity,
@@ -914,7 +920,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             throw new IllegalArgumentException("Temporary nozzle block is outside program range");
         }
         var pos = new BlockPos(x, y, z);
-        if (!player.level().hasChunkAt(pos)) {
+        if (!hasChunkAt(player.level(), pos)) {
             throw new IllegalArgumentException("Temporary nozzle block is not loaded");
         }
         return pos;
@@ -930,7 +936,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             throw new IllegalArgumentException("Block structure seed is outside program range");
         }
         var position = new BlockPos(block.x(), block.y(), block.z());
-        if (!player.level().hasChunkAt(position)
+        if (!hasChunkAt(player.level(), position)
                 || !player.level().isInWorldBounds(position)) {
             throw new IllegalArgumentException("Block structure seed is unavailable");
         }
@@ -968,7 +974,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
         return SubLevelStructureRefs.isSubLevel(control.reference()) ? subLevelControls.validate(control) : null;
     }
 
-    private @Nullable String validateControl(ProgramStructureControl control) {
+    private @Nullable String validateControl(@Nullable ProgramStructureControl control) {
         if (control == null) return "missing_structure_control";
         if (!control.actorId().equals(player.getUUID())) return "control_actor_mismatch";
         if (!control.runtimeToken().equals(runtimeToken)) return "control_runtime_expired";

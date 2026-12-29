@@ -55,8 +55,9 @@ public final class CatEngineBlockEntity extends BlockEntity implements WirelessU
             e.tRot += (Mth.TWO_PI);
         }
 
-        float f2;
-        for (f2 = e.tRot - e.rot; f2 >= Mth.PI; f2 -= (Mth.TWO_PI)) {
+        float f2 = e.tRot - e.rot;
+        while (f2 >= Mth.PI) {
+            f2 -= Mth.TWO_PI;
         }
 
         while (f2 < -Mth.PI) {

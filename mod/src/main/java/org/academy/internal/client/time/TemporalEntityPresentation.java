@@ -414,7 +414,7 @@ public final class TemporalEntityPresentation {
 
         void catchUp(int serverAge) {
 
-            span = Math.min(2 * span, Math.max(span, serverAge - age));
+            span = Math.clamp(serverAge - age, span, 2 * span);
         }
 
         float sample(float frame) {

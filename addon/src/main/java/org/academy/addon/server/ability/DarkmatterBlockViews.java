@@ -10,6 +10,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 public final class DarkmatterBlockViews {
     private static final ThreadLocal<@Nullable UUID> OBSERVER = new ThreadLocal<>();
 
@@ -34,7 +36,7 @@ public final class DarkmatterBlockViews {
     public static Packet<?> forObserver(ServerPlayer player, Packet<?> packet) {
         if (packet instanceof ClientboundBlockEntityDataPacket update
                 && update.getType() == AddonBlockEntityTypes.DARKMATTER_BLOCK.get()
-                && player.level().hasChunkAt(update.getPos())
+                && hasChunkAt(player.level(), update.getPos())
                 && player.level().getBlockEntity(update.getPos()) instanceof DarkmatterBlockEntity darkmatter) {
             return ClientboundBlockEntityDataPacket.create(darkmatter, (entity, access) -> darkmatter.updateFor(player.getUUID()));
         }

@@ -32,6 +32,7 @@ import org.academy.internal.common.authority.CallerAuthority;
 import org.academy.internal.common.network.TemporalImmunitySyncPacket;
 import org.academy.internal.common.time.ControlTerminalImmunity;
 import org.academy.internal.common.time.TemporalPlayerImmunity;
+import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
@@ -276,7 +277,7 @@ public final class TemporalRuntime implements TemporalService {
     }
 
     @Override
-    public double effectiveScale(ServerLevel level, TemporalChannel channel) {
+    public double effectiveScale(@Nullable ServerLevel level, TemporalChannel channel) {
         if (stopped || level == null || level.getServer() != server) return 1.0D;
         if (channel == TemporalChannel.SERVER_CLOCK) {
             return resolveSaveScale(channel);
@@ -285,7 +286,7 @@ public final class TemporalRuntime implements TemporalService {
     }
 
     @Override
-    public double effectiveScale(Entity entity, TemporalChannel channel) {
+    public double effectiveScale(@Nullable Entity entity, TemporalChannel channel) {
         if (stopped || entity == null
                 || !(entity.level() instanceof ServerLevel level)
                 || level.getServer() != server) {
@@ -299,8 +300,8 @@ public final class TemporalRuntime implements TemporalService {
 
     @Override
     public double effectiveScale(
-            ServerLevel level,
-            BlockPos position,
+            @Nullable ServerLevel level,
+            @Nullable BlockPos position,
             TemporalChannel channel
     ) {
         if (stopped || level == null || position == null
@@ -560,7 +561,7 @@ public final class TemporalRuntime implements TemporalService {
     }
 
     @Override
-    public boolean isRateImmune(Entity entity, TemporalPauseSource source) {
+    public boolean isRateImmune(@Nullable Entity entity, TemporalPauseSource source) {
         return !stopped && entity != null && entity.level().getServer() == server
                 && (TemporalPlayerImmunity.isAutomatic(entity)
                     || hasTerminalImmunity(entity, source)
@@ -1054,13 +1055,13 @@ public final class TemporalRuntime implements TemporalService {
         );
         var key = new ScheduledTickKey(type, position);
         if (relativeScale == 0.0D
-                && !hasScheduledTickUnchecked(queue, position, type)) {
+                && lacksScheduledTickUnchecked(queue, position, type)) {
             binding.frozenRemaining.putIfAbsent(
                     key,
                     (double) Math.max(0, delay)
             );
         } else if (relativeScale > 0.0D
-                && !hasScheduledTickUnchecked(queue, position, type)) {
+                && lacksScheduledTickUnchecked(queue, position, type)) {
             binding.frozenRemaining.remove(key);
         }
         return TemporalScheduledTickMath.scaleNewDelay(delay, relativeScale);
@@ -1666,12 +1667,12 @@ public final class TemporalRuntime implements TemporalService {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static boolean hasScheduledTickUnchecked(
+    private static boolean lacksScheduledTickUnchecked(
             LevelTicks<?> queue,
             BlockPos position,
             Object type
     ) {
-        return ((LevelTicks) queue).hasScheduledTick(position, type);
+        return !((LevelTicks) queue).hasScheduledTick(position, type);
     }
 
     private double resolveScale(
@@ -1884,6 +1885,7 @@ public final class TemporalRuntime implements TemporalService {
         snapshots.clear();
     }
 
+    @Contract("null, _, _ -> false")
     private boolean shouldFallback(
             @Nullable Entity entity,
             @Nullable ServerLevel expectedLevel,

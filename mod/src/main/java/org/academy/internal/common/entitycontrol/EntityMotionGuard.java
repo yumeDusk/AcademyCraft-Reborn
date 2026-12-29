@@ -54,7 +54,7 @@ public final class EntityMotionGuard {
         return shouldBlockMotion(entity);
     }
 
-    public static boolean shouldBlockMovement(Entity entity, @Nullable Vec3 movement) {
+    public static boolean shouldBlockMovement(@Nullable Entity entity, @Nullable Vec3 movement) {
         if (entity != null && movement != null) {
             noteAttemptedPosition(entity, entity.position().add(movement));
         }
@@ -213,7 +213,7 @@ public final class EntityMotionGuard {
 
     public static void imprison(
             @Nullable LivingEntity entity,
-            String sourceId,
+            @Nullable String sourceId,
             long durationTicks,
             double forcedDisplacementThreshold,
             @Nullable Consumer<LivingEntity> forcedDisplacementReaction
@@ -333,7 +333,7 @@ public final class EntityMotionGuard {
         return true;
     }
 
-    public static void runInternalCorrection(Entity entity, Runnable action) {
+    public static void runInternalCorrection(@Nullable Entity entity, @Nullable Runnable action) {
         if (entity == null || action == null) return;
         var depths = INTERNAL_CORRECTIONS.get();
         if (depths == null) {
@@ -351,7 +351,7 @@ public final class EntityMotionGuard {
         }
     }
 
-    public static void runWithMotionSource(@Nullable Entity source, Runnable action) {
+    public static void runWithMotionSource(@Nullable Entity source, @Nullable Runnable action) {
         if (source == null || action == null) {
             if (action != null) action.run();
             return;
@@ -370,7 +370,7 @@ public final class EntityMotionGuard {
         }
     }
 
-    public static <T extends @Nullable Object> T callWithMotionSource(@Nullable Entity source, Supplier<T> action) {
+    public static <T extends @Nullable Object> T callWithMotionSource(@Nullable Entity source, @Nullable Supplier<T> action) {
         if (action == null) return null;
         if (source == null) return action.get();
         var sources = MOTION_SOURCES.get();
@@ -387,7 +387,7 @@ public final class EntityMotionGuard {
         }
     }
 
-    private static boolean shouldBlockMotion(Entity entity) {
+    private static boolean shouldBlockMotion(@Nullable Entity entity) {
         if (entity == null || entity.level().isClientSide()) return false;
         if (isInternalCorrection(entity)) return false;
         if (TemporalMutationProtection.shouldBlock(entity)) return true;
@@ -470,7 +470,7 @@ public final class EntityMotionGuard {
         return isGuardInfrastructure(frame.getDeclaringClass(), frame.getMethodName());
     }
 
-    static boolean isGuardInfrastructure(Class<?> owner, String method) {
+    static boolean isGuardInfrastructure(@Nullable Class<?> owner, @Nullable String method) {
         if (owner == null || method == null) return false;
         if (owner == EntityMotionGuard.class) return true;
         var name = owner.getName();
@@ -534,7 +534,7 @@ public final class EntityMotionGuard {
         return entity.level().dimension().identifier().toString();
     }
 
-    private static void noteAttemptedPosition(Entity entity, Vec3 destination) {
+    private static void noteAttemptedPosition(Entity entity, @Nullable Vec3 destination) {
         if (!(entity instanceof LivingEntity living) || destination == null
                 || entity.level().isClientSide() || isInternalCorrection(entity)) {
             return;

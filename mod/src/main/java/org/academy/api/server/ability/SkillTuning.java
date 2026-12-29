@@ -470,7 +470,7 @@ public final class SkillTuning {
             this(entries, globalDamageMultiplier, CategoryTuningSnapshot.DEFAULT);
         }
 
-        public SyncPacket(Map<String, Entry> entries, float globalDamageMultiplier, CategoryTuningSnapshot categoryTuning) {
+        public SyncPacket(@Nullable Map<String, Entry> entries, float globalDamageMultiplier, CategoryTuningSnapshot categoryTuning) {
             this.categoryTuning = categoryTuning;
             this.entries = entries == null ? Map.of() : Map.copyOf(entries);
             this.globalDamageMultiplier = globalDamageMultiplier;

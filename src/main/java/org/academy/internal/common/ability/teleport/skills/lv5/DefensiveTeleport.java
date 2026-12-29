@@ -68,7 +68,6 @@ import org.misaka.api.common.network.packet.Packet;
 import org.misaka.api.common.network.packet.PacketType;
 
 import java.util.List;
-import java.util.Objects;
 
 import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
 
@@ -191,7 +190,6 @@ public final class DefensiveTeleport extends Skill {
                                         player, MultipartEntityTargeting.root(entity)))
                         .stream()
                         .map(MultipartEntityTargeting::resolve)
-                        .filter(Objects::nonNull)
                         .distinct()
                         .toList();
                 TargetSelectionRenderer.renderRegion(event, this, box, TargetSelectionRenderer.Palette.TELEPORT);
@@ -299,7 +297,6 @@ public final class DefensiveTeleport extends Skill {
                                     player, MultipartEntityTargeting.root(entity)))
                     .stream()
                     .map(MultipartEntityTargeting::resolve)
-                    .filter(Objects::nonNull)
                     .distinct()
                     .toList();
             final List<OrientationBackendAccess.Body> structures;

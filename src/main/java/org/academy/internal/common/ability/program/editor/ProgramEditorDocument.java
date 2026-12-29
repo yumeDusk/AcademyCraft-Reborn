@@ -184,6 +184,14 @@ public final class ProgramEditorDocument {
         return success(replace(new ProgramGraph(nodes, program.graph().edges()), positions));
     }
 
+    private @Nullable EditResult validateNodeSelection(Set<@Nullable Integer> nodeIds) {
+        for (var nodeId : nodeIds) {
+            if (nodeId == null) return failure(ProgramDiagnosticCode.INVALID_NODE, -1, null);
+            if (node(nodeId) == null) return failure(ProgramDiagnosticCode.INVALID_NODE, nodeId, null);
+        }
+        return null;
+    }
+
     public EditResult removeNode(int nodeId) {
         return removeNodes(Set.of(nodeId));
     }
@@ -192,12 +200,8 @@ public final class ProgramEditorDocument {
         if (nodeIds == null || nodeIds.isEmpty()) {
             return failure(ProgramDiagnosticCode.INVALID_NODE, -1, null);
         }
-        for (var nodeId : nodeIds) {
-            if (nodeId == null || node(nodeId) == null) {
-                return failure(ProgramDiagnosticCode.INVALID_NODE,
-                        nodeId == null ? -1 : nodeId, null);
-            }
-        }
+        var selectionError = validateNodeSelection(nodeIds);
+        if (selectionError != null) return selectionError;
         var nodes = program.graph().nodes().stream()
                 .filter(node -> !nodeIds.contains(node.id())).toList();
         var edges = program.graph().edges().stream().filter(edge ->
@@ -222,12 +226,8 @@ public final class ProgramEditorDocument {
                 || !Double.isFinite(deltaX) || !Double.isFinite(deltaY)) {
             return failure(ProgramDiagnosticCode.INVALID_NODE, -1, null);
         }
-        for (var nodeId : nodeIds) {
-            if (nodeId == null || node(nodeId) == null) {
-                return failure(ProgramDiagnosticCode.INVALID_NODE,
-                        nodeId == null ? -1 : nodeId, null);
-            }
-        }
+        var selectionError = validateNodeSelection(nodeIds);
+        if (selectionError != null) return selectionError;
         var positions = new HashMap<>(program.editorLayout().nodePositions());
         for (var nodeId : nodeIds) {
             var position = positions.get(nodeId);

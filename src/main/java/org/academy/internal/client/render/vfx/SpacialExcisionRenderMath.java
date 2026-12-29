@@ -312,7 +312,7 @@ final class SpacialExcisionRenderMath {
             List<ClipPoint> input, int boundary, float nearW
     ) {
         var output = new ArrayList<ClipPoint>(input.size() + 1);
-        var previous = input.get(input.size() - 1);
+        var previous = input.getLast();
         var previousDistance = clipDistance(previous, boundary, nearW);
         if (!Float.isFinite(previousDistance)) return List.of();
         var previousInside = previousDistance >= 0.0f;

@@ -198,7 +198,8 @@ public final class SubLevelRestoreService {
             try {
                 var restored = entry.entity().teleport(new TeleportTransition(entry.level(), entry.position(),
                         Vec3.ZERO, entry.yaw(), entry.pitch(), Set.of(), TeleportTransition.DO_NOTHING));
-                if (restored == null || !registered(entry.level(), restored)) complete = false;
+                if (restored != null && registered(entry.level(), restored)) continue;
+                complete = false;
             } catch (RuntimeException failure) {
                 complete = false;
                 AcademyCraft.LOGGER.error("SubLevel staticize could not move entity {} back",

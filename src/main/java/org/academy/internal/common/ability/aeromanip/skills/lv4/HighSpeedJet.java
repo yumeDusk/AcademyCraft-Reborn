@@ -30,7 +30,6 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -257,7 +256,6 @@ public final class HighSpeedJet extends Skill {
 
         private static final class PlacementContext extends ClientContext {
             private final LocalPlayer player;
-            private PlacementTarget target;
 
             private PlacementContext(LocalPlayer player) {
                 this.player = player;
@@ -292,7 +290,7 @@ public final class HighSpeedJet extends Skill {
             private PlacementTarget updateTarget(float partialTick) {
                 float phase = TemporalEntityPresentation.samplePhase(player, partialTick);
                 var eye = TemporalEntityPresentation.sampleEyePosition(player, partialTick, phase);
-                target = resolvePlacementTarget(player, partialTick, eye, player.getViewVector(phase));
+                var target = resolvePlacementTarget(player, partialTick, eye, player.getViewVector(phase));
                 HighSpeedJetHighlightClient.setPreviewEntity(
                         target instanceof EntityPlacement entity ? entity.entity() : null);
                 return target;
@@ -787,8 +785,8 @@ public final class HighSpeedJet extends Skill {
             return new EntityPlacement(entity, towardPlayerDirection(eye, entity.getBoundingBox(), look));
         }
         if (structure != null) return structure;
-        if (blockHit instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
-            return new BlockPlacement(hit.getBlockPos().immutable(), hit.getDirection());
+        if (blockHit.getType() == HitResult.Type.BLOCK) {
+            return new BlockPlacement(blockHit.getBlockPos().immutable(), blockHit.getDirection());
         }
         return null;
     }

@@ -59,7 +59,7 @@ public final class CaptureSoftClearance {
                 || NativeStructureDimensions.isStorageLevel(host.dimension())) {
             return rejected("capture_host_or_mode_unavailable");
         }
-        var backend = StructureBackendRouter.captureTarget(host, capture.physical()).orElse(null);
+        var backend = StructureBackendRouter.captureTarget(host, true).orElse(null);
         if (backend == null) return rejected("extraction_backend_unavailable");
         if (capture.positions().isEmpty() || capture.positions().size() > capture.maximumBlocks()
                 || capture.positions().size() > backend.cellBudget()) return rejected("capture_selection_budget");
@@ -106,7 +106,7 @@ public final class CaptureSoftClearance {
         if (pendingTick) return new StructureOperation.Result<>(StructureOperation.Status.TERRAIN_PENDING,
                 "capture_source_scheduled_tick_pending", Optional.empty(), Optional.empty());
         var prepared = retained.equals(capture.positions()) ? capture : new StructureCaptureRequest(retained,
-                capture.maximumBlocks(), capture.maximumSpan(), capture.permission(), capture.physical(), capture.skillCreation());
+                capture.maximumBlocks(), capture.maximumSpan(), capture.permission(), true, capture.skillCreation());
         return new StructureOperation.Result<>(StructureOperation.Status.READY, "capture_selection_inspected",
                 Optional.empty(), Optional.of(new Selection(prepared, soft, images)));
     }
@@ -176,9 +176,11 @@ public final class CaptureSoftClearance {
                 return rejected("capture_soft_clearance_denied_or_changed");
             }
         }
-        if (!selection.current(host)) return rejected("capture_source_changed_during_soft_clearance");
-        return new StructureOperation.Result<>(StructureOperation.Status.READY, "capture_selection_prepared",
-                Optional.empty(), Optional.of(selection.request()));
+        if (selection.current(host)) {
+            return new StructureOperation.Result<>(StructureOperation.Status.READY, "capture_selection_prepared",
+                    Optional.empty(), Optional.of(selection.request()));
+        }
+        return rejected("capture_source_changed_during_soft_clearance");
     }
 
     static boolean canClearRejected(String rejection) {

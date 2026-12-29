@@ -1101,7 +1101,7 @@ public final class SpacialExcisionVfxClient {
                 vertices.add(new WorldClipVertex(point, clip.w));
             }
             var output = new ArrayList<WorldClipVertex>(vertices.size() + 1);
-            var previous = vertices.get(vertices.size() - 1);
+            var previous = vertices.getLast();
             var previousInside = previous.clipW() >= 0.0f;
             for (var current : vertices) {
                 var currentInside = current.clipW() >= 0.0f;
@@ -1477,7 +1477,7 @@ public final class SpacialExcisionVfxClient {
                 float minimumW
         ) {
             var output = new ArrayList<MaskClipVertex>(4);
-            var previous = input.get(input.size() - 1);
+            var previous = input.getLast();
             var previousInside = previous.clipW() >= minimumW;
             for (var current : input) {
                 var currentInside = current.clipW() >= minimumW;
@@ -1540,18 +1540,10 @@ public final class SpacialExcisionVfxClient {
                 VisibleCut visible,
                 VfxCamera camera
         ) {
-            if (!putLineClipVertex(
-                    lineClipScratchA, 0, a, flowA, materialUA, 0.0f,
-                    alphaA, camera)
-                    || !putLineClipVertex(
-                    lineClipScratchA, 1, b, flowB, materialUB, 1.0f,
-                    alphaB, camera)
-                    || !putLineClipVertex(
-                    lineClipScratchA, 2, c, flowC, materialUC, materialVC,
-                    alphaC, camera)) {
-                return 0;
-            }
-            var clippedCount = prepareLineVertices(visible, camera);
+            var clippedCount = putLineClipVertex(lineClipScratchA, 0, a, flowA, materialUA, 0.0f, alphaA, camera)
+                    && putLineClipVertex(lineClipScratchA, 1, b, flowB, materialUB, 1.0f, alphaB, camera)
+                    && putLineClipVertex(lineClipScratchA, 2, c, flowC, materialUC, materialVC, alphaC, camera)
+                    ? prepareLineVertices(visible, camera) : 0;
             if (clippedCount < 3) return 0;
             var clipped = visible.clipOriginalToCameraFront()
                     ? lineClipScratchA : lineClipScratchB;

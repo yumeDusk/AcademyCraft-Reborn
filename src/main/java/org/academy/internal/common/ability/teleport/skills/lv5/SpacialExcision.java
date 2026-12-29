@@ -296,8 +296,9 @@ public final class SpacialExcision extends Skill {
             if (isNotOwnerTeleportExecution(event.context())) return;
             var recorded = pending.remove(event.context());
             removeTeleportExecutionByIdentity(event.context());
-            if (!event.successful() || recorded == null) return;
-            for (var teleport : recorded) recordSuccessfulTeleport(teleport);
+            if (event.successful() && recorded != null) {
+                for (var teleport : recorded) recordSuccessfulTeleport(teleport);
+            }
         }
 
         private void removeTeleportExecutionByIdentity(ActiveExecutionContext target) {

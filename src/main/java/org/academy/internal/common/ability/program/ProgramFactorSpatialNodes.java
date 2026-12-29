@@ -45,6 +45,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -218,7 +219,7 @@ public final class ProgramFactorSpatialNodes {
                     }),
             query("logic/key_down", UNIT, false, List.of(requiredInput("text", TEXT)), output("value", BOOLEAN),
                     ProgramNodeScope.COMMON, (context, config, inputs) -> {
-                        var input = Optional.ofNullable(caster(context).getLastClientInput()).orElse(Input.EMPTY);
+                        var input = Objects.requireNonNullElse(caster(context).getLastClientInput(), Input.EMPTY);
                         var key = text(inputs, "").strip().toLowerCase(Locale.ROOT);
                         var down = switch (key) {
                             case "forward" -> input.forward();
@@ -354,7 +355,7 @@ public final class ProgramFactorSpatialNodes {
                     ProgramNodeScope.COMMON, (context, mode, inputs) -> {
                         var threshold = ((Number) inputs.requireCompatible("value", FLOAT).value()).doubleValue();
                         return filterBlocks(context, inputs, target -> {
-                            var hardness = hardness(caster(context), target);
+                            var hardness = hardness(context, target);
                             return switch (mode) {
                                 case "greater" -> hardness > threshold;
                                 case "less" -> hardness < threshold;
@@ -565,7 +566,7 @@ public final class ProgramFactorSpatialNodes {
         var level = target.level();
         return switch (kind) {
             case "registry_name" -> new ProgramFactor.Text(BuiltInRegistries.BLOCK.getKey(target.state().getBlock()).toString());
-            case "hardness" -> new ProgramFactor.Numeric(hardness(caster(context), target));
+            case "hardness" -> new ProgramFactor.Numeric(hardness(context, target));
             case "explosion_resistance" -> new ProgramFactor.Numeric(target.state().getBlock() instanceof DarkmatterConfigurableBlock
                     ? DarkmatterConfigurableBlock.profile(level, target.pos()).explosionResistance()
                     : target.state().getBlock().getExplosionResistance());
@@ -580,7 +581,8 @@ public final class ProgramFactorSpatialNodes {
         };
     }
 
-    private static float hardness(ServerPlayer player, BlockTarget target) {
+    private static float hardness(ProgramVmContext context, BlockTarget target) {
+        caster(context);
         return target.state().getDestroySpeed(target.level(), target.pos());
     }
 

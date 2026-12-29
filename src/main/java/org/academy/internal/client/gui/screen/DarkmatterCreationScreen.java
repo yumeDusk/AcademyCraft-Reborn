@@ -260,7 +260,6 @@ public final class DarkmatterCreationScreen extends UiScreen {
         int contentW = Math.max(120, compact ? panelWidth - marginX * 2 : 238);
         int bodyTop = 62;
         int bodyBottom = panelHeight - 36;
-        int availH = Math.max(80, bodyBottom - bodyTop);
         int inputY = compact ? bodyTop + 4 : 82;
         nameBox = new TextInputWidget(32);
         nameBox.setText(editing.name());

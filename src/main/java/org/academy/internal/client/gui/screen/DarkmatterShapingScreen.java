@@ -543,8 +543,9 @@ public final class DarkmatterShapingScreen extends UiScreen {
         modifierContent.clearChildren();
         var index = 0;
         for (var type : DarkmatterShapingRegistries.modifiers()) {
-            if (!type.supports(selectedShape)) continue;
-            modifierContent.addChild("modifier_" + index++, modifierRow(type));
+            if (type.supports(selectedShape)) {
+                modifierContent.addChild("modifier_" + index++, modifierRow(type));
+            }
         }
         if (index == 0) {
             var empty = new TextWidget(Component.translatable(

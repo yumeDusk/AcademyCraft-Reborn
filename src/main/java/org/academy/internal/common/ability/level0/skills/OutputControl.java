@@ -171,8 +171,8 @@ public final class OutputControl extends Skill {
             DAMAGE_CONTEXT.remove();
             return requestedHealth;
         }
-        var context = stack.peek();
-        if (context == null || !Float.isFinite(context.abilityOutput)) return requestedHealth;
+        var context = stack.getFirst();
+        if (!Float.isFinite(context.abilityOutput)) return requestedHealth;
 
         var currentHealth = entity.getHealth();
         if (!(requestedHealth < currentHealth)) return requestedHealth;
@@ -234,8 +234,8 @@ public final class OutputControl extends Skill {
             DAMAGE_CONTEXT.remove();
             return null;
         }
-        var context = stack.peek();
-        return context != null && context.source == source ? context : null;
+        var context = stack.getFirst();
+        return context.source == source ? context : null;
     }
 
     static float scaleHealthLoss(float healthLoss, float abilityOutput, boolean finalized) {

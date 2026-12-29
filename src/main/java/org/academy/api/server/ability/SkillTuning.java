@@ -145,20 +145,25 @@ public final class SkillTuning {
 
         public static CategoryTuningSnapshot from(@Nullable AbilityConfig config) {
             if (config == null) return DEFAULT;
-            var m = config.mentalout;
-            var e = config.electromaster;
-            var a = config.aeromanip;
+            return resolve(config.mentalout, config.electromaster, config.aeromanip);
+        }
+
+        private static CategoryTuningSnapshot resolve(
+                AbilityConfig.@Nullable MentaloutSettings mentalout,
+                AbilityConfig.@Nullable ElectromasterSettings electromaster,
+                AbilityConfig.@Nullable AeromanipSettings aeromanip
+        ) {
             return new CategoryTuningSnapshot(
-                    m == null ? DEFAULT.mentalStuporCostPerTarget : nonNegative(m.mentalStuporCostPerTarget, 10.0f),
-                    m == null ? DEFAULT.impressionManipulationCostPerTarget : nonNegative(m.impressionManipulationCostPerTarget, 10.0f),
-                    m == null ? DEFAULT.commandPositioningCostPerTarget : nonNegative(m.commandPositioningCostPerTarget, 10.0f),
-                    m == null ? DEFAULT.mentalTakeoverOccupation : nonNegative(m.mentalTakeoverOccupation, 100.0f),
-                    m == null ? DEFAULT.mentalIntrusionMaxDistance : Math.clamp(finite(m.mentalIntrusionMaxDistance, 96.0f), 16.0f, 256.0f),
-                    e == null ? DEFAULT.paralysisDamageEnabled : e.paralysisDamageEnabled,
-                    e == null ? DEFAULT.paralysisMinimumDamage : nonNegative(e.paralysisMinimumDamage, 2.0f),
-                    e == null ? DEFAULT.paralysisMaxHealthFraction : Math.clamp(finite(e.paralysisMaxHealthFraction, 0.01f), 0.0f, 1.0f),
-                    a == null ? DEFAULT.compressedAirCapacity : Math.max(0, a.compressedAirCapacity),
-                    a == null ? DEFAULT.compressedAirRecoveryPerTick : nonNegative(a.compressedAirRecoveryPerTick, 4.0f)
+                    mentalout == null ? DEFAULT.mentalStuporCostPerTarget : nonNegative(mentalout.mentalStuporCostPerTarget, 10.0f),
+                    mentalout == null ? DEFAULT.impressionManipulationCostPerTarget : nonNegative(mentalout.impressionManipulationCostPerTarget, 10.0f),
+                    mentalout == null ? DEFAULT.commandPositioningCostPerTarget : nonNegative(mentalout.commandPositioningCostPerTarget, 10.0f),
+                    mentalout == null ? DEFAULT.mentalTakeoverOccupation : nonNegative(mentalout.mentalTakeoverOccupation, 100.0f),
+                    mentalout == null ? DEFAULT.mentalIntrusionMaxDistance : Math.clamp(finite(mentalout.mentalIntrusionMaxDistance, 96.0f), 16.0f, 256.0f),
+                    electromaster == null ? DEFAULT.paralysisDamageEnabled : electromaster.paralysisDamageEnabled,
+                    electromaster == null ? DEFAULT.paralysisMinimumDamage : nonNegative(electromaster.paralysisMinimumDamage, 2.0f),
+                    electromaster == null ? DEFAULT.paralysisMaxHealthFraction : Math.clamp(finite(electromaster.paralysisMaxHealthFraction, 0.01f), 0.0f, 1.0f),
+                    aeromanip == null ? DEFAULT.compressedAirCapacity : Math.max(0, aeromanip.compressedAirCapacity),
+                    aeromanip == null ? DEFAULT.compressedAirRecoveryPerTick : nonNegative(aeromanip.compressedAirRecoveryPerTick, 4.0f)
             );
         }
     }

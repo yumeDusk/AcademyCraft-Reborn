@@ -307,7 +307,8 @@ public final class EnergyLaserTowerBlockEntity extends MultiBlockEntity
         int rate = Math.max(0, academy.getGenericConfig().misakaRelayEnergyTransferPerTick);
         int multiplier = Math.max(1, academy.getGenericConfig().misakaRelayEnergyHyperMultiplier);
         long limit = Math.min(Integer.MAX_VALUE, entry.hyper ? (long) rate * multiplier : rate);
-        int available = (int) Math.min(energyStored, Math.max(0L, limit - satelliteOutputUsed));
+        int stored = energyStored;
+        int available = Math.clamp(limit - satelliteOutputUsed, Math.min(0, stored), stored);
         int extracted = Math.min(maxExtract, available);
         if (!simulate && extracted > 0) {
             satelliteOutputUsed += extracted;
@@ -326,7 +327,7 @@ public final class EnergyLaserTowerBlockEntity extends MultiBlockEntity
             return main.receiveEnergy(maxReceive, simulate);
         }
         int space = getMaxEnergyStorage() - energyStored;
-        int take = Math.min(space, Math.max(0, maxReceive));
+        int take = Math.clamp(maxReceive, Math.min(0, space), space);
         if (!simulate && take > 0) {
             energyStored += take;
             setChanged();

@@ -50,9 +50,6 @@ public final class MisakaNetworkAllocations extends SavedData {
         data.dataVersion = dataVersion;
         if (raw != null) {
             for (var entry : raw.entrySet()) {
-                if (entry.getKey() == null) {
-                    continue;
-                }
                 try {
                     var networkId = UUID.fromString(entry.getKey());
                     data.byNetworkId.put(networkId, clampPlayerPercents(entry.getValue()));

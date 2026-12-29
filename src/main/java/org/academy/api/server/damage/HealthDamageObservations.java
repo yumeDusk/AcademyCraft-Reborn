@@ -281,7 +281,7 @@ public final class HealthDamageObservations {
         var scopes = ACTIVE.get();
         if (scopes == null || !CallerAuthority
                 .after(HealthDamageObservations.class, "recordDeathCompleted").isAcademy()) return;
-        if (scopes != null) for (var observation : scopes) {
+        for (var observation : scopes) {
             if (observation.subject == subject) {
                 observation.intent.deathCompleted = true;
                 return;

@@ -172,12 +172,11 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
             return teleportProjected(targetReference, destination, direction, power);
         }
         return new ProgramActionTransaction.ProgramAction() {
-            private Entity target;
             private ProgramActionTransaction.ProgramAction action;
 
             @Override
             public void validate() throws Exception {
-                target = requireEntityTarget(targetReference);
+                var target = requireEntityTarget(targetReference);
                 requireEntityInRange(target);
                 if (target != player) requireMovementAllowed(target);
                 action = teleportAction(

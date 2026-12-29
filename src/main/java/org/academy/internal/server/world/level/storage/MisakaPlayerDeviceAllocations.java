@@ -46,11 +46,7 @@ public final class MisakaPlayerDeviceAllocations extends SavedData {
     private MisakaPlayerDeviceAllocations(@Nullable Map<UUID, Map<Identifier, Integer>> byPlayer) {
         this.byPlayer = new HashMap<>();
         if (byPlayer != null) {
-            byPlayer.forEach((uuid, map) -> {
-                if (uuid != null) {
-                    this.byPlayer.put(uuid, sanitizeDeviceMap(map));
-                }
-            });
+            byPlayer.forEach((uuid, map) -> this.byPlayer.put(uuid, sanitizeDeviceMap(map)));
         }
     }
 

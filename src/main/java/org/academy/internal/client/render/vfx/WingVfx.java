@@ -106,7 +106,6 @@ public final class WingVfx implements Vfx {
     private static final float[][][] CACHED_VERTICAL_VERTEX_BUFFER =
             VertexUtil.Ring.getVerticalVertexBuffer(1.0f, 1.0f, RING_SEGMENTS);
 
-    private static final double[] displacementBuffer = new double[2];
     private static final double[] warpedYBuffer = new double[1];
     private static final Quaternionf tempTiltQuat = new Quaternionf();
     private static final Quaternionf tempRotQuat = new Quaternionf();
@@ -178,7 +177,6 @@ public final class WingVfx implements Vfx {
     }
 
     private final Map<WingKind, ByteBuffer> instanceBuffers = new EnumMap<>(WingKind.class);
-    private @Nullable ByteBuffer ascensionBuffer;
 
     /** Mesh noise and sweep start times share the actor's visual clock, not its vanilla tick count. */
     public record MeshFrame(double tick, boolean storm, boolean platinum, boolean darkmatter,
@@ -347,7 +345,6 @@ public final class WingVfx implements Vfx {
 
         var counts = new EnumMap<WingKind, Integer>(WingKind.class);
         var meshes = new ArrayList<MeshActor>();
-        var ascensionInstances = 0;
 
         for (var root : roots.entrySet()) {
             var entity = level.getEntity(root.getKey());
@@ -360,7 +357,6 @@ public final class WingVfx implements Vfx {
             }
             // White ascension is now graph-authored energy streams, not the legacy tornado mesh.
         }
-        if (counts.isEmpty() && ascensionInstances == 0) return;
 
         for (var countEntry : counts.entrySet()) {
             var kind = countEntry.getKey();
@@ -374,28 +370,6 @@ public final class WingVfx implements Vfx {
             }
             buffer.flip();
             if (buffer.hasRemaining()) sink.push(new WingData(kind, WingData.Layer.STABLE, buffer));
-        }
-
-        if (ascensionInstances > 0) {
-            var buffer = ensureAscensionBuffer(ascensionInstances);
-            var builder = Std140Builder.intoBuffer(buffer);
-            for (var root : roots.entrySet()) {
-                var entity = level.getEntity(root.getKey());
-                if (!(entity instanceof LivingEntity player)) continue;
-                var actorTick = TemporalPresentationClock.sampleEntityTicks(player);
-                var transition = transitionProjection(player.getId(), actorTick);
-                if (transition == null || !transition.ascension().visible()) continue;
-                buildTransitionWings(
-                        builder,
-                        root.getValue(),
-                        (float) actorTick,
-                        transition.ascension()
-                );
-            }
-            buffer.flip();
-            if (buffer.hasRemaining()) {
-                sink.push(new WingData(WingKind.WHITE, WingData.Layer.ASCENSION, buffer));
-            }
         }
     }
 
@@ -612,15 +586,6 @@ public final class WingVfx implements Vfx {
         return buffer;
     }
 
-    private ByteBuffer ensureAscensionBuffer(int requiredInstances) {
-        var requiredBytes = (long) requiredInstances * INSTANCE_STRIDE;
-        if (ascensionBuffer == null || ascensionBuffer.capacity() < requiredBytes) {
-            ascensionBuffer = BufferUtils.createByteBuffer(Math.max((int) requiredBytes, 256 * INSTANCE_STRIDE));
-        }
-        ascensionBuffer.clear();
-        return ascensionBuffer;
-    }
-
     private static void buildPersistentWings(Std140Builder builder, Matrix4f modelRoot, WingKind kind, float time) {
         var tornado = new Matrix4f(modelRoot).mul(baseMatrix(kind));
         var widthScale = ringWidthScale(kind);
@@ -634,51 +599,27 @@ public final class WingVfx implements Vfx {
             var m4 = new Matrix4f(tornado).mul(new Matrix4f().rotate(new Quaternionf().rotateZ(-30.0f * Mth.DEG_TO_RAD).rotateX(-30.0f * Mth.DEG_TO_RAD)));
             renderTornado(builder, m4, time + TORNADO_OFFSET_4, widthScale);
         } else {
-            buildAdvancedWings(builder, tornado, time, widthScale, 1.0f, 1.0f, 30.0f, 30.0f);
+            buildAdvancedWings(builder, tornado, time, widthScale);
         }
-    }
-
-    private static void buildTransitionWings(
-            Std140Builder builder,
-            Matrix4f modelRoot,
-            float time,
-            WingTransitionAnimation.Pose pose
-    ) {
-        if (!pose.visible()) return;
-        var tornado = new Matrix4f(modelRoot).mul(WING_BASE_MATRIX);
-        buildAdvancedWings(
-                builder,
-                tornado,
-                time,
-                ringWidthScale(WingKind.WHITE),
-                pose.radialScale(),
-                pose.lengthScale(),
-                pose.spreadDegrees(),
-                pose.pitchDegrees()
-        );
     }
 
     private static void buildAdvancedWings(
             Std140Builder builder,
             Matrix4f tornado,
             float time,
-            float widthScale,
-            float radialScale,
-            float lengthScale,
-            float spreadDegrees,
-            float pitchDegrees
+            float widthScale
     ) {
         var left = new Matrix4f(tornado)
                 .rotate(new Quaternionf()
-                        .rotateZ(spreadDegrees * Mth.DEG_TO_RAD)
-                        .rotateX(pitchDegrees * Mth.DEG_TO_RAD))
-                .scale(radialScale, lengthScale, radialScale);
+                        .rotateZ(30.0f * Mth.DEG_TO_RAD)
+                        .rotateX(30.0f * Mth.DEG_TO_RAD))
+                .scale(1.0f, 1.0f, 1.0f);
         renderTornado(builder, left, time + TORNADO_OFFSET_LEFT, widthScale);
         var right = new Matrix4f(tornado)
                 .rotate(new Quaternionf()
-                        .rotateZ(-spreadDegrees * Mth.DEG_TO_RAD)
-                        .rotateX(pitchDegrees * Mth.DEG_TO_RAD))
-                .scale(radialScale, lengthScale, radialScale);
+                        .rotateZ(-30.0f * Mth.DEG_TO_RAD)
+                        .rotateX(30.0f * Mth.DEG_TO_RAD))
+                .scale(1.0f, 1.0f, 1.0f);
         renderTornado(builder, right, time + TORNADO_OFFSET_RIGHT, widthScale);
     }
 
@@ -809,10 +750,6 @@ public final class WingVfx implements Vfx {
         var width = BASE_RING_WIDTH
                 * (1.0f + baseNoise * WIDTH_BASE_NOISE_SCALE + detailNoise * WIDTH_DETAIL_NOISE_SCALE);
         return Math.max(0.015f * SIZE, width);
-    }
-
-    static void renderSingleTornado(PoseStack poseStack, VertexConsumer vertexConsumer, float effectiveTime) {
-        renderSingleTornado(poseStack, vertexConsumer, effectiveTime, 1.0f, 1.0f);
     }
 
     static void renderSingleTornado(PoseStack poseStack, VertexConsumer vertexConsumer,

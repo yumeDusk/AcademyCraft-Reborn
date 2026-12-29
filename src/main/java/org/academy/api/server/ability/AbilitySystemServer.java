@@ -1149,7 +1149,7 @@ public final class AbilitySystemServer {
         var uuid = player.getUUID();
         var actualCost = Math.max(0, OutputControl.adjustCpCost(this, uuid, skill, cost)
                 * playerCPManager.getCalculationIntensity(uuid));
-        var level = getPlayerSkillLevel(uuid, skill.getKeyString());
+        getPlayerSkillLevel(uuid, skill.getKeyString());
         if (!playerCPManager.tryOccupationIf(
                 uuid,
                 actualCost,

@@ -179,12 +179,9 @@ public final class MisakaNetManageSupport {
         }
         var governance = MisakaNetworkGovernance.get(server);
         var clamped = MisakaNetworkAllocations.clampPlayerPercents(percents);
-        for (var entry : clamped.entrySet()) {
-            if (entry.getValue() == null || entry.getValue() <= 0) {
-                continue;
-            }
-            if (!governance.hasPermission(entry.getKey(), networkId, MisakaNetworkPermission.ACCESS)
-                    && !governance.hasPermission(entry.getKey(), networkId, MisakaNetworkPermission.ADMIN)) {
+        for (var playerId : clamped.keySet()) {
+            if (!governance.hasPermission(playerId, networkId, MisakaNetworkPermission.ACCESS)
+                    && !governance.hasPermission(playerId, networkId, MisakaNetworkPermission.ADMIN)) {
                 return false;
             }
         }

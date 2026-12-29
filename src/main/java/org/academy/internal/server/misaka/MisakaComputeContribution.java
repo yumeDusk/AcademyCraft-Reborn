@@ -243,7 +243,7 @@ public final class MisakaComputeContribution {
                 float prioritySum = 0.0f;
                 for (var entry : playerPercents.entrySet()) {
                     UUID playerUuid = entry.getKey();
-                    int percent = entry.getValue() == null ? 0 : entry.getValue();
+                    int percent = entry.getValue();
                     if (percent <= 0) {
                         continue;
                     }

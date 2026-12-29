@@ -21,7 +21,7 @@ public final class ProgramStructureGroupExecutors {
                                 ProgramVmDiagnostic.ACTION_UNAVAILABLE, "default_displacement_unavailable")), inputs)));
     }
 
-    public static ProgramNodeStep rotate(ProgramVmContext context, Object configuration, ProgramInputView inputs) {
+    public static ProgramNodeStep rotate(ProgramVmContext context, Object ignoredConfiguration, ProgramInputView inputs) {
         var runtime = runtime(context);
         return run(context, runtime, inputs, targets -> runtime.rotateStructures(targets,
                 inputs.first("pose").isPresent()

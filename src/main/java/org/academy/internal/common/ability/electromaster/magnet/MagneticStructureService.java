@@ -146,7 +146,7 @@ public final class MagneticStructureService {
         if (reference != null) cropped = StructureCaptureExtractions
                 .sourcePositions(player, reference).orElse(cropped);
         if (result.pending()) {
-            return Optional.of(new Session(reference, result.transactionId(), cropped, level.getGameTime()).trackExtraction(player));
+            return Optional.of(new Session(reference, result.transactionId(), cropped, level.getGameTime(), player));
         }
         if (!result.succeeded()) {
             reject(player, result.status() + ":" + result.detail());
@@ -156,7 +156,7 @@ public final class MagneticStructureService {
             reject(player, "committed_without_reference");
             return Optional.empty();
         }
-        return Optional.of(new Session(reference, null, cropped, level.getGameTime()).trackExtraction(player));
+        return Optional.of(new Session(reference, null, cropped, level.getGameTime(), player));
     }
 
     /** Adopts a visible magnetic cell without recapturing or using its projected host address. */
@@ -443,7 +443,7 @@ public final class MagneticStructureService {
         if (reference != null) selection = StructureCaptureExtractions
                 .sourcePositions(player, reference).orElse(selection);
         if (result.pending()) {
-            var pendingSession = new Session(reference, result.transactionId(), selection, level.getGameTime()).trackExtraction(player);
+            var pendingSession = new Session(reference, result.transactionId(), selection, level.getGameTime(), player);
             pendingSession.report = false;
             pendingSession.program = true;
             registerProgram(player, pendingSession, magneticCells, forceMagnetize);
@@ -451,7 +451,7 @@ public final class MagneticStructureService {
         }
         if (!result.succeeded()) return ProgramResult.rejected(result.status() + ":" + result.detail());
         if (reference == null) return ProgramResult.rejected("committed_without_reference");
-        var session = new Session(reference, null, selection, level.getGameTime()).trackExtraction(player);
+        var session = new Session(reference, null, selection, level.getGameTime(), player);
         session.report = false;
         session.program = true;
         registerProgram(player, session, magneticCells, forceMagnetize);
@@ -1038,12 +1038,13 @@ public final class MagneticStructureService {
         }
 
         /** Existing hit/adoption sessions never own another capture's extraction lifecycle. */
-        private Session trackExtraction(ServerPlayer actor) {
+        private Session(@Nullable StructureRef reference, @Nullable UUID transactionId,
+                        List<BlockPos> positions, long startedAt, ServerPlayer actor) {
+            this(reference, transactionId, positions, startedAt);
             captureActor = actor;
             captureHost = actor.level();
             captureOperationId = transactionId;
             if (reference != null) observeCapture(actor, reference);
-            return this;
         }
 
         private void observeCapture(ServerPlayer actor, StructureRef observed) {

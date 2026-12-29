@@ -168,7 +168,7 @@ public final class SubLevelClientInteraction {
         if (session == null) return;
         if (minecraft.player == null || minecraft.level == null) return;
         SubLevelMiningPacket.send(new SubLevelMiningPacket(action, session.requestId, session.id, session.local,
-                session.face, session.point, InteractionHand.MAIN_HAND, session.inside));
+                session.face, session.point, InteractionHand.MAIN_HAND, false));
     }
 
     public static void abort(Minecraft minecraft) {
@@ -176,7 +176,7 @@ public final class SubLevelClientInteraction {
         session = null;
         if (previous == null || minecraft == null || minecraft.player == null || minecraft.level == null) return;
         SubLevelMiningPacket.send(new SubLevelMiningPacket(SubLevelMiningPacket.Action.ABORT, previous.requestId,
-                previous.id, previous.local, previous.face, previous.point, InteractionHand.MAIN_HAND, previous.inside));
+                previous.id, previous.local, previous.face, previous.point, InteractionHand.MAIN_HAND, false));
     }
 
     private static long gameTime(Minecraft minecraft) {
@@ -202,7 +202,6 @@ public final class SubLevelClientInteraction {
         private BlockPos local;
         private Direction face;
         private Vec3 point;
-        private boolean inside;
         private final long startTick;
 
         private Session(long requestId, SubLevelClientState.Hit hit) {

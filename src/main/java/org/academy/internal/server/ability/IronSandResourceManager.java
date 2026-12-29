@@ -145,10 +145,12 @@ public final class IronSandResourceManager implements AbilitySubsystem, IronSand
                            int iterationTicks, @Nullable String stackGroup, int stackLimit) {
         if (!available(player)) return false;
         reconcileCapacity(player);
-        if (!cpManager.tryOccupationAndConsumeMP(player, cpCost, massCost, skill,
-                iterationTicks, false, stackGroup, stackLimit)) return false;
-        changed(player.getUUID());
-        return true;
+        if (cpManager.tryOccupationAndConsumeMP(player, cpCost, massCost, skill,
+                iterationTicks, false, stackGroup, stackLimit)) {
+            changed(player.getUUID());
+            return true;
+        }
+        return false;
     }
 
     @Override public boolean isDefenseActive(ServerPlayer player) { return defending.contains(player.getUUID()); }

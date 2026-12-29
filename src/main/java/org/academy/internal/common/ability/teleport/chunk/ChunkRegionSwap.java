@@ -60,11 +60,7 @@ final class ChunkRegionSwap {
      * <p>Carries the moved players themselves, not just a count: a player who rode a chunk into new terrain
      * needs its client resynced afterwards, and only the swap knows who that was.
      */
-    record Result(int entitiesMoved, List<ServerPlayer> playersMoved, CompletableFuture<Void> lightingTask) {
-        boolean movedPlayers() {
-            return !playersMoved.isEmpty();
-        }
-    }
+    record Result(int entitiesMoved, List<ServerPlayer> playersMoved, CompletableFuture<Void> lightingTask) {}
 
     // ---------------------------------------------------------------- same dimension
 

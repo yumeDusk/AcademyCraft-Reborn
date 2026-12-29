@@ -36,16 +36,6 @@ public final class AcceleratorBlockDisplacementRuntime {
     private AcceleratorBlockDisplacementRuntime() {
     }
 
-    static Movement start(
-            ServerPlayer player,
-            BlockPos source,
-            BlockPos destination,
-            BlockState state,
-            double maximumSpeed
-    ) {
-        return start(player, source, destination, state, maximumSpeed, null);
-    }
-
     static Movement start(ServerPlayer player, BlockPos source, BlockPos destination, BlockState state,
                           double maximumSpeed, @Nullable ProgramProjection projection) {
         Objects.requireNonNull(player, "player");

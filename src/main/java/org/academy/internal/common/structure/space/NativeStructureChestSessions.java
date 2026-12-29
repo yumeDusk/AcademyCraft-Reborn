@@ -148,7 +148,7 @@ public final class NativeStructureChestSessions {
         // out-of-range user here would make the later vanilla stopOpen decrement twice.
         for (var session : snapshot(server)) {
             if (session.ownsMenu() && session.chest.getLevel() == level
-                    && session.position.equals(position) && level.hasChunkAt(position)
+                    && session.position.equals(position) && hasChunkAt(level, position)
                     && level.getBlockEntity(position) == session.chest
                     && !viewers.contains(session.player)) viewers.add(session.player);
         }

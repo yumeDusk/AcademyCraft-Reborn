@@ -2563,7 +2563,7 @@
   "screen.academy.program.node.filter.factor_max_health": "Filter Maximum Health",
   "screen.academy.program.node.filter.factor_max_health.description": "Filters living [Entity] targets against a max health threshold.",
   "screen.academy.program.node.filter.factor_spatial_immunity": "Spatial immunity filter",
-  "screen.academy.program.node.filter.factor_spatial_immunity.description": "Keeps [Entity] targets that are spatially immune or eligible for teleportation.",
+  "screen.academy.program.node.filter.factor_spatial_immunity.description": "Excludes riders and their mounts, then keeps [Entity] targets that are spatially immune or eligible for teleportation.",
   "screen.academy.program.node.filter.hostile_factor": "Hostile creature filter",
   "screen.academy.program.node.filter.hostile_factor.description": "Keeps hostile mob [Entity] targets, including those without an active target yet.",
   "screen.academy.program.node.filter.magnetic_factor": "Filter magnetic targets",

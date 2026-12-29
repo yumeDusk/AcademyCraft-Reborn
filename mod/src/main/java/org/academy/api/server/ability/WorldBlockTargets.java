@@ -1,10 +1,12 @@
 package org.academy.api.server.ability;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,6 +23,11 @@ import java.util.Optional;
 
 public final class WorldBlockTargets {
     private WorldBlockTargets() {}
+
+    public static boolean hasChunkAt(LevelAccessor level, BlockPos pos) {
+        Objects.requireNonNull(level, "level");
+        return level.hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+    }
 
     public enum Source { NONE, TERRAIN, STRUCTURE }
 
@@ -86,7 +93,7 @@ public final class WorldBlockTargets {
                     structure.isEmpty() ? null : structure.get().worldPoint());
             if (result.source() == Source.TERRAIN) {
                 var pos = hostHit.getBlockPos();
-                var normal = host.hasChunkAt(pos) ? hostHit.getDirection().getUnitVec3() : null;
+                var normal = hasChunkAt(host, pos) ? hostHit.getDirection().getUnitVec3() : null;
                 return new Target(result.position(), true, Source.TERRAIN, pos, normal);
             }
             if (result.source() == Source.STRUCTURE) {

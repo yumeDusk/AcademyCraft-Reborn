@@ -58,6 +58,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 public final class ServerTeleportProgramRuntime implements TeleportProgramRuntime, ForwardingProgramTargetResolver {
     public static final double MAX_QUERY_RANGE = AbilityProgramSpatialRanges.forCategory(
             TeleportProgramNodeCatalog.TELEPORT).queryRange();
@@ -149,12 +151,11 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
             return teleportProjected(targetReference, destination, direction, power);
         }
         return new ProgramActionTransaction.ProgramAction() {
-            private Entity target;
             private ProgramActionTransaction.@Nullable ProgramAction action;
 
             @Override
             public void validate() throws Exception {
-                target = requireEntityTarget(targetReference);
+                var target = requireEntityTarget(targetReference);
                 requireEntityInRange(target);
                 if (target != player) requireMovementAllowed(target);
                 action = teleportAction(
@@ -271,7 +272,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
         var entity = requireEntityTarget(entityReference);
         var destination = targets.requireLocalPosition(position);
         var block = BlockPos.containing(destination);
-        if (!player.level().hasChunkAt(block)
+        if (!hasChunkAt(player.level(), block)
                 || block.getY() < player.level().getMinY()
                 || block.getY() >= player.level().getMaxY()) return false;
         var moved = entity.getBoundingBox().move(destination.subtract(entity.position()));
@@ -353,8 +354,8 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
         }
         var destination = destinationPosition(destinationReference);
         return new ProgramActionTransaction.ProgramAction() {
-            private StructureTeleports.Request request;
-            private StructureTeleports.Request restore;
+            private StructureTeleports.@Nullable Request request;
+            private StructureTeleports.@Nullable Request restore;
             private double distance;
 
             @Override public void validate() {
@@ -392,11 +393,11 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
             @Override public ProgramActionTransaction.Undo apply() {
                 validate();
                 charge(Skills.QUICK_LOCATION_TELEPORT.get(), entityCost(power, distance));
-                if (StructureTeleports.teleport(player.level(), player, request) != StructureTeleports.Result.TELEPORTED) {
+                if (StructureTeleports.teleport(player.level(), player, Objects.requireNonNull(request)) != StructureTeleports.Result.TELEPORTED) {
                     throw new IllegalStateException("Structure teleport was rejected");
                 }
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_SNAP_BLINK, 9);
-                var compensation = restore;
+                var compensation = Objects.requireNonNull(restore);
                 return () -> {
                     if (StructureTeleports.teleport(player.level(), player, compensation) != StructureTeleports.Result.TELEPORTED) {
                         throw new IllegalStateException("Unable to safely compensate structure teleport");
@@ -489,7 +490,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                 }
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_SNAP_BLINK, 9);
                 ProgramActionTransaction.Undo rollback = () -> {
-                    if (!arrival.hasChunkAt(destination) || !level.hasChunkAt(source)) return;
+                    if (!hasChunkAt(arrival, destination) || !hasChunkAt(level, source)) return;
                     if (arrival.getBlockState(destination).equals(movedState)) {
                         arrival.setBlock(destination, replacedState,
                                 Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS);
@@ -588,7 +589,6 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
         ProgramPowerScale.require(power);
         return new ProgramActionTransaction.ProgramAction() {
             private Vec3 requested;
-            private Vec3 resolvedDestination;
             private ServerLevel destinationLevel;
 
             @Override
@@ -609,7 +609,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                     }
                     destinationLevel.getChunk(block.getX() >> 4, block.getZ() >> 4);
                 }
-                resolvedDestination = requireDestination(
+                requireDestination(
                         target,
                         destinationLevel,
                         requested,
@@ -623,7 +623,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
             public ProgramActionTransaction.Undo apply() {
                 requireCasterReady(skill);
                 requireTeleportable(target, externallyMoved);
-                resolvedDestination = requireDestination(
+                var resolvedDestination = requireDestination(
                         target,
                         destinationLevel,
                         requested,
@@ -749,11 +749,11 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
         var projection = actionReach.projection(position.center());
         var level = projection == null ? player.level() : projection.level();
         return new ProgramActionTransaction.ProgramAction() {
-            private BlockPos target;
+            private @Nullable BlockPos target;
             private int inventorySlot;
-            private BlockState replacedState;
+            private @Nullable BlockState replacedState;
             private @Nullable CompoundTag replacedBlockEntityTag;
-            private ItemStack transmitted;
+            private @Nullable ItemStack transmitted;
             private @Nullable TeleportPlacement placement;
 
             @Override
@@ -781,6 +781,9 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
             @Override
             public ProgramActionTransaction.Undo apply() {
                 validate();
+                var target = Objects.requireNonNull(this.target);
+                var replacedState = Objects.requireNonNull(this.replacedState);
+                var transmitted = Objects.requireNonNull(this.transmitted);
                 var inventory = snapshotInventory();
                 var spawned = new ArrayList<ItemEntity>();
                 var rawDamage = damage ? blockItemRawDamage(level, target, transmitted) : 0.0f;
@@ -802,7 +805,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                                 var source = player.getInventory().getItem(inventorySlot);
                                 if (!player.isCreative()) source.shrink(1);
                                 if (transmitted.getItem() instanceof BlockItem blockItem) {
-                                    placement.place(blockItem, pos -> requireEditableBlock(level, pos));
+                                    Objects.requireNonNull(placement).place(blockItem, pos -> requireEditableBlock(level, pos));
                                 } else {
                                     spawned.add(spawnItem(level, target, transmitted));
                                 }
@@ -839,8 +842,8 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
         var projection = actionReach.projection(position.center());
         var level = projection == null ? player.level() : projection.level();
         return new ProgramActionTransaction.ProgramAction() {
-            private BlockPos target;
-            private BlockState state;
+            private @Nullable BlockPos target;
+            private @Nullable BlockState state;
             private @Nullable CompoundTag blockEntityTag;
 
             @Override
@@ -858,6 +861,8 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
             @Override
             public ProgramActionTransaction.Undo apply() {
                 validate();
+                var target = Objects.requireNonNull(this.target);
+                var state = Objects.requireNonNull(this.state);
                 var inventory = snapshotInventory();
                 var nearby = level.getEntitiesOfClass(
                         ItemEntity.class, new AABB(target), Entity::isAlive);
@@ -891,8 +896,6 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                 }
                 nearby.forEach(Entity::discard);
                 player.getInventory().setChanged();
-                var collectedAt = target;
-                var originalState = state;
                 var originalTag = blockEntityTag;
                 var after = snapshotInventory();
                 return new ProgramActionTransaction.Undo() {
@@ -901,14 +904,14 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                     @Override
                     public void close() {
                         if (restored) return;
-                        if (!level.getBlockState(collectedAt).isAir()
+                        if (!level.getBlockState(target).isAir()
                                 || !ItemStack.listMatches(after, snapshotInventory())) {
                             throw new IllegalStateException("Collection changed before rollback");
                         }
                         restored = true;
-                        if (!originalState.isAir()) {
-                            level.setBlock(collectedAt, originalState, Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS);
-                            restoreBlockEntity(level, collectedAt, originalState, originalTag);
+                        if (!state.isAir()) {
+                            level.setBlock(target, state, Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS);
+                            restoreBlockEntity(level, target, state, originalTag);
                         }
                         restoreInventory(inventory);
                         removed.forEach(item -> respawn(item));
@@ -939,7 +942,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                     target, level, requested, maximumDisplacement, limitDistance);
         }
         var block = BlockPos.containing(requested);
-        if (!level.hasChunkAt(block)
+        if (!hasChunkAt(level, block)
                 || block.getY() < level.getMinY()
                 || block.getY() >= level.getMaxY()) {
             throw new IllegalArgumentException("Teleport destination is not loaded");
@@ -1079,7 +1082,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
             throw new IllegalArgumentException("Teleport block is in another dimension");
         }
         var position = new BlockPos(x, y, z);
-        if (!player.level().hasChunkAt(position)
+        if (!hasChunkAt(player.level(), position)
                 || position.getY() < player.level().getMinY()
                 || position.getY() >= player.level().getMaxY()
                 || !actionReach.contains(Vec3.atCenterOf(position))) {

@@ -111,7 +111,7 @@ public final class TemporalClientRuntime {
         TICK_STATES.keySet().removeIf(entityId -> !immunityMasks.containsKey(entityId));
     }
 
-    public static boolean isImmune(Entity entity) {
+    public static boolean isImmune(@Nullable Entity entity) {
         return TemporalPlayerImmunity.isAutomatic(entity)
                 || entity != null && immunityMasks.getOrDefault(entity.getUUID(), 0) != 0;
     }
@@ -589,7 +589,7 @@ public final class TemporalClientRuntime {
         }
     }
 
-    private static void observeProgress(Minecraft minecraft, long now) {
+    private static void observeProgress(@Nullable Minecraft minecraft, long now) {
         if (minecraft == null || minecraft.level == null) return;
         for (Player player : minecraft.level.players()) {
             if (!isImmune(player) || effectiveScale(player) != 1.0D) continue;

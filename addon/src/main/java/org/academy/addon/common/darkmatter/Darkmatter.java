@@ -209,10 +209,9 @@ public final class Darkmatter extends AbilityCategory {
                 var iterator = EFFECTS.values().iterator();
                 while (iterator.hasNext()) {
                     var visual = iterator.next();
-                    if (!visual.valid()) {
-                        visual.effect.stop();
-                        iterator.remove();
-                    }
+                    if (visual.valid()) continue;
+                    visual.effect.stop();
+                    iterator.remove();
                 }
             }
 

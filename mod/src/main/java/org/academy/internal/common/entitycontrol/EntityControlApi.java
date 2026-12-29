@@ -108,7 +108,7 @@ public final class EntityControlApi {
         return writeTrueHealth(entity, value, true);
     }
 
-    private static boolean writeTrueHealth(LivingEntity entity, double value, boolean force) {
+    private static boolean writeTrueHealth(@Nullable LivingEntity entity, double value, boolean force) {
         if (entity == null || !Double.isFinite(value)) return false;
         var target = VitalSuppressionService.clampHealthWrite(entity, Math.max(0.0f, (float) value));
         var previous = BYPASS_GUARDS.get();

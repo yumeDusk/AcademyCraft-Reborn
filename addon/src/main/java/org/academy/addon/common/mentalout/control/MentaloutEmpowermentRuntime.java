@@ -379,7 +379,7 @@ public final class MentaloutEmpowermentRuntime {
         }
 
         @Override
-        public boolean isCoordinatedAlly(ServerPlayer player, LivingEntity candidate) {
+        public boolean isCoordinatedAlly(@Nullable ServerPlayer player, @Nullable LivingEntity candidate) {
             if (player == null || candidate == null) return false;
             var coordinator = coordinatorOf(player);
             if (coordinator != null) {
@@ -394,7 +394,7 @@ public final class MentaloutEmpowermentRuntime {
         }
 
         @Override
-        public boolean isHostileToCoordinatedPair(ServerPlayer empoweredPlayer, LivingEntity candidate) {
+        public boolean isHostileToCoordinatedPair(@Nullable ServerPlayer empoweredPlayer, @Nullable LivingEntity candidate) {
             if (empoweredPlayer == null || candidate == null || candidate == empoweredPlayer
                     || !candidate.isAlive() || candidate.isRemoved()) return false;
             if (isCoordinatedAlly(empoweredPlayer, candidate)) return false;
@@ -406,7 +406,7 @@ public final class MentaloutEmpowermentRuntime {
         }
 
         @Override
-        public List<LivingEntity> hostileTargetsForCoordinatedPair(ServerPlayer empoweredPlayer, double range, int limit) {
+        public List<LivingEntity> hostileTargetsForCoordinatedPair(@Nullable ServerPlayer empoweredPlayer, double range, int limit) {
             if (empoweredPlayer == null || !(empoweredPlayer.level() instanceof ServerLevel level)
                     || range <= 0.0 || limit <= 0) {
                 return List.of();
@@ -422,7 +422,7 @@ public final class MentaloutEmpowermentRuntime {
         }
 
         @Override
-        public boolean hasCoordinatorPainSuppression(LivingEntity target) {
+        public boolean hasCoordinatorPainSuppression(@Nullable LivingEntity target) {
             if (target == null) return false;
             var mod = target.getAttribute(PlayerAttributes.TRUE_RESISTANCE);
             return mod != null && mod.getModifier(RESISTANCE_MOD_ID) != null;

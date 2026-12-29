@@ -28,6 +28,8 @@ import org.academy.api.server.ability.program.ProgramSpacePolicy;
 
 import java.util.*;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 public final class VectorBlockThrow implements AutoCloseable {
     public interface Body {
         Optional<Vec3> center();
@@ -198,7 +200,7 @@ public final class VectorBlockThrow implements AutoCloseable {
     }
 
     private static boolean available(ServerLevel level, BlockPos pos) {
-        return level.isInWorldBounds(pos) && level.hasChunkAt(pos) && level.getWorldBorder().isWithinBounds(pos)
+        return level.isInWorldBounds(pos) && hasChunkAt(level, pos) && level.getWorldBorder().isWithinBounds(pos)
                 && !AcademyVectorDelivery.privateBlockPosition(level, pos);
     }
 

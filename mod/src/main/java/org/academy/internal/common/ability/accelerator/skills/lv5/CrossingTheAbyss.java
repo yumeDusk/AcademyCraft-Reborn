@@ -260,7 +260,7 @@ public final class CrossingTheAbyss extends Skill {
                     && !EntityExecutionService.isPreparing(target) && !EntityExecutionService.isTerminal(target);
         }
 
-        private static boolean permittedSeparation(ServerPlayer player, LivingEntity target, boolean precision) {
+        private static boolean permittedSeparation(@Nullable ServerPlayer player, @Nullable LivingEntity target, boolean precision) {
             if (player == null || !player.isAlive() || player.hasDisconnected()
                     || (precision ? Skills.CROSSING_THE_ABYSS.get().getRuntimeData(player).isEmpty() : !isActive(player))
                     || player.isSpectator() || target == null || target == player

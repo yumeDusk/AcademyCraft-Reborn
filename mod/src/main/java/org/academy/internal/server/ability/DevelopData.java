@@ -12,6 +12,7 @@ import org.academy.api.common.wireless.WirelessUser;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
+import java.util.Objects;
 import java.util.UUID;
 
 public class DevelopData {
@@ -144,8 +145,7 @@ public class DevelopData {
 
     static String targetIdOf(@Nullable DevelopAction action) {
         if (action == null) return "";
-        var targetId = action.getTargetId();
-        return targetId == null ? "" : targetId;
+        return Objects.toString(action.getTargetId(), "");
     }
 
     private @Nullable WirelessUser resolveDeveloper(ServerPlayer player) {

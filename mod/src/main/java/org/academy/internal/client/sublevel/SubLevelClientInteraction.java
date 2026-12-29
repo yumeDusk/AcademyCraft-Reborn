@@ -61,7 +61,7 @@ public final class SubLevelClientInteraction {
         if (!input.canMine()) { abort(minecraft); return true; }
         if (gameTime(minecraft) < cooldownUntil || lastInputTick == gameTime(minecraft)) return true;
         lastInputTick = gameTime(minecraft);
-        if (!feedback(minecraft, hit) || !input.current()) { abort(minecraft); return true; }
+        if (miningFeedbackFailed(minecraft, hit) || !input.current()) { abort(minecraft); return true; }
         if (session != null && session.matches(hit)) {
             heartbeat(minecraft, hit);
             return true;
@@ -97,7 +97,7 @@ public final class SubLevelClientInteraction {
         if (!input.canMine()) { abort(minecraft); return true; }
         if (lastInputTick != gameTime(minecraft)) {
             lastInputTick = gameTime(minecraft);
-            if (!feedback(minecraft, hit) || !input.current()) { abort(minecraft); return true; }
+            if (miningFeedbackFailed(minecraft, hit) || !input.current()) { abort(minecraft); return true; }
         }
         if (gameTime(minecraft) - lastSentTick < HEARTBEAT_TICKS) return true;
         heartbeat(minecraft, hit);
@@ -112,11 +112,12 @@ public final class SubLevelClientInteraction {
         synchronizeLevel(minecraft);
         if (session == null) return;
         var input = StructureInput.capture(minecraft);
-        if (input == null || !input.canMine() || hit(input) == null || !input.current()) abort(minecraft);
+        if (input != null && input.canMine() && hit(input) != null && input.current()) return;
+        abort(minecraft);
     }
 
-    private static boolean feedback(Minecraft minecraft, SubLevelClientState.Hit hit) {
-        return StructureMiningFeedback.click(minecraft,
+    private static boolean miningFeedbackFailed(Minecraft minecraft, SubLevelClientState.Hit hit) {
+        return !StructureMiningFeedback.click(minecraft,
                 SubLevelClientState.blockState(minecraft.level, hit.id(), hit.localPosition()), hit.worldPoint(),
                 session == null || (gameTime(minecraft) - session.startTick) % 4L == 0);
     }
@@ -161,7 +162,7 @@ public final class SubLevelClientInteraction {
                 session.face, session.point, InteractionHand.MAIN_HAND, session.inside));
     }
 
-    public static void abort(Minecraft minecraft) {
+    public static void abort(@Nullable Minecraft minecraft) {
         var previous = session;
         session = null;
         if (previous == null || minecraft == null || minecraft.player == null || minecraft.level == null) return;

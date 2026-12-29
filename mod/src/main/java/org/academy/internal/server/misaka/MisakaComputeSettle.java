@@ -300,7 +300,7 @@ public final class MisakaComputeSettle {
 
     static Map<String, Float> maxMinFairAllocate(
             float pool,
-            List<String> eligible,
+            @Nullable List<String> eligible,
             Map<String, Float> remainingDemand
     ) {
         var allocated = new HashMap<String, Float>();
@@ -340,7 +340,7 @@ public final class MisakaComputeSettle {
 
     static Map<String, Float> weightedFairAllocate(
             float pool,
-            List<String> eligible,
+            @Nullable List<String> eligible,
             Map<String, Float> remainingDemand,
             @Nullable Map<String, Float> consumerWeights
     ) {

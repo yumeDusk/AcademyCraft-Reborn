@@ -430,14 +430,14 @@ public class KineticEnergyApplied extends Skill {
             return velocity * 2.0f;
         }
 
-        private static boolean cannotCreateShockwave(ServerPlayer player) {
+        private static boolean cannotCreateShockwave(@Nullable ServerPlayer player) {
             return player == null
                     || !player.isAlive()
                     || player.hasDisconnected()
                     || !Skills.KINETIC_ENERGY_APPLIED.get().isEnabled(player);
         }
 
-        private static boolean canCreateProgramShockwave(ServerPlayer player) {
+        private static boolean canCreateProgramShockwave(@Nullable ServerPlayer player) {
             if (player == null || !player.isAlive() || player.hasDisconnected()) return false;
             var skill = Skills.KINETIC_ENERGY_APPLIED.get();
             var system = AbilitySystemServer.getSystem(player);
@@ -450,12 +450,12 @@ public class KineticEnergyApplied extends Skill {
         private static void attackAir(ServerPlayer player) {
             var level = player.level();
             if (!serverSeesAir(player, level)) return;
-            if (!claimImpactTrigger(player)) return;
-
-            var impactLevel = clampImpactLevel(player.getData(AttachmentTypes.KINETIC_IMPACT_LEVEL.get()));
-            var look = normalizeOrDefault(player.getViewVector(1.0f));
-            var center = player.getEyePosition().add(look.scale(impactLevel * impactLevel));
-            executeImpact(level, player, center, look, impactLevel, null);
+            if (claimImpactTrigger(player)) {
+                var impactLevel = clampImpactLevel(player.getData(AttachmentTypes.KINETIC_IMPACT_LEVEL.get()));
+                var look = normalizeOrDefault(player.getViewVector(1.0f));
+                var center = player.getEyePosition().add(look.scale(impactLevel * impactLevel));
+                executeImpact(level, player, center, look, impactLevel, null);
+            }
         }
 
         private static boolean claimImpactTrigger(ServerPlayer player) {
@@ -506,7 +506,7 @@ public class KineticEnergyApplied extends Skill {
             }
         }
 
-        public static boolean tryReserveProgramImpacts(ServerPlayer player, List<Integer> levels) {
+        public static boolean tryReserveProgramImpacts(ServerPlayer player, @Nullable List<Integer> levels) {
             if (!canCreateProgramShockwave(player) || levels == null || levels.isEmpty()) return false;
             var costs = new ArrayList<Float>(levels.size());
             for (var level : levels) {
@@ -518,7 +518,7 @@ public class KineticEnergyApplied extends Skill {
 
         public static boolean tryReserveProgramImpactCosts(
                 ServerPlayer player,
-                List<Float> costs
+                @Nullable List<Float> costs
         ) {
             if (!canCreateProgramShockwave(player) || costs == null || costs.isEmpty()) return false;
             var charges = new ArrayList<ServerAbilities.TimedOccupationCharge>(costs.size());
@@ -642,8 +642,7 @@ public class KineticEnergyApplied extends Skill {
                 Vec3 center,
                 Vec3 direction
         ) {
-            return player != null
-                    && player.level() instanceof ServerLevel
+            return player.level() instanceof ServerLevel
                     && center != null
                     && direction != null
                     && Double.isFinite(center.x)
@@ -834,7 +833,7 @@ public class KineticEnergyApplied extends Skill {
             if (tasks.isEmpty()) BREAK_TASKS.remove(player.getUUID());
         }
 
-        private static Vec3 normalizeOrDefault(Vec3 direction) {
+        private static Vec3 normalizeOrDefault(@Nullable Vec3 direction) {
             if (direction == null || !Double.isFinite(direction.x) || !Double.isFinite(direction.y)
                     || !Double.isFinite(direction.z) || direction.lengthSqr() < 1.0E-6) {
                 return new Vec3(0.0, 1.0, 0.0);
@@ -853,7 +852,6 @@ public class KineticEnergyApplied extends Skill {
             if (MIGRATED_PLAYERS.contains(player)) return;
             var system = AbilitySystemServer.getSystem(player);
             var playerData = system.getPlayerData(player.getUUID());
-            if (playerData == null) return;
 
             var map = playerData.getMutableSkillDataMap();
             var legacySuperposition = map.remove(LEGACY_KINETIC_SUPERPOSITION);

@@ -1628,7 +1628,7 @@ public final class SpacialExcision extends Skill {
                 ) {
                     var minimumW = Float.POSITIVE_INFINITY;
                     var maximumW = Float.NEGATIVE_INFINITY;
-                    for (var point : footprintPoints(segment, basis, Vec3.ZERO, falloffWidth)) {
+                    for (var point : footprintPoints(segment, basis, falloffWidth)) {
                         var clip = projectClip(camera, point);
                         if (clip == null) return NearProxy.NONE;
                         minimumW = Math.min(minimumW, clip.w);
@@ -1651,7 +1651,7 @@ public final class SpacialExcision extends Skill {
 
                 private static List<Vec3> footprintPoints(VisibleCut visible, CutCamera camera) {
                     var original = footprintPoints(
-                            visible.segment(), visible.basis(), Vec3.ZERO, visible.falloffWidth());
+                            visible.segment(), visible.basis(), visible.falloffWidth());
                     if (visible.clipOriginalToCameraFront()) {
                         original = clipWorldPolygonToFront(original, camera);
                     }
@@ -1664,9 +1664,9 @@ public final class SpacialExcision extends Skill {
                 private static List<Vec3> footprintPoints(
                         Segment segment,
                         SpacialExcisionMath.PlaneBasis basis,
-                        Vec3 proxyOffset,
                         float falloffWidth
                 ) {
+                    var proxyOffset = Vec3.ZERO;
                     var visibleStart = segment.start.subtract(
                                     basis.tangent().scale(falloffWidth))
                             .add(proxyOffset);
@@ -2521,9 +2521,7 @@ public final class SpacialExcision extends Skill {
                     if (postUniforms != null) postUniforms.close();
                     vertexBuffer = null;
                     postUniforms = null;
-                    for (var slot = 0; slot < MAX_SOURCE_VALIDATION_CUTS; slot++) {
-                        selectedVertexData[slot] = null;
-                    }
+                    Arrays.fill(selectedVertexData, null);
                     capacityVertices = 0;
                 }
             }
@@ -3044,8 +3042,10 @@ public final class SpacialExcision extends Skill {
                 var first = (minX - start.x) / directionX;
                 var second = (maxX - start.x) / directionX;
                 if (!Double.isFinite(first) || !Double.isFinite(second)) return false;
-                enter = Math.max(enter, Math.min(first, second));
-                exit = Math.min(exit, Math.max(first, second));
+                var axisEntry = Math.min(first, second);
+                var axisExit = Math.max(first, second);
+                enter = Math.max(enter, axisEntry);
+                exit = Math.min(exit, axisExit);
                 if (enter > exit) return false;
             }
             if (Math.abs(directionY) <= MIN_DISTANCE_SQUARED) {
@@ -3054,8 +3054,10 @@ public final class SpacialExcision extends Skill {
                 var first = (minY - start.y) / directionY;
                 var second = (maxY - start.y) / directionY;
                 if (!Double.isFinite(first) || !Double.isFinite(second)) return false;
-                enter = Math.max(enter, Math.min(first, second));
-                exit = Math.min(exit, Math.max(first, second));
+                var axisEntry = Math.min(first, second);
+                var axisExit = Math.max(first, second);
+                enter = Math.max(enter, axisEntry);
+                exit = Math.min(exit, axisExit);
                 if (enter > exit) return false;
             }
             if (Math.abs(directionZ) <= MIN_DISTANCE_SQUARED) {
@@ -3064,8 +3066,10 @@ public final class SpacialExcision extends Skill {
             var first = (minZ - start.z) / directionZ;
             var second = (maxZ - start.z) / directionZ;
             if (!Double.isFinite(first) || !Double.isFinite(second)) return false;
-            enter = Math.max(enter, Math.min(first, second));
-            exit = Math.min(exit, Math.max(first, second));
+            var axisEntry = Math.min(first, second);
+            var axisExit = Math.max(first, second);
+            enter = Math.max(enter, axisEntry);
+            exit = Math.min(exit, axisExit);
             return enter <= exit;
         }
 

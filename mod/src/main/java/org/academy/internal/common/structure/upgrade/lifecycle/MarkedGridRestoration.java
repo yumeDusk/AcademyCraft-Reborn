@@ -673,8 +673,8 @@ public final class MarkedGridRestoration implements StructureGridRestoration {
             var host = server.getLevel(ResourceKey.create(Registries.DIMENSION, record.hostDimension()));
             if (host == null) return;
             PayloadIsolation.lock(host, record.cells().stream().map(StructureTransactionJournal.Cell::position).toList(), record.transactionId());
-            var backend = target(host, reference(record)).orElse(null);
-            if (backend != null) backend.lockPayload(reference(record), decodeCells(host, record).stream().map(Cell::local).toList(), record.transactionId());
+            target(host, reference(record)).ifPresent(backend -> backend.lockPayload(
+                    reference(record), decodeCells(host, record).stream().map(Cell::local).toList(), record.transactionId()));
         }
         void put(StructureTransactionJournal.Record record) {
             isolate(record);

@@ -149,7 +149,7 @@ public final class AdiabaticCompression extends Skill {
                         AbilityCategories.AEROMANIP.get(),
                         new AbilitySystemClient.SkillInfo(
                                 Skills.ADIABATIC_COMPRESSION.get(),
-                                List.of(VortexPull.Client.SKILL_INFO),
+                                List.of(Objects.requireNonNull(VortexPull.Client.SKILL_INFO)),
                                 R.textures.adiabatic_compression_icon,
                                 150,
                                 168));

@@ -203,7 +203,7 @@ public final class CaptureSoftClearance {
         return clear(host, actor, capture, height, List.of(), () -> true);
     }
 
-    private static int clear(ServerLevel host, Entity actor, StructureCaptureRequest capture, double height,
+    private static int clear(ServerLevel host, @Nullable Entity actor, StructureCaptureRequest capture, double height,
                              List<BlockPos> additionalExcluded, BooleanSupplier active) {
         if (!host.getServer().isSameThread()) throw new IllegalStateException("Clearance requires server thread");
         if (!active.getAsBoolean()) return 0;

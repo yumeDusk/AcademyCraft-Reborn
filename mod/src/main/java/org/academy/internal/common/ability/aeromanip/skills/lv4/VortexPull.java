@@ -129,7 +129,7 @@ public final class VortexPull extends Skill {
 
     public static final class Client {
         public static final String KEY_NAME_CAST = SkillNames.VORTEX_PULL + "_cast";
-        public static AbilitySystemClient.SkillInfo SKILL_INFO;
+        public static AbilitySystemClient.@Nullable SkillInfo SKILL_INFO;
         public static Config CONFIG = new Config();
 
         private Client() {

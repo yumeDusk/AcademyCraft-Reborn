@@ -58,7 +58,7 @@ public final class ProgramStructureGroupExecutors {
             throw new ProgramActionFailure(ProgramVmDiagnostic.ACTION_REJECTED, "group_receipt_changed");
         }
         if (operation.result().status() == ProgramStructureOperationResult.Status.PENDING) {
-            context.setExecutorState(key, new Pending(operation.operationId(), targets));
+            context.setExecutorState(key, new Pending(Objects.requireNonNull(operation.operationId()), targets));
             return ProgramNodeStep.retry(1);
         }
         context.removeExecutorState(key);

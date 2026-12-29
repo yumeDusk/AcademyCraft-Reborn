@@ -1238,10 +1238,14 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                 target = requireEntityTarget(reference);
                 requireEntityInRange(target);
             }
-            if (target == player || !(target instanceof LivingEntity living)) {
+            if (!(target instanceof LivingEntity living)) {
                 throw new ProgramActionFailure(ProgramVmDiagnostic.TARGET_REJECTED, "entity");
             }
-            if (PvpSetting.shouldPrevent(player, living) || CtaFriendlyFireWhitelist.shouldProtect(player, living)) {
+            if (living == player) {
+                if (damage) {
+                    throw new ProgramActionFailure(ProgramVmDiagnostic.SPATIAL_INTERFERENCE_SELF_DAMAGE, "entity", null);
+                }
+            } else if (PvpSetting.shouldPrevent(player, living) || CtaFriendlyFireWhitelist.shouldProtect(player, living)) {
                 throw new ProgramActionFailure(ProgramVmDiagnostic.TARGET_PROTECTED, "entity");
             }
             charge(Skills.SELF_TELEPORT.get(), ProgramPowerScale.cost(10.0f, power));

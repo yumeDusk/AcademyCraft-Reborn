@@ -40,6 +40,7 @@ import org.academy.api.common.ability.SkillProficiencyProfile;
 import org.academy.api.common.entitycontrol.*;
 import org.academy.api.common.network.AcademyStreamCodecs;
 import org.academy.api.server.ability.AbilityCastPresentation;
+import org.academy.api.server.util.ServerPlayerUtil;
 import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
@@ -117,6 +118,7 @@ public final class PlayerControlSessionManager {
                     ? startMob(controller, mob, roster)
                     : StartResult.INVALID_TARGET;
         }
+        if (!ServerPlayerUtil.isOnline(subject)) return StartResult.INVALID_TARGET;
         if (COMBAT.preventsPvp(controller, subject)) return StartResult.PROTECTED;
         if (subject.isSpectator() || !subject.isAlive() || subject.hasDisconnected()
                 || subject.level() != controller.level()

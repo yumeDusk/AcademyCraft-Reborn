@@ -101,7 +101,8 @@ public abstract class MixinLivingEntity implements VectorHealthLedger.Access {
                                            Operation<Boolean> original) {
         var entity = LivingEntity.class.cast(this);
         if (entity.level().isClientSide()) return original.call(source, amount);
-        if (amount > 0 && entity.getData(AttachmentTypes.QUANTUM_DATA.get()).active()) {
+        var quantum = entity.getExistingDataOrNull(AttachmentTypes.QUANTUM_DATA.get());
+        if (amount > 0 && quantum != null && quantum.active()) {
             amount *= 1.15F;
         }
         if (!TrueDamageCompatibility.isHurtNotification(entity)

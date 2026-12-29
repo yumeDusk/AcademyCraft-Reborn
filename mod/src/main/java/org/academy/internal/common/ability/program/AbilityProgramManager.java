@@ -191,7 +191,7 @@ public final class AbilityProgramManager {
                 ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.CATEGORY_UNAVAILABLE); return;
             }
             var category = currentCategory.getKey();
-            var playerData = AbilitySystemServer.getSystem(player).getPlayerData(player.getUUID());
+            var playerData = AbilitySystemServer.getSystem(player).findPlayerData(player.getUUID()).orElse(null);
             if (playerData == null) { ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.DATA_UNAVAILABLE); return; }
             ProgramBook current;
             try (var ignored = ProgramAutomaticMetrics.stage(ProgramAutomaticMetrics.Stage.BOOK)) {

@@ -68,6 +68,7 @@ public final class HealthDamageObservations {
         var reduced = provider().reduceSkill(subject, source, intendedDamage);
         if (reduced.isPresent()) return reduced.get();
         float before = healthBefore(subject);
+        float beforeAbsorption = subject.getAbsorptionAmount();
         boolean academyAttack = source instanceof SkillDamageSource || provider().isAcademyDamage(source);
         if (academyAttack) {
             ACADEMY_ATTACK_DEPTH.set(ACADEMY_ATTACK_DEPTH.get() + 1);
@@ -76,7 +77,12 @@ public final class HealthDamageObservations {
             boolean applied = ShieldSuppressionService.observeDamage(
                     subject, source, action::getAsBoolean);
             float enforced = commitIntendedDamage(subject, source);
-            boolean settled = provider().settleCustomStorageDamage(subject, source, before, intendedDamage, applied);
+            float absorbed = provider().bypassesAbsorption(source) ? 0.0f
+                    : Math.max(0.0f, beforeAbsorption - subject.getAbsorptionAmount());
+            boolean absorbedFully = absorbed > 0.05f && subject.getAbsorptionAmount() > 0.05f;
+            float remainingForHealth = Math.max(0.0f, intendedDamage - absorbed);
+            boolean settled = !absorbedFully && remainingForHealth > 0.05f
+                    && provider().settleCustomStorageDamage(subject, source, before, remainingForHealth, applied);
             return applied || settled || Float.isFinite(enforced) && enforced < before;
         } finally {
             if (academyAttack) {
@@ -85,6 +91,11 @@ public final class HealthDamageObservations {
                 else ACADEMY_ATTACK_DEPTH.set(next);
             }
         }
+    }
+
+    public static boolean settleDirectCustomStorage(LivingEntity subject, DamageSource source,
+                                                    float beforeHealth, float resolvedDamage) {
+        return provider().settleCustomStorageDamage(subject, source, beforeHealth, resolvedDamage, true);
     }
 
     public static Scope begin(LivingEntity subject, DamageSource source) {

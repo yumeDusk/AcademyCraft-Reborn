@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,13 +46,15 @@ import org.academy.addon.registry.AddonItems;
 import org.academy.addon.server.ability.DarkmatterEntanglementData;
 import org.academy.addon.server.ability.darkmatter.DarkmatterBlocks;
 import org.academy.addon.server.ability.darkmatter.DarkmatterEntanglement;
+import org.academy.api.common.structure.StructureBlockData;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.BiConsumer;
 
-public final class DarkmatterConfigurableBlock extends FallingBlock implements EntityBlock {
+public final class DarkmatterConfigurableBlock extends FallingBlock implements EntityBlock, StructureBlockData.MovableBlock {
     public static final BooleanProperty GRAVITY = BooleanProperty.create("gravity");
     public static final BooleanProperty CUSTOM_APPEARANCE = BooleanProperty.create("custom_appearance");
     public static final BooleanProperty WEATHER_COVER = BooleanProperty.create("weather_cover");
@@ -84,6 +88,22 @@ public final class DarkmatterConfigurableBlock extends FallingBlock implements E
                 .map(template -> !template.getCollisionShape(level, pos).isEmpty()).orElse(true);
         return defaultBlockState().setValue(GRAVITY, profile.gravity())
                 .setValue(CUSTOM_APPEARANCE, behavior.customAppearance()).setValue(WEATHER_COVER, cover);
+    }
+
+    @Override
+    public Optional<BlockState> structureModel(BlockState state, CompoundTag data, Optional<UUID> observer) {
+        if (!state.getValue(CUSTOM_APPEARANCE)) return Optional.of(state);
+        var profile = Optional.ofNullable(data.get("profile"))
+                .flatMap(tag -> DarkmatterBlockProfile.CODEC.parse(NbtOps.INSTANCE, tag).result());
+        if (profile.isEmpty()) return Optional.empty();
+        var behavior = profile.get().behavior();
+        var visibility = behavior.visibility();
+        if (!visibility.equals(DarkmatterBlockBehavior.AccessRule.ALL) && observer.filter(visibility::permits).isEmpty()) {
+            return Optional.empty();
+        }
+        return behavior.template().flatMap(DarkmatterConfigurableBlock::resolveTemplate)
+                .filter(template -> template.getRenderShape() == RenderShape.MODEL && !template.hasBlockEntity())
+                .or(() -> Optional.of(state.setValue(CUSTOM_APPEARANCE, false)));
     }
 
     @Override

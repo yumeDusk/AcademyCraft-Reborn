@@ -142,14 +142,13 @@ public final class ProgramFactorSpatialNodes {
                     new ProgramNodeScope(Set.of(AcademyCraft.academy("teleport"), AcademyCraft.academy("meltdowner")), Set.of()),
                     (context, immune, inputs) -> {
                         var player = caster(context);
-                        if (context.selection != null) context.selection.entity(target ->
-                                resolver(context).positionOf(target).isPresent() && SpatialTransferProtection
-                                        .isTeleportBlocked(player, target) == immune);
+                        Predicate<Entity> matches = target -> target.isAlive() && !target.isPassenger() && !target.isVehicle()
+                                && resolver(context).positionOf(target).isPresent()
+                                && SpatialTransferProtection.isTeleportBlocked(player, target) == immune;
+                        if (context.selection != null) context.selection.entity(matches);
                         return collection(factors(inputs).stream().filter(factor -> {
                             var target = entity(context, factor);
-                            return target != null && target.isAlive() && resolver(context).positionOf(target).isPresent()
-                                    && SpatialTransferProtection
-                                    .isTeleportBlocked(player, target) == immune;
+                            return target != null && matches.test(target);
                         }).toList());
                     }),
             query("query/factor_last_attacked", UNIT, false, List.of(), output("value", FACTOR),

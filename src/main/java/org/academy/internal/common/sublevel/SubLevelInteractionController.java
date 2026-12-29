@@ -37,6 +37,7 @@ import org.academy.api.common.structure.StructureMiningEvent;
 import org.academy.api.common.structure.StructurePlacementEvent;
 import org.academy.api.common.structure.StructurePose;
 import org.academy.api.common.structure.StructureRef;
+import org.academy.api.server.util.ServerPlayerUtil;
 import org.academy.internal.common.structure.BlockStructureOrientedBox;
 import org.academy.internal.common.structure.space.NativeStructureBreakDrops;
 import org.jspecify.annotations.NonNull;
@@ -638,6 +639,7 @@ public final class SubLevelInteractionController implements StructureInteraction
         var center = session.subLevel.pose().localToWorldPoint(Vec3.atCenterOf(session.local));
         int count = 0;
         for (var player : session.host.players()) {
+            if (!ServerPlayerUtil.isOnline(player)) continue;
             if (player == session.actor) continue;
             if (count >= MAX_OBSERVERS) break;
             if (player.position().distanceToSqr(center) <= OBSERVER_RANGE_SQUARED) {

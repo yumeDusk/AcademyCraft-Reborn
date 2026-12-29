@@ -927,7 +927,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
                 () -> entity.setDeltaMovement(velocity)
         );
         entity.hurtMarked = true;
-        if (entity instanceof ServerPlayer targetPlayer) {
+        if (entity instanceof ServerPlayer targetPlayer && targetPlayer.connection != null) {
             targetPlayer.connection.send(new ClientboundSetEntityMotionPacket(targetPlayer));
         }
     }

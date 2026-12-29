@@ -55,7 +55,7 @@ public final class PvpSetting {
     }
 
     public static boolean isPvpEnabled(@Nullable Player player) {
-        return player == null || player.getData(AttachmentTypes.PVP_ENABLED.get());
+        return player == null || player.getExistingData(AttachmentTypes.PVP_ENABLED.get()).orElse(true);
     }
 
     private static void setPvpEnabled(ServerPlayer player, boolean enabled) {

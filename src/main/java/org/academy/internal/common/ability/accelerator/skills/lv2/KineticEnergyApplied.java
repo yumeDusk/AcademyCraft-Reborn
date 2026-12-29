@@ -58,6 +58,7 @@ import org.academy.api.common.structure.upgrade.StructureDamages;
 import org.academy.api.common.structure.upgrade.StructureDamage;
 import org.academy.api.server.ability.AbilityEffectPolicy;
 import org.academy.api.server.ability.AbilitySystemServer;
+import org.academy.api.server.util.ServerPlayerUtil;
 import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.api.server.vfx.SkillVfxService;
 import org.academy.api.server.ability.EntityAbilityService;
@@ -818,7 +819,8 @@ public class KineticEnergyApplied extends Skill {
         private static void migrateLegacySkills(ServerPlayer player) {
             if (MIGRATED_PLAYERS.contains(player)) return;
             var system = AbilitySystemServer.getSystem(player);
-            var playerData = system.getPlayerData(player.getUUID());
+            var playerData = system.findPlayerData(player.getUUID()).orElse(null);
+            if (playerData == null) return;
 
             var map = playerData.getMutableSkillDataMap();
             var legacySuperposition = map.remove(LEGACY_KINETIC_SUPERPOSITION);
@@ -1017,7 +1019,7 @@ public class KineticEnergyApplied extends Skill {
 
         @SubscribeEvent
         public static void onPlayerTick(PlayerTickEvent.Post event) {
-            if (!(event.getEntity() instanceof ServerPlayer player)) return;
+            if (!(event.getEntity() instanceof ServerPlayer player) || !ServerPlayerUtil.isOnline(player)) return;
             Server.migrateLegacySkills(player);
             Server.tickBreakTasks(player);
 

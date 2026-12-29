@@ -55,7 +55,7 @@ public final class DestroyBlocksSetting {
     }
 
     public static boolean isDestroyBlocksEnabled(@Nullable Player player) {
-        return player == null || player.getData(AttachmentTypes.DESTROY_BLOCKS_ENABLED.get());
+        return player == null || player.getExistingData(AttachmentTypes.DESTROY_BLOCKS_ENABLED.get()).orElse(true);
     }
 
     public static boolean canDestroyBlocks(ServerPlayer player) {
@@ -78,8 +78,8 @@ public final class DestroyBlocksSetting {
 
     public static boolean isSkillDestroyBlocksEnabled(@Nullable Player player, @Nullable Skill skill) {
         if (player == null || skill == null) return true;
-        return player.getData(AttachmentTypes.SKILL_DESTROY_BLOCKS_ENABLED.get())
-                .getOrDefault(skill.getKeyString(), true);
+        var settings = player.getExistingDataOrNull(AttachmentTypes.SKILL_DESTROY_BLOCKS_ENABLED.get());
+        return settings == null || settings.getOrDefault(skill.getKeyString(), true);
     }
 
     public static boolean supportsSkillBlockDestruction(@Nullable Skill skill) {

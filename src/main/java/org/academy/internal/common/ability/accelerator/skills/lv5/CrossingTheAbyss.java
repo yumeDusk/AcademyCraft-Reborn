@@ -46,6 +46,7 @@ import org.academy.api.server.damage.LivingDamageIntentEvent;
 import org.academy.api.server.damage.LivingHealthCommitEvent;
 import org.academy.api.server.damage.ShieldDamageCommitEvent;
 import org.academy.api.server.damage.ShieldDamageIntentEvent;
+import org.academy.api.server.util.ServerPlayerUtil;
 import org.academy.internal.common.ability.program.ProgramDamage;
 import org.academy.internal.common.ability.program.ProgramReach;
 import org.academy.internal.common.sounds.SkillSounds;
@@ -556,7 +557,9 @@ public final class CrossingTheAbyss extends Skill {
 
         @SubscribeEvent
         public static void onPlayerTick(PlayerTickEvent.Post event) {
-            if (event.getEntity() instanceof ServerPlayer player) Server.tick(player);
+            if (event.getEntity() instanceof ServerPlayer player && ServerPlayerUtil.isOnline(player)) {
+                Server.tick(player);
+            }
         }
 
         @SubscribeEvent

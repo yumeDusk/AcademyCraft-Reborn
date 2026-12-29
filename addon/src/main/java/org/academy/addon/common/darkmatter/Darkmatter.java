@@ -421,7 +421,7 @@ public final class Darkmatter extends AbilityCategory {
                     cowSurfaceAvailable = state.kind == Kind.DISASSEMBLE && subject instanceof Cow;
                     if (cowSurfaceAvailable) {
                         var cow = (Cow) subject;
-                        CowReconstructionSurface.prepare(cow.isBaby(), false,
+                        CowReconstructionSurface.prepare(cow.isBaby(),
                                 cow.getScale(), Mth.rotLerp(partialTick, cow.yBodyRotO, cow.yBodyRot),
                                 cow.deathTime > 0 ? cow.deathTime + partialTick : 0,
                                 cowSurfaceMin, cowSurfaceMax, cowSurfaceTransform);

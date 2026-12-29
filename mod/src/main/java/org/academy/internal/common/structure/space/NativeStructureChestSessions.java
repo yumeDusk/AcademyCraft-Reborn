@@ -80,8 +80,7 @@ public final class NativeStructureChestSessions {
                 session.menu = menu;
                 return menu;
             }, chest.getDisplayName()));
-            if (opened.isEmpty() || session.closed || session.menu == null
-                    || player.containerMenu != session.menu || !session.canRead()) return false;
+            if (opened.isEmpty() || !session.menuAttached() || !session.canRead()) return false;
             session.opening = false;
 
             chest.recheckOpen();
@@ -208,8 +207,12 @@ public final class NativeStructureChestSessions {
             this.lastPose = pose;
         }
 
+        private boolean menuAttached() {
+            return !closed && menu != null && player.containerMenu == menu;
+        }
+
         private boolean ownsMenu() {
-            return !opening && !closed && menu != null && player.containerMenu == menu;
+            return !opening && menuAttached();
         }
 
         boolean canRead() {
@@ -220,8 +223,7 @@ public final class NativeStructureChestSessions {
                     || !player.level().dimension().location().equals(reference.dimension())) return false;
             try {
                 var runtime = NativeStructureRuntime.backend(server);
-                if (!runtime.isAvailableForMenu(reference)) return false;
-                var handle = runtime.resolve(reference).orElse(null);
+                var handle = runtime.isAvailableForMenu(reference) ? runtime.resolve(reference).orElse(null) : null;
                 if (handle == null || !handle.runtimeId().equals(runtimeId)) return false;
                 var level = runtime.storageLevel(reference).orElse(null);
                 if (level == null || level != chest.getLevel() || !hasChunkAt(level, position)

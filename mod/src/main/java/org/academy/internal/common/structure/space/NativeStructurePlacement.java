@@ -133,18 +133,19 @@ public final class NativeStructurePlacement {
                         ambiguousWrite = true;
                         throw new IllegalStateException("Native placement bypassed its authorized write");
                     }
-                    if (!placement.hasWritten()) return;
-                    if (!result.consumesAction()) {
-                        throw new IllegalStateException("Native placement wrote blocks but reported failure");
+                    if (placement.hasWritten()) {
+                        if (!result.consumesAction()) {
+                            throw new IllegalStateException("Native placement wrote blocks but reported failure");
+                        }
+                        outcome.stage = "post-write-effects";
+                        placement.playSound();
+                        player.awardStat(Stats.ITEM_USED.get(receipt.getItem()));
+                        if (!creative && expectedStack.getCount() == 1) {
+                            EventHooks.onPlayerDestroyItem(player, expectedStack, hand);
+                        }
+                        outcome.placed = true;
+                        outcome.stage = "placed";
                     }
-                    outcome.stage = "post-write-effects";
-                    placement.playSound();
-                    player.awardStat(Stats.ITEM_USED.get(receipt.getItem()));
-                    if (!creative && expectedStack.getCount() == 1) {
-                        EventHooks.onPlayerDestroyItem(player, expectedStack, hand);
-                    }
-                    outcome.placed = true;
-                    outcome.stage = "placed";
                 } finally {
                     if (!creative && !ambiguousWrite && (placement == null || !placement.hasWritten())) {
                         refund(player, hand, receipt);

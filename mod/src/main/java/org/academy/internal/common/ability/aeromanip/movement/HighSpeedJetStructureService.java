@@ -847,15 +847,12 @@ public final class HighSpeedJetStructureService {
                 return;
             }
         }
-        if (session.stage == Stage.SUBLEVEL_DIRECT) {
-            tickSubLevelDirect(player, session);
-            return;
-        }
-        if (session.program && (!session.controlled || !session.engaged)) {
+        var stage = session.stage;
+        if (stage != Stage.SUBLEVEL_DIRECT && session.program && (!session.controlled || !session.engaged)) {
             tickProgramIdle(player, session);
             return;
         }
-        switch (session.stage) {
+        switch (stage) {
             case AWAITING_PHYSICS -> tickAwait(player, session);
             case THRUSTING -> tickThrust(player, session);
             case SUBLEVEL_DIRECT -> tickSubLevelDirect(player, session);

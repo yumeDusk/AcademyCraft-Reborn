@@ -387,7 +387,7 @@ public final class VortexPull extends Skill {
                 for (var index = 0; index < projectiles.size(); index++) {
                     var projectile = projectiles.get(index).projectile();
                     var angle = age * 0.15
-                            + index * Math.PI * 2.0 / Math.max(1, projectiles.size());
+                            + index * Math.PI * 2.0 / projectiles.size();
                     var orbit = Math.max(1.5, field.radius() * 0.35);
                     projectile.setPos(
                             field.center().x + Math.cos(angle) * orbit,

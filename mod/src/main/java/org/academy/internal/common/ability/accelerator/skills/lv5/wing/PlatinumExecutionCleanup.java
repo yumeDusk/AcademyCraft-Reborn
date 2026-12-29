@@ -24,7 +24,7 @@ final class PlatinumExecutionCleanup {
     private PlatinumExecutionCleanup() {
     }
 
-    static boolean register(UUID executionId, Entity target, long gameTime) {
+    static boolean register(@Nullable UUID executionId, @Nullable Entity target, long gameTime) {
         if (executionId == null || target == null) return false;
         var graph = scan(target);
         graph.objects.remove(target);

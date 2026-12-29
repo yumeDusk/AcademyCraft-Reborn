@@ -636,8 +636,7 @@ public final class GroupControlRuntime {
                 tickMove(controller, destination);
                 return;
             }
-            var region = command instanceof GroupControlCommand.GatherResources(var gather)
-                    ? gather : ((GroupControlCommand.Farm) command).region();
+            var region = workRegion();
             if (!region.dimension().equals(subject.level().dimension().location())) {
                 finish(GroupControlTaskEvent.Status.PATH_FAILED);
                 return;
@@ -673,7 +672,7 @@ public final class GroupControlRuntime {
             }
             var budget = WorkScheduling.budget(level);
             if (settings.mode() == WorkSettings.Mode.EQUIPPING) {
-                if (!approachSupplyOrder(controller, region, sourcePos)) return;
+                if (deferForSupplyApproach(controller, region, sourcePos)) return;
                 var automatic = settings.filters().isEmpty();
                 int equipped = 0;
                 var usedSlots = EnumSet.noneOf(EquipmentSlot.class);
@@ -706,7 +705,7 @@ public final class GroupControlRuntime {
             }
             var material = bufferedDrops.isEmpty() ? ItemStack.EMPTY : bufferedDrops.getFirst();
             if (material.isEmpty()) {
-                if (!approachSupplyOrder(controller, region, sourcePos)) return;
+                if (deferForSupplyApproach(controller, region, sourcePos)) return;
                 material = CommandedSupplies.take(level, sourcePos, budget, stack ->
                         stack.getItem() instanceof BlockItem && settings.matches(stack) ? 1 : 0);
                 if (material.isEmpty()) {
@@ -717,7 +716,7 @@ public final class GroupControlRuntime {
                 saveOrder();
             }
             var target = sharedWork.claimConstruction(subject.getUUID());
-            if (target == null || !approachSupplyOrder(controller, region, target)) return;
+            if (target == null || deferForSupplyApproach(controller, region, target)) return;
             if (!budget.spend(WorkBudget.Operation.ACTION)) return;
             var state = level.getBlockState(target);
             if (!state.canBeReplaced()) {
@@ -743,23 +742,23 @@ public final class GroupControlRuntime {
             sharedWork.completeConstruction();
         }
 
-        private boolean approachSupplyOrder(ServerPlayer controller, BlockWorkRegion region, BlockPos pos) {
+        private boolean deferForSupplyApproach(ServerPlayer controller, BlockWorkRegion region, BlockPos pos) {
             var level = (ServerLevel) subject.level();
             if (!hasChunkAt(level, pos) || !level.getWorldBorder().isWithinBounds(pos)
                     || !controller.mayBuild() || !level.mayInteract(controller, pos)
                     || controller.blockActionRestricted(level, pos, controller.gameMode.getGameModeForPlayer())) {
                 finish(GroupControlTaskEvent.Status.PATH_FAILED);
-                return false;
+                return true;
             }
             if (subject.distanceToSqr(Vec3.atCenterOf(pos)) > 12.25) {
                 Vec3 approach = workApproach(pos);
                 if (approach == null || !ensureMovement(controller, new ControlDestination.Position(region.dimension(), approach), 0.75)
                         || hasStalledPath(approach)) finish(GroupControlTaskEvent.Status.PATH_FAILED);
-                return false;
+                return true;
             }
             closeMovement();
             clearWorkApproach();
-            return true;
+            return false;
         }
 
         private void waitForSupplies(ServerLevel level) {

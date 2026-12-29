@@ -35,8 +35,8 @@ public final class BlockDebrisVisual {
         var pos = packet.pos;
         var piece = new ErosionFragment.Piece(Vec3.ZERO, new Vec3(1, 1, 1), new Quaternionf(), state, -1, packet.grid);
         var sprite = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getTexture(state, level, pos);
-        var surface = new ErosionFragmentRenderer.Surface(piece, sprite, ThermalFinish.sprite(MaterialGrid.Finish.CHARRED, level, pos),
-                ThermalFinish.sprite(MaterialGrid.Finish.MOLTEN, level, pos));
+        var surface = new ErosionFragmentRenderer.Surface(piece, sprite, ThermalFinish.sprite(MaterialGrid.Finish.CHARRED, pos),
+                ThermalFinish.sprite(MaterialGrid.Finish.MOLTEN, pos));
         var origin = Vec3.atLowerCornerOf(pos);
         var bounds = packet.grid.shape().bounds();
         var from = origin.add(bounds.getCenter().x, -.001, bounds.getCenter().z);

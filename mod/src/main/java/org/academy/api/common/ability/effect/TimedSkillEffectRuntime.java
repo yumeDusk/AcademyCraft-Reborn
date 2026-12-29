@@ -134,10 +134,6 @@ public final class TimedSkillEffectRuntime {
         SCHEDULED.clear();
     }
 
-    static synchronized int size() {
-        return EFFECTS.size();
-    }
-
     public static synchronized boolean schedule(ServerPlayer source, int delayTicks, Runnable action) {
         return schedule((LivingEntity) source, delayTicks, action);
     }

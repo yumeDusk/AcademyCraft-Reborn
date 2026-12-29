@@ -217,7 +217,7 @@ public final class SubLevelTraction {
                 || host.getServer().getLevel(host.dimension()) != host || host.getEntity(actor.getUUID()) != actor) return true;
         return (actor instanceof ServerPlayer player)
                 && (host.getServer().getPlayerList().getPlayer(actor.getUUID()) != player
-                || player.connection == null || !player.connection.isAcceptingMessages() || player.hasDisconnected());
+                || !SubLevelMiningRules.acceptsMessages(player) || player.hasDisconnected());
     }
 
     private static boolean rejectsTarget(ServerLevel host, SubLevel body, Vec3 point, Vec3 target, Vec3 velocity) {

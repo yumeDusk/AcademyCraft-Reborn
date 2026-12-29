@@ -102,8 +102,8 @@ public final class ErosionFragmentRenderer extends EntityRenderer<ErosionFragmen
             }
             var sprite = p.bodyPart() < 0 ? models.getTexture(p.material(), level, entity.blockPosition()) : null;
             state.surfaces.add(new Surface(p, sprite,
-                    sprite == null ? null : ThermalFinish.sprite(MaterialGrid.Finish.CHARRED, level, entity.blockPosition()),
-                    sprite == null ? null : ThermalFinish.sprite(MaterialGrid.Finish.MOLTEN, level, entity.blockPosition())));
+                    sprite == null ? null : ThermalFinish.sprite(MaterialGrid.Finish.CHARRED, entity.blockPosition()),
+                    sprite == null ? null : ThermalFinish.sprite(MaterialGrid.Finish.MOLTEN, entity.blockPosition())));
         }
     }
     @Override public void submit(State state, PoseStack poses, SubmitNodeCollector output, CameraRenderState camera) {

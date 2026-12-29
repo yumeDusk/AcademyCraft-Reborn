@@ -485,7 +485,10 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                 var movedState = orient(state, direction);
                 var cost = entityCost(power, Math.sqrt(source.distSqr(destination))) * costMultiplier;
                 if (!AbilitySystemServer.getSystem(player).tryTimedOccupationIf(player, cost,
-                        Skills.QUICK_LOCATION_TELEPORT.get(), () -> moveBlock(movedState))) {
+                        Skills.QUICK_LOCATION_TELEPORT.get(), () -> {
+                            moveBlock(movedState);
+                            return true;
+                        })) {
                     throw new ProgramActionFailure(ProgramVmDiagnostic.INSUFFICIENT_CP, null);
                 }
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_SNAP_BLINK, 9);
@@ -516,7 +519,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                 }
             }
 
-            private boolean moveBlock(BlockState movedState) {
+            private void moveBlock(BlockState movedState) {
                 int flags = Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS;
                 try {
                     if ((!replacedState.isAir() && !arrival.setBlock(destination, Blocks.AIR.defaultBlockState(), flags))
@@ -527,7 +530,6 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                         throw new ProgramActionFailure(ProgramVmDiagnostic.TARGET_REJECTED, "block", null);
                     }
                     restoreBlockEntity(arrival, destination, movedState, blockEntityTag);
-                    return true;
                 } catch (RuntimeException failure) {
                     level.setBlock(source, state, flags);
                     restoreBlockEntity(level, source, state, blockEntityTag);
@@ -1038,28 +1040,28 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
     }
 
     private ProgramWorldPosition destinationPosition(Object value) {
-        if (value instanceof ProgramWorldPosition world) return world;
-        if (value instanceof ProgramBlockPosition(var dimension, var x, var y, var z)) {
-            return new ProgramWorldPosition(
-                    dimension, x + 0.5, y, z + 0.5);
-        }
-        if (value instanceof ProgramProjection handle) {
-            if (handle.isEntityProjection()) {
-                var entity = handle.requireEntity(player);
-                return new ProgramWorldPosition(entity.level().dimension().location(),
+        return switch (value) {
+            case ProgramWorldPosition world -> world;
+            case ProgramBlockPosition(var dimension, var x, var y, var z) ->
+                    new ProgramWorldPosition(dimension, x + 0.5, y, z + 0.5);
+            case ProgramProjection handle -> {
+                if (handle.isEntityProjection()) {
+                    var entity = handle.requireEntity(player);
+                    yield new ProgramWorldPosition(entity.level().dimension().location(),
+                            entity.getX(), entity.getY(), entity.getZ());
+                }
+                var origin = handle.origin();
+                yield new ProgramWorldPosition(handle.level().dimension().location(), origin.x, origin.y, origin.z);
+            }
+            case Entity entity -> {
+                if (!entity.isAlive() || entity.isRemoved()) {
+                    throw new IllegalArgumentException("Teleport destination entity is unavailable");
+                }
+                yield new ProgramWorldPosition(entity.level().dimension().location(),
                         entity.getX(), entity.getY(), entity.getZ());
             }
-            var origin = handle.origin();
-            return new ProgramWorldPosition(handle.level().dimension().location(), origin.x, origin.y, origin.z);
-        }
-        if (value instanceof Entity entity) {
-            if (!entity.isAlive() || entity.isRemoved()) {
-                throw new IllegalArgumentException("Teleport destination entity is unavailable");
-            }
-            return new ProgramWorldPosition(entity.level().dimension().location(),
-                    entity.getX(), entity.getY(), entity.getZ());
-        }
-        throw new IllegalArgumentException("Teleport destination must be a block, entity, or world position");
+            case null, default -> throw new IllegalArgumentException("Teleport destination must be a block, entity, or world position");
+        };
     }
 
     private ServerLevel requireDestinationLevel(ProgramWorldPosition destination) {

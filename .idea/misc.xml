@@ -26,6 +26,15 @@
       <item index="21" class="java.lang.String" itemvalue="snownee.jade.api.WailaPlugin" />
     </list>
     <entry_points version="2.0">
+      <entry_point TYPE="field" FQNAME="org.academy.addon.client.mentalout.MentaloutRosterClientState FLAG_PROTECTED" />
+      <entry_point TYPE="field" FQNAME="org.academy.addon.client.mentalout.MentaloutRosterClientState FLAG_RESISTANT" />
+      <entry_point TYPE="field" FQNAME="org.academy.addon.client.mentalout.MentaloutRosterClientState SUPPORT_UNSUPPORTED" />
+      <entry_point TYPE="field" FQNAME="org.academy.addon.common.darkmatter.skills.lv5.DarkmatterSixWings.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.addon.common.mentalout.skills.lv4.MentalTakeover.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.addon.common.mentalout.skills.lv4.PainSuppression.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.addon.common.mentalout.skills.lv5.MindDestruction.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.addon.common.mentalout.skills.lv5.WideAreaInterference.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSkillNames PRECISION_OPERATION" />
       <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSkillSounds DARKMATTER_GENERATION_CREATE" />
       <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSkillSounds DARKMATTER_INTERFERENCE_VEIL" />
       <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSkillSounds DARKMATTER_INTERFERENCE_WIND" />
@@ -34,6 +43,10 @@
       <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSkillSounds DARKMATTER_PHASE_TUNING_TURN" />
       <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSkillSounds DARKMATTER_REPAIR_CLEAN" />
       <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSkillSounds DARKMATTER_REPAIR_HEAL" />
+      <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSkillSounds MENTAL_INTRUSION_ENTER" />
+      <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSkillSounds MIND_DESTRUCTION_TRIGGER" />
+      <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSkillSounds PAIN_SUPPRESSION_CUSHION" />
+      <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSkillSounds SENSORY_DISTORTION_VEIL" />
       <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSoundEvents DARKMATTER_DISASSEMBLE" />
       <entry_point TYPE="field" FQNAME="org.academy.addon.registry.AddonSoundEvents PRECISION_OPERATION" />
       <entry_point TYPE="field" FQNAME="org.academy.api.client.gui.DataTerminalTheme CANVAS_BACKGROUND" />
@@ -288,13 +301,85 @@
       <entry_point TYPE="field" FQNAME="org.academy.hack.coremod.transform.VectorMixinIntegrityTest.Sample count" />
       <entry_point TYPE="field" FQNAME="org.academy.hack.coremod.transform.VectorMixinSharedIntegrityTest.Sample count" />
       <entry_point TYPE="field" FQNAME="org.academy.hack.coremod.transform.VectorMixinWrapperTest.Sample count" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.client.ability.electromaster.mine.OreScanCache CELL_SIZE" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.client.animation.JointBendField ARM_MIN_Y" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.client.animation.JointBendField LEG_MIN_Y" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.client.animation.JointBendField SPINE_MAX_Y" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.client.animation.JointBendField SPINE_MIN_Y" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.SkillNames AIR_CUSHION" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.SkillNames ATMOSPHERE_BLAST_GUN" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.SkillNames BREATHING_FILM" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.SkillNames PRESSURE_LOCK" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.SkillNames WIND_CORRIDOR" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.program.ServerAcceleratorProgramRuntime MAX_ACTION_RANGE" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.program.ServerAcceleratorProgramRuntime MAX_QUERY_RANGE" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv1.VectorAccel MAX_CHARGE_TIME_MS" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv2.KineticEnergyApplied DEFAULT_IMPACT_LEVEL" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv2.dirstrike.DirStrike EFFECT_RADIUS" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv2.dirstrike.DirStrike.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv3.KineticThrow.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv3.VectorDeviation.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv4.ReflectionFilter.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv4.StormWing.State BACK" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv4.StormWing.State BOOST" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv4.StormWing.State FRONT" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv4.StormWing.State KEEP" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv4.StormWing.State LEFT" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv4.StormWing.State RIGHT" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv5.BloodflowReverse.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv5.CrossingTheAbyss.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv5.PlasmaGeneration.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv5.wing.PlatinumWing.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.accelerator.skills.lv5.wing.PlatinumWing.Client.PlatinumExecutionVfxClient DURATION_TICKS" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.aeromanip.program.ServerAeromanipProgramRuntime MAX_ACTION_RANGE" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.aeromanip.skills.lv3.AtmosphereShield.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.aeromanip.skills.lv4.Flight.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.aeromanip.skills.lv5.AdiabaticCompression.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.aeromanip.skills.lv5.VacuumDomain.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.electromaster.program.ServerElectromasterProgramRuntime MAX_ACTION_RANGE" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.electromaster.program.ServerElectromasterProgramRuntime MAX_QUERY_RANGE" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.electromaster.skills.lv3.CurrentSymbiosis.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.electromaster.skills.lv3.MineDetect.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.electromaster.skills.lv4.BioelectricOperation.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.electromaster.skills.lv4.ElectromagneticShield.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.electromaster.skills.lv4.IronSandArsenal SWEEP_DAMAGE" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.electromaster.skills.lv4.IronSandArsenal SWEEP_RADIUS" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.electromaster.skills.lv4.Railgun.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.electromaster.skills.lv5.BallLightning.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.electromaster.skills.lv5.Thunderclap.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.level0.skills.AbsoluteSelfControl.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.level0.skills.EnduranceTraining.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.level0.skills.OutputControl.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.level0.skills.PhysicalTraining.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.meltdowner.program.MeltdownerProgramNodeCatalog.PowerConfiguration CODEC" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.meltdowner.program.ServerMeltdownerProgramRuntime MAX_QUERY_RANGE" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.meltdowner.skills.lv1.RadiationIntensify.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.meltdowner.skills.lv2.MiningBeam.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.meltdowner.skills.lv4.JetStrike.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.meltdowner.skills.lv4.ParticleWaveCannon.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.meltdowner.skills.lv5.AutoCruiseBeamCannon.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.teleport.map.MapTileBuilder UNSAMPLED" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.teleport.program.ServerTeleportProgramRuntime MAX_QUERY_RANGE" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.teleport.skills.lv1.SpaceFoldingTheorem.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.teleport.skills.lv3.FleshRipping.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.teleport.skills.lv5.ChunkLeap.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.teleport.skills.lv5.DefensiveTeleport.Client SKILL_INFO" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.ability.teleport.skills.lv5.Flashing.Client SKILL_INFO" />
       <entry_point TYPE="field" FQNAME="org.academy.internal.common.attachment.AttachmentTypes LEGACY_IMAGINARY_DISTRICT_ANCHOR" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds AIRFLOW_JET_PALM" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds CROSSING_THE_ABYSS_SPLIT" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds FLESH_RIPPING_RIP" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds KINETIC_THROW_LIFT" />
       <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds LIGHTNING_STORM_STRIKE1" />
       <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds LIGHTNING_STORM_STRIKE2" />
       <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds LIGHTNING_STORM_STRIKE3" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds LIGHT_SHIELD_OPEN" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds PLASMA_GENERATION_BURST" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds RAILGUN_COIN" />
       <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds RAILGUN_HEAVY" />
       <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds THUNDERCLAP_BOLT" />
       <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds THUNDERCLAP_RING" />
+      <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SkillSounds VECTOR_BLAST_CAST" />
       <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SoundEvents SELECT" />
       <entry_point TYPE="field" FQNAME="org.academy.internal.common.sounds.SoundEvents VECTOR_DEVIATION" />
       <entry_point TYPE="field" FQNAME="org.academy.internal.common.world.item.Items AEROSPACE_SIGNAL_CABIN" />
@@ -314,6 +399,89 @@
     <pattern value="org.academy.AcademyCraft" method="AcademyCraft" />
     <pattern value="org.academy.addon.AcademyAddon" method="AcademyAddon" />
     <pattern value="org.academy.addon.AcademyAddonClient" method="AcademyAddonClient" />
+    <pattern value="org.academy.addon.client.darkmatter.DarkmatterClientState" method="createdMatter" />
+    <pattern value="org.academy.addon.client.darkmatter.DarkmatterClientState" method="gamma" />
+    <pattern value="org.academy.addon.client.darkmatter.DarkmatterClientState" method="gammaActive" />
+    <pattern value="org.academy.addon.client.darkmatter.DarkmatterClientState" method="naturalMatter" />
+    <pattern value="org.academy.addon.client.darkmatter.DarkmatterClientState" method="phase" />
+    <pattern value="org.academy.addon.client.darkmatter.DarkmatterClientState" method="reservedMatter" />
+    <pattern value="org.academy.addon.client.mentalout.MentalResistanceClientState" method="isTakeover" />
+    <pattern value="org.academy.addon.client.mentalout.MentalResistanceClientState" method="points" />
+    <pattern value="org.academy.addon.client.mentalout.MentalResistanceClientState" method="threshold" />
+    <pattern value="org.academy.addon.client.mentalout.PrecisionOperationClient" method="executeSelected" />
+    <pattern value="org.academy.addon.client.mentalout.PrecisionOperationClient" method="openEditor" />
+    <pattern value="org.academy.addon.client.mentalout.WideAreaInterferenceClientState" method="setWorkRegionPreview" />
+    <pattern value="org.academy.addon.client.mentalout.WideAreaInterferenceClientState" method="showTargetViews" />
+    <pattern value="org.academy.addon.common.darkmatter.DarkmatterCreatureRegistries" method="registerModule" />
+    <pattern value="org.academy.addon.common.darkmatter.DarkmatterCreatureRegistries" method="registerPart" />
+    <pattern value="org.academy.addon.common.darkmatter.DarkmatterResourceService" method="getEffectiveCapacity" />
+    <pattern value="org.academy.addon.common.darkmatter.DarkmatterResourceService" method="releaseReservation" />
+    <pattern value="org.academy.addon.common.darkmatter.DarkmatterResourceService" method="reserve" />
+    <pattern value="org.academy.addon.common.darkmatter.DarkmatterShape" method="isAmmo" />
+    <pattern value="org.academy.addon.common.darkmatter.DarkmatterShapingRegistries" method="register" />
+    <pattern value="org.academy.addon.common.darkmatter.creature.DarkmatterCreatureBlueprint" method="createBaseStats" />
+    <pattern value="org.academy.addon.common.darkmatter.program.DarkmatterProgramExecutionBridge" method="execute" />
+    <pattern value="org.academy.addon.common.darkmatter.program.DarkmatterProgramExecutionBridge" method="executeServer" />
+    <pattern value="org.academy.addon.common.darkmatter.resource.DarkmatterPhase" method="gamma" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv1.DarkmatterDisassemble.Server" method="canProgramAttack" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv1.DarkmatterDisassemble.Server" method="canProgramDestroyBlock" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv1.DarkmatterDisassemble.Server" method="programBlockDestroyStatus" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv1.DarkmatterDisassemble.Server" method="tryDestroyBlock" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv1.DarkmatterDisassemble.Server" method="tryProgramAttack" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv1.DarkmatterDisassemble.Server" method="tryProgramDestroyBlock" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv1.DarkmatterGeneration.Server" method="beginGeneration" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv1.DarkmatterShaping.Client" method="fillBucket" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv1.DarkmatterShaping.Server" method="constructBlock" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv1.DarkmatterShaping.Server" method="constructLiquid" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv1.DarkmatterShaping.Server" method="fillBucket" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv4.DarkmatterCreation.Server" method="canProgramCreate" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv4.DarkmatterCreation.Server" method="owned" />
+    <pattern value="org.academy.addon.common.darkmatter.skills.lv4.DarkmatterCreation.Server" method="tryProgramCreate" />
+    <pattern value="org.academy.addon.common.mentalout.config.MentaloutConfig" method="bossCostMultiplier" />
+    <pattern value="org.academy.addon.common.mentalout.config.MentaloutConfig" method="playerControlCostMultiplier" />
+    <pattern value="org.academy.addon.common.mentalout.config.MentaloutConfig" method="playerIntrusionDuration" />
+    <pattern value="org.academy.addon.common.mentalout.control.GroupControlRuntime" method="activeTasks" />
+    <pattern value="org.academy.addon.common.mentalout.control.GroupControlRuntime" method="activeWorkGroups" />
+    <pattern value="org.academy.addon.common.mentalout.control.MentalControlRuntime" method="authorizeRetaliation" />
+    <pattern value="org.academy.addon.common.mentalout.control.MentalControlRuntime" method="releaseByController" />
+    <pattern value="org.academy.addon.common.mentalout.control.MentalControlRuntime" method="releaseBySubjectForProtection" />
+    <pattern value="org.academy.addon.common.mentalout.control.MentalPerceptionRuntime.Handle" method="id" />
+    <pattern value="org.academy.addon.common.mentalout.control.MentaloutControlContext" method="isImpressionAlly" />
+    <pattern value="org.academy.addon.common.mentalout.control.MentaloutControlContext" method="recallTarget" />
+    <pattern value="org.academy.addon.common.mentalout.control.MentaloutControlCost" method="multiplier" />
+    <pattern value="org.academy.addon.common.mentalout.precision.PrecisionOperationManager" method="executeTriggered" />
+    <pattern value="org.academy.addon.common.mentalout.precision.PrecisionOperationManager" method="releaseController" />
+    <pattern value="org.academy.addon.common.mentalout.skills.lv5.MindDestruction.Client" method="isAreaMode" />
+    <pattern value="org.academy.addon.common.mentalout.skills.lv5.PrecisionOperation" method="normalizeData" />
+    <pattern value="org.academy.addon.common.mentalout.skills.lv5.PrecisionOperation" method="normalizeLegacyData" />
+    <pattern value="org.academy.addon.common.skilldata.DarkmatterCreationData" method="getSummon" />
+    <pattern value="org.academy.addon.common.world.entity.ability.DarkmatterBeetle" method="blueprintSlot" />
+    <pattern value="org.academy.addon.common.world.entity.projectile.DarkmatterSpearProjectile" method="configure" />
+    <pattern value="org.academy.addon.common.world.entity.skill.DarkmatterCutSlash" method="setDuration" />
+    <pattern value="org.academy.addon.common.world.entity.skill.DarkmatterCutSlash" method="setScale" />
+    <pattern value="org.academy.addon.common.world.entity.skill.DarkmatterCutSlash" method="setSwingDirection" />
+    <pattern value="org.academy.addon.common.world.item.DarkmatterItemUtil" method="canStoreEnchantments" />
+    <pattern value="org.academy.addon.common.world.item.DarkmatterItemUtil" method="toggleEnchantment" />
+    <pattern value="org.academy.addon.common.world.level.block.entity.DarkmatterBlockEntity" method="signalUntil" />
+    <pattern value="org.academy.addon.server.ability.DarkmatterGraphEffects" method="cut" />
+    <pattern value="org.academy.addon.server.ability.DarkmatterGraphEffects" method="disassemble" />
+    <pattern value="org.academy.addon.server.ability.DarkmatterGraphEffects" method="disassembleBlock" />
+    <pattern value="org.academy.addon.server.ability.DarkmatterGraphEffects" method="interference" />
+    <pattern value="org.academy.addon.server.ability.DarkmatterGraphEffects" method="repair" />
+    <pattern value="org.academy.addon.server.ability.DarkmatterResourceManager" method="getAlpha" />
+    <pattern value="org.academy.addon.server.ability.DarkmatterResourceManager" method="getBeta" />
+    <pattern value="org.academy.addon.server.ability.DarkmatterResourceManager" method="getGamma" />
+    <pattern value="org.academy.addon.server.ability.DarkmatterResourceManager" method="getPhase" />
+    <pattern value="org.academy.addon.server.ability.DarkmatterResourceManager" method="tunePhase" />
+    <pattern value="org.academy.addon.server.ability.darkmatter.DarkmatterBlocks" method="place" />
+    <pattern value="org.academy.addon.server.ability.darkmatter.DarkmatterBlocks" method="placeLiquid" />
+    <pattern value="org.academy.addon.server.ability.darkmatter.DarkmatterBlocks" method="thrustFromOwnedBlock" />
+    <pattern value="org.academy.addon.server.ability.darkmatter.DarkmatterEntanglement" method="settleNetwork" />
+    <pattern value="org.academy.addon.server.ability.darkmatter.RealShaping" method="placeAt" />
+    <pattern value="org.academy.addon.server.ability.mentalout.MentaloutEffects" method="attack" />
+    <pattern value="org.academy.addon.server.ability.mentalout.MentaloutEffects" method="orderAreaAttack" />
+    <pattern value="org.academy.addon.server.ability.mentalout.MentaloutEffects" method="orderConstruction" />
+    <pattern value="org.academy.addon.server.ability.mentalout.MentaloutEffects" method="orderEquipment" />
     <pattern value="org.academy.api.client.ability.AbilitySystemClient" method="addSkillProficiency" />
     <pattern value="org.academy.api.client.ability.AbilitySystemClient" method="getFreeCPRatio" />
     <pattern value="org.academy.api.client.ability.AbilitySystemClient" method="getSkillExp" />
@@ -334,6 +502,101 @@
     <pattern value="org.academy.api.client.gui.DataTerminalTheme" method="panel" />
     <pattern value="org.academy.api.client.gui.DataTerminalTheme" method="scrollBar" />
     <pattern value="org.academy.api.client.gui.DataTerminalTheme" method="section" />
+    <pattern value="org.academy.api.client.gui.animation.ValueAnimator" method="removeUpdateListener" />
+    <pattern value="org.academy.api.client.gui.chrome.SkillChromeDraw" method="drawToggleSwitch" />
+    <pattern value="org.academy.api.client.gui.chrome.SkillPanelScaffold" method="workspaceBounds" />
+    <pattern value="org.academy.api.client.gui.chrome.SkillTypography" method="opticalCenterY" />
+    <pattern value="org.academy.api.client.gui.drawable.TextureDrawable" method="flipUvX" />
+    <pattern value="org.academy.api.client.gui.drawable.TextureDrawable" method="flipUvY" />
+    <pattern value="org.academy.api.client.gui.drawable.TextureDrawable" method="rotateUv" />
+    <pattern value="org.academy.api.client.gui.dsl.UiDslKt" method="anchors2" />
+    <pattern value="org.academy.api.client.gui.dsl.UiDslKt" method="heightPercent" />
+    <pattern value="org.academy.api.client.gui.dsl.UiDslKt" method="marginHorizontal" />
+    <pattern value="org.academy.api.client.gui.dsl.UiDslKt" method="paddingHorizontal" />
+    <pattern value="org.academy.api.client.gui.dsl.UiDslKt" method="paddingVertical" />
+    <pattern value="org.academy.api.client.gui.dsl.UiDslKt" method="stretch" />
+    <pattern value="org.academy.api.client.gui.dsl.UiDslKt" method="widthPercent" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="atmospheric" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="curtain" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="curtainColor" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="cyclic" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="horizontalGradient" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="indicator" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="itemAlign" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="keyIncrement" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="lineBreak" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="onItemSelected" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="onLostFocus" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="parallax" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="parallaxFactor" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="radialGradient" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="selectedScale" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="showBackground" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="verticalGradient" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetPropsDslKt" method="visibleItemCount" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetsDslKt" method="dock" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetsDslKt" method="nineSlice" />
+    <pattern value="org.academy.api.client.gui.dsl.WidgetsDslKt" method="roundedRect" />
+    <pattern value="org.academy.api.client.gui.event.KeyEvent" method="hasAltDown" />
+    <pattern value="org.academy.api.client.gui.event.KeyEvent" method="hasControlDown" />
+    <pattern value="org.academy.api.client.gui.render.ScissorRect" method="containsPoint" />
+    <pattern value="org.academy.api.client.gui.render.ScissorRect" method="getBorder" />
+    <pattern value="org.academy.api.client.gui.render.ScissorRect" method="getCenterInAxis" />
+    <pattern value="org.academy.api.client.gui.render.ScissorRect" method="overlaps" />
+    <pattern value="org.academy.api.client.gui.render.ScissorRect" method="transformAxisAligned" />
+    <pattern value="org.academy.api.client.gui.render.UiCompositor" method="compositeLayer" />
+    <pattern value="org.academy.api.client.gui.render.UiContext" method="drawCommands" />
+    <pattern value="org.academy.api.client.gui.render.UiContext" method="splitSegments" />
+    <pattern value="org.academy.api.client.gui.state.UiState" method="dispose" />
+    <pattern value="org.academy.api.client.gui.text.font.FontRepository" method="availableFontIds" />
+    <pattern value="org.academy.api.client.gui.text.glyph.RasterPathPolicy" method="isBitmap" />
+    <pattern value="org.academy.api.client.gui.text.glyph.RasterPathPolicy" method="isMsdf" />
+    <pattern value="org.academy.api.client.gui.text.glyph.msdf.MsdfAtlas" method="glyphCount" />
+    <pattern value="org.academy.api.client.gui.text.glyph.msdf.MsdfGlyphCache" method="getGlyph" />
+    <pattern value="org.academy.api.client.gui.widget.DragBarWidget" method="getDragBarOrientation" />
+    <pattern value="org.academy.api.client.gui.widget.ImageWidget" method="flipUvU" />
+    <pattern value="org.academy.api.client.gui.widget.ImageWidget" method="flipUvV" />
+    <pattern value="org.academy.api.client.gui.widget.LinearLayoutWidget" method="getLayoutGravity" />
+    <pattern value="org.academy.api.client.gui.widget.LinearLayoutWidget" method="getLayoutWeightSum" />
+    <pattern value="org.academy.api.client.gui.widget.LinearLayoutWidget" method="setWeightSum" />
+    <pattern value="org.academy.api.client.gui.widget.PagerLayoutWidget" method="setCurrentPageUnchecked" />
+    <pattern value="org.academy.api.client.gui.widget.RoundedRectWidget" method="setCornerRadius" />
+    <pattern value="org.academy.api.client.gui.widget.ScrollPanelWidget" method="getPanelOrientation" />
+    <pattern value="org.academy.api.client.gui.widget.ScrollPanelWidget" method="getPanelScrollSpeed" />
+    <pattern value="org.academy.api.client.gui.widget.SpriteSheetWidget" method="getSpriteSheetFrameHeight" />
+    <pattern value="org.academy.api.client.gui.widget.SpriteSheetWidget" method="getSpriteSheetFrameWidth" />
+    <pattern value="org.academy.api.client.gui.widget.SpriteSheetWidget" method="getSpriteSheetHeight" />
+    <pattern value="org.academy.api.client.gui.widget.SpriteSheetWidget" method="getSpriteSheetWidth" />
+    <pattern value="org.academy.api.client.gui.widget.SpriteSheetWidget" method="previousFrame" />
+    <pattern value="org.academy.api.client.gui.widget.TextInputWidget" method="getTextMaxLength" />
+    <pattern value="org.academy.api.client.gui.widget.ToggleButtonWidget" method="setCheckedThumbColor" />
+    <pattern value="org.academy.api.client.gui.widget.ToggleButtonWidget" method="setCheckedTrackColor" />
+    <pattern value="org.academy.api.client.gui.widget.ToggleButtonWidget" method="setThumbColor" />
+    <pattern value="org.academy.api.client.gui.widget.ToggleButtonWidget" method="setTrackColor" />
+    <pattern value="org.academy.api.client.gui.widget.ToggleButtonWidget" method="updateChecked" />
+    <pattern value="org.academy.api.client.gui.widget.ToggleButtonWidget" method="updateOnCheckedChangeListener" />
+    <pattern value="org.academy.api.client.gui.widget.ToggleButtonWidget" method="updateTrackColors" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="getSelectedItem" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="setAtmospheric" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="setCurtain" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="setCurtainColor" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="setIndicator" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="setIndicatorColor" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="setIndicatorSize" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="setItemAlign" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="setItemSpace" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="setOnItemSelectedListener" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="setOnWheelScrollListener" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="setSelectedScaleEnabled" />
+    <pattern value="org.academy.api.client.gui.widget.WheelPickerWidget" method="setVisibleItemCount" />
+    <pattern value="org.academy.api.client.gui.widget.WidgetContainer" method="replaceChild" />
+    <pattern value="org.academy.api.client.gui.widget.WidgetContainer.LayoutParams" method="heightPercent" />
+    <pattern value="org.academy.api.client.gui.widget.WidgetContainer.LayoutParams" method="marginVertical" />
+    <pattern value="org.academy.api.client.gui.widget.WidgetContainer.LayoutParams" method="paddingVertical" />
+    <pattern value="org.academy.api.client.hud.terminal.TerminalHud" method="openApp" />
+    <pattern value="org.academy.api.client.hud.terminal.TerminalHud.Companion" method="addLastApp" />
+    <pattern value="org.academy.api.client.hud.terminal.TerminalHud.Companion" method="handlePreeditInput" />
+    <pattern value="org.academy.api.client.hud.terminal.TerminalHud.Companion" method="setBlurRadius" />
     <pattern value="org.academy.api.client.input.InputSystem" method="addMouseMoveHandler" />
     <pattern value="org.academy.api.client.input.InputSystem" method="addScrollListener" />
     <pattern value="org.academy.api.client.input.InputSystem" method="anyKey" />
@@ -444,6 +707,8 @@
     <pattern value="org.academy.api.client.resources.R.textures.gui.developer" />
     <pattern value="org.academy.api.client.resources.R.ui.location_teleport" />
     <pattern value="org.academy.api.client.resources.sounds.LoopingPlayerSoundInstance" method="LoopingPlayerSoundInstance" />
+    <pattern value="org.academy.api.client.util.AnimationUtil" method="alphaShow" />
+    <pattern value="org.academy.api.client.util.AnimationUtil" method="moveTranslationYShow" />
     <pattern value="org.academy.api.client.util.ClientUtil" method="getMainEventLoop" />
     <pattern value="org.academy.api.client.util.ClientUtil" method="getRenderEventLoop" />
     <pattern value="org.academy.api.client.util.ClientUtil" method="lacksSkill" />
@@ -1038,20 +1303,188 @@
     <pattern value="org.academy.hack.coremod.transform.VectorMixinWrapperTest.Sample" method="compute" />
     <pattern value="org.academy.internal.client.ability.InputSovereignty" method="filterWrite" />
     <pattern value="org.academy.internal.client.ability.VectorReflectionClientRuntime" method="visibleExternalRestriction" />
+    <pattern value="org.academy.internal.client.ability.aeromanip.FlowSenseClient" method="markerCount" />
+    <pattern value="org.academy.internal.client.ability.aeromanip.FlowSenseClient" method="render" />
+    <pattern value="org.academy.internal.client.ability.aeromanip.FlowSenseClient" method="renderer" />
+    <pattern value="org.academy.internal.client.ability.aeromanip.FlowSenseRenderer" method="drawn" />
+    <pattern value="org.academy.internal.client.ability.aeromanip.FlowSenseRenderer" method="gpuSamples" />
+    <pattern value="org.academy.internal.client.ability.aeromanip.HighSpeedJetHighlightClient" method="hasEntityHighlights" />
+    <pattern value="org.academy.internal.client.ability.aeromanip.VacuumVisualClient" method="count" />
+    <pattern value="org.academy.internal.client.ability.electromaster.mine.MineDetectClient" method="renderer" />
+    <pattern value="org.academy.internal.client.ability.electromaster.mine.MineDetectClient" method="scan" />
+    <pattern value="org.academy.internal.client.ability.electromaster.mine.MineDetectRenderer" method="mask" />
+    <pattern value="org.academy.internal.client.ability.meltdowner.ZeroDimensionTransferClient" method="state" />
+    <pattern value="org.academy.internal.client.ability.program.AbilityProgramEditorClient" method="executeSelected" />
+    <pattern value="org.academy.internal.client.ability.program.AbilityProgramEditorClient.Config" method="programBooks" />
+    <pattern value="org.academy.internal.client.ability.teleport.ChunkLeapGodView" method="altitude" />
+    <pattern value="org.academy.internal.client.ability.teleport.ChunkLeapGodViewClient" method="localChunk" />
+    <pattern value="org.academy.internal.client.animation.FirstPersonCastRenderer" method="computeJointPositions" />
+    <pattern value="org.academy.internal.client.animation.FirstPersonCastRenderer" method="evaluateArmPose" />
+    <pattern value="org.academy.internal.client.animation.GeckoPlayerModelAdapter" method="applyRootPivot" />
+    <pattern value="org.academy.internal.client.animation.JointBendField" method="computeWristDeltaMatrix" />
+    <pattern value="org.academy.internal.client.animation.JointBendField" method="deformNormal" />
+    <pattern value="org.academy.internal.client.animation.JointBendField" method="forearmTwistRad" />
+    <pattern value="org.academy.internal.client.animation.JointBendField" method="signedBendRad" />
+    <pattern value="org.academy.internal.client.animation.JointBendField" method="waistPitchRad" />
+    <pattern value="org.academy.internal.client.animation.JointBendField" method="waistRollRad" />
+    <pattern value="org.academy.internal.client.animation.JointBendField" method="waistYawRad" />
+    <pattern value="org.academy.internal.client.animation.KinematicPlayerRig" method="buildWaistMatrix" />
+    <pattern value="org.academy.internal.client.animation.SkillCastAnimationClient" method="applyFirstPersonTransform" />
+    <pattern value="org.academy.internal.client.animation.SkillCastCameraImpulse" method="cameraImpulseScale" />
+    <pattern value="org.academy.internal.client.animation.SkillCastCameraImpulse" method="isCameraMicroImpulseEnabled" />
+    <pattern value="org.academy.internal.client.animation.SkillCastCameraImpulse" method="setCameraImpulseScale" />
+    <pattern value="org.academy.internal.client.animation.SkillCastCameraImpulse" method="setCameraMicroImpulseEnabled" />
+    <pattern value="org.academy.internal.client.animation.SkillCastCameraImpulse" method="setDualFirstPersonArmsEnabled" />
+    <pattern value="org.academy.internal.client.misaka.MisakaCarryClient" method="isCarryingSister" />
+    <pattern value="org.academy.internal.client.render.vfxgraph.arc.ArcCurve" method="archCurve" />
+    <pattern value="org.academy.internal.client.render.vfxgraph.arc.ArcCurveBuilder" method="helix" />
+    <pattern value="org.academy.internal.client.render.vfxgraph.arc.ArcCurveBuilder" method="line" />
+    <pattern value="org.academy.internal.client.render.vfxgraph.arc.ArcCurveBuilder" method="polyline" />
+    <pattern value="org.academy.internal.client.render.vfxgraph.arc.ArcCurveBuilder" method="ring" />
+    <pattern value="org.academy.internal.client.render.vfxgraph.arc.IronSandEmitter" method="orientGuard" />
+    <pattern value="org.academy.internal.client.render.vfxgraph.arc.IronSandEmitter" method="position" />
+    <pattern value="org.academy.internal.client.render.vfxgraph.arc.SkyDischargeGeometry" method="sample" />
+    <pattern value="org.academy.internal.client.render.vfxgraph.wind.VortexAttackGeometry" method="sample" />
+    <pattern value="org.academy.internal.client.render.vfxgraph.wind.VortexJetGeometry" method="sample" />
+    <pattern value="org.academy.internal.client.structure.NativeStructureClientInteraction" method="lastAcknowledgement" />
+    <pattern value="org.academy.internal.client.structure.NativeStructureClientInteraction" method="lastRequestId" />
+    <pattern value="org.academy.internal.client.structure.NativeStructureMiningClient" method="activeLocalPos" />
+    <pattern value="org.academy.internal.client.structure.NativeStructureMiningClient" method="currentRequestId" />
+    <pattern value="org.academy.internal.client.structure.NativeStructureMiningClient" method="currentStage" />
+    <pattern value="org.academy.internal.client.structure.NativeStructureMiningClient" method="currentStatus" />
+    <pattern value="org.academy.internal.client.sublevel.SubLevelClientState" method="snapshotPose" />
+    <pattern value="org.academy.internal.client.sublevel.SubLevelClientState" method="snapshots" />
+    <pattern value="org.academy.internal.client.sublevel.SubLevelClientState" method="teleportObservation" />
     <pattern value="org.academy.internal.client.time.TemporalClientRuntime" method="beginKeyboardInput" />
     <pattern value="org.academy.internal.client.time.TemporalClientRuntime" method="beginMouseInput" />
     <pattern value="org.academy.internal.client.time.TemporalClientRuntime" method="guardCameraDetached" />
     <pattern value="org.academy.internal.client.time.TemporalClientRuntime" method="guardInputWrite" />
+    <pattern value="org.academy.internal.client.time.TemporalClientRuntime" method="isRemoteCompensationActive" />
+    <pattern value="org.academy.internal.common.ability.accelerator.Accelerator.Client.WingVfx" method="submitFirstPerson" />
+    <pattern value="org.academy.internal.common.ability.accelerator.Accelerator.Client.WingVfx" method="submitFirstPersonCosmos" />
+    <pattern value="org.academy.internal.common.ability.accelerator.Accelerator.Client.WingVfx" method="submitFirstPersonFallback" />
+    <pattern value="org.academy.internal.common.ability.accelerator.Accelerator.Client.WingVfx" method="submitThirdPersonCosmos" />
+    <pattern value="org.academy.internal.common.ability.accelerator.movement.VectorStructureService" method="beginCapture" />
+    <pattern value="org.academy.internal.common.ability.accelerator.movement.VectorStructureService" method="cancelProgramCapture" />
+    <pattern value="org.academy.internal.common.ability.accelerator.movement.VectorStructureService" method="programCaptureSelection" />
+    <pattern value="org.academy.internal.common.ability.accelerator.movement.VectorStructureService" method="pushBody" />
+    <pattern value="org.academy.internal.common.ability.accelerator.program.AcceleratorProgramExecutionBridge" method="compileFor" />
+    <pattern value="org.academy.internal.common.ability.accelerator.program.AcceleratorProgramExecutionBridge" method="executeServer" />
+    <pattern value="org.academy.internal.common.ability.accelerator.program.AcceleratorProgramRuntime" method="applyVector" />
     <pattern value="org.academy.internal.common.ability.accelerator.reflection.ExternalAttachmentFields" method="guardRead" />
     <pattern value="org.academy.internal.common.ability.accelerator.reflection.ExternalAttachmentFields" method="guardWrite" />
+    <pattern value="org.academy.internal.common.ability.accelerator.reflection.ExternalStatusFilters" method="blocks" />
+    <pattern value="org.academy.internal.common.ability.accelerator.reflection.ExternalStatusFilters" method="register" />
+    <pattern value="org.academy.internal.common.ability.accelerator.reflection.ExternalStatusFilters" method="statuses" />
     <pattern value="org.academy.internal.common.ability.accelerator.reflection.VectorHealthFields" method="guardByte" />
     <pattern value="org.academy.internal.common.ability.accelerator.reflection.VectorHealthFields" method="guardChar" />
     <pattern value="org.academy.internal.common.ability.accelerator.reflection.VectorHealthFields" method="guardShort" />
     <pattern value="org.academy.internal.common.ability.accelerator.reflection.VectorHealthLedger" method="guardFinalHealthRead" />
     <pattern value="org.academy.internal.common.ability.accelerator.reflection.VectorHealthLedger" method="markReadGuardActive" />
+    <pattern value="org.academy.internal.common.ability.accelerator.reflection.compat.VectorAttackAttribution" method="directEntityOptional" />
+    <pattern value="org.academy.internal.common.ability.accelerator.reflection.compat.VectorAttackAttribution" method="originalAttackerEntity" />
+    <pattern value="org.academy.internal.common.ability.accelerator.reflection.compat.VectorAttackDescriptor" method="hasConfirmedDirection" />
+    <pattern value="org.academy.internal.common.ability.accelerator.reflection.compat.VectorExternalInterceptionService" method="tryDirectRefraction" />
+    <pattern value="org.academy.internal.common.ability.accelerator.reflection.compat.VectorRedirectGraphEffects" method="broadcast" />
+    <pattern value="org.academy.internal.common.ability.accelerator.reflection.compat.VectorReflectedDamageAccumulator" method="submit" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv2.KineticEnergyApplied.Server" method="executeConfiguredProgramImpact" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv2.KineticEnergyApplied.Server" method="executeReservedProgramImpact" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv2.KineticEnergyApplied.Server" method="tryExecuteProgramImpact" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv2.KineticEnergyApplied.Server" method="tryReserveProgramImpacts" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv3.KineticThrow.Server" method="pressHeld" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv3.KineticThrow.Server" method="releaseCharge" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv3.KineticThrow.Server" method="stopHeld" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv3.KineticThrow.Server" method="throwHeld" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv3.VectorDeviation.Server" method="tryAbsorbDamage" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv4.ReflectionFilter.Client" method="externalFields" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv4.ReflectionFilter.Client" method="restoredField" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv4.ReflectionFilter.Mode" method="next" />
     <pattern value="org.academy.internal.common.ability.accelerator.skills.lv4.VectorReflection.Server" method="imaginebreaker" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv5.BloodflowReverse" method="findTarget" />
+    <pattern value="org.academy.internal.common.ability.accelerator.skills.lv5.CrossingTheAbyss.Server" method="canSeparate" />
+    <pattern value="org.academy.internal.common.ability.accelerator.space.VectorSpaceRuntime" method="originalFlight" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.FlowSenseRuntime" method="packetsSent" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.FlowSenseRuntime" method="recordsSent" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.config.AeromanipConfig" method="pvpDuration" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.field.AeromanipFieldManager" method="end" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.field.AeromanipFieldManager" method="getPlacedField" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.movement.HighSpeedJetStructureService" method="countOwnedNozzles" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.movement.HighSpeedJetStructureService.LaunchHandle" method="launchId" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.movement.HighSpeedJetStructureService.ProgramResult" method="unavailable" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.movement.HighSpeedJetThrust" method="push" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.program.AeromanipProgramExecutionBridge" method="execute" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.program.AeromanipProgramExecutionBridge" method="executeServer" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.program.AeromanipProgramRuntime" method="pushVelocity" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.skills.lv1.AirflowJet.Server" method="isActive" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.skills.lv2.BreathingBubble.Server" method="isSustained" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.skills.lv2.PneumaticGrasp.Server" method="start" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.skills.lv3.LaminarCutter.Server" method="tryProgramCast" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.skills.lv4.HighSpeedJet.Server" method="activateOwnedNozzles" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.skills.lv5.AdiabaticCompression.Server" method="startAt" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.vfx.AeromanipVfx" method="blade" />
+    <pattern value="org.academy.internal.common.ability.aeromanip.vfx.AeromanipVfx" method="marker" />
+    <pattern value="org.academy.internal.common.ability.electromaster.arc.ElectromasterArcEffects" method="spawnSkyStrike" />
+    <pattern value="org.academy.internal.common.ability.electromaster.arc.VanillaLightningEffects" method="trigger" />
+    <pattern value="org.academy.internal.common.ability.electromaster.field.MagneticFieldRuntime" method="toggle" />
+    <pattern value="org.academy.internal.common.ability.electromaster.magnet.MagneticStructureService" method="begin" />
+    <pattern value="org.academy.internal.common.ability.electromaster.magnet.MagneticStructureService.ProgramResult" method="unavailable" />
+    <pattern value="org.academy.internal.common.ability.electromaster.program.ElectromasterProgramExecutionBridge" method="execute" />
+    <pattern value="org.academy.internal.common.ability.electromaster.program.ElectromasterProgramExecutionBridge" method="executeServer" />
+    <pattern value="org.academy.internal.common.ability.electromaster.skills.lv3.CurrentRecharge.Server" method="startProgramCharge" />
+    <pattern value="org.academy.internal.common.ability.electromaster.skills.lv3.MagnetManipulation" method="isMagnetic" />
+    <pattern value="org.academy.internal.common.ability.electromaster.skills.lv3.MagnetManipulation.Server" method="startTargetPull" />
+    <pattern value="org.academy.internal.common.ability.electromaster.skills.lv3.MagnetManipulation.Server" method="stopTargetPull" />
+    <pattern value="org.academy.internal.common.ability.electromaster.skills.lv4.IronSandArsenal.Server" method="forceDisable" />
+    <pattern value="org.academy.internal.common.ability.electromaster.skills.lv4.IronSandArsenal.Server" method="isActive" />
+    <pattern value="org.academy.internal.common.ability.electromaster.skills.lv4.Railgun.Client" method="isCharging" />
+    <pattern value="org.academy.internal.common.ability.meltdowner.beam.MeltdownerBeamActions" method="damageAlong" />
+    <pattern value="org.academy.internal.common.ability.meltdowner.beam.MeltdownerBeamActions" method="destroyBlocksAlongSegment" />
+    <pattern value="org.academy.internal.common.ability.meltdowner.beam.MeltdownerBeamActions" method="executeBlocksAlongSegment" />
+    <pattern value="org.academy.internal.common.ability.meltdowner.beam.ProgramBeamRuntime" method="schedule" />
+    <pattern value="org.academy.internal.common.ability.meltdowner.program.MeltdownerProgramExecutionBridge" method="execute" />
+    <pattern value="org.academy.internal.common.ability.meltdowner.program.MeltdownerProgramExecutionBridge" method="executeServer" />
+    <pattern value="org.academy.internal.common.ability.meltdowner.skills.lv2.MiningBeam" method="dropRefinedResources" />
+    <pattern value="org.academy.internal.common.ability.meltdowner.skills.lv5.ZeroDimensionPoint" method="calculateDamage" />
+    <pattern value="org.academy.internal.common.ability.meltdowner.skills.lv5.ZeroDimensionPoint.Server" method="tryCast" />
+    <pattern value="org.academy.internal.common.ability.program.ProgramActionCosts" method="execute" />
+    <pattern value="org.academy.internal.common.ability.program.ProgramFactorCatalog.Adapter" method="originalPortType" />
+    <pattern value="org.academy.internal.common.ability.program.ProgramImpulseAccumulator" method="add" />
+    <pattern value="org.academy.internal.common.ability.program.ProgramInvocationContext" method="movement" />
+    <pattern value="org.academy.internal.common.ability.program.ProgramInvocationContext" method="trigger" />
+    <pattern value="org.academy.internal.common.ability.program.ProgramOrientationControl" method="cancel" />
+    <pattern value="org.academy.internal.common.ability.program.ProgramReach" method="permitsPoint" />
+    <pattern value="org.academy.internal.common.ability.program.ProgramRunObservations" method="subscribe" />
+    <pattern value="org.academy.internal.common.ability.program.ProgramRunObservations" method="unsubscribe" />
+    <pattern value="org.academy.internal.common.ability.program.ServerProgramScheduler" method="cancel" />
+    <pattern value="org.academy.internal.common.ability.program.SubLevelProgramControl" method="rotate" />
+    <pattern value="org.academy.internal.common.ability.program.editor.ProgramEditorDocument" method="rename" />
+    <pattern value="org.academy.internal.common.ability.program.migrate.ProgramGraphMigrations" method="register" />
+    <pattern value="org.academy.internal.common.ability.program.migrate.ProgramGraphMigrator" method="rewrite" />
+    <pattern value="org.academy.internal.common.ability.shared.linear.LinearAttackPayload.Builder" method="returnTargetFilter" />
+    <pattern value="org.academy.internal.common.ability.spatial.PayloadIsolation" method="denied" />
+    <pattern value="org.academy.internal.common.ability.spatial.TransferCellPayload" method="digest" />
+    <pattern value="org.academy.internal.common.ability.spatial.TransferCellPayload" method="rejection" />
+    <pattern value="org.academy.internal.common.ability.teleport.area.AreaTeleportState" method="cycleTransform" />
+    <pattern value="org.academy.internal.common.ability.teleport.chunk.ChunkLeapInspector" method="chunkOf" />
+    <pattern value="org.academy.internal.common.ability.teleport.chunk.ChunkLeapRegion" method="contains" />
+    <pattern value="org.academy.internal.common.ability.teleport.chunk.ChunkLeapRegion" method="minBlockPos" />
+    <pattern value="org.academy.internal.common.ability.teleport.chunk.ChunkLeapRegion" method="resolve" />
+    <pattern value="org.academy.internal.common.ability.teleport.chunk.ChunkLeapSelection" method="centreBlock" />
+    <pattern value="org.academy.internal.common.ability.teleport.chunk.ChunkLeapSelection.Offset" method="inBounds" />
+    <pattern value="org.academy.internal.common.ability.teleport.chunk.ChunkVerticalBand" method="full" />
+    <pattern value="org.academy.internal.common.ability.teleport.effect.NeedleDamage" method="record" />
+    <pattern value="org.academy.internal.common.ability.teleport.effect.TeleportCompletedEvent" method="preTeleportPitch" />
+    <pattern value="org.academy.internal.common.ability.teleport.program.TeleportProgramExecutionBridge" method="execute" />
+    <pattern value="org.academy.internal.common.ability.teleport.program.TeleportProgramExecutionBridge" method="executeServer" />
+    <pattern value="org.academy.internal.common.ability.teleport.skills.lv4.QuickLocationTeleport.Server" method="teleportStructure" />
+    <pattern value="org.academy.internal.common.ability.teleport.skills.lv4.area.AreaTeleportSelect" method="executeAreaTeleport" />
+    <pattern value="org.academy.internal.common.ability.teleport.targeting.TeleportTargeting" method="findDefaultPiercingTeleportCenter" />
+    <pattern value="org.academy.internal.common.ability.teleport.targeting.TeleportTargeting" method="findPiercingTeleportCenter" />
+    <pattern value="org.academy.internal.common.attribute.PlayerAttributeRuntime" method="perceptionExperienceMultiplier" />
     <pattern value="org.academy.internal.common.authority.VectorIntegrityRuntime" method="isTemporalProtected" />
     <pattern value="org.academy.internal.common.authority.VectorIntegrityRuntime" method="isVectorDamage" />
+    <pattern value="org.academy.internal.common.damage.AbilityHitEffects" method="addElectricalCharge" />
+    <pattern value="org.academy.internal.common.damage.AbilityHitEffects" method="applyRadiation" />
     <pattern value="org.academy.internal.common.entitycontrol.EntityControlApi" method="describeTrueMaxHealthLocator" />
     <pattern value="org.academy.internal.common.entitycontrol.EntityControlApi" method="hasConstantHealthReader" />
     <pattern value="org.academy.internal.common.entitycontrol.EntityControlApi" method="lockLocation" />
@@ -1067,6 +1500,23 @@
     <pattern value="org.academy.internal.common.entitycontrol.EntityMotionGuard" method="filterStop" />
     <pattern value="org.academy.internal.common.entitycontrol.EntityMotionGuard" method="filterVelocity" />
     <pattern value="org.academy.internal.common.entitycontrol.SovereigntyGate" method="permitCancel" />
+    <pattern value="org.academy.internal.common.misaka.MisakaOrbitalChargeDisplay" method="charge" />
+    <pattern value="org.academy.internal.common.misaka.MisakaOrbitalChargeDisplay" method="need" />
+    <pattern value="org.academy.internal.common.music.QueueSnapshot" method="first" />
+    <pattern value="org.academy.internal.common.music.SharedPlaybackChannel" method="enqueue" />
+    <pattern value="org.academy.internal.common.music.SharedPlaybackChannel" method="isPlaying" />
+    <pattern value="org.academy.internal.common.music.SharedPlaybackChannel" method="playAt" />
+    <pattern value="org.academy.internal.common.music.SharedPlaybackChannel" method="removeQueueIndex" />
+    <pattern value="org.academy.internal.common.music.SharedPlaybackChannel" method="setChangeListener" />
+    <pattern value="org.academy.internal.common.music.SharedPlaybackChannel" method="skipToNext" />
+    <pattern value="org.academy.internal.common.music.SharedPlaybackChannel" method="skipToPrevious" />
+    <pattern value="org.academy.internal.common.music.SharedPlaybackChannel" method="stop" />
+    <pattern value="org.academy.internal.common.music.SharedPlaybackChannel" method="togglePlayPause" />
+    <pattern value="org.academy.internal.common.music.provider.ProviderSearchResult" method="displayText" />
+    <pattern value="org.academy.internal.common.skilldata.BioelectricSurgeData" method="getAccumulatedActiveTicks" />
+    <pattern value="org.academy.internal.common.skilldata.BioelectricSurgeData" method="incrementActiveTick" />
+    <pattern value="org.academy.internal.common.skilldata.BioelectricSurgeData" method="resetActiveTicks" />
+    <pattern value="org.academy.internal.common.skilldata.BioelectricSurgeData" method="setAccumulatedActiveTicks" />
     <pattern value="org.academy.internal.common.structure.BlockStructureApi" method="capture" />
     <pattern value="org.academy.internal.common.structure.BlockStructureApi" method="captureConnected" />
     <pattern value="org.academy.internal.common.structure.BlockStructureApi" method="cropImmediatelyBlocked" />
@@ -1079,13 +1529,137 @@
     <pattern value="org.academy.internal.common.structure.BlockStructureApi" method="selectLowerEllipsoidWithUpperCylinder" />
     <pattern value="org.academy.internal.common.structure.BlockStructureApi" method="selectSphere" />
     <pattern value="org.academy.internal.common.structure.BlockStructureApi" method="spawn" />
+    <pattern value="org.academy.internal.common.structure.BlockStructureKinetics" method="holdAt" />
+    <pattern value="org.academy.internal.common.structure.BlockStructureKinetics" method="isActive" />
+    <pattern value="org.academy.internal.common.structure.BlockStructureKinetics" method="launch" />
+    <pattern value="org.academy.internal.common.structure.StructureBackendRouter" method="submitDirectControl" />
+    <pattern value="org.academy.internal.common.structure.physics.NativeStructurePhysicsGeometry" method="captureTerrain" />
+    <pattern value="org.academy.internal.common.structure.space.NativeStructureInteraction" method="useBlock" />
+    <pattern value="org.academy.internal.common.structure.space.NativeStructureInteraction" method="useLever" />
+    <pattern value="org.academy.internal.common.structure.space.NativeStructureMining" method="destroy" />
+    <pattern value="org.academy.internal.common.structure.space.NativeStructurePlacementCollision" method="canPlace" />
+    <pattern value="org.academy.internal.common.structure.space.NativeStructureQueries" method="validate" />
+    <pattern value="org.academy.internal.common.structure.transaction.NativeCaptureWhitelist" method="blocks" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelDirectControl" method="submit" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelFractures" method="splitDisconnected" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelInteractionService" method="placeBlock" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelInteractionService" method="validateProximity" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelInteractionService" method="validateRay" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelInteractionService" method="validateUse" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelOrientedCollision" method="axisNormal" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelQueries" method="validate" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelRestoreService" method="staticize" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelRuntime" method="collisionIndex" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelRuntime" method="create" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelRuntime" method="observeMigration" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelRuntime" method="terrainCoverageComplete" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelSkillSupport" method="capture" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelSkillSupport" method="moveTo" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelSkillSupport" method="pose" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelSkillSupport" method="rotate" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelSkillSupport" method="staticize" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelSkillSupport" method="thrust" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelSkillSupport" method="translate" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelStructureHandle" method="subLevel" />
+    <pattern value="org.academy.internal.common.sublevel.SubLevelTerrainBreaker" method="setNonPlayerPolicy" />
+    <pattern value="org.academy.internal.common.util.EnergyChargeHelper" method="chargeHotbar" />
+    <pattern value="org.academy.internal.common.util.LevelUtil" method="attackEntitiesAlongPath" />
     <pattern value="org.academy.internal.common.util.LevelUtil" method="canBreakBlock" />
+    <pattern value="org.academy.internal.common.util.LevelUtil" method="destroyBlockSilently" />
+    <pattern value="org.academy.internal.common.util.LevelUtil" method="destroyBlocksAlongPath" />
+    <pattern value="org.academy.internal.common.util.LevelUtil" method="destroyBlocksAlongPathSilently" />
+    <pattern value="org.academy.internal.common.world.damagesource.CTADamageUtil" method="getCtaAttackerOrNull" />
+    <pattern value="org.academy.internal.common.world.damagesource.CTADamageUtil" method="isInCtaLogic" />
+    <pattern value="org.academy.internal.common.world.damagesource.CtaFriendlyFireWhitelist" method="isWhitelisted" />
+    <pattern value="org.academy.internal.common.world.damagesource.PvpSetting" method="trySetPvpEnabled" />
+    <pattern value="org.academy.internal.common.world.damagesource.ReflectedSkillDamageSource" method="reflectionDepth" />
+    <pattern value="org.academy.internal.common.world.damagesource.VectorRedirectedDamageSource" method="redirector" />
+    <pattern value="org.academy.internal.common.world.damagesource.VectorRedirectedDamageSourceInfo" method="originalAttackerId" />
+    <pattern value="org.academy.internal.common.world.damagesource.VectorRedirectedDamageSourceInfo" method="redirectKind" />
+    <pattern value="org.academy.internal.common.world.entity.misaka.MisakaSisterEntity" method="isPlayerAimingAtSister" />
+    <pattern value="org.academy.internal.common.world.entity.misaka.MisakaSisterRosterSync" method="syncFromRoster" />
+    <pattern value="org.academy.internal.common.world.entity.misaka.RelaySatelliteEntity" method="getSatelliteId" />
+    <pattern value="org.academy.internal.common.world.entity.projectile.ThrownCoin" method="isHeads" />
+    <pattern value="org.academy.internal.common.world.entity.skill.HighSpeedElectronBeam" method="configure" />
+    <pattern value="org.academy.internal.common.world.entity.skill.HighSpeedElectronBeam" method="setDestroysProjectiles" />
+    <pattern value="org.academy.internal.common.world.entity.skill.HighSpeedElectronBeam" method="setReflection" />
+    <pattern value="org.academy.internal.common.world.entity.skill.HighSpeedJetNozzle" method="isTemporary" />
+    <pattern value="org.academy.internal.common.world.entity.skill.HighSpeedJetNozzle" method="jetIntersects" />
+    <pattern value="org.academy.internal.common.world.entity.skill.KineticShockwave" method="configure" />
+    <pattern value="org.academy.internal.common.world.entity.skill.KineticShockwave" method="getShockwaveDirection" />
+    <pattern value="org.academy.internal.common.world.entity.skill.LightOrb" method="setRun" />
+    <pattern value="org.academy.internal.common.world.inventory.OmniCraftingContainer" method="getHeight" />
+    <pattern value="org.academy.internal.common.world.inventory.OmniCraftingContainer" method="getItems" />
+    <pattern value="org.academy.internal.common.world.inventory.OmniCraftingContainer" method="getWidth" />
     <pattern value="org.academy.internal.common.world.item.GeoBlockItem" method="GeoBlockItem" />
+    <pattern value="org.academy.internal.common.world.item.GeoMultiBlockItem" method="geoModelId" />
+    <pattern value="org.academy.internal.common.world.item.GeoMultiBlockItem" method="renderScale" />
+    <pattern value="org.academy.internal.common.world.item.MagneticHookItem" method="recallAttachedTo" />
+    <pattern value="org.academy.internal.common.world.item.MagneticHookItem" method="recallLookedAt" />
+    <pattern value="org.academy.internal.common.world.level.block.SatelliteLaunchPadBlock" method="fluidLevelForMb" />
+    <pattern value="org.academy.internal.common.world.level.block.entity.AbilityDeveloperBlockEntity" method="keepOpen" />
+    <pattern value="org.academy.internal.common.world.level.block.entity.AbilityDeveloperBlockEntity" method="scheduleClosing" />
+    <pattern value="org.academy.internal.common.world.level.block.entity.AerospaceSignalCabinBlockEntity" method="getSelectableLaserCount" />
+    <pattern value="org.academy.internal.common.world.level.block.entity.AerospaceSignalCabinBlockEntity" method="managedSatelliteIds" />
+    <pattern value="org.academy.internal.common.world.level.block.entity.HibernationPodBlockEntity" method="openPhase" />
+    <pattern value="org.academy.internal.common.world.level.block.entity.SatelliteLaunchPadBlockEntity" method="getSelectableLaserCount" />
+    <pattern value="org.academy.internal.common.world.level.block.entity.SatelliteLaunchPadBlockEntity" method="isSeatedHyper" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="addPlayerCurrMP" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="addPlayerCurrSP" />
     <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="addPlayerSkillProficiency" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="addTask" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="getPlayerCalculationEfficiency" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="getPlayerEffectiveDistanceMultiplier" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="getPlayerFreeCPRatio" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="getPlayerOccupiedCP" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="getPlayerRangeMultiplier" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="getPlayerSkillExp" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="getSPReductionRate" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="isDevMode" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="removePlayerSkill" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="resourceLedger" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="setPlayerCurrSP" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="setPlayerMaxMP" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="setPlayerMaxSP" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="setSPReductionRate" />
+    <pattern value="org.academy.internal.server.ability.AbilitySystemServer" method="tryConsumePlayerMP" />
+    <pattern value="org.academy.internal.server.ability.DevelopData" method="getPlayerId" />
+    <pattern value="org.academy.internal.server.ability.DevelopData" method="start" />
+    <pattern value="org.academy.internal.server.ability.PlayerCPManager" method="getLevelBasicCP" />
+    <pattern value="org.academy.internal.server.ability.PropsManager" method="award" />
     <pattern value="org.academy.internal.server.ability.SkillVfxService" method="slash" />
+    <pattern value="org.academy.internal.server.ability.aeromanip.AeromanipResourceService" method="isInUse" />
+    <pattern value="org.academy.internal.server.ability.aeromanip.AeromanipResourceService" method="supportsCompressedAir" />
+    <pattern value="org.academy.internal.server.ability.electromaster.IronSandActions" method="whip" />
+    <pattern value="org.academy.internal.server.ability.electromaster.IronSandResourceService" method="setDefense" />
+    <pattern value="org.academy.internal.server.ability.electromaster.MagneticLevitation" method="degradedVelocity" />
+    <pattern value="org.academy.internal.server.ability.electromaster.MagneticLevitation" method="step" />
+    <pattern value="org.academy.internal.server.ability.electromaster.MagneticSupportQuery" method="supported" />
     <pattern value="org.academy.internal.server.damage.HealthLossGuards" method="hasProtection" />
     <pattern value="org.academy.internal.server.entity.CommittedDeathNotifications" method="registerEnhancedDispatcher" />
     <pattern value="org.academy.internal.server.entity.CommittedDeathNotifications" method="stopDispatch" />
+    <pattern value="org.academy.internal.server.entity.SurvivalDefense" method="blocks" />
+    <pattern value="org.academy.internal.server.entity.SurvivalDefense" method="minimumHealth" />
+    <pattern value="org.academy.internal.server.entity.SurvivalDefense" method="repairNow" />
+    <pattern value="org.academy.internal.server.misaka.MisakaComputeSink" method="appliesEffect" />
+    <pattern value="org.academy.internal.server.misaka.MisakaComputeSink" method="byId" />
+    <pattern value="org.academy.internal.server.misaka.MisakaComputeSink" method="serializedName" />
+    <pattern value="org.academy.internal.server.misaka.MisakaComputeSink" method="sum" />
+    <pattern value="org.academy.internal.server.misaka.MisakaComputeUsageTracker" method="addNetworkUsage" />
+    <pattern value="org.academy.internal.server.misaka.MisakaComputeUsageTracker" method="addUsage" />
+    <pattern value="org.academy.internal.server.misaka.MisakaComputeUsageTracker" method="networkUsed" />
+    <pattern value="org.academy.internal.server.misaka.MisakaComputeUsageTracker" method="peekBudget" />
+    <pattern value="org.academy.internal.server.misaka.MisakaComputeUsageTracker" method="setChargeUsage" />
+    <pattern value="org.academy.internal.server.misaka.MisakaRelayOrbits" method="crashDurationTicks" />
+    <pattern value="org.academy.internal.server.time.TemporalRuntime" method="setPersistentImmunity" />
+    <pattern value="org.academy.internal.server.wireless.SatelliteEnergyService" method="chargeReceiver" />
+    <pattern value="org.academy.internal.server.world.level.storage.MisakaRelayRegistry" method="listByDimension" />
+    <pattern value="org.academy.internal.server.world.level.storage.MisakaRelayRegistry" method="unbindLaser" />
+    <pattern value="org.academy.internal.server.world.level.storage.PlayerData" method="removeAbilityProgramBook" />
+    <pattern value="org.academy.internal.server.world.level.storage.PlayerData" method="setCpData" />
+    <pattern value="org.academy.internal.server.world.level.storage.PlayerData" method="setCpOccupations" />
+    <pattern value="org.academy.internal.server.world.level.storage.WirelessNetworkData" method="getNodeConfigByName" />
+    <pattern value="org.academy.internal.server.world.level.storage.WirelessNetworkData" method="unregisterNode" />
     <pattern value="org.academy.mixin.client.MixinTemporalClientBoundary" method="academy$temporalInputFallback" />
     <pattern value="org.academy.mixin.client.MixinTemporalClientBoundary" method="academy$temporalTickFallback" />
     <pattern value="org.academy.mixin.client.MixinTemporalInputBoundary" method="academy$temporalInputFallback" />

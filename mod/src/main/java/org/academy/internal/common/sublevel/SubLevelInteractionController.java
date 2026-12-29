@@ -426,8 +426,10 @@ public final class SubLevelInteractionController implements StructureInteraction
         }
         boolean[] completed = {false};
         try {
-            StructureContexts.run(handle, context ->
-                    completed[0] = destroyBlock(session, validated, blockState, blockEntity));
+            StructureContexts.run(handle, context -> {
+                destroyBlock(session, validated, blockState, blockEntity);
+                completed[0] = true;
+            });
         } catch (RuntimeException | Error failure) {
             AcademyCraft.LOGGER.error("SubLevel mining commit failed for {} at {}", session.reference,
                     session.local, failure);
@@ -444,8 +446,8 @@ public final class SubLevelInteractionController implements StructureInteraction
         return terminalReceipt(session, completed[0] ? MiningStatus.COMPLETED : MiningStatus.REJECTED);
     }
 
-    private boolean destroyBlock(Session session, StructureHit hit, BlockState state,
-                                 @Nullable BlockEntity blockEntity) {
+    private void destroyBlock(Session session, StructureHit hit, BlockState state,
+                              @Nullable BlockEntity blockEntity) {
         var actor = session.actor;
         var storage = session.runtime.storage();
         var level = storage.level();
@@ -507,7 +509,6 @@ public final class SubLevelInteractionController implements StructureInteraction
             session.host.sendParticles(new BlockParticleOption(
                             ParticleTypes.BLOCK, adjusted),
                     center.x, center.y, center.z, 24, 0.25, 0.25, 0.25, 0.05);
-            return true;
         } catch (RuntimeException | Error failure) {
             SubLevelMiningRecovery.retain(session.server, drops, failure);
             throw failure;
@@ -617,7 +618,7 @@ public final class SubLevelInteractionController implements StructureInteraction
         }
         for (var observer : session.observers) {
             if (result.size() > MAX_OBSERVERS) break;
-            if (observer.connection != null && observer.connection.isAcceptingMessages()
+            if (SubLevelMiningRules.acceptsMessages(observer)
                     && observer.level() == session.host) {
                 result.add(observer);
             }

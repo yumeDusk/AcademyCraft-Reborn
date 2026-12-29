@@ -551,10 +551,12 @@ public class VectorReflection extends Skill {
         }
 
         public static boolean shouldReflectProjectileFor(ServerPlayer player, Projectile projectile) {
-            if (!isActive(player) || !canRedirectProjectileGeometry(player, projectile)) return false;
-            var velocity = projectile.getDeltaMovement();
-            var toPlayer = player.getBoundingBox().getCenter().subtract(projectile.position());
-            return toPlayer.lengthSqr() <= 1.0E-8 || velocity.dot(toPlayer) > 0.0;
+            if (isActive(player) && canRedirectProjectileGeometry(player, projectile)) {
+                var velocity = projectile.getDeltaMovement();
+                var toPlayer = player.getBoundingBox().getCenter().subtract(projectile.position());
+                return toPlayer.lengthSqr() <= 1.0E-8 || velocity.dot(toPlayer) > 0.0;
+            }
+            return false;
         }
 
         public static boolean canRedirectProjectileGeometry(LivingEntity player, Projectile projectile) {

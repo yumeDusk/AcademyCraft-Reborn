@@ -138,7 +138,7 @@ public final class NativeStructureChestSessions {
 
         for (var session : snapshot(server)) {
             if (session.ownsMenu() && session.chest.getLevel() == level
-                    && session.position.equals(position) && level.hasChunkAt(position)
+                    && session.position.equals(position) && hasChunkAt(level, position)
                     && level.getBlockEntity(position) == session.chest
                     && !viewers.contains(session.player)) viewers.add(session.player);
         }

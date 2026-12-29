@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -824,7 +825,7 @@ public final class GroupControlRuntime {
                 return;
             }
             if (settings != null) {
-                if (!subject.level().hasChunkAt(currentBlock)) { deferCurrentBlock(); return; }
+                if (!hasChunkAt(subject.level(), currentBlock)) { deferCurrentBlock(); return; }
                 var blockState = subject.level().getBlockState(currentBlock);
                 if (blockState.isAir() || !matchesWorkBlock(currentBlock, blockState)) { advanceBlock(); return; }
                 if (!isHarvestable(blockState, miningTool(blockState))
@@ -1012,7 +1013,7 @@ public final class GroupControlRuntime {
                 closeMovement();
                 return;
             }
-            if (!subject.level().hasChunkAt(currentBlock)) { deferCurrentBlock(); return; }
+            if (!hasChunkAt(subject.level(), currentBlock)) { deferCurrentBlock(); return; }
             if (settings != null && subject.level().getBlockState(currentBlock).isAir()) {
                 if (!subject.level().getBlockState(currentBlock.below()).is(Blocks.FARMLAND)
                         && !ControlledEquipment.tool(subject, Items.IRON_HOE).is(ItemTags.HOES)
@@ -1065,7 +1066,7 @@ public final class GroupControlRuntime {
             while (checked++ < 16 && (sharedWork != null ? sharedWork.hasPending() : !pendingBlocks.isEmpty())) {
                 var candidate = pollBlock();
                 if (candidate == null) return null;
-                if (!subject.level().hasChunkAt(candidate)) { enqueueBlock(candidate); return null; }
+                if (!hasChunkAt(subject.level(), candidate)) { enqueueBlock(candidate); return null; }
                 var state = subject.level().getBlockState(candidate);
                 if (!state.isAir() && (settings == null ? isHarvestable(state, miningTool(state))
                         : matchesWorkBlock(candidate, state))) return candidate;
@@ -1109,6 +1110,12 @@ public final class GroupControlRuntime {
             workSearch = null;
             workApproachRetry = now + 40;
             return workApproachPoint;
+        }
+
+        private @Nullable Container finishContainerApproach(ServerLevel level, BlockPos pos) {
+            closeMovement();
+            clearWorkApproach();
+            return HopperBlockEntity.getContainerAt(level, pos);
         }
 
         private void clearWorkApproach() {
@@ -1440,9 +1447,7 @@ public final class GroupControlRuntime {
                         || hasStalledPath(approach)) { closeMovement(); clearWorkApproach(); workStatus = "path"; }
                 return false;
             }
-            closeMovement();
-            clearWorkApproach();
-            var container = HopperBlockEntity.getContainerAt(level, pos);
+            var container = finishContainerApproach(level, pos);
             if (container == null || container.getContainerSize() == 0) { nextSupplyCheck = level.getGameTime() + 20; return false; }
             var budget = WorkScheduling.budget(level);
             for (int checked = 0; checked < Math.min(16, container.getContainerSize()) && budget.spend(WorkBudget.Operation.SLOT); checked++) {
@@ -1553,9 +1558,7 @@ public final class GroupControlRuntime {
                         || hasStalledPath(approach)) { closeMovement(); clearWorkApproach(); workStatus = "path"; }
                 return false;
             }
-            closeMovement();
-            clearWorkApproach();
-            var container = HopperBlockEntity.getContainerAt(level, pos);
+            var container = finishContainerApproach(level, pos);
             if (container == null || container.getContainerSize() == 0) { nextSeedCheck = level.getGameTime() + 20; return false; }
             var budget = WorkScheduling.budget(level);
             for (int checked = 0; checked < Math.min(16, container.getContainerSize()) && budget.spend(WorkBudget.Operation.SLOT); checked++) {
@@ -1620,9 +1623,7 @@ public final class GroupControlRuntime {
                         || hasStalledPath(approach)) { closeMovement(); workStatus = "path"; }
                 return false;
             }
-            closeMovement();
-            clearWorkApproach();
-            var container = HopperBlockEntity.getContainerAt(level, pos);
+            var container = finishContainerApproach(level, pos);
             var budget = WorkScheduling.budget(level);
             if (container == null) {
                 if (settings.positions().isEmpty()) {
@@ -2016,14 +2017,14 @@ public final class GroupControlRuntime {
             int visited = 0;
             while (!changedBlocks.isEmpty() && visited < 64 && budget.spend(WorkBudget.Operation.BLOCK)) {
                 var pos = changedBlocks.removeFirst();
-                if (!level.hasChunkAt(pos)) scanUnloaded = true;
+                if (!hasChunkAt(level, pos)) scanUnloaded = true;
                 else if (filter.test(pos, level.getBlockState(pos))) queue(pos);
                 else { pending.remove(pos); queued.remove(pos); }
                 visited++;
             }
             while (scan.hasNext() && visited++ < 64 && budget.spend(WorkBudget.Operation.BLOCK)) {
                 var pos = scan.next();
-                if (!level.hasChunkAt(pos)) { scanUnloaded = true; continue; }
+                if (!hasChunkAt(level, pos)) { scanUnloaded = true; continue; }
                 if (filter.test(pos, level.getBlockState(pos))) queue(pos);
                 else { pending.remove(pos); queued.remove(pos); }
             }

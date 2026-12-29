@@ -271,7 +271,6 @@ public final class VectorStructureService {
             session.stiffness = settings.stiffness();
             session.damping = settings.damping();
             session.maxForce = settings.maxForce();
-            session.liftStartY = point.y;
             session.liftTarget = point;
             session.stage = Stage.LIFTING;
             session.expiresAt = level.getGameTime() + KineticThrow.HOVER_TICKS;
@@ -1052,7 +1051,6 @@ public final class VectorStructureService {
         var plan = new KineticLiftProfile.LiftTarget(tier, capture.liftHeight(), sourceCenter,
                 sourceCenter.add(0, capture.liftHeight(), 0));
         held.liftPlan = plan;
-        held.liftStartY = plan.sourceWorldCenterOfMass().y;
         held.liftTarget = plan.targetWorldCenterOfMass();
         held.controlTarget = held.liftTarget;
 
@@ -1090,7 +1088,6 @@ public final class VectorStructureService {
         traceLiftProbeBaseline(player, reference, motion, sourceOrigin, plan.sourceWorldCenterOfMass());
         held.liftPlan = plan;
         held.holdPose = StructurePose.identity(sourceOrigin);
-        held.liftStartY = plan.sourceWorldCenterOfMass().y;
         held.liftTarget = plan.targetWorldCenterOfMass();
         held.controlTarget = held.liftTarget;
         held.expiresAt = level.getGameTime() + KineticThrow.HOVER_TICKS;
@@ -1239,7 +1236,6 @@ public final class VectorStructureService {
         var plan = SubLevelEnhancementBootstrap.KINETIC_LIFT.planTarget(Mth.clamp(held.tier, 0, 2),
                 new KineticLiftProfile.SourceBaseline(motion.pose(), motion.localCenterOfMass()));
         held.liftPlan = plan;
-        held.liftStartY = plan.sourceWorldCenterOfMass().y;
         held.liftTarget = plan.targetWorldCenterOfMass();
         held.controlTarget = KineticStructureControl.gravityCompensatedTarget(held.liftTarget,
                 motion.mass(), settings.stiffness());
@@ -1866,7 +1862,6 @@ public final class VectorStructureService {
         private Vec3 controlTarget = Vec3.ZERO;
         private KineticLiftProfile.@Nullable LiftTarget liftPlan;
         private @Nullable StructurePose holdPose;
-        private double liftStartY;
         private double stiffness;
         private double damping;
         private double maxForce;

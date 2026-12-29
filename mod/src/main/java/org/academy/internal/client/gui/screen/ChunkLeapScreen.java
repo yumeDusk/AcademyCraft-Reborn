@@ -300,7 +300,7 @@ public final class ChunkLeapScreen extends UiScreen {
         var compactHeader = tabsLeft < titleRight || pickerRight - pickerMinLeft < 78;
         var titleY = SkillTypography.centerY(frame.y() + 5, CONTROL_H, mapFont);
         var tabs = new Rect(tabsLeft, frame.y() + (compactHeader ? 22 : 5), tabsWidth, CONTROL_H);
-        var compactPickerFloor = Math.min(titleRight, Math.max(titleLeft + 44, pickerRight - pickerWidth));
+        var compactPickerFloor = Math.clamp(pickerRight - pickerWidth, Math.min(titleRight, titleLeft + 44), titleRight);
         var pickerLeft = Math.max(compactHeader ? compactPickerFloor : pickerMinLeft, pickerRight - pickerWidth);
         var picker = new Rect(pickerLeft, frame.y() + 5, Math.max(0, pickerRight - pickerLeft), CONTROL_H);
         var titleLimitRight = compactHeader ? Math.min(picker.x(), pickerRight) - 6 : tabs.x() - 6;
@@ -828,7 +828,8 @@ public final class ChunkLeapScreen extends UiScreen {
         var confirming = hasConfirmation();
         var label = Component.translatable(confirming ? "chunk_leap.action.confirm" :
                 page == Page.BLOCKS ? "chunk_leap.action.swap" : "chunk_leap.action.teleport");
-        var actionWidth = Math.min(footer.width() / 2, Math.max(64, mapFont.width(label) + 12));
+        var actionLimit = footer.width() / 2;
+        var actionWidth = Math.clamp(mapFont.width(label) + 12, Math.min(64, actionLimit), actionLimit);
         var action = new Rect(footer.right() - actionWidth - 6, footer.y() + 5, actionWidth, 18);
         executeRect = action;
         var validation = validationMessage();

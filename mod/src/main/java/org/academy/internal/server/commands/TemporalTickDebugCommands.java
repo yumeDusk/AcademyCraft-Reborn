@@ -801,7 +801,7 @@ final class TemporalTickDebugCommands {
     }
 
     private static CompletableFuture<Suggestions> suggestChannels(
-            CommandContext<CommandSourceStack> context,
+            CommandContext<CommandSourceStack> ignoredContext,
             SuggestionsBuilder builder
     ) {
         var values = new LinkedHashSet<String>();

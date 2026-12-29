@@ -90,7 +90,7 @@ public final class WorldBlockTargets {
                     : StructureQueries.raycast(host, start, queryEnd, shape);
             var result = nearest(start, end,
                     hostHit.getType() == HitResult.Type.MISS ? null : hostHit.getLocation(),
-                    structure.isEmpty() ? null : structure.get().worldPoint());
+                    structure.map(StructureHit::worldPoint).orElse(null));
             if (result.source() == Source.TERRAIN) {
                 var pos = hostHit.getBlockPos();
                 var normal = hasChunkAt(host, pos) ? hostHit.getDirection().getUnitVec3() : null;

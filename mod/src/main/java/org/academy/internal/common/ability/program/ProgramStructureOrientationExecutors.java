@@ -12,7 +12,7 @@ public final class ProgramStructureOrientationExecutors {
     private ProgramStructureOrientationExecutors() {
     }
 
-    public static ProgramNodeStep rotate(ProgramVmContext context, Object configuration, ProgramInputView inputs) {
+    public static ProgramNodeStep rotate(ProgramVmContext context, Object ignoredConfiguration, ProgramInputView inputs) {
         var control = control(inputs);
         var runtime = runtime(context);
         var pose = inputs.first("pose").isPresent()

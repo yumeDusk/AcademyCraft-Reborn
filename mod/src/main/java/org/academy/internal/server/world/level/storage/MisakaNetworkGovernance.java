@@ -80,11 +80,7 @@ public final class MisakaNetworkGovernance extends SavedData {
                                 Codec.list(PERMISSION_CODEC).xmap(
                                         list -> {
                                             var set = EnumSet.noneOf(MisakaNetworkPermission.class);
-                                            for (var p : list) {
-                                                if (p != null) {
-                                                    set.add(p);
-                                                }
-                                            }
+                                            set.addAll(list);
                                             return (Set<MisakaNetworkPermission>) set;
                                         },
                                         set -> set == null
@@ -307,7 +303,7 @@ public final class MisakaNetworkGovernance extends SavedData {
         }
         var names = new ArrayList<String>(gov.admins.size());
         for (var entry : gov.admins.values()) {
-            if (entry.nameCache() != null && !entry.nameCache().isEmpty()) {
+            if (!entry.nameCache().isEmpty()) {
                 names.add(entry.nameCache());
             } else {
                 String id = entry.playerUuid().toString();
@@ -330,13 +326,13 @@ public final class MisakaNetworkGovernance extends SavedData {
         for (var entry : gov.admins.values()) {
             var builder = byUuid.computeIfAbsent(entry.playerUuid(), ignored -> new MemberRowBuilder());
             builder.admin = true;
-            if (entry.nameCache() != null && !entry.nameCache().isEmpty()) {
+            if (!entry.nameCache().isEmpty()) {
                 builder.name = entry.nameCache();
             }
             builder.perms.add(MisakaNetworkPermission.ADMIN);
         }
         gov.memberPermissions.forEach((uuid, perms) -> {
-            if (uuid == null || perms == null || perms.isEmpty()) {
+            if (perms.isEmpty()) {
                 return;
             }
             var builder = byUuid.computeIfAbsent(uuid, ignored -> new MemberRowBuilder());
@@ -345,7 +341,7 @@ public final class MisakaNetworkGovernance extends SavedData {
         var rows = new ArrayList<MemberRow>(byUuid.size());
         byUuid.forEach((uuid, builder) -> {
             String name = builder.name;
-            if (name == null || name.isEmpty()) {
+            if (name.isEmpty()) {
                 String id = uuid.toString();
                 name = id.substring(0, Math.min(8, id.length()));
             }

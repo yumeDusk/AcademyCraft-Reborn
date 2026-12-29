@@ -79,7 +79,7 @@ public final class SubLevelCaptureService {
         var lease = runtime.storage().allocate().orElse(null);
         if (lease == null) throw new IllegalStateException("No free plot");
         var copied = new ArrayList<Copied>(normalized.size());
-        var removed = new ArrayList<Copied>(copied.size());
+        var removed = new ArrayList<Copied>(0);
         SubLevelId id = null;
         StructureTransactionJournal journal = null;
         StructureTransactionJournal.Record journalRecord = null;

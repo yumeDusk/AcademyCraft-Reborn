@@ -156,7 +156,7 @@ public class ElectricalContact extends Skill {
                             && !TeamRelations.areAllied(player, e)
                             && !PvpSetting.shouldPrevent(player, e));
 
-            var damageSource = SkillDamageSource.of(player, skill,
+            SkillDamageSource.of(player, skill,
                     DamageTypes.ELECTRO_DAMAGE);
             var system = AbilitySystemServer.getSystem(player);
             var damage = calculateDamage(

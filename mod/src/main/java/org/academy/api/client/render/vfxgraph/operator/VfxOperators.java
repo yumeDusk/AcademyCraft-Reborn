@@ -105,7 +105,7 @@ public final class VfxOperators {
 
         // ==================== math（二元 FLOAT） ====================
 
-        registerBinary(metadata, ops, "vfx.op.add", "Add", (a, b) -> a + b);
+        registerBinary(metadata, ops, "vfx.op.add", "Add", Float::sum);
         registerBinary(metadata, ops, "vfx.op.sub", "Subtract", (a, b) -> a - b);
         registerBinary(metadata, ops, "vfx.op.mul", "Multiply", (a, b) -> a * b);
         registerBinary(metadata, ops, "vfx.op.div", "Divide", (a, b) -> b == 0f ? 0f : a / b);

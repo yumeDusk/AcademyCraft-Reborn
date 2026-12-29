@@ -33,11 +33,7 @@ final class ChunkRegionSwap {
     private ChunkRegionSwap() {
     }
 
-    record Result(int entitiesMoved, List<ServerPlayer> playersMoved, CompletableFuture<Void> lightingTask) {
-        boolean movedPlayers() {
-            return !playersMoved.isEmpty();
-        }
-    }
+    record Result(int entitiesMoved, List<ServerPlayer> playersMoved, CompletableFuture<Void> lightingTask) {}
 
     static Result apply(ServerLevel level, LevelChunk chunkA, LevelChunk chunkB,
                         ChunkLeapRegion regionA, ChunkLeapRegion regionB, boolean movePlayers) {

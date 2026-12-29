@@ -347,7 +347,7 @@ public final class ProgramFactorSpatialNodes {
                     ProgramNodeScope.COMMON, (context, mode, inputs) -> {
                         var threshold = ((Number) inputs.requireCompatible("value", FLOAT).value()).doubleValue();
                         return filterBlocks(context, inputs, target -> {
-                            var hardness = hardness(caster(context), target);
+                            var hardness = hardness(context, target);
                             return switch (mode) {
                                 case "greater" -> hardness > threshold;
                                 case "less" -> hardness < threshold;
@@ -558,7 +558,7 @@ public final class ProgramFactorSpatialNodes {
         var level = target.level();
         return switch (kind) {
             case "registry_name" -> new ProgramFactor.Text(BuiltInRegistries.BLOCK.getKey(target.state().getBlock()).toString());
-            case "hardness" -> new ProgramFactor.Numeric(hardness(caster(context), target));
+            case "hardness" -> new ProgramFactor.Numeric(hardness(context, target));
             case "explosion_resistance" -> new ProgramFactor.Numeric(
                     ProgramBlockProperties.explosionResistance(
                             level, target.pos(), target.state()));
@@ -573,7 +573,8 @@ public final class ProgramFactorSpatialNodes {
         };
     }
 
-    private static float hardness(ServerPlayer player, BlockTarget target) {
+    private static float hardness(ProgramVmContext context, BlockTarget target) {
+        caster(context);
         return target.state().getDestroySpeed(target.level(), target.pos());
     }
 

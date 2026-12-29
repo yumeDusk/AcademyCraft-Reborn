@@ -27,6 +27,7 @@ import java.util.Objects;
 
 public final class SolarGenBlockEntity extends BlockEntity implements WirelessUser, Container {
     private final EnergyUpdateThrottle energyUpdates = new EnergyUpdateThrottle();
+    public final EnergyRate generation = new EnergyRate();
     private static final int MAX_ENERGY_STORAGE = 100_000;
     private static final int OUTPUT_TRANSFER_RATE = 1_000;
     public final AnimationState foldingState = new AnimationState();
@@ -49,7 +50,10 @@ public final class SolarGenBlockEntity extends BlockEntity implements WirelessUs
 
         var output = blockEntity.isGeothermal() ? blockEntity.geothermalOutput() : blockEntity.solarOutput(level, pos);
         if (level.isClientSide()) return;
-        blockEntity.setEnergyStored(blockEntity.energyStored + output);
+        var before = blockEntity.energyStored;
+        blockEntity.setEnergyStored(before + output);
+        blockEntity.generation.recordGeneration(level.getGameTime(), before, blockEntity.energyStored,
+                blockEntity.getMaxEnergyStorage());
         if (EnergyChargeHelper.transferToItem(blockEntity, blockEntity, 0, OUTPUT_TRANSFER_RATE) > 0) {
             blockEntity.setChanged();
         }

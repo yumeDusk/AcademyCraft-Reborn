@@ -638,8 +638,8 @@ public class KineticEnergyApplied extends Skill {
 
         private static boolean validProgramImpactGeometry(
                 ServerPlayer player,
-                Vec3 center,
-                Vec3 direction
+                @Nullable Vec3 center,
+                @Nullable Vec3 direction
         ) {
             return player.level() instanceof ServerLevel
                     && center != null

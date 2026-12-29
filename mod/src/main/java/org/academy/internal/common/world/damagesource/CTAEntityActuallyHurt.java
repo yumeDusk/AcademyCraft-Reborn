@@ -57,8 +57,8 @@ public final class CTAEntityActuallyHurt {
         return actuallyHurt(source, amount, special, true);
     }
 
-    boolean actuallyHurtFromHurtServer(DamageSource source, float amount, boolean special) {
-        return actuallyHurt(source, amount, special, false);
+    boolean actuallyHurtFromHurtServer(DamageSource source, float amount) {
+        return actuallyHurt(source, amount, true, false);
     }
 
     private boolean actuallyHurt(

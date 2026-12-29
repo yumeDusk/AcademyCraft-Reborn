@@ -172,7 +172,7 @@ public final class SkillTuning {
 
     }
 
-    private static Map<String, Float> sanitizeFloatParams(@Nullable Map<String, Float> raw) {
+    private static Map<String, Float> sanitizeFloatParams(@Nullable Map<@Nullable String, @Nullable Float> raw) {
         if (raw == null || raw.isEmpty()) return Map.of();
         var clean = new HashMap<String, Float>();
         for (var entry : raw.entrySet()) {

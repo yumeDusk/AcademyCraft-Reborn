@@ -172,7 +172,7 @@ public final class NativeStructureMiningClient {
                 && packet.localPosition().equals(lastStartedHit.block().localPosition());
         boolean current = lastRequest && session != null && packet.requestId() == session.requestId;
         if (!own && mc.level.getEntity(packet.breakerEntityId()) == null) return;
-        if (!(own ? UPDATES.acceptOwn(packet, ticks, current) : UPDATES.accept(packet, ticks, true))) return;
+        if (!(own ? UPDATES.acceptOwn(packet, ticks, current) : UPDATES.accept(packet, ticks))) return;
 
         boolean terminal = switch (packet.status()) {
             case STARTED, PROGRESS, READY -> false;

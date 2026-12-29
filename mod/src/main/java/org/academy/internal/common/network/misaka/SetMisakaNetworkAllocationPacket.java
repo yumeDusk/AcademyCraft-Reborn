@@ -51,7 +51,7 @@ public final class SetMisakaNetworkAllocationPacket
                 .toList(), pageIndex);
     }
 
-    private static Map<UUID, Integer> toMap(@Nullable List<PlayerPercent> list) {
+    private static Map<UUID, Integer> toMap(@Nullable List<@Nullable PlayerPercent> list) {
         var map = new LinkedHashMap<UUID, Integer>();
         if (list == null) {
             return map;

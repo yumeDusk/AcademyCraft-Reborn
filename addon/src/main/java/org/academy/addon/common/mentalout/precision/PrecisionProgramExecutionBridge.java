@@ -39,36 +39,14 @@ final class PrecisionProgramExecutionBridge {
             ProgramActionTransaction transaction,
             NativeNodeHandler nodeHandler
     ) {
-        return executeNative(
-                program,
-                gameTime,
-                runtimeView,
-                targetResolver,
-                transaction,
-                nodeHandler,
-                null,
-                null
-        );
-    }
-
-    static NativeResult executeNative(
-            CompiledProgram program,
-            long gameTime,
-            PrecisionProgramRuntimeView runtimeView,
-            ProgramTargetResolver targetResolver,
-            ProgramActionTransaction transaction,
-            NativeNodeHandler nodeHandler,
-            @Nullable Invocation invocation,
-            @Nullable LongSupplier worldGameTime
-    ) {
         var execution = prepareNative(
                 program,
                 runtimeView,
                 targetResolver,
                 transaction,
                 nodeHandler,
-                invocation,
-                worldGameTime
+                null,
+                null
         );
         return nativeResult(execution.run(gameTime));
     }

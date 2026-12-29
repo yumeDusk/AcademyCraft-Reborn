@@ -452,6 +452,10 @@ public final class AbilityProgramEditorClient {
         }
     }
 
+    private static boolean matchesCategory(@Nullable AbilityCategory current, Identifier category) {
+        return current != null && current.getKey().equals(category);
+    }
+
     public static void handleSync(Identifier category, byte[] encoded, boolean dismissedStarter) {
         try (var scope = ProgramNetworkMetrics.begin(ProgramNetworkMetrics.Kind.SYNC,
                 ProgramNetworkMetrics.Phase.CLIENT_SYNC_APPLY)) {
@@ -513,8 +517,7 @@ public final class AbilityProgramEditorClient {
         var currentCategory = AbilitySystemClient.category;
         if (screen != null
                 && Minecraft.getInstance().gui.screen() == screen
-                && currentCategory != null
-                && currentCategory.getKey().equals(category)) {
+                && matchesCategory(currentCategory, category)) {
             var editable = state.editable(selected);
             screen.applyServerState(selected, editable == null ? emptyProgram(player.getUUID(), category, selected) : editable,
                     state.saved.revision());
@@ -536,8 +539,7 @@ public final class AbilityProgramEditorClient {
         var currentCategory = AbilitySystemClient.category;
         if (screen != null
                 && minecraft.gui.screen() == screen
-                && currentCategory != null
-                && currentCategory.getKey().equals(category)) {
+                && matchesCategory(currentCategory, category)) {
             minecraft.gui.setScreen(null);
         }
     }
@@ -632,7 +634,7 @@ public final class AbilityProgramEditorClient {
             }
             var currentCategory = AbilitySystemClient.category;
             if (displayedRun && screen != null && Minecraft.getInstance().gui.screen() == screen
-                    && currentCategory != null && currentCategory.getKey().equals(category)) {
+                    && matchesCategory(currentCategory, category)) {
                 screen.applyRunTrace(slot, trace, traceTruncated);
                 screen.applyProgramResult(slot, revision, null, nodeId,
                         code == AbilityProgramManager.ResultCode.EXECUTION_FAILED
@@ -701,8 +703,7 @@ public final class AbilityProgramEditorClient {
         var currentCategory = AbilitySystemClient.category;
         if (screen != null
                 && Minecraft.getInstance().gui.screen() == screen
-                && currentCategory != null
-                && currentCategory.getKey().equals(category)
+                && matchesCategory(currentCategory, category)
                 && (!runtimeFeedback || displayedRun)) {
             screen.applyProgramResult(
                     slot,

@@ -805,7 +805,7 @@ public final class BlockStructureManager {
                 && cell.blockEntityData == null && !cell.state.hasBlockEntity();
     }
 
-    private static List<BlockPos> normalizedPositions(Iterable<BlockPos> positions) {
+    private static List<BlockPos> normalizedPositions(Iterable<@Nullable BlockPos> positions) {
         var unique = new HashSet<BlockPos>();
         for (var position : positions) {
             if (position != null) unique.add(position.immutable());

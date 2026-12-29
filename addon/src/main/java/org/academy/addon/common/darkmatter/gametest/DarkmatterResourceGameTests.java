@@ -509,7 +509,7 @@ public final class DarkmatterResourceGameTests {
                 helper.assertTrue(tool.getEnchantmentLevel(efficiency) == 5
                                 && tool.getEnchantmentLevel(fortune) == 0,
                         "Item phase changed after player phase state changed");
-                helper.assertTrue(!tool.getItem().supportsEnchantment(tool, mending),
+                helper.assertTrue(!tool.supportsEnchantment(mending),
                         "Native dark-matter equipment still accepts Mending");
 
                 for (var step = 0; step < 10; step++) {

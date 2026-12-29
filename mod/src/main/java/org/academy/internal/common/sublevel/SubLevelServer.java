@@ -436,8 +436,7 @@ public final class SubLevelServer {
 
     public static void publishMining(@Nullable ServerPlayer recipient, UUID actorId,
                                      StructureInteractionController.@Nullable MiningReceipt receipt) {
-        if (recipient == null || receipt == null || recipient.connection == null
-                || !recipient.connection.isAcceptingMessages()) return;
+        if (recipient == null || receipt == null || !SubLevelMiningRules.acceptsMessages(recipient)) return;
         try {
             var server = recipient.level().getServer();
             ServerPlayer actor = server == null ? null

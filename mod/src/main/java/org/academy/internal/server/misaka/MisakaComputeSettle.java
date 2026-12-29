@@ -422,7 +422,7 @@ public final class MisakaComputeSettle {
     private static void mergeCp(
             Map<String, Float> available,
             @Nullable Map<String, PlayerCpState> before,
-            @Nullable Map<String, Float> deltas
+            @Nullable Map<@Nullable String, @Nullable Float> deltas
     ) {
         if (deltas == null) {
             return;

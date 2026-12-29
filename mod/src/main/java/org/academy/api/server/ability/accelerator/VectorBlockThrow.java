@@ -263,10 +263,11 @@ public final class VectorBlockThrow implements AutoCloseable {
     public void close() {
         if (state != State.FLYING) return;
         state = State.FAILED;
-        if ((!retired && !body.retire()) || !consumed) return;
-        var remainder = reserved.copy();
-        if (player.level() == level && player.isAlive() && !player.hasDisconnected()) player.getInventory().add(remainder);
-        if (!remainder.isEmpty()) Block.popResource(level, BlockPos.containing(center), remainder);
+        if ((retired || body.retire()) && consumed) {
+            var remainder = reserved.copy();
+            if (player.level() == level && player.isAlive() && !player.hasDisconnected()) player.getInventory().add(remainder);
+            if (!remainder.isEmpty()) Block.popResource(level, BlockPos.containing(center), remainder);
+        }
     }
 
     public enum State { FLYING, PLACED, FAILED }

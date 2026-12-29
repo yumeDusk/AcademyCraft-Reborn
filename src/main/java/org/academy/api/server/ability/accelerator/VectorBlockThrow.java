@@ -37,6 +37,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 /** A guided physical block. The owning action ticks it to completion or closes it on cancellation. */
 public final class VectorBlockThrow implements AutoCloseable {
     public static final double RANGE = 24;
@@ -201,7 +203,7 @@ public final class VectorBlockThrow implements AutoCloseable {
     }
 
     private static boolean available(ServerLevel level, BlockPos pos) {
-        return level.isInWorldBounds(pos) && level.hasChunkAt(pos) && level.getWorldBorder().isWithinBounds(pos)
+        return level.isInWorldBounds(pos) && hasChunkAt(level, pos) && level.getWorldBorder().isWithinBounds(pos)
                 && !StructureBackendRouter.privateBlockPosition(level, pos);
     }
 

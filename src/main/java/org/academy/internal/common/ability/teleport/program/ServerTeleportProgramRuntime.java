@@ -76,6 +76,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 /**
  * Authoritative Minecraft-server adapter for Teleport programs.
  */
@@ -292,7 +294,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
         var entity = requireEntityTarget(entityReference);
         var destination = targets.requireLocalPosition(position);
         var block = BlockPos.containing(destination);
-        if (!player.level().hasChunkAt(block)
+        if (!hasChunkAt(player.level(), block)
                 || block.getY() < player.level().getMinY()
                 || block.getY() >= player.level().getMaxY()) return false;
         var moved = entity.getBoundingBox().move(destination.subtract(entity.position()));
@@ -510,7 +512,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                 }
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_SNAP_BLINK, 9);
                 ProgramActionTransaction.Undo rollback = () -> {
-                    if (!arrival.hasChunkAt(destination) || !level.hasChunkAt(source)) return;
+                    if (!hasChunkAt(arrival, destination) || !hasChunkAt(level, source)) return;
                     if (arrival.getBlockState(destination).equals(movedState)) {
                         arrival.setBlock(destination, replacedState,
                                 Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS);
@@ -961,7 +963,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                     target, level, requested, maximumDisplacement, limitDistance);
         }
         var block = BlockPos.containing(requested);
-        if (!level.hasChunkAt(block)
+        if (!hasChunkAt(level, block)
                 || block.getY() < level.getMinY()
                 || block.getY() >= level.getMaxY()) {
             throw new IllegalArgumentException("Teleport destination is not loaded");
@@ -1101,7 +1103,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
             throw new IllegalArgumentException("Teleport block is in another dimension");
         }
         var position = new BlockPos(x, y, z);
-        if (!player.level().hasChunkAt(position)
+        if (!hasChunkAt(player.level(), position)
                 || position.getY() < player.level().getMinY()
                 || position.getY() >= player.level().getMaxY()
                 || !actionReach.contains(Vec3.atCenterOf(position))) {

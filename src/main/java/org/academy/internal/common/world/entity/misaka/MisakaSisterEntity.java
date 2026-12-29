@@ -476,8 +476,9 @@ public class MisakaSisterEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public void remove(@NonNull RemovalReason reason) {
-        if (!MisakaLifecycleGuard.allowRemoval(this, reason)) return;
-        super.remove(reason);
+        if (MisakaLifecycleGuard.allowRemoval(this, reason)) {
+            super.remove(reason);
+        }
     }
 
     @Override

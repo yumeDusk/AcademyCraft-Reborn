@@ -32,11 +32,9 @@ public final class MisakaEquipmentCharging {
         for (var player : players) {
             var settings = preferences.settings(player.getUUID());
             if (!settings.enabled()) continue;
-            var network = settings.networkId().orElse(null);
-            if (network != null) {
-                charges.put(player.getUUID(), SatelliteEnergyService.chargeEquipment(player, player, network,
-                        SatelliteEnergyService.playerChargeLimit(server)));
-            }
+            settings.networkId().ifPresent(network -> charges.put(player.getUUID(),
+                    SatelliteEnergyService.chargeEquipment(player, player, network,
+                            SatelliteEnergyService.playerChargeLimit(server))));
         }
     }
 

@@ -305,7 +305,7 @@ public final class MiningBeam extends Skill {
             if (damageTick) {
                 outboundResult = LinearAttackExecutor.executeOutbound(initialLevel, attack, payload);
             }
-            if (attack.isReflected()) {
+            if (attack.isRedirected()) {
                 var returnSegment = attack.returnSegment().orElseThrow();
                 var returnLength = executeMiningSegment(
                         initialLevel, returnSegment, breakRadius, !(breakTick && destroyBlocks),
@@ -319,7 +319,7 @@ public final class MiningBeam extends Skill {
         }
 
         private void updateVisual(ResolvedLinearAttack attack) {
-            if (attack.isReflected()) {
+            if (attack.isRedirected()) {
                 var returnSegment = attack.returnSegment().orElseThrow();
                 visual.setReflection(
                         (float) attack.outbound().length(),

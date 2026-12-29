@@ -43,6 +43,7 @@ import org.lwjgl.system.MemoryStack;
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -166,7 +167,7 @@ public final class SpacialExcisionVfxClient {
     }
 
     static void retainSourceValidationSides(
-            Map<Long, Integer> sides,
+            @Nullable Map<Long, Integer> sides,
             @Nullable Set<Long> activeIds
     ) {
         if (sides == null) return;
@@ -292,11 +293,11 @@ public final class SpacialExcisionVfxClient {
     }
 
     public static void addSegment(
-            UUID sessionId,
+            @Nullable UUID sessionId,
             long sessionStartTick,
             long createdTick,
             long endTick,
-            Identifier dimension,
+            @Nullable Identifier dimension,
             Vec3 start,
             Vec3 end,
             float preTeleportYaw,
@@ -945,7 +946,7 @@ public final class SpacialExcisionVfxClient {
         ) {
             var minimumW = Float.POSITIVE_INFINITY;
             var maximumW = Float.NEGATIVE_INFINITY;
-            for (var point : footprintPoints(segment, basis, Vec3.ZERO, falloffWidth)) {
+            for (var point : footprintPoints(segment, basis, falloffWidth)) {
                 var clip = projectClip(camera, point);
                 if (clip == null) return NearProxy.NONE;
                 minimumW = Math.min(minimumW, clip.w);
@@ -968,7 +969,7 @@ public final class SpacialExcisionVfxClient {
 
         private static List<Vec3> footprintPoints(VisibleCut visible, VfxCamera camera) {
             var original = footprintPoints(
-                    visible.segment(), visible.basis(), Vec3.ZERO, visible.falloffWidth());
+                    visible.segment(), visible.basis(), visible.falloffWidth());
             if (visible.clipOriginalToCameraFront()) {
                 original = clipWorldPolygonToFront(original, camera);
             }
@@ -981,9 +982,9 @@ public final class SpacialExcisionVfxClient {
         private static List<Vec3> footprintPoints(
                 Segment segment,
                 SpacialExcisionMath.PlaneBasis basis,
-                Vec3 proxyOffset,
                 float falloffWidth
         ) {
+            var proxyOffset = Vec3.ZERO;
             var visibleStart = segment.start.subtract(
                     basis.tangent().scale(falloffWidth))
                     .add(proxyOffset);
@@ -1012,7 +1013,7 @@ public final class SpacialExcisionVfxClient {
         }
 
         private static float effectiveFalloffWidth(
-                VfxCamera camera,
+                @Nullable VfxCamera camera,
                 Segment segment,
                 SpacialExcisionMath.PlaneBasis basis,
                 int viewportWidth,
@@ -1843,9 +1844,7 @@ public final class SpacialExcisionVfxClient {
             if (postUniforms != null) postUniforms.close();
             vertexBuffer = null;
             postUniforms = null;
-            for (var slot = 0; slot < MAX_SOURCE_VALIDATION_CUTS; slot++) {
-                selectedVertexData[slot] = null;
-            }
+            Arrays.fill(selectedVertexData, null);
             capacityVertices = 0;
         }
     }

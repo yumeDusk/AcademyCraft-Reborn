@@ -92,11 +92,11 @@ public final class DarkmatterPerformanceClientSmoke {
     private static Window window;
     private DarkmatterPerformanceClientSmoke() { }
 
-    private static boolean enabled() { return Boolean.getBoolean("academy.darkmatterPerformanceSmoke"); }
+    private static boolean disabled() { return !Boolean.getBoolean("academy.darkmatterPerformanceSmoke"); }
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post ignored) {
-        if (!enabled() || finished) return;
+        if (disabled() || finished) return;
         var mc = Minecraft.getInstance();
         if (serverFailure != null) throw new IllegalStateException("Performance fixture server failed", serverFailure);
         if (++total > 12_000) throw new IllegalStateException("Performance fixture timed out");
@@ -265,7 +265,7 @@ public final class DarkmatterPerformanceClientSmoke {
 
     @SubscribeEvent
     public static void serverTick(ServerTickEvent.Post ignored) {
-        if (!enabled() || !stageReady || stage == null) return;
+        if (disabled() || !stageReady || stage == null) return;
         var current = stage;
         try {
             for (int i = 0; i < serverActors.size(); i++) {
@@ -301,7 +301,7 @@ public final class DarkmatterPerformanceClientSmoke {
 
     @SubscribeEvent
     public static void beforeFrame(RenderFrameEvent.Pre ignored) {
-        if (!enabled() || window == null || window.samples.size() >= SAMPLE_FRAMES) return;
+        if (disabled() || window == null || window.samples.size() >= SAMPLE_FRAMES) return;
         window.observeAdmissions();
         if (window.initialInstancing == null) window.initialInstancing = VfxGraphManager.INSTANCE.instancingStatistics();
         window.recording = window.samples.size() * 2;
@@ -314,7 +314,7 @@ public final class DarkmatterPerformanceClientSmoke {
 
     @SubscribeEvent
     public static void afterFrame(RenderFrameEvent.Post ignored) {
-        if (!enabled() || window == null || window.recording < 0) return;
+        if (disabled() || window == null || window.recording < 0) return;
         RenderSystem.getDevice().createCommandEncoder().writeTimestamp(window.queries, window.recording + 1);
         double cpuMs = (System.nanoTime() - window.startedNanos) / 1_000_000.0;
         window.samples.add(new Sample(window.recording, cpuMs, window.intervalMs));

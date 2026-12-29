@@ -220,7 +220,6 @@ public final class LightShield extends Skill {
             if (MIGRATED_PLAYERS.contains(player)) return;
             var system = AbilitySystemServer.getSystem(player);
             var playerData = system.getPlayerData(player.getUUID());
-            if (playerData == null) return;
             var map = playerData.getMutableSkillDataMap();
             var changed = false;
 

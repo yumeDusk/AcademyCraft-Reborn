@@ -62,6 +62,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiPredicate;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 /**
  * Shared server implementation for the magnetic block path of Magnetic Field Operation and
  * later precision-program callers. The audited legacy path turned one magnetically admitted
@@ -218,7 +220,7 @@ public final class MagneticStructureService {
             return "destruction_denied";
         }
         if (!level.isInWorldBounds(pos) || !level.getWorldBorder().isWithinBounds(pos)) return "out_of_world";
-        if (!level.hasChunkAt(pos)) return "chunk_unloaded";
+        if (!hasChunkAt(level, pos)) return "chunk_unloaded";
         if (!level.mayInteract(player, pos)) return "permission_denied";
         if (!SkillTuning.allowBlockDestruction(player, Skills.MAGNET_MANIPULATION.get())) {
             return "destruction_disabled";
@@ -607,7 +609,7 @@ public final class MagneticStructureService {
         if (isInvalidVector(target)) return ProgramResult.rejected("invalid_target");
         var level = player.level();
         var block = BlockPos.containing(target);
-        if (!level.hasChunkAt(block) || !level.getWorldBorder().isWithinBounds(block)) {
+        if (!hasChunkAt(level, block) || !level.getWorldBorder().isWithinBounds(block)) {
             return ProgramResult.rejected("target_unavailable");
         }
         var canProject = ProgramSpacePolicy.canProject(player);
@@ -1246,7 +1248,7 @@ public final class MagneticStructureService {
             var center = motion.pose().localToWorldPoint(motion.localCenterOfMass());
             if (Double.isFinite(range)
                     ? player.getEyePosition().distanceToSqr(center) > range * range
-                    : (!level.hasChunkAt(BlockPos.containing(center))
+                    : (!hasChunkAt(level, BlockPos.containing(center))
                             || !level.mayInteract(player, BlockPos.containing(center)))) {
                 close();
                 return false;
@@ -1408,7 +1410,7 @@ public final class MagneticStructureService {
             if (Double.isFinite(range)
                     ? player.getEyePosition().distanceToSqr(center) > range * range
                     : (!(player.level() instanceof ServerLevel hostLevel)
-                            || !hostLevel.hasChunkAt(BlockPos.containing(center))
+                            || !hasChunkAt(hostLevel, BlockPos.containing(center))
                             || !hostLevel.mayInteract(player, BlockPos.containing(center)))) {
                 close();
                 return false;
@@ -1452,19 +1454,16 @@ public final class MagneticStructureService {
                     level.getWorldBorder().getMaxX(), level.getMaxY(), level.getWorldBorder().getMaxZ());
             var candidate = followBounds(bounds, predicted, motion.linearVelocity(), FOLLOW_LOOKAHEAD_SECONDS,
                     FOLLOW_TRAILING_MARGIN, level.getMinY(), level.getMaxY(), limits);
-            if (candidate == null || candidate.equals(bounds) || !tryRebind(candidate)) {
-                // A body that can no longer be kept inside a rebaseable region would fail the
-                // region terminally on the next step. Ending the pull keeps the structure.
-                var conservative = followBounds(bounds, occupied, motion.linearVelocity(), FOLLOW_LOOKAHEAD_SECONDS,
-                        FOLLOW_TRAILING_MARGIN, level.getMinY(), level.getMaxY(), limits);
-                if (conservative == null || conservative.equals(bounds) || !tryRebind(conservative)) {
-                    AcademyCraft.LOGGER.warn("Magnetic pull region follow could not rebase {}; ending safely",
-                            reference);
-                    close();
-                    return false;
-                }
-            }
-            return true;
+            if (candidate != null && !candidate.equals(bounds) && tryRebind(candidate)) return true;
+            // A body that can no longer be kept inside a rebaseable region would fail the
+            // region terminally on the next step. Ending the pull keeps the structure.
+            var conservative = followBounds(bounds, occupied, motion.linearVelocity(), FOLLOW_LOOKAHEAD_SECONDS,
+                    FOLLOW_TRAILING_MARGIN, level.getMinY(), level.getMaxY(), limits);
+            if (conservative != null && !conservative.equals(bounds) && tryRebind(conservative)) return true;
+            AcademyCraft.LOGGER.warn("Magnetic pull region follow could not rebase {}; ending safely",
+                    reference);
+            close();
+            return false;
         }
 
         private boolean tryRebind(AABB candidate) {

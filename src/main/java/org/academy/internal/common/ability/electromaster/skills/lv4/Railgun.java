@@ -590,12 +590,12 @@ public final class Railgun extends Skill {
                         resolved,
                         payload
                 );
-                if (resolved.isReflected() && DestroyBlocksSetting.canDestroyBlocks(player, skill)) {
+                if (resolved.isRedirected() && DestroyBlocksSetting.canDestroyBlocks(player, skill)) {
                     resolved = resolved.limitReturnLength(destroyBlocksAlongSegment(
                             resolved.returnSegment().orElseThrow(), resolved.reflectionCandidate().orElseThrow().terrainActor(player), destructionRadius));
                 }
                 railgunRay.setBeamPath((float) resolved.original().length(), profile.beamWidthMultiplier(),
-                        resolved.isReflected(), (float) resolved.outbound().length(), (float) resolved.returnVisualLength(),
+                        resolved.isRedirected(), (float) resolved.outbound().length(), (float) resolved.returnVisualLength(),
                         resolved.returnSegment().map(LinearSegment::direction).orElse(Vec3.ZERO));
                 player.level().addFreshEntity(railgunRay);
                 LinearAttackExecutor.executeReturn(

@@ -15,7 +15,6 @@ import org.academy.internal.common.ability.program.registry.ProgramNodeExecutor;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.LongSupplier;
 
 /**
  * Shared-VM execution gateway for vector-manipulation programs.
@@ -99,17 +98,6 @@ public final class AcceleratorProgramExecutionBridge {
             AcceleratorProgramRuntime runtime,
             ProgramActionTransaction transaction
     ) {
-        return execute(program, gameTime, runtime, transaction, null, null);
-    }
-
-    private static ProgramVmResult execute(
-            CompiledProgram program,
-            long gameTime,
-            AcceleratorProgramRuntime runtime,
-            ProgramActionTransaction transaction,
-            ProgramInvocationContext invocation,
-            LongSupplier worldGameTime
-    ) {
         Objects.requireNonNull(program, "program");
         Objects.requireNonNull(runtime, "runtime");
         Objects.requireNonNull(transaction, "transaction");
@@ -118,7 +106,7 @@ public final class AcceleratorProgramExecutionBridge {
                 MAX_FUEL,
                 AbilityProgramDefinitions.require(
                         AcceleratorProgramNodeCatalog.ACCELERATOR).executors(),
-                new ProgramExecutionFrame(transaction, runtime, invocation, worldGameTime)
+                new ProgramExecutionFrame(transaction, runtime)
         );
     }
 

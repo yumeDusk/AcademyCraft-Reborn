@@ -16,7 +16,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.LongSupplier;
 
 /**
  * Shared-VM execution gateway for Electromaster programs.
@@ -82,17 +81,6 @@ public final class ElectromasterProgramExecutionBridge {
             ElectromasterProgramRuntime runtime,
             ProgramActionTransaction transaction
     ) {
-        return execute(program, gameTime, runtime, transaction, null, null);
-    }
-
-    private static ProgramVmResult execute(
-            CompiledProgram program,
-            long gameTime,
-            ElectromasterProgramRuntime runtime,
-            ProgramActionTransaction transaction,
-            ProgramInvocationContext invocation,
-            LongSupplier worldGameTime
-    ) {
         Objects.requireNonNull(program, "program");
         Objects.requireNonNull(runtime, "runtime");
         Objects.requireNonNull(transaction, "transaction");
@@ -101,7 +89,7 @@ public final class ElectromasterProgramExecutionBridge {
                 MAX_FUEL,
                 AbilityProgramDefinitions.require(
                         ElectromasterProgramNodeCatalog.ELECTROMASTER).executors(),
-                new ProgramExecutionFrame(transaction, runtime, invocation, worldGameTime)
+                new ProgramExecutionFrame(transaction, runtime)
         );
     }
 

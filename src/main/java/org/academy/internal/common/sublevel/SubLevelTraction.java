@@ -67,12 +67,12 @@ public final class SubLevelTraction {
         var session = new Session(host, actor, reference, hit.runtimeId(), token, hit.localPoint(),
                 hit.worldPoint(), settings, permission);
         try {
-            if (!session.submit()) {
-                session.finish(NOT_AVAILABLE);
-                return failed(NOT_AVAILABLE);
+            if (session.submit()) {
+                SESSIONS.put(token, session);
+                return new StructureTraction.Acquisition(ACTIVE, Optional.of(session));
             }
-            SESSIONS.put(token, session);
-            return new StructureTraction.Acquisition(ACTIVE, Optional.of(session));
+            session.finish(NOT_AVAILABLE);
+            return failed(NOT_AVAILABLE);
         } catch (RuntimeException | Error failure) {
             session.finish(NOT_AVAILABLE);
             throw failure;

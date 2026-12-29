@@ -61,6 +61,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     private static final int CONTROLLED = 0xFFFF7A18;
     private static final float DESIGN_WIDTH = 960.0f;
     private static final float DESIGN_HEIGHT = 540.0f;
+    private static final Rect EMPTY_RECT = new Rect(0, 0, 0, 0);
     private static final String[] OPERATION_LABELS = {
             "screen.academy.wide_area_interference.move",
             "screen.academy.wide_area_interference.misidentification",
@@ -81,13 +82,13 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     private @Nullable String hoverText;
     private int rosterScroll;
     private int rosterFilter;
-    private Rect panel;
-    private Rect roster;
-    private Rect display;
-    private Rect controls;
-    private Rect selectAllButton;
-    private Rect viewModeButton;
-    private Rect[] actionButtons;
+    private Rect panel = EMPTY_RECT;
+    private Rect roster = EMPTY_RECT;
+    private Rect display = EMPTY_RECT;
+    private Rect controls = EMPTY_RECT;
+    private Rect selectAllButton = EMPTY_RECT;
+    private Rect viewModeButton = EMPTY_RECT;
+    private Rect[] actionButtons = new Rect[0];
     private @Nullable OverlaySurface overlaySurface;
     private @Nullable LayoutKey layout;
     private float uiScale;
@@ -122,7 +123,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     private int workScroll;
     private int workQueryTicks;
     private Set<UUID> queriedSelection = Set.of();
-    private Rect workPanel;
+    private Rect workPanel = EMPTY_RECT;
     private @Nullable TextInputWidget workFilter;
     private List<TextInputWidget> workCoordinates = List.of();
     private boolean editingVertices;
@@ -1904,7 +1905,7 @@ public final class WideAreaInterferenceScreen extends UiScreen {
         }
     }
 
-    private float fitFontSize(String value, float preferred, float maximumWidth) {
+    private float fitFontSize(@Nullable String value, float preferred, float maximumWidth) {
         if (value == null || value.isEmpty() || maximumWidth <= 0.0f) return preferred;
         var width = TextWidget.Companion.getTextWidth(value, preferred);
         if (width <= maximumWidth) return preferred;

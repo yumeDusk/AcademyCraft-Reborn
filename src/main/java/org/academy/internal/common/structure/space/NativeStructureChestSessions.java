@@ -37,6 +37,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 /** Server-owned menu lifetimes. The only inventory is the original block entity's inventory. */
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
 public final class NativeStructureChestSessions {
@@ -61,7 +63,7 @@ public final class NativeStructureChestSessions {
         if (handle == null || !handle.runtimeId().equals(hit.runtimeId())) return false;
         var storage = runtime.storageLevel(reference).orElse(null);
         var position = hit.block().localPosition();
-        if (storage == null || !storage.hasChunkAt(position)) return false;
+        if (storage == null || !hasChunkAt(storage, position)) return false;
         var state = storage.getBlockState(position);
         if (!state.is(Blocks.CHEST) || state.getValue(ChestBlock.TYPE) != ChestType.SINGLE
                 || state.getValue(ChestBlock.WATERLOGGED)
@@ -237,7 +239,7 @@ public final class NativeStructureChestSessions {
                 var handle = runtime.resolve(reference).orElse(null);
                 if (handle == null || !handle.runtimeId().equals(runtimeId)) return false;
                 var level = runtime.storageLevel(reference).orElse(null);
-                if (level == null || level != chest.getLevel() || !level.hasChunkAt(position)
+                if (level == null || level != chest.getLevel() || !hasChunkAt(level, position)
                         || chest.isRemoved() || level.getBlockEntity(position) != chest) return false;
                 var state = level.getBlockState(position);
                 if (!state.is(Blocks.CHEST) || state.getValue(ChestBlock.TYPE) != ChestType.SINGLE
@@ -245,7 +247,7 @@ public final class NativeStructureChestSessions {
                 lastPose = handle.pose();
                 if (!withinReach(lastPose, position, player.getEyePosition(), player.blockInteractionRange())) return false;
                 var worldPosition = BlockPos.containing(lastPose.localToWorldPoint(Vec3.atCenterOf(position)));
-                return player.level().hasChunkAt(worldPosition)
+                return hasChunkAt(player.level(), worldPosition)
                         && player.level().mayInteract(player, worldPosition)
                         && player.level().getWorldBorder().isWithinBounds(worldPosition);
             } catch (IllegalStateException unavailable) {

@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BiPredicate;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 /**
  * Phase 1 debug capture bridge: copies a bounded host selection into a plot, removes the
  * source only after the SubLevel body exists, and restores the source on any failure.
@@ -73,7 +75,7 @@ public final class SubLevelCaptureService {
             throw new IllegalArgumentException("Capture span exceeds " + MAX_SPAN);
         }
         for (var position : normalized) {
-            if (!host.hasChunkAt(position) || !host.isInWorldBounds(position)) {
+            if (!hasChunkAt(host, position) || !host.isInWorldBounds(position)) {
                 throw new IllegalArgumentException("source_unavailable:" + position);
             }
             if (!permission.test(host, position)) throw new IllegalArgumentException("permission_denied:" + position);

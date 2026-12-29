@@ -216,11 +216,12 @@ public final class AeromanipDisplacementTracker {
 
     private static boolean applyHit(ServerPlayer owner, LivingEntity target, float baseDamage,
                                     boolean collision, @Nullable CutPlane cutPlane) {
-                                        return applyHit(owner, target, baseDamage, collision, cutPlane, collision ? SkillSounds.TURBULENT_CAVITATION_BASH : SkillSounds.TURBULENT_CAVITATION_WEAR);
-                                        }
+        return applyHit(owner, target, baseDamage, collision, cutPlane,
+                collision ? SkillSounds.TURBULENT_CAVITATION_BASH : SkillSounds.TURBULENT_CAVITATION_WEAR);
+    }
 
-                                        private static boolean applyHit(ServerPlayer owner, LivingEntity target, float baseDamage,
-                                                                        boolean collision, @Nullable CutPlane cutPlane, SkillSound sound) {
+    private static boolean applyHit(@Nullable ServerPlayer owner, @Nullable LivingEntity target, float baseDamage,
+                                    boolean collision, @Nullable CutPlane cutPlane, SkillSound sound) {
         if (owner == null || target == null || owner.level() != target.level()
                 || !Float.isFinite(baseDamage) || baseDamage <= 0.0f
                 || !AeromanipTargeting.canAffectNegatively(owner, target)) return false;
@@ -252,7 +253,7 @@ public final class AeromanipDisplacementTracker {
         TICKETS.values().removeIf(ticket -> ticket.expiresAt < now);
     }
 
-    private static boolean finite(Vec3 value) {
+    private static boolean finite(@Nullable Vec3 value) {
         return value != null
                 && Double.isFinite(value.x)
                 && Double.isFinite(value.y)

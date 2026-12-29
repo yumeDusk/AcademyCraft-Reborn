@@ -17,6 +17,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -249,7 +250,8 @@ public final class MisakaNetworkGovernance extends SavedData {
         return MisakaNetworkPermission.anyImplies(held == null ? Set.of() : held, required);
     }
 
-    public void grant(@Nullable UUID networkId, @Nullable UUID playerUuid, @Nullable String nameCache, MisakaNetworkPermission permission) {
+    public void grant(@Nullable UUID networkId, @Nullable UUID playerUuid, @Nullable String nameCache,
+            @Nullable MisakaNetworkPermission permission) {
         if (networkId == null || playerUuid == null || permission == null) {
             return;
         }
@@ -269,7 +271,7 @@ public final class MisakaNetworkGovernance extends SavedData {
         setDirty();
     }
 
-    public void revoke(@Nullable UUID networkId, @Nullable UUID playerUuid, MisakaNetworkPermission permission) {
+    public void revoke(@Nullable UUID networkId, @Nullable UUID playerUuid, @Nullable MisakaNetworkPermission permission) {
         if (networkId == null || playerUuid == null || permission == null) {
             return;
         }
@@ -387,7 +389,7 @@ public final class MisakaNetworkGovernance extends SavedData {
 
     public record MemberRow(UUID playerUuid, String name, boolean admin, List<MisakaNetworkPermission> permissions) {
         public MemberRow {
-            name = name == null ? "" : name;
+            name = Objects.toString(name, "");
             permissions = permissions == null ? List.of() : List.copyOf(permissions);
         }
     }

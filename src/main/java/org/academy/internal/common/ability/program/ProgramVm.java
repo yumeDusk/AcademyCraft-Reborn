@@ -246,7 +246,7 @@ public final class ProgramVm {
                             if (result != null) return result;
                         }
                         case CALL -> {
-                            var target = program.flowEndpoint(node.id(), step.flowOutput());
+                            var target = program.flowEndpoint(node.id(), Objects.requireNonNull(step.flowOutput()));
                             if (target == null) {
                                 currentNodeId = node.id();
                                 currentFlowInput = "flow";
@@ -256,7 +256,7 @@ public final class ProgramVm {
                             }
                         }
                         case CONTINUE, YIELD -> {
-                            var target = program.flowEndpoint(node.id(), step.flowOutput());
+                            var target = program.flowEndpoint(node.id(), Objects.requireNonNull(step.flowOutput()));
                             var terminalYield = false;
                             if (target == null) {
                                 if (returnNodes.isEmpty()) {

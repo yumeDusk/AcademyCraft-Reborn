@@ -468,8 +468,7 @@ public final class SkillTuning {
 
     private static @Nullable AbilityConfig config(@Nullable MinecraftServer server) {
         if (server == null) return null;
-        var academyServer = server.getAcademyCraftServer();
-        return academyServer == null ? null : academyServer.getAbilityConfig();
+        return server.getAcademyCraftServer().getAbilityConfig();
     }
 
     private static Optional<AbilityConfig.SkillSettings> settings(

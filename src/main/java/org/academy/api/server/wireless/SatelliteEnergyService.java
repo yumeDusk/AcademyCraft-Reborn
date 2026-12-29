@@ -41,7 +41,7 @@ public final class SatelliteEnergyService {
 
     public static int playerChargeLimit(MinecraftServer server) {
         var academy = server.getAcademyCraftServer();
-        return academy == null ? 1000 : Math.max(0, academy.getGenericConfig().misakaEquipmentChargePerTick);
+        return Math.max(0, academy.getGenericConfig().misakaEquipmentChargePerTick);
     }
 
     public static List<Network> availableNetworks(ServerPlayer player) {

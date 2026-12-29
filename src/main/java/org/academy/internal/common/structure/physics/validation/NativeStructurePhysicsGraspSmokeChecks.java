@@ -302,7 +302,7 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
                 next(Phase.TAP); status("DEFAULT_G_TAP", "Tap G once with the default press/release bindings", true);
             }
             case TAP -> {
-                if (!readyInputs(false) || inputs.gPress() <= baseline.gPress() || inputs.gRelease() <= baseline.gRelease()) return false;
+                if (inputsUnavailable(false) || inputs.gPress() <= baseline.gPress() || inputs.gRelease() <= baseline.gRelease()) return false;
                 next(Phase.TAP_SETTLE);
             }
             case TAP_SETTLE -> {
@@ -318,7 +318,7 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
                 status("CUSTOM_G_START", "Test binding: tap G to start; scroll once; tap H to release (G press / H release)", true);
             }
             case CUSTOM_START -> {
-                if (!readyInputs(true) || inputs.gPress() <= baseline.gPress()) return false;
+                if (inputsUnavailable(true) || inputs.gPress() <= baseline.gPress()) return false;
                 var current = PneumaticGrasp.Server.diagnostic(camera);
                 if (loggedCustomPress != inputs.gPress()) {
                     loggedCustomPress = inputs.gPress();
@@ -386,8 +386,8 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
         return false;
     }
 
-    private boolean readyInputs(boolean custom) {
-        return inputs.ready() && camera.getUUID().equals(inputs.playerId()) && inputs.customBinding() == custom;
+    private boolean inputsUnavailable(boolean custom) {
+        return !inputs.ready() || !camera.getUUID().equals(inputs.playerId()) || inputs.customBinding() != custom;
     }
 
     private void verifyNpcRejections(StructureHit hit) {

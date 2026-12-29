@@ -40,6 +40,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 /** One server-owned mining lease per connection. The player never leaves the visible host world. */
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
 public final class NativeStructureMiningSessions {
@@ -315,7 +317,7 @@ public final class NativeStructureMiningSessions {
         int maxZ = Mth.floor(Math.nextDown(bounds.maxZ));
         if ((long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1) > 64) return true;
         for (var cell : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-            if (host.isOutsideBuildHeight(cell) || !host.hasChunkAt(cell)
+            if (host.isOutsideBuildHeight(cell) || !hasChunkAt(host, cell)
                     || !host.getWorldBorder().isWithinBounds(cell) || !host.mayInteract(player, cell)) return true;
         }
         return false;
@@ -323,7 +325,7 @@ public final class NativeStructureMiningSessions {
 
     private static boolean localUnavailable(ServerLevel storage, BlockPos position) {
         return !NativeStructureDimensions.contains(position) || storage.isOutsideBuildHeight(position)
-                || !storage.hasChunkAt(position);
+                || !hasChunkAt(storage, position);
     }
 
     private static Client client(ServerPlayer player) {

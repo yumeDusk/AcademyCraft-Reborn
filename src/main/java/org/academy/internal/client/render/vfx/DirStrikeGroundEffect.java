@@ -71,8 +71,8 @@ public final class DirStrikeGroundEffect implements Vfx {
     private ByteBuffer vertexData = BufferUtils.createByteBuffer(INITIAL_VERTICES * DirStrikeGroundData.VERTEX_STRIDE);
 
     public static void spawn(
-            Vec3 center,
-            BlockPos origin,
+            @Nullable Vec3 center,
+            @Nullable BlockPos origin,
             int radius,
             boolean airborne,
             float lookX,

@@ -257,7 +257,7 @@ final class PrecisionProgramExecutionBridge {
 
     @FunctionalInterface
     interface ActionFactory {
-        ProgramActionTransaction.ProgramAction create(int nodeId, ProgramInputView inputs);
+        ProgramActionTransaction.@Nullable ProgramAction create(int nodeId, ProgramInputView inputs);
     }
 
     @FunctionalInterface

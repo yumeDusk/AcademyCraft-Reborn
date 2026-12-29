@@ -43,7 +43,7 @@ public final class MisakaPlayerDeviceAllocations extends SavedData {
         this.byPlayer = new HashMap<>();
     }
 
-    private MisakaPlayerDeviceAllocations(Map<UUID, Map<Identifier, Integer>> byPlayer) {
+    private MisakaPlayerDeviceAllocations(@Nullable Map<UUID, Map<Identifier, Integer>> byPlayer) {
         this.byPlayer = new HashMap<>();
         if (byPlayer != null) {
             byPlayer.forEach((uuid, map) -> {
@@ -54,7 +54,7 @@ public final class MisakaPlayerDeviceAllocations extends SavedData {
         }
     }
 
-    private static Map<Identifier, Integer> sanitizeDeviceMap(Map<Identifier, Integer> raw) {
+    private static Map<Identifier, Integer> sanitizeDeviceMap(@Nullable Map<Identifier, Integer> raw) {
         var out = new LinkedHashMap<Identifier, Integer>();
         if (raw == null) {
             return out;

@@ -210,7 +210,7 @@ public final class SatelliteLaunchPadBlockEntity extends BlockEntity
         laserPickList = MisakaNetworkLasers.listUnboundRows(level, connectedNodePos, LASER_PICK_LIMIT);
     }
 
-    public void cycleHyperDimension(ServerLevel serverLevel) {
+    public void cycleHyperDimension(@Nullable ServerLevel serverLevel) {
         ItemStack stack = items.get(SLOT_SATELLITE);
         if (!NetworkRelaySatelliteItem.isHyper(stack) || serverLevel == null) {
             return;

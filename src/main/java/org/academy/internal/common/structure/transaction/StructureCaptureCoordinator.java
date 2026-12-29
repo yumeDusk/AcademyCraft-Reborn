@@ -537,11 +537,9 @@ public final class StructureCaptureCoordinator {
             abort(capture, StructureCaptureResult.Status.PERMISSION_DENIED, "permission_revoked_before_commit");
             return false;
         }
-        if (!capture.backend.ready(capture.target)) {
-            capture.phase = Phase.AWAIT_ACTIVATION;
-            return false;
-        }
-        return true;
+        if (capture.backend.ready(capture.target)) return true;
+        capture.phase = Phase.AWAIT_ACTIVATION;
+        return false;
     }
 
     /** Verification, finalization and the durable ownership decision after every cell was copied. */
@@ -675,8 +673,8 @@ public final class StructureCaptureCoordinator {
      * Bounded capture advance for the v2 pipeline. Server-thread only; no live gameplay path
      * calls it while the pipeline is disabled.
      */
-    public static StructurePipeline.CaptureSlice advance(ServerLevel host, UUID transactionId,
-                                                         StructurePipeline.WorkLimit limit) {
+    public static StructurePipeline.CaptureSlice advance(@Nullable ServerLevel host, @Nullable UUID transactionId,
+                                                         StructurePipeline.@Nullable WorkLimit limit) {
         if (host == null || transactionId == null || limit == null) {
             return new StructurePipeline.CaptureSlice(StructurePipeline.CaptureStage.FAILED, 0, false,
                     "invalid_request");

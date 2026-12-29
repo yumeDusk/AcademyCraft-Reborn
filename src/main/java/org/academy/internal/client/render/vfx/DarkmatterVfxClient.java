@@ -114,8 +114,13 @@ public final class DarkmatterVfxClient {
         while (iterator.hasNext()) {
             var entry = iterator.next();
             var visual = entry.getValue();
-            if (!visual.valid()) { visual.deactivate(); ADMISSION.remove(entry.getKey()); iterator.remove(); }
-            else ADMISSION.offer(entry.getKey(), visual.priority(), visual.distanceSquared());
+            if (visual.valid()) {
+                ADMISSION.offer(entry.getKey(), visual.priority(), visual.distanceSquared());
+            } else {
+                visual.deactivate();
+                ADMISSION.remove(entry.getKey());
+                iterator.remove();
+            }
         }
         var selected = ADMISSION.reconcile(world == null ? 0 : world.getGameTime());
         for (var entry : EFFECTS.entrySet()) {

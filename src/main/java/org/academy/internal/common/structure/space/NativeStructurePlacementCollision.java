@@ -34,6 +34,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 /** Bounded placement overlap checks; never loads a missing host/storage chunk. */
 public final class NativeStructurePlacementCollision {
     private static final int MAX_BLOCK_VISITS = 4_096;
@@ -334,7 +336,7 @@ public final class NativeStructurePlacementCollision {
 
         private void check(BlockPos pos) {
             budget.read();
-            if (!level.hasChunkAt(pos)) throw new Denied();
+            if (!hasChunkAt(level, pos)) throw new Denied();
         }
 
         @Override public @NonNull BlockState getBlockState(@NonNull BlockPos pos) {

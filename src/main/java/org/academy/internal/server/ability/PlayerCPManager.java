@@ -590,7 +590,7 @@ public class PlayerCPManager implements AbilitySubsystem {
     }
 
     private boolean tryOccupationAndConsumeMP(@Nullable ServerPlayer player, UUID uuid, float cpAmount, float mpAmount,
-                                              Skill skill, int iterationTicks, boolean isPermanent,
+                                              @Nullable Skill skill, int iterationTicks, boolean isPermanent,
                                               @Nullable String stackGroup, int stackLimit) {
         var playerData = playerDataManager.getData(uuid);
         if (playerData == null || skill == null
@@ -843,7 +843,7 @@ public class PlayerCPManager implements AbilitySubsystem {
     public boolean tryTimedOccupations(
             UUID uuid,
             @Nullable Skill skill,
-            List<TimedOccupationCharge> timedCharges
+            @Nullable List<TimedOccupationCharge> timedCharges
     ) {
         var playerData = playerDataManager.getData(uuid);
         if (playerData == null || skill == null || timedCharges == null) return false;
@@ -868,9 +868,9 @@ public class PlayerCPManager implements AbilitySubsystem {
 
     private @Nullable MixedOccupationPlan createMixedOccupationPlan(
             UUID uuid,
-            Skill skill,
+            @Nullable Skill skill,
             float permanentAmount,
-            List<TimedOccupationCharge> timedCharges
+            @Nullable List<TimedOccupationCharge> timedCharges
     ) {
         var playerData = playerDataManager.getData(uuid);
         if (playerData == null || skill == null || timedCharges == null
@@ -932,7 +932,7 @@ public class PlayerCPManager implements AbilitySubsystem {
     }
 
     private @Nullable AtomicOccupationPlan createAtomicOccupationPlan(
-            UUID uuid, Map<Skill, Float> permanentAmounts, @Nullable Skill timedSkill,
+            UUID uuid, @Nullable Map<Skill, Float> permanentAmounts, @Nullable Skill timedSkill,
             float timedAmount, int iterationTicks, boolean enterOverload
     ) {
         var playerData = playerDataManager.getData(uuid);
@@ -1006,7 +1006,7 @@ public class PlayerCPManager implements AbilitySubsystem {
             float amount,
             Skill skill,
             int iterationTicks,
-            BooleanSupplier action
+            @Nullable BooleanSupplier action
     ) {
         var playerData = playerDataManager.getData(uuid);
         if (playerData == null || action == null || !Float.isFinite(amount) || amount < 0) return false;

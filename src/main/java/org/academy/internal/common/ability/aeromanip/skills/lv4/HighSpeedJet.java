@@ -380,9 +380,9 @@ public final class HighSpeedJet extends Skill {
                     }
                     return;
                 }
-                if (target instanceof StructurePlacement mounted && mounted.hit() != null) {
+                if (target instanceof StructurePlacement(var hit) && hit != null) {
                     var nozzles = ownedNozzles(level, player).stream()
-                            .filter(nozzle -> nozzle.isAttachedTo(mounted.hit().block().structure())).toList();
+                            .filter(nozzle -> nozzle.isAttachedTo(hit.block().structure())).toList();
                     if (!activateNozzles(player, skill, nozzles)) {
                         player.sendOverlayMessage(Component.translatable(
                                 "message.academy.high_speed_jet.structure_launch_rejected"));
@@ -598,10 +598,10 @@ public final class HighSpeedJet extends Skill {
             if (target instanceof BlockPlacement(var blockPos, var blockFace)
                     && !level.getBlockState(blockPos)
                     .isFaceSturdy(level, blockPos, blockFace)) return null;
-            if (target instanceof StructurePlacement mounted && (mounted.hit() == null
-                    || !level.mayInteract(player, BlockPos.containing(mounted.hit().worldPoint()))
+            if (target instanceof StructurePlacement(var hit) && (hit == null
+                    || !level.mayInteract(player, BlockPos.containing(hit.worldPoint()))
                     || !HighSpeedJetStructureService.resolvesSupportCell(level,
-                            mounted.hit().block().structure(), mounted.hit().block().localPosition()))) return null;
+                            hit.block().structure(), hit.block().localPosition()))) return null;
             var placed = new HighSpeedJetNozzle[1];
             var skill = Skills.HIGH_SPEED_JET.get();
             var executed = skill.executeActiveWithResource(
@@ -613,8 +613,7 @@ public final class HighSpeedJet extends Skill {
                                 EntityTypes.HIGH_SPEED_JET_NOZZLE.get(), level);
                         if (target instanceof BlockPlacement(var blockPos, var blockFace)) {
                             nozzle.attach(player.getUUID(), blockPos, blockFace);
-                        } else if (target instanceof StructurePlacement mounted && mounted.hit() != null) {
-                            var hit = mounted.hit();
+                        } else if (target instanceof StructurePlacement(var hit) && hit != null) {
                             nozzle.attachToStructure(player.getUUID(), hit.block().structure(),
                                     hit.block().localPosition(), hit.localFace());
                         } else if (target instanceof EntityPlacement(var targetEntity, var direction)) {
@@ -665,10 +664,10 @@ public final class HighSpeedJet extends Skill {
             if (target instanceof BlockPlacement(var blockPos, var blockFace)) {
                 return nozzle.isAttachedTo(blockPos, blockFace);
             }
-            if (target instanceof StructurePlacement mounted && mounted.hit() != null) {
-                return nozzle.structureMount().filter(mount -> mount.reference().equals(mounted.hit().block().structure())
-                        && mount.offset().equals(mounted.hit().block().localPosition())
-                        && mount.face() == mounted.hit().localFace()).isPresent();
+            if (target instanceof StructurePlacement(var hit) && hit != null) {
+                return nozzle.structureMount().filter(mount -> mount.reference().equals(hit.block().structure())
+                        && mount.offset().equals(hit.block().localPosition())
+                        && mount.face() == hit.localFace()).isPresent();
             }
             return target instanceof EntityPlacement(var targetEntity, var direction)
                     && nozzle.isAttachedTo(targetEntity)

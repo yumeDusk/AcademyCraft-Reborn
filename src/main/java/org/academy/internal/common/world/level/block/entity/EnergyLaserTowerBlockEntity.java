@@ -86,14 +86,9 @@ public final class EnergyLaserTowerBlockEntity extends MultiBlockEntity
         float nextAimY = be.strikeAimY;
         float nextAimZ = be.strikeAimZ;
         boolean supplying = false;
-        int drain = 2000;
-        int hyperMul = 2;
-        var academy = server.getAcademyCraftServer();
-        if (academy != null) {
-            var config = academy.getGenericConfig();
-            drain = Math.max(1, config.misakaRelayLaserDrainPerTick);
-            hyperMul = Math.max(1, config.misakaRelayHyperDrainMultiplier);
-        }
+        var config = server.getAcademyCraftServer().getGenericConfig();
+        int drain = Math.max(1, config.misakaRelayLaserDrainPerTick);
+        int hyperMul = Math.max(1, config.misakaRelayHyperDrainMultiplier);
         var entry = registry.get(bound);
         if (entry != null && entry.hyper) {
             drain = (int) Math.min(Integer.MAX_VALUE, (long) drain * (long) hyperMul);
@@ -309,8 +304,8 @@ public final class EnergyLaserTowerBlockEntity extends MultiBlockEntity
             satelliteOutputUsed = 0;
         }
         var academy = server.getAcademyCraftServer();
-        int rate = academy == null ? 4000 : Math.max(0, academy.getGenericConfig().misakaRelayEnergyTransferPerTick);
-        int multiplier = academy == null ? 4 : Math.max(1, academy.getGenericConfig().misakaRelayEnergyHyperMultiplier);
+        int rate = Math.max(0, academy.getGenericConfig().misakaRelayEnergyTransferPerTick);
+        int multiplier = Math.max(1, academy.getGenericConfig().misakaRelayEnergyHyperMultiplier);
         long limit = Math.min(Integer.MAX_VALUE, entry.hyper ? (long) rate * multiplier : rate);
         int available = (int) Math.min(energyStored, Math.max(0L, limit - satelliteOutputUsed));
         int extracted = Math.min(maxExtract, available);

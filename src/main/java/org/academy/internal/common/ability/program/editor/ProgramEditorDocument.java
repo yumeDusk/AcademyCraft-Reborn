@@ -52,7 +52,7 @@ public final class ProgramEditorDocument {
     private ProgramEditorDocument(
             AbilityProgram program,
             ProgramEditorNodeCatalog catalog,
-            Set<Identifier> capabilities,
+            @Nullable Set<Identifier> capabilities,
             ProgramLimits limits
     ) {
         if (program == null || catalog == null) {
@@ -188,7 +188,7 @@ public final class ProgramEditorDocument {
         return removeNodes(Set.of(nodeId));
     }
 
-    public EditResult removeNodes(Set<Integer> nodeIds) {
+    public EditResult removeNodes(@Nullable Set<Integer> nodeIds) {
         if (nodeIds == null || nodeIds.isEmpty()) {
             return failure(ProgramDiagnosticCode.INVALID_NODE, -1, null);
         }
@@ -217,7 +217,7 @@ public final class ProgramEditorDocument {
         return success(replace(program.graph(), positions));
     }
 
-    public EditResult translateNodes(Set<Integer> nodeIds, double deltaX, double deltaY) {
+    public EditResult translateNodes(@Nullable Set<Integer> nodeIds, double deltaX, double deltaY) {
         if (nodeIds == null || nodeIds.isEmpty()
                 || !Double.isFinite(deltaX) || !Double.isFinite(deltaY)) {
             return failure(ProgramDiagnosticCode.INVALID_NODE, -1, null);
@@ -241,7 +241,7 @@ public final class ProgramEditorDocument {
         return success(replace(program.graph(), positions));
     }
 
-    public EditResult configureNode(int nodeId, JsonElement configuration) {
+    public EditResult configureNode(int nodeId, @Nullable JsonElement configuration) {
         var existing = node(nodeId);
         if (existing == null || configuration == null) {
             return failure(ProgramDiagnosticCode.INVALID_CONFIGURATION, nodeId, null);
@@ -260,7 +260,7 @@ public final class ProgramEditorDocument {
                 : new EditResult(null, edgeDiagnostic);
     }
 
-    public EditResult connect(ProgramGraph.Endpoint from, ProgramGraph.Endpoint to) {
+    public EditResult connect(ProgramGraph.@Nullable Endpoint from, ProgramGraph.@Nullable Endpoint to) {
         if (from == null || to == null) return failure(ProgramDiagnosticCode.INVALID_EDGE, -1, null);
         var fromSchema = schema(from.nodeId());
         var toSchema = schema(to.nodeId());
@@ -296,7 +296,7 @@ public final class ProgramEditorDocument {
         return success(replace(graph, program.editorLayout().nodePositions()));
     }
 
-    public EditResult disconnect(ProgramGraph.Endpoint from, ProgramGraph.Endpoint to) {
+    public EditResult disconnect(ProgramGraph.@Nullable Endpoint from, ProgramGraph.@Nullable Endpoint to) {
         if (from == null || to == null) return failure(ProgramDiagnosticCode.INVALID_EDGE, -1, null);
         var edges = program.graph().edges().stream().filter(edge ->
                 !edge.from().equals(from) || !edge.to().equals(to)).toList();

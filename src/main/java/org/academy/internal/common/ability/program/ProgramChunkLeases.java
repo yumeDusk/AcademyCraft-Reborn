@@ -169,7 +169,7 @@ public final class ProgramChunkLeases {
             if (!BUDGET.take(slot.owner, started, own, ACTIVE.size())) {
                 throw new ProgramActionFailure(ProgramVmDiagnostic.PHASE_CHUNK_LIMIT, null);
             }
-            scan = ProgramChunkPreflight.generated(slot.level, slot.chunk, RADIUS);
+            scan = ProgramChunkPreflight.generated(slot.level, slot.chunk);
             ACTIVE.put(slot, this);
             return this::close;
         }

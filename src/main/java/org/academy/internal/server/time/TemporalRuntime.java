@@ -1077,13 +1077,13 @@ public final class TemporalRuntime implements TemporalService {
         );
         var key = new ScheduledTickKey(type, position);
         if (relativeScale == 0.0D
-                && !hasScheduledTickUnchecked(queue, position, type)) {
+                && lacksScheduledTickUnchecked(queue, position, type)) {
             binding.frozenRemaining.putIfAbsent(
                     key,
                     (double) Math.max(0, delay)
             );
         } else if (relativeScale > 0.0D
-                && !hasScheduledTickUnchecked(queue, position, type)) {
+                && lacksScheduledTickUnchecked(queue, position, type)) {
             binding.frozenRemaining.remove(key);
         }
         return TemporalScheduledTickMath.scaleNewDelay(delay, relativeScale);
@@ -1676,12 +1676,12 @@ public final class TemporalRuntime implements TemporalService {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static boolean hasScheduledTickUnchecked(
+    private static boolean lacksScheduledTickUnchecked(
             LevelTicks<?> queue,
             BlockPos position,
             Object type
     ) {
-        return ((LevelTicks) queue).hasScheduledTick(position, type);
+        return !((LevelTicks) queue).hasScheduledTick(position, type);
     }
 
     private double resolveScale(

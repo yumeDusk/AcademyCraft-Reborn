@@ -52,11 +52,15 @@ public final class NativeStructureMiningClient {
         if (ineligible(input, missTime, picked)) { abort(mc); return true; }
         if (ticks < cooldownUntil || lastInputTick == ticks) return true;
         lastInputTick = ticks;
-        if (!click(mc, picked) || !input.current()) { abort(mc); return true; }
-        picked = pick(input);
-        if (picked == null || ineligible(input, missTime, picked)) { abort(mc); return true; }
-        if (session != null && matches(input, picked)) return true;
-        begin(input, picked);
+        if (click(mc, picked) && input.current()) {
+            picked = pick(input);
+            if (picked != null && !ineligible(input, missTime, picked)) {
+                if (session != null && matches(input, picked)) return true;
+                begin(input, picked);
+                return true;
+            }
+        }
+        abort(mc);
         return true;
     }
 

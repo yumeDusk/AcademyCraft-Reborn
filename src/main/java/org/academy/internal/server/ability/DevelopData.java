@@ -12,6 +12,7 @@ import org.academy.api.common.wireless.WirelessUser;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
+import java.util.Objects;
 import java.util.UUID;
 
 public class DevelopData {
@@ -68,9 +69,9 @@ public class DevelopData {
     }
 
     public boolean start(
-            DevelopAction action,
-            DevelopmentSource developerSource,
-            ResourceKey<Level> developerDimension
+            @Nullable DevelopAction action,
+            @Nullable DevelopmentSource developerSource,
+            @Nullable ResourceKey<Level> developerDimension
     ) {
         if (isDeveloping() || action == null || developerSource == null
                 || developerDimension == null
@@ -150,8 +151,7 @@ public class DevelopData {
 
     static String targetIdOf(@Nullable DevelopAction action) {
         if (action == null) return "";
-        var targetId = action.getTargetId();
-        return targetId == null ? "" : targetId;
+        return Objects.toString(action.getTargetId(), "");
     }
 
     private @Nullable WirelessUser resolveDeveloper(ServerPlayer player) {

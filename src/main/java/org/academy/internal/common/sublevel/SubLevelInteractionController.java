@@ -53,6 +53,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 /**
  * Server-authoritative interaction sessions for plot-backed structures. Mining is clocked only by
  * server ticks; progress, tool wear, loot and experience are owned here. Placement and use are
@@ -602,7 +604,7 @@ public final class SubLevelInteractionController implements StructureInteraction
         int maxZ = (int) Math.floor(Math.nextDown(bounds.maxZ));
         if ((long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1) > MAX_HOST_CELLS) return true;
         for (var cell : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-            if (host.isOutsideBuildHeight(cell) || !host.hasChunkAt(cell)
+            if (host.isOutsideBuildHeight(cell) || !hasChunkAt(host, cell)
                     || !host.getWorldBorder().isWithinBounds(cell) || !host.mayInteract(actor, cell)) return true;
         }
         return false;
@@ -808,7 +810,7 @@ public final class SubLevelInteractionController implements StructureInteraction
             var storage = entry.storage();
             var plotPosition = storage.worldPosition(subLevel.plot(), local);
             var plotLevel = storage.level();
-            if (!plotLevel.hasChunkAt(plotPosition)) return true;
+            if (!hasChunkAt(plotLevel, plotPosition)) return true;
             var state = storage.blockState(subLevel.plot(), local);
             var entity = storage.blockEntity(subLevel.plot(), local);
             return entity != blockEntity

@@ -85,6 +85,8 @@ import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 /**
  * Shared server implementation of the vector ability's structure lifecycle: backend-routed
  * capture, physics-region anchor lift, impulsive launch, in-flight region following, contact
@@ -481,7 +483,7 @@ public final class VectorStructureService {
         if (isInvalidVector(target)) return ProgramResult.rejected("invalid_target");
         var level = player.level();
         var block = BlockPos.containing(target);
-        if (!level.hasChunkAt(block) || !level.getWorldBorder().isWithinBounds(block)) {
+        if (!hasChunkAt(level, block) || !level.getWorldBorder().isWithinBounds(block)) {
             return ProgramResult.rejected("target_unavailable");
         }
         var canProject = ProgramSpacePolicy.canProject(player);
@@ -515,7 +517,7 @@ public final class VectorStructureService {
         var permitted = canProject
                 ? StructureQueries.proximity(level, reference, player.position()).filter(hit ->
                         hit.runtimeId().equals(runtimeId)
-                                && level.hasChunkAt(BlockPos.containing(hit.closestPoint()))
+                                && hasChunkAt(level, BlockPos.containing(hit.closestPoint()))
                                 && level.mayInteract(player, BlockPos.containing(hit.closestPoint()))).isPresent()
                 : areas.stream().anyMatch(area ->
                         StructureQueries.proximity(level, reference, area.center()).filter(hit ->
@@ -842,8 +844,8 @@ public final class VectorStructureService {
         double depth = KineticThrow.verticalRadius(tier);
         int upper = KineticThrow.cylinderHeight(tier);
         if (plannedLift) {
-            depth = Math.max(0.5, Math.min(depth, seed.getY() - level.getMinY()));
-            upper = Math.max(1, Math.min(upper, level.getMaxY() - seed.getY()));
+            depth = Math.clamp(seed.getY() - level.getMinY(), 0.5, depth);
+            upper = Math.clamp(level.getMaxY() - seed.getY(), 1, upper);
         }
         var selection = BlockStructureApi.selectLowerEllipsoidWithUpperCylinder(
                 level,
@@ -994,7 +996,7 @@ public final class VectorStructureService {
         // An expired move/hover must not gain extra translation work from a rotation command.
         if (expired) return;
         if (held.stage == Stage.LIFTING && held.lifted) SkillSounds.KINETIC_THROW_HOVER.loop(player);
-            if (held.stage == Stage.FLYING) SkillSounds.KINETIC_THROW_TRAVEL.loop(player);
+        if (held.stage == Stage.FLYING) SkillSounds.KINETIC_THROW_TRAVEL.loop(player);
         switch (held.stage) {
             case AWAITING_PHYSICS -> tickAwaitingPhysics(player, held);
             case LIFTING -> tickLifting(player, held);
@@ -1608,8 +1610,8 @@ public final class VectorStructureService {
             terminate(player.getUUID());
             return;
         }
-        var motion = StructureDynamics.motion(level, held.reference).orElse(null);
-        if (motion != null) held.velocity = motion.linearVelocity();
+        StructureDynamics.motion(level, held.reference)
+                .ifPresent(motion -> held.velocity = motion.linearVelocity());
         if (!held.lifted && StructureCaptureExtractions.arrived(result)) {
             held.lifted = true;
         }
@@ -1732,27 +1734,25 @@ public final class VectorStructureService {
                 level.getWorldBorder().getMaxX(), level.getMaxY(), level.getWorldBorder().getMaxZ());
         var candidate = followBounds(bounds, predicted, motion.linearVelocity(), FOLLOW_LOOKAHEAD_SECONDS,
                 FOLLOW_TRAILING_MARGIN, level.getMinY(), level.getMaxY(), limits);
-        if (candidate == null || candidate.equals(bounds) || !tryRebind(held.region, candidate)) {
-            // Try the current occupancy before giving up on the conservative swept bounds.
-            var conservative = followBounds(bounds, occupied, motion.linearVelocity(), FOLLOW_LOOKAHEAD_SECONDS,
-                    FOLLOW_TRAILING_MARGIN, level.getMinY(), level.getMaxY(), limits);
-            if (conservative == null || conservative.equals(bounds) || !tryRebind(held.region, conservative)) {
-                try {
-                    // Ordinary cancellation preserves inertia. A refused region follow must
-                    // release this session's lease before explicitly stopping its motion.
-                    held.closeControl();
-                    held.region.setVelocity(held.reference, Vec3.ZERO, Vec3.ZERO);
-                    AcademyCraft.LOGGER.warn("Kinetic Throw region follow could not rebase {}; "
-                                    + "linear and angular velocity cleared before ending the session",
-                            held.reference);
-                } catch (RuntimeException | AssertionError | LinkageError failure) {
-                    AcademyCraft.LOGGER.error("Kinetic Throw region follow could not stop motion for {}; "
-                                    + "ending the skill session with the structure retained",
-                            held.reference, failure);
-                } finally {
-                    terminate(player.getUUID());
-                }
-            }
+        if (candidate != null && !candidate.equals(bounds) && tryRebind(held.region, candidate)) return;
+        // Try the current occupancy before giving up on the conservative swept bounds.
+        var conservative = followBounds(bounds, occupied, motion.linearVelocity(), FOLLOW_LOOKAHEAD_SECONDS,
+                FOLLOW_TRAILING_MARGIN, level.getMinY(), level.getMaxY(), limits);
+        if (conservative != null && !conservative.equals(bounds) && tryRebind(held.region, conservative)) return;
+        try {
+            // Ordinary cancellation preserves inertia. A refused region follow must
+            // release this session's lease before explicitly stopping its motion.
+            held.closeControl();
+            held.region.setVelocity(held.reference, Vec3.ZERO, Vec3.ZERO);
+            AcademyCraft.LOGGER.warn("Kinetic Throw region follow could not rebase {}; "
+                            + "linear and angular velocity cleared before ending the session",
+                    held.reference);
+        } catch (RuntimeException | AssertionError | LinkageError failure) {
+            AcademyCraft.LOGGER.error("Kinetic Throw region follow could not stop motion for {}; "
+                            + "ending the skill session with the structure retained",
+                    held.reference, failure);
+        } finally {
+            terminate(player.getUUID());
         }
     }
 

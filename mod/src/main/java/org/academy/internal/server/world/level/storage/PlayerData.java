@@ -250,9 +250,11 @@ public final class PlayerData implements AbilityPlayerData {
         if (key.type().isInstance(existing)) {
             return key.type().cast(existing);
         }
-        T loaded = null;
+        T loaded;
         var raw = addonStatesMap().get(key.id().toString());
-        if (raw != null && !raw.isJsonNull()) {
+        if (raw == null || raw.isJsonNull()) {
+            loaded = null;
+        } else {
             try {
                 loaded = WorldData.createGson().fromJson(raw, key.type());
             } catch (RuntimeException ignored) {

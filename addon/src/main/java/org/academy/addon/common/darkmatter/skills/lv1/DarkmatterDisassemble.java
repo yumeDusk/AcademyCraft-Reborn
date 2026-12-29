@@ -440,10 +440,6 @@ public final class DarkmatterDisassemble extends Skill {
             return 1.0 + gamma;
         }
 
-        static double gammaRadius(int milestone, int sixWingsMilestone) {
-            return gammaRadius(1.0f, milestone, sixWingsMilestone);
-        }
-
         static float penetration(float beta, int milestone) {
             return Math.min(0.5f, Math.max(0.0f, beta) * 0.10f);
         }

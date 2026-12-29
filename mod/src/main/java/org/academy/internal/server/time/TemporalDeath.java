@@ -55,7 +55,7 @@ final class TemporalDeath {
         observed = true;
         if (cancelled || drops.size() != items.size()) rejected = true;
         for (var drop : drops) {
-            if (!items.contains(drop.entity) || !drop.matches()) rejected = true;
+            if (!items.contains(drop.entity) || drop.stackMismatch()) rejected = true;
         }
     }
 
@@ -80,7 +80,7 @@ final class TemporalDeath {
             return;
         }
         for (var drop : drops) {
-            if (!drop.matches() || ownershipLost(level, scope, runtime, drop.entity)) rejected = true;
+            if (drop.stackMismatch() || ownershipLost(level, scope, runtime, drop.entity)) rejected = true;
         }
 
         long amount = 0;
@@ -130,7 +130,7 @@ final class TemporalDeath {
                     || !replacement.getUUID().equals(actor.getUUID()) || replacement.level() != level
                     || replacement.position().distanceToSqr(position) > 1.0e-8
                     || immune(replacement, runtime) || !replacement.isAlive()
-                    || drops.stream().anyMatch(drop -> !drop.matches() || ownershipLost(level, scope, runtime, drop.entity))
+                    || drops.stream().anyMatch(drop -> drop.stackMismatch() || ownershipLost(level, scope, runtime, drop.entity))
                     || orbs.stream().anyMatch(orb -> ownershipLost(level, scope, runtime, orb)
                     || orb.count != 1)) return null;
             for (var drop : drops) drop.entity.discard();
@@ -166,8 +166,8 @@ final class TemporalDeath {
     }
 
     private record Drop(ItemEntity entity, ItemStack stack) {
-        boolean matches() {
-            return !stack.isEmpty() && ItemStack.matches(stack, entity.getItem());
+        boolean stackMismatch() {
+            return stack.isEmpty() || !ItemStack.matches(stack, entity.getItem());
         }
     }
 }

@@ -746,10 +746,6 @@ public final class Accelerator extends AbilityCategory {
                 return Math.max(0.015f * SIZE, width);
             }
 
-            static void renderSingleTornado(PoseStack poseStack, VertexConsumer vertexConsumer, float effectiveTime) {
-                renderSingleTornado(poseStack, vertexConsumer, effectiveTime, 1.0f, 1.0f);
-            }
-
             static void renderSingleTornado(PoseStack poseStack, VertexConsumer vertexConsumer,
                                             float effectiveTime, float ringWidthScale) {
                 renderSingleTornado(poseStack, vertexConsumer, effectiveTime, ringWidthScale, 1.0f);

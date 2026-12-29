@@ -76,8 +76,8 @@ public final class MentaloutEffects {
                 cost -> skill.getCpCost(caster), (ctx, cost) -> {
                     if (subject instanceof ServerPlayer player) {
                         ATTENTION.put(player, replacement.getUUID());
-                    } else if (subject instanceof Mob mob) {
-                        mob.setTarget(replacement);
+                    } else {
+                        ((Mob) subject).setTarget(replacement);
                     }
                     feedback(subject);
                 });

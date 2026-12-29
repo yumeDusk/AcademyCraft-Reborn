@@ -43,7 +43,7 @@ public final class SolarGenBlockEntity extends BlockEntity implements WirelessUs
                 ? BlockEntityTypes.GEOTHERMAL_GEN.get() : BlockEntityTypes.SOLAR_GEN.get(), pos, blockState);
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, SolarGenBlockEntity blockEntity) {
+    public static void tick(Level level, BlockPos pos, BlockState ignoredState, SolarGenBlockEntity blockEntity) {
         if (!level.isClientSide()) blockEntity.energyUpdates.flush(blockEntity, blockEntity.energyStored);
         blockEntity.ticks++;
 

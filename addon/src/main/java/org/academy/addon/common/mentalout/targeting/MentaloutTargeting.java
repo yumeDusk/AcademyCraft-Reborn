@@ -29,10 +29,6 @@ public final class MentaloutTargeting {
     private MentaloutTargeting() {
     }
 
-    static @Nullable LivingEntity findLookedAtLiving(ServerPlayer player) {
-        return findLookedAtLiving(player, MAX_RANGE);
-    }
-
     public static @Nullable LivingEntity findLookedAtLiving(ServerPlayer player, double range) {
         return findLookedAtLiving(player, range, MAX_RANGE, false);
     }
@@ -120,10 +116,6 @@ public final class MentaloutTargeting {
         return isValidTarget(player, living, range, maximumRange) ? living : null;
     }
 
-    static boolean isValidTarget(ServerPlayer player, LivingEntity target) {
-        return isValidTarget(player, target, MAX_RANGE);
-    }
-
     public static @Nullable ControlDestination findSightDestination(LivingEntity observer, double range) {
         return findSightDestination(observer, range, null);
     }
@@ -164,7 +156,7 @@ public final class MentaloutTargeting {
             var hit = WorldBlockTargets.clip(observer, eye, end, ClipContext.Block.COLLIDER);
             entityRayEnd = hit.position();
             destination = hit.terrainBlock() != null && hit.normal() != null
-                    && (!projected || (level.hasChunkAt(hit.terrainBlock())
+                    && (!projected || (hasChunkAt(level, hit.terrainBlock())
                             && level instanceof ServerLevel serverLevel
                             && serverLevel.mayInteract(pvpActor, hit.terrainBlock())))
                     ? Vec3.atBottomCenterOf(hit.terrainBlock()).add(hit.normal()) : null;
@@ -182,7 +174,7 @@ public final class MentaloutTargeting {
                         b,
                         new AABB(a, b).inflate(1.0),
                         entity -> isTargetableHitEntity(observer, entity, pvpActor)
-                                && level.hasChunkAt(entity.blockPosition())
+                                && hasChunkAt(level, entity.blockPosition())
                                 && level instanceof ServerLevel serverLevel
                                 && serverLevel.mayInteract(pvpActor, entity.blockPosition()),
                         0.3f

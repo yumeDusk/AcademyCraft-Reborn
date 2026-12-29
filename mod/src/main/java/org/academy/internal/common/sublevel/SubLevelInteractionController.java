@@ -705,7 +705,6 @@ public final class SubLevelInteractionController implements StructureInteraction
         private final ServerLevel host;
         private final SubLevelRuntime runtime;
         private final SubLevel subLevel;
-        private final SubLevelId id;
         private final StructureRef reference;
         private final UUID runtimeId;
         private final BlockPos local;
@@ -733,7 +732,6 @@ public final class SubLevelInteractionController implements StructureInteraction
             this.host = actor.level();
             this.runtime = runtime;
             this.subLevel = subLevel;
-            this.id = subLevel.id();
             this.reference = observation.block().structure();
             this.runtimeId = observation.runtimeId();
             this.local = observation.block().localPosition();

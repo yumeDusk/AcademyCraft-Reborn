@@ -34,7 +34,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.common.data.AbilityData;
@@ -198,8 +197,7 @@ public final class ChunkSwapGameTests {
             var cookie = CommonListenerCookie.createInitial(player.getGameProfile(), false);
             var server = level.getServer();
             var connection = new Connection(PacketFlow.SERVERBOUND);
-            var channel = new EmbeddedChannel(connection);
-            NetworkRegistry.configureMockConnection(connection);
+            var channel = GameTestData.connect(connection);
             server.getPlayerList().placeNewPlayer(connection, player, cookie);
             var op = UUID.randomUUID();
             var result = new ChunkLeapPackets.SwapResultPacket[1];

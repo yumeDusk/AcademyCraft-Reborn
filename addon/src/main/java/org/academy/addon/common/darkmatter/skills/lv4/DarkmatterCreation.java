@@ -316,7 +316,7 @@ public final class DarkmatterCreation extends Skill {
             if (data.getSummons().size() >= MAX_CREATURES) return SummonResult.LIMIT_REACHED;
             var blueprint = data.getBlueprint(normalizedSlot, abilityLevel);
             if (!blueprint.validate(abilityLevel).isEmpty()) return SummonResult.INVALID_BLUEPRINT;
-            var system = ABILITIES.system(player);
+            ABILITIES.system(player);
             var resource = Darkmatter.resourceService();
             var investment = blueprint.investment();
             var view = resource.getView(player);

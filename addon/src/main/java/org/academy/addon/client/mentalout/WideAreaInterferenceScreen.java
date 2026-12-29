@@ -215,8 +215,9 @@ public final class WideAreaInterferenceScreen extends UiScreen {
                 scaled(132.0f),
                 scaled(180.0f)
         );
-        rosterWidth = Math.max(rosterWidth, Math.min(roleStripWidth(), outerWidth / 3));
-        rosterWidth = Math.min(rosterWidth, Math.max(scaled(84.0f), outerWidth - scaled(180.0f)));
+        rosterWidth = Math.clamp(roleStripWidth(), rosterWidth, Math.max(rosterWidth, outerWidth / 3));
+        var minRosterWidth = Math.min(rosterWidth, scaled(84.0f));
+        rosterWidth = Math.clamp(outerWidth - scaled(180.0f), minRosterWidth, rosterWidth);
         roster = new Rect(panel.x, contentY, rosterWidth, contentHeight);
         var rightX = roster.right() + gap;
         var rightWidth = Math.max(1, panel.right() - rightX);
@@ -275,10 +276,13 @@ public final class WideAreaInterferenceScreen extends UiScreen {
             );
         }
 
-        var workWidth = Math.min(scaled(250), Math.max(scaled(160), display.width / 2));
+        var maxWorkWidth = scaled(250);
+        var minWorkWidth = Math.min(maxWorkWidth, scaled(160));
+        var workWidth = Math.clamp(display.width / 2, minWorkWidth, maxWorkWidth);
         var workTop = display.y + Math.clamp(panel.bottom() - display.y - gap - scaled(230), 0, scaled(30));
-        var workHeight = Math.min(panel.bottom() - workTop - gap,
-                Math.max(scaled(230), display.height - scaled(34)));
+        var maxWorkHeight = panel.bottom() - workTop - gap;
+        var minWorkHeight = Math.min(maxWorkHeight, scaled(230));
+        var workHeight = Math.clamp(display.height - scaled(34), minWorkHeight, maxWorkHeight);
         workPanel = new Rect(display.right() - workWidth - gap, workTop, workWidth, Math.max(1, workHeight));
 
         var viewportRight = workOpen ? workPanel.x - gap : display.right();
@@ -492,12 +496,12 @@ public final class WideAreaInterferenceScreen extends UiScreen {
     }
 
     private void renderHoverText(ProgramUiGraphics graphics, int mouseX, int mouseY) {
-        var lines = ProgramUiGraphics.wrap(hoverText, Math.max(1, Math.min(width - 16, scaled(310))), bodyFontSize);
+        var lines = ProgramUiGraphics.wrap(hoverText, Math.clamp(width - 16, 1, scaled(310)), bodyFontSize);
         int lineHeight = (int) Math.ceil(TextWidget.Companion.getTextHeight("Ag", bodyFontSize)) + 2;
         int w = lines.stream().mapToInt(line -> (int) Math.ceil(
                 TextWidget.Companion.getTextWidth(line, bodyFontSize))).max().orElse(0) + 10;
         int h = lineHeight * lines.size() + 4;
-        int x = Math.max(2, Math.min(mouseX + 8, width - w - 2));
+        int x = Math.clamp(mouseX + 8, 2, Math.max(2, width - w - 2));
         int y = mouseY + h + 10 > height ? Math.max(2, mouseY - h - 5) : mouseY + 8;
         graphics.fill(x, y, x + w, y + h, 0xDA101214);
         for (int i = 0; i < lines.size(); i++) {

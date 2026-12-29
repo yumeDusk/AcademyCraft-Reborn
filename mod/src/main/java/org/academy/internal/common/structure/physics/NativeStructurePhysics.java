@@ -1007,7 +1007,9 @@ public final class NativeStructurePhysics implements AutoCloseable {
             var temporal = TemporalApi.get(server);
             for (var member : members.values()) {
                 var anchor = member.requireHandle().pose().worldOrigin();
-                var geometry = captured.getOrDefault(member, member.geometry);
+                var fallback = member.geometry;
+                var geometry = captured.get(member);
+                if (geometry == null) geometry = fallback;
                 if (geometry != null && !geometry.boxes().isEmpty()) {
                     anchor = member.requireHandle().pose().localToWorldPoint(geometry.bounds().getCenter());
                 }

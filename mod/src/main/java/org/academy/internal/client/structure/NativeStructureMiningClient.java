@@ -115,9 +115,11 @@ public final class NativeStructureMiningClient {
     }
 
     private static void send(Minecraft mc, NativeStructureMinePacket.Action action, long requestId, @Nullable StructureHit hit) {
-        if (action != NativeStructureMinePacket.Action.ABORT && !NativeStructureInputSync.send(mc)) return;
-        MisakaNetworkClient.send(new NativeStructureMinePacket(action, requestId, hit));
-        if (SMOKE) AcademyCraft.LOGGER.info("NATIVE_STRUCTURE_MINING_CLIENT_INPUT action={} request={} tick={}", action, requestId, ticks);
+        if (action == NativeStructureMinePacket.Action.ABORT || NativeStructureInputSync.send(mc)) {
+            MisakaNetworkClient.send(new NativeStructureMinePacket(action, requestId, hit));
+            if (SMOKE) AcademyCraft.LOGGER.info(
+                    "NATIVE_STRUCTURE_MINING_CLIENT_INPUT action={} request={} tick={}", action, requestId, ticks);
+        }
     }
 
     public static void abort(Minecraft mc) {

@@ -141,8 +141,8 @@ public final class DarkmatterRadiation extends Skill {
                         40
                 )
         );
-        public static final String KEY_NAME_CAST = AddonSkillNames.DARKMATTER_RADIATION + "_cast";
-        public static final String KEY_NAME_TOGGLE = AddonSkillNames.DARKMATTER_RADIATION + "_channel";
+        public static final String KEY_NAME_CAST = AddonSkillNames.DARKMATTER_INTERFERENCE + "_cast";
+        public static final String KEY_NAME_TOGGLE = AddonSkillNames.DARKMATTER_INTERFERENCE + "_channel";
         private static final String LEGACY_KEY_NAME_CAST = "darkmatter_radiation_cast";
         private static final String LEGACY_KEY_NAME_START = "darkmatter_radiation_start";
         private static final String LEGACY_KEY_NAME_END = "darkmatter_radiation_end";

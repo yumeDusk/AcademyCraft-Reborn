@@ -71,7 +71,7 @@ public final class NativeStructureMiningSessions {
         Objects.requireNonNull(proposed, "proposed");
         var server = player.level().getServer();
         requireThread(server);
-        if (requestId <= 0 || player.connection == null) return;
+        if (invalidRequest(player, requestId)) return;
         var client = client(player);
         if (client.dispatching || requestId <= client.highestRequest) {
             reject(player, client, requestId, proposed);
@@ -335,9 +335,17 @@ public final class NativeStructureMiningSessions {
         }
     }
 
+    private static boolean invalidRequest(ServerPlayer player, long requestId) {
+        return requestId <= 0 || player.connection == null;
+    }
+
+    private static boolean acceptsProgress(ServerPlayer player) {
+        return player.connection != null && player.connection.isAcceptingMessages();
+    }
+
     private static @Nullable Session matching(ServerPlayer player, long requestId) {
         requireThread(player.level().getServer());
-        if (requestId <= 0 || player.connection == null) return null;
+        if (invalidRequest(player, requestId)) return null;
         synchronized (SERVERS) {
             var clients = SERVERS.get(player.level().getServer());
             var client = clients == null ? null : clients.get(player.connection);
@@ -377,13 +385,13 @@ public final class NativeStructureMiningSessions {
         for (var player : session.host.players()) {
             if (player.position().distanceToSqr(point) <= BROADCAST_RANGE_SQUARED) recipients.add(player);
         }
-        session.recipients.removeIf(player -> player.connection == null || !player.connection.isAcceptingMessages()
+        session.recipients.removeIf(player -> !acceptsProgress(player)
                 || player.connection.getPlayer() != player);
         // A recipient that moved away still needs the clear packet for its previous projection.
         if (stage < 0) recipients.addAll(session.recipients);
         else session.recipients.addAll(recipients);
         for (var recipient : recipients) {
-            if (recipient.connection != null && recipient.connection.isAcceptingMessages()) {
+            if (acceptsProgress(recipient)) {
                 NativeStructureMiningProgressPacket.send(recipient, session.requestId, sequence, session.player.getId(),
                         session.handle.reference(), session.initialHit.runtimeId(), session.position,
                         Block.getId(session.before.state()), stage, status);

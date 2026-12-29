@@ -30,7 +30,7 @@ import java.util.UUID;
  * A read-only admission/path check precedes explicit soft-cell breaking. Transient source ticks
  * and unavailable terrain wait against one bounded deadline; no synthetic structure is exposed.
  * The final preview precedes every solid source transfer, and its exact prepared request is passed to the transaction journal.
- * Once committed, failed or cancelled motion retains the structure and releases only our token.
+ * Once committed, failed or canceled motion retains the structure and releases only our token.
  */
 @EventBusSubscriber(modid = AcademyCraft.MOD_ID)
 public final class StructureCaptureExtractions {

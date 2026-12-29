@@ -252,7 +252,7 @@ public final class SubLevelGroundSmoke {
         }
         if (minecraft.level == null || minecraft.player == null || minecraft.getConnection() == null) return;
         try {
-            // The fixture deliberately edits a sizeable patch of terrain. Never permit the normal run directory.
+            // The fixture deliberately edits a sizable patch of terrain. Never permit the normal run directory.
             require(!minecraft.gameDirectory.toPath().toAbsolutePath().normalize().getFileName().toString()
                     .equalsIgnoreCase("run"), "ground smoke requires an isolated copy, not the normal run directory");
             clientReady = true;

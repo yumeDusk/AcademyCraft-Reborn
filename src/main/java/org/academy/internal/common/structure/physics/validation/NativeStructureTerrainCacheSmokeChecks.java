@@ -147,7 +147,7 @@ final class NativeStructureTerrainCacheSmokeChecks {
     }
 
     private static void assertMissingChunks(ServerLevel host, AABB bounds) {
-        // Include extraction's one-cell halo and the additional allowed neighbour-read ring.
+        // Include extraction's one-cell halo and the additional allowed neighbor-read ring.
         for (int x = ((int) Math.floor(bounds.minX) - 2) >> 4; x <= ((int) Math.floor(bounds.maxX) + 2) >> 4; x++) {
             for (int z = ((int) Math.floor(bounds.minZ) - 2) >> 4; z <= ((int) Math.floor(bounds.maxZ) + 2) >> 4; z++) {
                 require(!hasChunkAt(host, new BlockPos(x * 16, (int) bounds.minY, z * 16)),

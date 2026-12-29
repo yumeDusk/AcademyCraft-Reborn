@@ -311,11 +311,13 @@ public final class AcceleratorProgramExecutionBridge {
                     ProgramVmDiagnostic.structureFailure(result),
                     statusDetail(result));
         }
-        if (includeStructure && operation.structure() == null) {
+        var structure = includeStructure ? operation.structure() : null;
+        if (includeStructure && structure == null) {
             throw new ProgramActionFailure(ProgramVmDiagnostic.ACTION_REJECTED,
                     statusDetail(result, "structure_missing"));
         }
-        if (includeControl && operation.control() == null) {
+        var control = includeControl ? operation.control() : null;
+        if (includeControl && control == null) {
             throw new ProgramActionFailure(ProgramVmDiagnostic.ACTION_REJECTED,
                     statusDetail(result, "control_missing"));
         }
@@ -324,16 +326,16 @@ public final class AcceleratorProgramExecutionBridge {
                 ProgramValueTypes.STRUCTURE_OPERATION_RESULT,
                 result
         ));
-        if (includeStructure && operation.structure() != null) {
+        if (structure != null) {
             outputs.put("structure", new ProgramValue<>(
                     ProgramValueTypes.STRUCTURE_REFERENCE,
-                    operation.structure()
+                    structure
             ));
         }
-        if (includeControl && operation.control() != null) {
+        if (control != null) {
             outputs.put("control", new ProgramValue<>(
                     ProgramValueTypes.STRUCTURE_CONTROL,
-                    operation.control()
+                    control
             ));
         }
         return ProgramNodeStep.next("flow", outputs);

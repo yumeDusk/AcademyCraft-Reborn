@@ -129,18 +129,18 @@ public class DevelopData {
         message = "Developing... " + (int) (progress * 100.0f) + "%";
         if (elapsedTicks < totalTicks) return;
 
-        if (!action.validate(player, developer)) {
+        if (action.validate(player, developer)) {
+            try {
+                action.onComplete(player, developer);
+                state = DevState.DONE;
+                progress = 1.0f;
+                message = "Success!";
+            } catch (RuntimeException exception) {
+                LOGGER.error("Failed to complete ability development for player {}", playerId, exception);
+                fail("Completion failed");
+            }
+        } else {
             fail("Conditions changed");
-            return;
-        }
-        try {
-            action.onComplete(player, developer);
-            state = DevState.DONE;
-            progress = 1.0f;
-            message = "Success!";
-        } catch (RuntimeException exception) {
-            LOGGER.error("Failed to complete ability development for player {}", playerId, exception);
-            fail("Completion failed");
         }
     }
 

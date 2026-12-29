@@ -50,7 +50,7 @@ public final class NativeStructurePlacementCollision {
     /**
      * Checks the proposed collision shape before writing it. The caller still owns local
      * replacement/survival checks and must repeat this check after cancellable callbacks.
-     * Like vanilla's block collision neighbourhood, shapes may extend one cell past their block.
+     * Like vanilla's block collision neighborhood, shapes may extend one cell past their block.
      */
     public static boolean canPlace(ServerLevel host, StructureHandle handle, ServerLevel storage,
                                    BlockPos localPos, BlockState proposedState) {

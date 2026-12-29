@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.Objects;
 
 /**
- * Reusable vortex deformation around an animated spine with a travelling whip bend. +Y is up, +Z is forward.
+ * Reusable vortex deformation around an animated spine with a traveling whip bend. +Y is up, +Z is forward.
  * Configure once per emitter branch, then reuse for core, filaments, highlights and shreds.
  * No camera/player dependency: target coordinates are in the emitter's local space.
  */

@@ -5020,16 +5020,6 @@ class ModularProgramScreen(private val session: ModularProgramEditorSession) :
             )
         }
 
-        private fun renderInstrumentFrame(
-            graphics: ProgramUiGraphics,
-            x: Int,
-            y: Int,
-            width: Int,
-            height: Int
-        ) {
-            SkillChromeDraw.drawTerminalFrame(graphics, x, y, width, height, bgColor = 0x00000000)
-        }
-
         private fun renderSection(
             graphics: ProgramUiGraphics,
             x: Int,

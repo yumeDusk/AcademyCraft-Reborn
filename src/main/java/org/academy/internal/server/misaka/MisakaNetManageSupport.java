@@ -212,7 +212,7 @@ public final class MisakaNetManageSupport {
         if (!canManage(actor, console)) {
             return false;
         }
-        // Keeping the console anchor connected means the page can still refresh afterwards.
+        // Keeping the console anchor connected means the page can still refresh afterward.
         if (consoleMisakaUuid.equals(targetMisakaUuid)) {
             return false;
         }

@@ -28,6 +28,7 @@ import java.lang.StackWalker.StackFrame;
 import java.lang.ref.WeakReference;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -399,6 +400,10 @@ public final class EntityMotionGuard {
         }
     }
 
+    public static boolean testWithMotionSource(@Nullable Entity source, BooleanSupplier action) {
+        return Boolean.TRUE.equals(callWithMotionSource(source, action::getAsBoolean));
+    }
+
     private static boolean shouldBlockMotion(@Nullable Entity entity) {
         if (entity == null || entity.level().isClientSide()) return false;
         if (isInternalCorrection(entity)) return false;
@@ -411,7 +416,7 @@ public final class EntityMotionGuard {
                 && lacksCooperativeMotion(source, entity) && PvpSetting.shouldPrevent(player, living)) return true;
         var protectedPlayer = hasForcedMovementProtection(entity);
         if (!protectedPlayer) return false;
-        var fallbackSelfSource = source == null && isPlayerSelfSourced((LivingEntity) entity);
+        var fallbackSelfSource = source == null && isPlayerSelfSourced(entity);
         var shouldProtect = EntityMotionPolicy.shouldBlock(
                 false,
                 false,
@@ -471,7 +476,7 @@ public final class EntityMotionGuard {
         return sources == null ? null : sources.peek();
     }
 
-    private static boolean isPlayerSelfSourced(LivingEntity player) {
+    private static boolean isPlayerSelfSourced(Entity player) {
         return STACK_WALKER.walk(frames -> frames
                 .filter(frame -> !isGuardInfrastructure(frame))
                 .map(frame -> classifyPlayerFrame(player.getClass(), frame))

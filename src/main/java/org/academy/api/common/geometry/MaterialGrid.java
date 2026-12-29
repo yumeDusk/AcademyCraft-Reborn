@@ -89,7 +89,7 @@ public final class MaterialGrid {
     private static final ThreadLocal<LinkedHashMap<AxisBore, MaterialGrid>> AXIS_MASKS =
             ThreadLocal.withInitial(LinkedHashMap::new);
 
-    // A beam spanning the entire cell has the same cross section in every layer of an axial bore.
+    // A beam spanning the entire cell has the same cross-section in every layer of an axial bore.
     private static AxisBore axisBore(Vec3 start, Vec3 end, double radius) {
         int axis;
         if (start.x == end.x && start.z == end.z && spansUnit(start.y, end.y)) axis = 1;

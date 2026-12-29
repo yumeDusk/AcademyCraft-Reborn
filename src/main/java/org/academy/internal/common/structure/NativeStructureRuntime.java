@@ -525,7 +525,7 @@ public final class NativeStructureRuntime implements StructureBackend {
             dirty = false;
             return true;
         } catch (IOException | RuntimeException failure) {
-            // The atomic replace leaves the previous checkpoint intact on disk.
+            // Atomic replacement leaves the previous checkpoint intact on disk.
             manifest.putAll(entries);
             AcademyCraft.LOGGER.error("Physics region rebase persistence failed; previous bounds retained", failure);
             return false;

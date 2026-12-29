@@ -468,7 +468,7 @@ public final class MentaloutEmpowermentRuntime {
         @Override
         public @Nullable ServerPlayer coordinatorOf(LivingEntity target) {
             var server = currentServer;
-            if (server == null || target == null) return null;
+            if (server == null) return null;
             var ownerId = COORDINATED_TARGET_TO_CONTROLLER.get(target.getUUID());
             if (ownerId == null) return null;
             var owner = server.getPlayerList().getPlayer(ownerId);
@@ -483,7 +483,7 @@ public final class MentaloutEmpowermentRuntime {
         @Override
         public @Nullable LivingEntity coordinatedTargetOf(ServerPlayer coordinator) {
             var server = currentServer;
-            if (server == null || coordinator == null) return null;
+            if (server == null) return null;
             var session = BY_CONTROLLER.get(coordinator.getUUID());
             if (session == null || session.mode != Mode.COORDINATED || session.coordinatedTarget == null) return null;
             var target = findLiving(server, session.coordinatedTarget);

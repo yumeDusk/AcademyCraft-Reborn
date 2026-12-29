@@ -242,7 +242,7 @@ public final class MagneticStructureService {
 
     /**
      * Bounded program extraction selection: deterministic breadth-first over admitted direct
-     * neighbours. Natively magnetic cells always qualify; forced magnetization additionally
+     * neighbors. Natively magnetic cells always qualify; forced magnetization additionally
      * admits non-magnetic editable cells for the lifetime of its overlay. Deterministic
      * direction order and the budget cap keep identical requests reproducible.
      */
@@ -407,7 +407,7 @@ public final class MagneticStructureService {
     }
 
     /**
-     * Program extraction entry: bounded magnetic-neighbourhood capture through the same staged
+     * Program extraction entry: bounded magnetic-neighborhood capture through the same staged
      * content transaction as the skill path without skill messages. A pending capture publishes
      * no structure reference; the source blocks stay untouched on every rejection. Forced
      * magnetization is a separately authorized, paid and time-limited overlay recorded on the
@@ -637,7 +637,7 @@ public final class MagneticStructureService {
     /**
      * Program launch entry: one bounded impulse along an explicit direction from the control
      * that already holds the body. Damage is never pre-settled along a preset trajectory; the
-     * session's field and magnetization overlay are withdrawn afterwards while the structure,
+     * session's field and magnetization overlay are withdrawn afterward while the structure,
      * its region and its new inertia are retained.
      */
     public static ProgramResult programLaunch(ServerPlayer player, StructureRef reference, UUID controlId,

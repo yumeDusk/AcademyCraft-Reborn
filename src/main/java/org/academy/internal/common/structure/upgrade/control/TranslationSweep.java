@@ -86,7 +86,7 @@ public final class TranslationSweep {
         }
     }
 
-    /** Normal points out of the obstacle. Initial penetration is reported, never auto-corrected. */
+    /** Normal points out of the obstacle. Initial penetration is reported, never automatically corrected. */
     public record Hit(double timeOfImpact, Vec3 normal, boolean initialOverlap) {
         public Hit {
             if (!Double.isFinite(timeOfImpact) || timeOfImpact < 0.0 || timeOfImpact > 1.0) {

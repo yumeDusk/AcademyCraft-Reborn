@@ -151,7 +151,7 @@ public class LightningNova extends Skill {
 
         @SubscribeEvent
         public void onTick(ServerTickEvent.Pre event) {
-            try (var sound = ProgramActionSound.enter(soundsMuted)) {
+            try (var _ = ProgramActionSound.enter(soundsMuted)) {
                 if (player.hasDisconnected() || !player.isAlive() || level() != castLevel || !effect.tick()) {
                     unregister();
                     return;

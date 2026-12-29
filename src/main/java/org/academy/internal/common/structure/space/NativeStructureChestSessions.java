@@ -235,8 +235,7 @@ public final class NativeStructureChestSessions {
                     || !player.level().dimension().identifier().equals(reference.dimension())) return false;
             try {
                 var runtime = NativeStructureRuntime.backend(server);
-                if (!runtime.isAvailableForMenu(reference)) return false;
-                var handle = runtime.resolve(reference).orElse(null);
+                var handle = runtime.isAvailableForMenu(reference) ? runtime.resolve(reference).orElse(null) : null;
                 if (handle == null || !handle.runtimeId().equals(runtimeId)) return false;
                 var level = runtime.storageLevel(reference).orElse(null);
                 if (level == null || level != chest.getLevel() || !hasChunkAt(level, position)
@@ -325,7 +324,7 @@ public final class NativeStructureChestSessions {
         }
 
         void finishRemoval() {
-            // A replaced/removed chest no longer owns a counter. Otherwise this also repairs
+            // A replaced/removed chest no longer owns a counter. Otherwise, this also repairs
             // a recheck that occurred between invalidation and vanilla stopOpen.
             if (!chest.isRemoved()) chest.recheckOpen();
             if (soundOnClose) {

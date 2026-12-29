@@ -1186,10 +1186,8 @@ public final class ServerAcceleratorProgramRuntime implements AcceleratorProgram
     }
 
     private void charge(Skill skill, float cost) {
-        if (!AbilitySystemServer.getSystem(player).tryTimedOccupation(
-                player, cost * costMultiplier, skill)) {
-            throw new IllegalStateException("Insufficient CP for accelerator program action");
-        }
+        if (AbilitySystemServer.getSystem(player).tryTimedOccupation(player, cost * costMultiplier, skill)) return;
+        throw new IllegalStateException("Insufficient CP for accelerator program action");
     }
 
     private static float requireCostMultiplier(float multiplier) {

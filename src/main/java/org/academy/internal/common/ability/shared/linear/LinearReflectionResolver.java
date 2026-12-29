@@ -93,7 +93,6 @@ public final class LinearReflectionResolver {
         if (level == null || segment == null || payload == null || !segment.isFinite()) {
             return Optional.empty();
         }
-        if (modeResolver == null) return Optional.empty();
         if (payload.outgoingDamageSource() instanceof ReflectedSkillDamageSource) {
             return Optional.empty();
         }
@@ -170,7 +169,7 @@ public final class LinearReflectionResolver {
         return ResolvedLinearAttack.reflected(original, outbound, returned.get(), candidate);
     }
 
-    static Vec3 fullRangeReturnEnd(LinearSegment original, Vec3 mirrorPoint) {
+    static Vec3 fullRangeReturnEnd(@Nullable LinearSegment original, Vec3 mirrorPoint) {
         if (original == null || mirrorPoint == null || !original.isFinite()) return mirrorPoint;
         return mirrorPoint.subtract(original.direction().scale(original.length()));
     }

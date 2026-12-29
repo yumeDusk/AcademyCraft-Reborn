@@ -154,7 +154,7 @@ public final class DarkmatterFeatherProjectile extends AbstractArrow implements 
                 ? Skills.DARKMATTER_RADIATION.get() : Skills.DARKMATTER_SHAPING.get());
         target.invulnerableTime = 0;
         var hit = outputAdjustmentBypassed
-                ? OutputControl.callWithoutOutputAdjustment(() -> hurtTarget(
+                ? OutputControl.testWithoutOutputAdjustment(() -> hurtTarget(
                 level, target, source, damage, exposureBurstDamage))
                 : hurtTarget(level, target, source, damage, exposureBurstDamage);
         if (hit && projectileOwner instanceof ServerPlayer player) {

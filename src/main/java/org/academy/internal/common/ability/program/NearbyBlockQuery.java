@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.PriorityQueue;
 import java.util.function.BiPredicate;
 
-/** Bounded nearest-neighbor search over loaded, nonempty sections. */
+/** Bounded nearest-neighbor search in loaded, nonempty sections. */
 record NearbyBlockQuery(Vec3 center, double radius, ProgramReach.Area area, int limit) {
     static final int SCAN_LIMIT = 65_536;
     private static final Comparator<Hit> ORDER = Comparator.comparingDouble(Hit::distanceSquared)

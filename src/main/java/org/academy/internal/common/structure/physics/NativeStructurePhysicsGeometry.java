@@ -214,7 +214,7 @@ public final class NativeStructurePhysicsGeometry {
         return new AABB(minX, minY, minZ, maxX + 1.0, maxY + 1.0, maxZ + 1.0);
     }
 
-    /** A partition owns cells, not clipped shapes; neighbours may use the original full read domain. */
+    /** A partition owns cells, not clipped shapes; neighbors may use the original full read domain. */
     static Snapshot captureTerrainPartition(ServerLevel host, AABB cells, AABB readBounds,
                                              PhysicsVector origin, int maxBoxes, int maxReads,
                                              IntConsumer scannedCells) {
@@ -241,7 +241,7 @@ public final class NativeStructurePhysicsGeometry {
         }
     }
 
-    /** Combines observations without losing air cells, neighbour reads or chunk identities. */
+    /** Combines observations without losing air cells, neighbor reads or chunk identities. */
     static Snapshot combineTerrain(ServerLevel host, List<Snapshot> partitions, int maxBoxes) {
         requireThread(host);
         var observations = new ArrayList<LoadedGetter>();

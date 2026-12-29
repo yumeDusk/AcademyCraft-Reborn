@@ -952,15 +952,12 @@ public final class HighSpeedJetStructureService {
                 return;
             }
         }
-        if (session.stage == Stage.SABLE_DIRECT) {
-            tickSableDirect(player, session);
-            return;
-        }
-        if (session.program && (!session.controlled || !session.engaged)) {
+        var stage = session.stage;
+        if (stage != Stage.SABLE_DIRECT && session.program && (!session.controlled || !session.engaged)) {
             tickProgramIdle(player, session);
             return;
         }
-        switch (session.stage) {
+        switch (stage) {
             case AWAITING_PHYSICS, THRUSTING -> tickPhysics(player, session);
             case SABLE_DIRECT -> tickSableDirect(player, session);
             case CAPTURING -> throw new IllegalStateException("A held session cannot be capturing");

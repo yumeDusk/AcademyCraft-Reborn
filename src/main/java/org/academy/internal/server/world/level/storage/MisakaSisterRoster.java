@@ -140,7 +140,7 @@ public final class MisakaSisterRoster extends SavedData {
 
     /**
      * Removes the sister from the roster so her serial returns to the candidate pool.
-     * Call after death favor side-effects have been applied.
+     * Call after death favor side effects have been applied.
      */
     public boolean release(@Nullable UUID misakaUuid) {
         if (misakaUuid == null) {

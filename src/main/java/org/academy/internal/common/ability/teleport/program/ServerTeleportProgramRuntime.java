@@ -506,7 +506,10 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                 var movedState = orient(state, direction);
                 var cost = entityCost(power, Math.sqrt(source.distSqr(destination))) * costMultiplier;
                 if (!AbilitySystemServer.getSystem(player).tryTimedOccupationIf(player, cost,
-                        Skills.QUICK_LOCATION_TELEPORT.get(), () -> moveBlock(movedState))) {
+                        Skills.QUICK_LOCATION_TELEPORT.get(), () -> {
+                            moveBlock(movedState);
+                            return true;
+                        })) {
                     throw new ProgramActionFailure(ProgramVmDiagnostic.INSUFFICIENT_CP, null);
                 }
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.TELEPORT_SNAP_BLINK, 9);
@@ -537,7 +540,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                 }
             }
 
-            private boolean moveBlock(BlockState movedState) {
+            private void moveBlock(BlockState movedState) {
                 int flags = Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS;
                 try {
                     if ((!replacedState.isAir() && !arrival.setBlock(destination, Blocks.AIR.defaultBlockState(), flags))
@@ -548,7 +551,6 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                         throw new ProgramActionFailure(ProgramVmDiagnostic.TARGET_REJECTED, "block", null);
                     }
                     restoreBlockEntity(arrival, destination, movedState, blockEntityTag);
-                    return true;
                 } catch (RuntimeException failure) {
                     level.setBlock(source, state, flags);
                     restoreBlockEntity(level, source, state, blockEntityTag);

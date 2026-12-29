@@ -119,7 +119,7 @@ public final class NativeStructurePlacement {
                 var remaining = actualStack.copy();
                 outcome.inventorySlot = creative ? -1 : handSlot;
                 // This detached receipt represents the already-reserved material. It is refunded
-                // only when the guarded call proves no block write happened, never after a write.
+                // only when the guarded call proves no block write happened, never after the block has been written.
                 var receipt = escrow.copyWithCount(1);
                 NativeStructurePlaceContext placement = null;
                 boolean ambiguousWrite = false;
@@ -149,18 +149,19 @@ public final class NativeStructurePlacement {
                         ambiguousWrite = true;
                         throw new IllegalStateException("Native placement bypassed its authorized write");
                     }
-                    if (!placement.hasWritten()) return;
-                    if (!result.consumesAction()) {
-                        throw new IllegalStateException("Native placement wrote blocks but reported failure");
+                    if (placement.hasWritten()) {
+                        if (!result.consumesAction()) {
+                            throw new IllegalStateException("Native placement wrote blocks but reported failure");
+                        }
+                        outcome.stage = "post-write-effects";
+                        placement.playSound();
+                        player.awardStat(Stats.ITEM_USED.get(receipt.getItem()));
+                        if (!creative && expectedStack.getCount() == 1) {
+                            EventHooks.onPlayerDestroyItem(player, expectedStack, hand);
+                        }
+                        outcome.placed = true;
+                        outcome.stage = "placed";
                     }
-                    outcome.stage = "post-write-effects";
-                    placement.playSound();
-                    player.awardStat(Stats.ITEM_USED.get(receipt.getItem()));
-                    if (!creative && expectedStack.getCount() == 1) {
-                        EventHooks.onPlayerDestroyItem(player, expectedStack, hand);
-                    }
-                    outcome.placed = true;
-                    outcome.stage = "placed";
                 } finally {
                     if (!creative && !ambiguousWrite && (placement == null || !placement.hasWritten())) {
                         refund(player, hand, receipt);

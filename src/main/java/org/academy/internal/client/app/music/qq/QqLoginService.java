@@ -9,6 +9,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -278,7 +279,7 @@ public final class QqLoginService {
             formBody.append(URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8));
         }
 
-        var connection = (HttpURLConnection) new URL(AUTHORIZE_URL).openConnection();
+        var connection = (HttpURLConnection) URI.create(AUTHORIZE_URL).toURL().openConnection();
         connection.setRequestMethod("POST");
         connection.setInstanceFollowRedirects(false);
         connection.setDoOutput(true);
@@ -351,7 +352,7 @@ public final class QqLoginService {
             appendFormField(formBody, "auth_time", String.valueOf(System.currentTimeMillis() / 1000));
             appendFormField(formBody, "ui", ui);
 
-            var connection = (HttpURLConnection) new URL(AUTHORIZE_URL).openConnection();
+            var connection = (HttpURLConnection) URI.create(AUTHORIZE_URL).toURL().openConnection();
             connection.setRequestMethod("POST");
             connection.setInstanceFollowRedirects(false);
             connection.setDoOutput(true);
@@ -409,7 +410,7 @@ public final class QqLoginService {
             body.add("comm", comm);
             body.add("req", req);
 
-            connection = (HttpURLConnection) new URL(MUSICU_URL).openConnection();
+            connection = (HttpURLConnection) URI.create(MUSICU_URL).toURL().openConnection();
             connection.setRequestMethod("POST");
             connection.setDoOutput(true);
             connection.setConnectTimeout(12000);
@@ -694,7 +695,7 @@ public final class QqLoginService {
     private static @Nullable String requestLoginJumpCode() {
         HttpURLConnection connection = null;
         try {
-            connection = (HttpURLConnection) new URL(LOGIN_JUMP_URL).openConnection();
+            connection = (HttpURLConnection) URI.create(LOGIN_JUMP_URL).toURL().openConnection();
             connection.setRequestMethod("GET");
             connection.setInstanceFollowRedirects(false);
             connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");

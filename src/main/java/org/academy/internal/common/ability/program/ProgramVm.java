@@ -160,7 +160,7 @@ public final class ProgramVm {
                 }
                 var node = program.nodes().get(currentNodeId);
                 if (node == null) return fail(ProgramVmDiagnostic.INVALID_FLOW_OUTPUT);
-                if (!budget.tryConsume()) {
+                if (budget.consumeFailed()) {
                     suspensionKind = ProgramRunStatus.WaitKind.FUEL;
                     suspensionSource = currentNodeId;
                     return new ProgramVmResult(
@@ -593,7 +593,7 @@ public final class ProgramVm {
                         return value;
                     }
                 }
-                if (!fuel.tryConsume()) throw new FuelExhausted();
+                if (fuel.consumeFailed()) throw new FuelExhausted();
                 var executor = executors.find(source.typeId());
                 if (executor == null) {
                     throw new ExecutionFailure(ProgramVmDiagnostic.MISSING_EXECUTOR, source.id(), output.port(), null);
@@ -623,10 +623,10 @@ public final class ProgramVm {
                                        HashSet<Integer> evaluated, Fuel fuel) {
             var selection = new SpatialSelection(chain.filters().getLast().id());
             var query = chain.query();
-            if (!fuel.tryConsume()) throw new FuelExhausted();
+            if (fuel.consumeFailed()) throw new FuelExhausted();
             var inputs = resolveInputs(query, context, executors, dataCache, evaluated, fuel);
             for (var filter : chain.filters()) {
-                if (!fuel.tryConsume()) throw new FuelExhausted();
+                if (fuel.consumeFailed()) throw new FuelExhausted();
                 var options = resolveInputs(filter, context, executors, dataCache, evaluated, fuel, true);
                 selectionStep(filter, options, context, executors, selection);
             }
@@ -860,10 +860,10 @@ public final class ProgramVm {
             this.remaining = remaining;
         }
 
-        private boolean tryConsume() {
-            if (remaining <= 0) return false;
+        private boolean consumeFailed() {
+            if (remaining <= 0) return true;
             remaining--;
-            return true;
+            return false;
         }
     }
 

@@ -872,7 +872,7 @@ public class PlayerCPManager implements AbilitySubsystem {
             UUID uuid,
             @Nullable Skill skill,
             float permanentAmount,
-            @Nullable List<TimedOccupationCharge> timedCharges
+            @Nullable List<@Nullable TimedOccupationCharge> timedCharges
     ) {
         var playerData = playerDataManager.getData(uuid);
         if (playerData == null || skill == null || timedCharges == null
@@ -934,7 +934,7 @@ public class PlayerCPManager implements AbilitySubsystem {
     }
 
     private @Nullable AtomicOccupationPlan createAtomicOccupationPlan(
-            UUID uuid, @Nullable Map<Skill, Float> permanentAmounts, @Nullable Skill timedSkill,
+            UUID uuid, @Nullable Map<@Nullable Skill, @Nullable Float> permanentAmounts, @Nullable Skill timedSkill,
             float timedAmount, int iterationTicks, boolean enterOverload
     ) {
         var playerData = playerDataManager.getData(uuid);

@@ -50,7 +50,7 @@ public final class MisakaPlayerDeviceAllocations extends SavedData {
         }
     }
 
-    private static Map<Identifier, Integer> sanitizeDeviceMap(@Nullable Map<Identifier, Integer> raw) {
+    private static Map<Identifier, Integer> sanitizeDeviceMap(@Nullable Map<@Nullable Identifier, @Nullable Integer> raw) {
         var out = new LinkedHashMap<Identifier, Integer>();
         if (raw == null) {
             return out;

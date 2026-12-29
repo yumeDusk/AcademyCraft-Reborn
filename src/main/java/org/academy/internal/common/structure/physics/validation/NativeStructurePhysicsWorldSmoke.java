@@ -794,7 +794,7 @@ public final class NativeStructurePhysicsWorldSmoke {
     }
 
     private void positionCamera(ServerPlayer player) {
-        player.getAbilities().mayfly = true; player.getAbilities().flying = true; player.onUpdateAbilities();
+        NativePhysicsSmokeSupport.enableFlight(player);
         var feet = new Vec3(base.getX() + 6.5, base.getY() + 4.5, base.getZ() + 8.5);
         var target = new Vec3(base.getX() + 0.5, base.getY() + 2.5, base.getZ() + 0.5);
         var direction = target.subtract(feet.add(0, player.getEyeHeight(), 0));

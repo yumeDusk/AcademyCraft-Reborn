@@ -738,7 +738,7 @@ public final class DarkmatterBeetle extends Monster {
                 ? 0.06f * betaPower(additionalAlpha) : 0.0f));
         var damage = (float) (base * multiplier);
         var hurt = outputAdjustmentBypassed
-                ? OutputControl.callWithoutOutputAdjustment(() -> hurtWithPenetration(
+                ? OutputControl.testWithoutOutputAdjustment(() -> hurtWithPenetration(
                 level,
                 target,
                 SkillDamageSource.of(owner, Skills.DARKMATTER_CREATION.get()),

@@ -290,8 +290,7 @@ public final class MusicPlaybackClientSmoke {
                     next();
                 }
                 case 29 -> {
-                    if (!collectSearchResult(client, OnlineMusicManager.Provider.NETEASE)) return;
-                    next();
+                    if (collectSearchResult(client, OnlineMusicManager.Provider.NETEASE)) next();
                 }
                 case 30 -> {
                     if (captures < 7 || ticks < 10) return;
@@ -299,8 +298,7 @@ public final class MusicPlaybackClientSmoke {
                     next();
                 }
                 case 31 -> {
-                    if (!collectSearchResult(client, OnlineMusicManager.Provider.QQ)) return;
-                    next();
+                    if (collectSearchResult(client, OnlineMusicManager.Provider.QQ)) next();
                 }
                 case 32 -> {
                     if (captures < 8) return;

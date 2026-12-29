@@ -127,7 +127,7 @@ public final class LiveStructureDamage implements StructureDamage {
     }
 
     @Override public StructureCutDamage.Result cut(Authority authority, StructureCutDamage.Request cut) {
-        // Round up: the float broad phase must enclose the double-precision blade cross section.
+        // Round up: the float broad phase must enclose the double-precision blade cross-section.
         double exactRadius = Math.hypot(cut.halfWidth(), cut.halfThickness());
         float radius = (float) exactRadius;
         if (radius < exactRadius) radius = Math.nextUp(radius);
@@ -291,7 +291,7 @@ public final class LiveStructureDamage implements StructureDamage {
                         limit = selection.entry; detail = "damage_path_change_budget"; status = StructureOperation.Status.BLOCKED; break;
                     }
                     var target = selection.target;
-                    // A previous block's vanilla neighbour update may already have removed this
+                    // A previous block's vanilla neighbor update may already have removed this
                     // cell. Empty, loaded content is clear; never reuse an inactive plot address.
                     if (target.alreadyGone(op)) continue;
                     if (!allowed(context) || !target.current(op, revisions)) {

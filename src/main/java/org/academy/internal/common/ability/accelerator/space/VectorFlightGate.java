@@ -189,7 +189,7 @@ public final class VectorFlightGate implements AbilityExecutionHandle {
         CROSSED.put(shot, level.getServer().getTickCount());
         boolean moved = false;
         try {
-            moved = EntityMotionGuard.callWithMotionSource(owner, () -> {
+            moved = EntityMotionGuard.testWithMotionSource(owner, () -> {
                 if (EntityMotionGuard.shouldBlockTeleport(shot, destination)
                         || EntityMotionGuard.shouldBlockVelocity(shot)) return false;
                 var old = shot.position();

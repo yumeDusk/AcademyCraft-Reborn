@@ -721,10 +721,11 @@ public class VectorReflection extends Skill {
             if (player == null) return;
             var availableCp = AbilitySystemServer.getSystem(player)
                     .getPlayerAvailableCP(player.getUUID());
-            if (!isComputingPowerDepleted(availableCp)) return;
-            if (canMaintainLinearReflectionLease(player)) forceDeactivate(player);
-            if (VectorDeviation.Server.canMaintain(player)) VectorDeviation.Server.forceDeactivate(player);
-            if (!isVectorDefenseActive(player)) clearProtection(player);
+            if (isComputingPowerDepleted(availableCp)) {
+                if (canMaintainLinearReflectionLease(player)) forceDeactivate(player);
+                if (VectorDeviation.Server.canMaintain(player)) VectorDeviation.Server.forceDeactivate(player);
+                if (!isVectorDefenseActive(player)) clearProtection(player);
+            }
         }
 
         public static boolean isComputingPowerDepleted(float availableCp) {

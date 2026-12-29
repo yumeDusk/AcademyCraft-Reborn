@@ -31,7 +31,7 @@ import java.util.function.BooleanSupplier;
 /** Bounded explicit clearance shared by the three capture actions, before their read-only preview. */
 public final class CaptureSoftClearance {
     // Solver contacts include tangent faces/edges. Clear only eligible soft materials within
-    // this narrow band before preparing terrain; never change the body's collision geometry.
+    // this thin region before preparing terrain; never change the body's collision geometry.
     private static final double SOFT_CONTACT_SKIN = 0.01;
 
     private CaptureSoftClearance() {}
@@ -115,7 +115,7 @@ public final class CaptureSoftClearance {
                             Map<BlockPos, StructureBlockData> images) {
         public Selection { soft = List.copyOf(soft); images = Map.copyOf(images); }
 
-        /** A break listener may mutate neighbouring source cells; never capture that replacement. */
+        /** A break listener may mutate neighboring source cells; never capture that replacement. */
         public boolean current(ServerLevel host) {
             return images.entrySet().stream().allMatch(entry -> host.getChunkSource()
                     .getChunkNow(entry.getKey().getX() >> 4, entry.getKey().getZ() >> 4) != null
@@ -170,7 +170,7 @@ public final class CaptureSoftClearance {
                     !(actor instanceof Player player) || !player.hasInfiniteMaterials(),
                     new StructureTerrainBreakPolicy.Limits(256, 4096, 256), false, active);
             if (!active.getAsBoolean()) return rejected("extraction_preparation_cancelled");
-            // A neighbour update may already have broken a tall plant's other half. Count it
+            // A neighbor update may already have broken a tall plant's other half. Count it
             // as cleared only when the actual world is air, never when a listener substituted it.
             if (selection.soft().stream().anyMatch(cell -> !host.getBlockState(cell.position()).isAir())) {
                 return rejected("capture_soft_clearance_denied_or_changed");

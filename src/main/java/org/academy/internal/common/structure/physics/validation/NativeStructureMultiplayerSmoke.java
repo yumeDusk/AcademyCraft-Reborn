@@ -292,7 +292,7 @@ public final class NativeStructureMultiplayerSmoke {
             player.setGameMode(GameType.SURVIVAL);
             player.getInventory().setItem(1, marked(Items.COBBLESTONE, 8));
             player.getInventory().setItem(2, marked(Items.WOODEN_PICKAXE, 1));
-            player.getAbilities().mayfly = true; player.getAbilities().flying = true; player.onUpdateAbilities();
+            NativePhysicsSmokeSupport.enableFlight(player);
             var feet = new Vec3(role.equals("actor") ? 1.5 : 0.4, 112.5 - player.getEyeHeight(), 3.65);
             require(player.teleport(new TeleportTransition(host, feet, Vec3.ZERO, 180, 0,
                     TeleportTransition.DO_NOTHING)) == player, "Fixture player positioning failed");

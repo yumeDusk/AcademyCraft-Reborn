@@ -424,7 +424,7 @@ public final class PlayerControlSessionManager {
     }
 
     /**
-     * Returns true when the packet was corrected and vanilla handling must be cancelled.
+     * Returns true when the packet was corrected and vanilla handling must be canceled.
      */
     public static boolean validateMovePlayer(ServerPlayer player, ServerboundMovePlayerPacket packet) {
         if (ImpressionRidingManager.validateControlledPlayerMovement(player)) return true;

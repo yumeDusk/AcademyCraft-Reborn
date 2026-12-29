@@ -264,7 +264,7 @@ public final class StructureTransactionGameTests {
 
         /**
          * Sand-family gravity blocks and the expanded leaf family commit through the same staged
-         * transaction as ordinary plain blocks and release their slot again afterwards.
+         * transaction as ordinary plain blocks and release their slot again afterward.
          */
         private void beginResourceCapture() {
             var states = List.of(Blocks.SAND.defaultBlockState(), Blocks.RED_SAND.defaultBlockState(),

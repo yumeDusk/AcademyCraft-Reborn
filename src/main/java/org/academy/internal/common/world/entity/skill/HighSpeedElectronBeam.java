@@ -297,7 +297,7 @@ public class HighSpeedElectronBeam extends RenderOnlyEntity {
             return;
         }
         var settled = outputAdjustmentBypassed
-                ? OutputControl.callWithoutOutputAdjustment(() -> fire(serverLevel, owner, skill))
+                ? OutputControl.testWithoutOutputAdjustment(() -> fire(serverLevel, owner, skill))
                 : fire(serverLevel, owner, skill);
         if (!settled) {
             setDeltaMovement(Vec3.ZERO);

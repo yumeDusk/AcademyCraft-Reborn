@@ -205,7 +205,7 @@ public final class MiningWorkPlan {
         target.resolved = true;
         remaining--; completed++;
         finalVerified = false;
-        // Bound invalidation by the local neighbourhood, independent of total region size.
+        // Bound invalidation by the local neighborhood, independent of total region size.
         if (reasons.containsKey("path")) {
             for (int x = -4; x <= 4; x++) for (int y = -4; y <= 4; y++) for (int z = -4; z <= 4; z++) {
                 if (x * x + y * y + z * z > 16) continue;

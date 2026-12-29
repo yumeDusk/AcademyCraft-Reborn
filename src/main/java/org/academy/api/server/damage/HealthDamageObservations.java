@@ -380,7 +380,7 @@ public final class HealthDamageObservations {
     }
 
     /**
-     * Returns the accepted remaining health, or NaN for cancelled, fully absorbed or unobserved hits.
+     * Returns the accepted remaining health, or NaN for canceled, fully absorbed or unobserved hits.
      * The event's declared damage is deliberately insufficient evidence of an accepted health loss.
      */
     public static float committedDamageHealth(LivingEntity subject, DamageSource source) {

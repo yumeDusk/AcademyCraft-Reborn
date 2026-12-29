@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * plus advanced gates such as block destruction.
  *
  * <p>Skills with no explicit entry in {@code academy-server.json} keep their builder defaults, so the
- * five canonical numbers are configurable for all skills without a hand-written entry. The core
+ * five canonical numbers are configurable for all skills without a handwritten entry. The core
  * resolution methods take an {@link AbilityConfig} directly, which keeps them usable by non-player
  * actors, programs and precision operations rather than being tied to a {@link ServerPlayer}.</p>
  *
@@ -639,9 +639,9 @@ public final class SkillTuning {
 
     /** Package-private test hook for exercising client snapshot resolution and resetting state. */
     static void applyClientSnapshotForTest(
-            Map<String, Entry> entries,
+            @Nullable Map<String, Entry> entries,
             float globalDamageMultiplier,
-            CategoryTuningSnapshot categoryTuning
+            @Nullable CategoryTuningSnapshot categoryTuning
     ) {
         clientSnapshot = entries == null ? Map.of() : Map.copyOf(entries);
         clientGlobalDamageMultiplier = clampMultiplier(globalDamageMultiplier);

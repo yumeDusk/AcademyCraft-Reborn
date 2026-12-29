@@ -78,7 +78,7 @@ public final class ChunkLeapScreen extends UiScreen {
 
     private final ChunkMapSelection selection = new ChunkMapSelection();
     private final ChunkMapViewClient viewClient = new ChunkMapViewClient();
-    /** Remembered view centre per dimension, so switching pages and back loses nothing. */
+    /** Remembered view center per dimension, so switching pages and back loses nothing. */
     private final Map<String, double[]> centerByDimension = new HashMap<>();
     private @Nullable ChunkMapTexture mapTexture;
     private @Nullable ChunkMapRenderer renderer;
@@ -111,7 +111,7 @@ public final class ChunkLeapScreen extends UiScreen {
     private @Nullable Rect executeRect;
     private @Nullable Workspace workspace;
 
-    /** Independent block-coordinate entries; pressing Enter in either moves the map centre. */
+    /** Independent block-coordinate entries; pressing Enter in either moves the map center. */
     private @Nullable EditBox coordinateXBox;
     private @Nullable EditBox coordinateZBox;
     private boolean coordinateBoxesVisible;
@@ -228,7 +228,7 @@ public final class ChunkLeapScreen extends UiScreen {
             var z = coordinateValue(coordinateZBox == null ? null : coordinateZBox.getValue());
             panChunkX = x >> 4;
             panChunkZ = z >> 4;
-            // A new centre is a new region; re-anchor and refetch around it.
+            // A new center is a new region; re-anchor and refetch around it.
             zoom = minZoom();
             syncAnchor();
             flash("chunk_leap.status.moved", MUTED);
@@ -278,7 +278,7 @@ public final class ChunkLeapScreen extends UiScreen {
         ensureAnchorCoversView();
     }
 
-    /** Switches the viewed dimension page, remembering the current centre. */
+    /** Switches the viewed dimension page, remembering the current center. */
     private void switchDimension(@Nullable ResourceKey<Level> next) {
         if (next == null || next.equals(dimension)) return;
         cancelMapGesture();
@@ -676,7 +676,7 @@ public final class ChunkLeapScreen extends UiScreen {
      * Requests a report for the chunk under the cursor, at most one per hovered chunk and rate-limited.
      *
      * <p>Hover-to-inspect is what lets the player judge a target before committing: the raster gives
-     * colours, but only the server can say which blocks and biome are actually there. Requests are keyed
+     * colors, but only the server can say which blocks and biome are actually there. Requests are keyed
      * by chunk so moving within one chunk does not re-ask, and results are cached client-side.
      */
     private void updateHoverInspection(ChunkMapRenderer.Geometry g, int mouseX, int mouseY) {

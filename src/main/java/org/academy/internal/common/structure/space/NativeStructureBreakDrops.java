@@ -328,7 +328,7 @@ public final class NativeStructureBreakDrops {
             var center = BlockPos.containing(point);
             if (host.getServer().getLevel(host.dimension()) != host || host.isOutsideBuildHeight(center)
                     || !host.getWorldBorder().isWithinBounds(center)) throw new IllegalStateException("Native drop host is unavailable");
-            // Constructors and ordinary orb unsticking may query the immediate neighbourhood.
+            // Constructors and ordinary orb unsticking may query the immediate neighborhood.
             for (var cell : BlockPos.betweenClosed(center.offset(-2, -2, -2), center.offset(2, 2, 2))) {
                 if (!hasChunkAt(host, cell)) throw new IllegalStateException("Native drop host chunk is unloaded");
             }

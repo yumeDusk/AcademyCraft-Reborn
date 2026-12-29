@@ -175,7 +175,7 @@ public final class NativeStructureMiningClient {
                 && packet.localPosition().equals(lastStartedHit.block().localPosition());
         boolean current = lastRequest && session != null && packet.requestId() == session.requestId;
         if (!own && mc.level.getEntity(packet.breakerEntityId()) == null) return;
-        if (!(own ? UPDATES.acceptOwn(packet, ticks, current) : UPDATES.accept(packet, ticks, true))) return;
+        if (!(own ? UPDATES.acceptOwn(packet, ticks, current) : UPDATES.accept(packet, ticks))) return;
         // Vanilla view updates can arrive before this ACK and locally cancel an already-finished
         // target. Its terminal acknowledgement still owns the cooldown, but cannot revive it.
         boolean terminal = switch (packet.status()) {

@@ -127,7 +127,7 @@ public final class DarkmatterCreatureProjectile extends AbstractArrow implements
             return;
         }
         var hurt = outputAdjustmentBypassed
-                ? OutputControl.callWithoutOutputAdjustment(() -> hurtWithPenetration(
+                ? OutputControl.testWithoutOutputAdjustment(() -> hurtWithPenetration(
                 level,
                 target,
                 SkillDamageSource.of(projectileOwner, Skills.DARKMATTER_CREATION.get()),

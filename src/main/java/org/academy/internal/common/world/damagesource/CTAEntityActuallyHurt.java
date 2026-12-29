@@ -62,8 +62,8 @@ public final class CTAEntityActuallyHurt {
         return actuallyHurt(source, amount, special, true);
     }
 
-    boolean actuallyHurtFromHurtServer(DamageSource source, float amount, boolean special) {
-        return actuallyHurt(source, amount, special, false);
+    boolean actuallyHurtFromHurtServer(DamageSource source, float amount) {
+        return actuallyHurt(source, amount, true, false);
     }
 
     private boolean actuallyHurt(
@@ -170,7 +170,7 @@ public final class CTAEntityActuallyHurt {
                     settledHealth[0] = resolved;
                     var wrote = EntityControlApi.forceSetTrueHealth(entity, resolved);
                     if (resolved < before && TrueHealthOffsetRuntime.overridesHealth(entity)) {
-                        // A stronger intent provider may settle even a refused write. Only charge
+                        // A stronger intent provider may settle even an unsuccessful write operation. Only charge
                         // this guard for a verified physical write or our own timed projection.
                         var physical = wrote && Math.abs(readTrueHealth(entity) - resolved) <= EPSILON;
                         return HealthDamageObservations.projectTrueHealthIntent(entity, source, resolved) || physical;

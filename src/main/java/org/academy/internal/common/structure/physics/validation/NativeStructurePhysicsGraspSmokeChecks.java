@@ -460,7 +460,7 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
         require(item == null, "Farther item fixture was not cleaned up");
         var eye = player.getEyePosition();
         var direction = heldPoint.subtract(eye).normalize();
-        var rayEnd = eye.add(direction.scale(16)); // Within even the unlevelled skill's range.
+        var rayEnd = eye.add(direction.scale(16)); // Within even the unleveled skill's range.
         // The view points downward: a large extension can put the item inside the host floor.
         // Choose the nearest genuinely empty rear position using the same inflated entity ray box.
         for (double gap = 1.5; gap <= 3; gap += 0.25) {
@@ -503,7 +503,7 @@ final class NativeStructurePhysicsGraspSmokeChecks implements AutoCloseable {
         float pitch = (float) -Math.toDegrees(Math.atan2(direction.y, Math.hypot(direction.x, direction.z)));
         actor.snapTo(eye.x, eye.y - actor.getEyeHeight(), eye.z, yaw, pitch);
         if (actor instanceof ServerPlayer target) {
-            target.getAbilities().mayfly = true; target.getAbilities().flying = true; target.onUpdateAbilities();
+            NativePhysicsSmokeSupport.enableFlight(target);
             target.connection.teleport(actor.getX(), actor.getY(), actor.getZ(), yaw, pitch);
         }
         var rayHit = StructureQueries.raycast(host, actor.getEyePosition(),

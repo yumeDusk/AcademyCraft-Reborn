@@ -70,7 +70,7 @@ public final class MisakaNetworkGovernance extends SavedData {
         }
 
         private static Map<UUID, Set<MisakaNetworkPermission>> copyPermMap(
-                Map<UUID, Set<MisakaNetworkPermission>> source
+                Map<@Nullable UUID, @Nullable Set<MisakaNetworkPermission>> source
         ) {
             var out = new HashMap<UUID, Set<MisakaNetworkPermission>>();
             source.forEach((id, perms) -> {
@@ -194,7 +194,7 @@ public final class MisakaNetworkGovernance extends SavedData {
 
     /**
      * Empty admin/member lists are the first-bind open network: any listed permission
-     * passes. Otherwise the player needs at least one of {@code anyOf}.
+     * passes. Otherwise, the player needs at least one of {@code anyOf}.
      */
     public boolean hasPermissionOrOpen(
             @Nullable Player player,

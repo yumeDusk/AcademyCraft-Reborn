@@ -179,14 +179,15 @@ public final class SpacialExcisionVfxClient {
     }
 
     static int lineGrowthVertexRequirement(int writtenVertices) {
-        return growthVertexRequirement(writtenVertices, LINE_MAX_VERTICES_PER_SEGMENT, 64);
+        var required = (long) writtenVertices + LINE_MAX_VERTICES_PER_SEGMENT + 64;
+        return writtenVertices < 0 || required > Integer.MAX_VALUE ? -1 : (int) required;
     }
 
     static int clipLineVertices(
-            double[] input,
+            double @Nullable [] input,
             int inputCount,
             float minimumW,
-            double[] output
+            double @Nullable [] output
     ) {
         if (input == null || output == null || input == output
                 || inputCount < 3 || inputCount > LINE_CLIP_MAX_VERTICES
@@ -260,12 +261,6 @@ public final class SpacialExcisionVfxClient {
         return from + (to - from) * t;
     }
 
-    static int growthVertexRequirement(int writtenVertices, int additionalVertices, int paddingVertices) {
-        var required = (long) writtenVertices + additionalVertices + paddingVertices;
-        return writtenVertices < 0 || additionalVertices < 0 || paddingVertices < 0
-                || required > Integer.MAX_VALUE ? -1 : (int) required;
-    }
-
     static int growthByteCapacity(int oldByteCapacity, int requiredVertices, int stride) {
         if (oldByteCapacity < 0 || requiredVertices < 0 || stride <= 0) return -1;
         var requiredBytes = (long) requiredVertices * stride;
@@ -274,9 +269,9 @@ public final class SpacialExcisionVfxClient {
         return capacity > Integer.MAX_VALUE ? -1 : (int) capacity;
     }
 
-    static @Nullable ByteBuffer grow(ByteBuffer old, int requiredVertices, int stride) {
+    static @Nullable ByteBuffer grow(@Nullable ByteBuffer old, int requiredVertices) {
         var byteCapacity = old == null ? -1
-                : growthByteCapacity(old.capacity(), requiredVertices, stride);
+                : growthByteCapacity(old.capacity(), requiredVertices, LINE_VERTEX_STRIDE);
         if (byteCapacity < 0) return null;
         var replacement = BufferUtils.createByteBuffer(byteCapacity);
         old.flip();
@@ -873,7 +868,7 @@ public final class SpacialExcisionVfxClient {
                         return;
                     }
                     if (lineData.remaining() < (long) LINE_MAX_VERTICES_PER_SEGMENT * LINE_VERTEX_STRIDE) {
-                        var grown = grow(lineData, lineGrowthRequirement, LINE_VERTEX_STRIDE);
+                        var grown = grow(lineData, lineGrowthRequirement);
                         if (grown == null) {
                             clearLatestFrame();
                             return;

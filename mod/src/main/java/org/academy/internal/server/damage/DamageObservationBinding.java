@@ -2,8 +2,10 @@ package org.academy.internal.server.damage;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.server.damage.HealthDamageObservations;
@@ -13,6 +15,7 @@ import org.academy.internal.common.ability.accelerator.reflection.ActorVectorRef
 import org.academy.internal.common.ability.accelerator.reflection.VectorHealthLedger;
 import org.academy.internal.common.ability.accelerator.skills.lv4.VectorReflection;
 import org.academy.internal.common.ability.program.ProgramDamage;
+import org.academy.internal.common.ability.teleport.skills.lv5.Flashing;
 import org.academy.internal.common.authority.CallerAuthority;
 import org.academy.internal.common.entitycontrol.BossBarSuppressionBridge;
 import org.academy.internal.common.entitycontrol.EntityControlApi;
@@ -43,10 +46,16 @@ public final class DamageObservationBinding implements HealthDamageObservations.
         BossBarSuppressionBridge.bindEntity(subject);
         boolean academyOwned = source instanceof SkillDamageSource || DamageTypes.isAcademyDamage(source);
         if (!academyOwned) return false;
+        if (subject instanceof Player player && DamageTypes.isImmunePlayer(player, source)) return false;
+        if (CategoryDamageRuntime.blocksOutgoingDamage(source)) return false;
+        if (subject instanceof ServerPlayer sp && Flashing.Server.isDashInvulnerable(sp)) return false;
+        var attacker = PvpSetting.resolveAttacker(source);
+        if (PvpSetting.shouldPrevent(attacker, subject) || FriendlyFireSetting.shouldPrevent(attacker, subject)) {
+            return false;
+        }
 
         boolean hackActive = VectorHealthLedger.isReadGuardActive();
         boolean calibratedCustom = "calibrated_storage".equals(EntityControlApi.describeTrueHealthLocator(subject));
-        if (!hackActive && !calibratedCustom) return false;
 
         float admitted = HealthDamageObservations.admittedDamage(subject, source, intendedDamage);
         if (!Float.isFinite(admitted) || !(admitted > 0.0f)) return false;
@@ -54,26 +63,14 @@ public final class DamageObservationBinding implements HealthDamageObservations.
         float current = EntityControlApi.getAuthoritativeHealth(subject);
         if (!Float.isFinite(current)) return false;
 
-        if (!hackActive) {
-            boolean trueHealth = DamageTypes.usesVerifiedTrueHealth(source);
-            if (!hurtApplied && !trueHealth) return false;
-            if (current <= expected + 0.05f) {
-                BossBarSuppressionBridge.syncBossBars(subject);
-                return false;
-            }
-            if (!trueHealth && current < beforeHealth - 0.05f) {
-                BossBarSuppressionBridge.syncBossBars(subject);
-                return false;
-            }
-            boolean wrote = EntityControlApi.setTrueHealth(subject, expected);
+        if (!calibratedCustom && hurtApplied && current < beforeHealth - 0.05f) {
             BossBarSuppressionBridge.syncBossBars(subject);
-            return wrote;
+            return false;
         }
-
-        boolean allowVitalSuppression = GenericConfig.isHackAllDamageVitalSuppressionEnabled();
         if (current <= expected + 0.05f) {
             BossBarSuppressionBridge.syncBossBars(subject);
-            if (expected <= 0.05f && subject.isAlive() && subject.level() instanceof ServerLevel serverLevel) {
+            if (expected <= 0.05f && !subject.dead && !subject.isRemoved()
+                    && subject.level() instanceof ServerLevel serverLevel) {
                 EntityDeathService.completeLethalDamage(serverLevel, subject, source);
             }
             return false;
@@ -81,6 +78,7 @@ public final class DamageObservationBinding implements HealthDamageObservations.
         boolean wrote = EntityControlApi.setTrueHealth(subject, expected);
         float afterWrite = EntityControlApi.getAuthoritativeHealth(subject);
         boolean reducedToExpected = wrote && Float.isFinite(afterWrite) && afterWrite <= expected + 0.05f;
+        boolean allowVitalSuppression = hackActive && GenericConfig.isHackAllDamageVitalSuppressionEnabled();
         if (!reducedToExpected && allowVitalSuppression) {
             VitalSuppressionService.acquireExpected(
                     subject,
@@ -90,7 +88,8 @@ public final class DamageObservationBinding implements HealthDamageObservations.
         }
         BossBarSuppressionBridge.syncBossBars(subject);
         if (expected <= 0.05f && (reducedToExpected || allowVitalSuppression)
-                && subject.isAlive() && subject.level() instanceof ServerLevel serverLevel) {
+                && !subject.dead && !subject.isRemoved()
+                && subject.level() instanceof ServerLevel serverLevel) {
             EntityDeathService.completeLethalDamage(serverLevel, subject, source);
         }
         return wrote || allowVitalSuppression;

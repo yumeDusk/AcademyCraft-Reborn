@@ -3261,7 +3261,7 @@
   "screen.academy.program.node.filter.factor_max_health": "过滤最大生命值",
   "screen.academy.program.node.filter.factor_max_health.description": "按最大生命值阈值筛选生物【实体】。",
   "screen.academy.program.node.filter.factor_spatial_immunity": "过滤空间免疫",
-  "screen.academy.program.node.filter.factor_spatial_immunity.description": "筛选具备空间免疫或允许被传送的【实体】。",
+  "screen.academy.program.node.filter.factor_spatial_immunity.description": "排除骑乘中的实体和载有乘客的实体，再筛选具备空间免疫或允许被传送的【实体】。",
   "screen.academy.program.node.filter.hostile_factor": "过滤敌对生物",
   "screen.academy.program.node.filter.hostile_factor.description": "保留集合中的敌对生物【实体】，包括尚未锁敌的目标。",
   "screen.academy.program.node.filter.magnetic_factor": "过滤磁性",

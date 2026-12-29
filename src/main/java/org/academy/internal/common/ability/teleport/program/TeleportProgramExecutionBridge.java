@@ -96,8 +96,9 @@ public final class TeleportProgramExecutionBridge {
         var result = new HashMap<Identifier, ProgramNodeExecutor<?>>();
         put(result, TeleportProgramNodeIds.FILTER_SPATIAL_IMMUNITY, (context, _, inputs) -> {
             var caster = (Entity) runtime(context).caster();
-            return ProgramImmunityFilter.execute(inputs, target -> target instanceof Entity entity
-                    && SpatialTransferProtection.isTeleportBlocked(caster, entity));
+            return ProgramImmunityFilter.execute(inputs,
+                    target -> target instanceof Entity entity && !entity.isPassenger() && !entity.isVehicle(),
+                    target -> SpatialTransferProtection.isTeleportBlocked(caster, (Entity) target));
         });
         put(result, TeleportProgramNodeIds.CASTER, (context, _, _) -> data(
                 "entity", ProgramValueTypes.ENTITY_REFERENCE, runtime(context).caster()));

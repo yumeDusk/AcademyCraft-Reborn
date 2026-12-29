@@ -1057,7 +1057,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
             throw new IllegalArgumentException("Block target is in another dimension");
         }
         var position = new BlockPos(x, y, z);
-        if (!player.level().hasChunkAt(position)
+        if (!hasChunkAt(player.level(), position)
                 || position.getY() < player.level().getMinBuildHeight()
                 || position.getY() >= (player.level().getMaxBuildHeight() - 1)
                 || !actionReach.contains(Vec3.atCenterOf(position))) {
@@ -1076,7 +1076,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
             throw new IllegalArgumentException("Structure host block is outside program range");
         }
         var position = new BlockPos(block.x(), block.y(), block.z());
-        if (!player.level().hasChunkAt(position) || !player.level().isInWorldBounds(position)) {
+        if (!hasChunkAt(player.level(), position) || !player.level().isInWorldBounds(position)) {
             throw new IllegalArgumentException("Structure host block is unavailable");
         }
         return position;

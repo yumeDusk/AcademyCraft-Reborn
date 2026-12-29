@@ -109,11 +109,10 @@ public final class GlowEffect {
     }
 
     private static boolean hasSameDepthFormat(RenderTarget target, @Nullable GpuFormat depthFormat) {
-        var depth = Graphics.depthTexture(target);
-        if (depth == null) {
-            return depthFormat == null;
+        try (var depth = Graphics.depthTexture(target)) {
+            if (depth == null) return depthFormat == null;
+            return depthFormat != null && depth.getFormat() == depthFormat;
         }
-        return depthFormat != null && depth.getFormat() == depthFormat;
     }
 
     private void releaseInput() {

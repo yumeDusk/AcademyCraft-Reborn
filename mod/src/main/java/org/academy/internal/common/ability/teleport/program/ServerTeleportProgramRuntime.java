@@ -272,7 +272,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
         var entity = requireEntityTarget(entityReference);
         var destination = targets.requireLocalPosition(position);
         var block = BlockPos.containing(destination);
-        if (!player.level().hasChunkAt(block)
+        if (!hasChunkAt(player.level(), block)
                 || block.getY() < player.level().getMinBuildHeight()
                 || block.getY() >= (player.level().getMaxBuildHeight() - 1)) return false;
         var moved = entity.getBoundingBox().move(destination.subtract(entity.position()));

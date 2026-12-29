@@ -233,10 +233,12 @@ public final class SubLevelTraction {
     }
 
     static boolean fitsTarget(AABB limits, AABB body, Vec3 point, Vec3 target, Vec3 velocity) {
-        if (!SubLevelMotionController.finite(point) || !SubLevelMotionController.finite(target)
-                || !SubLevelMotionController.finite(velocity)) return false;
-        var moved = body.move(target.subtract(point));
-        return contains(limits, body) && contains(limits, moved) && contains(limits, moved.move(velocity.scale(0.05)));
+        if (SubLevelMotionController.finite(point) && SubLevelMotionController.finite(target)
+                && SubLevelMotionController.finite(velocity)) {
+            var moved = body.move(target.subtract(point));
+            return contains(limits, body) && contains(limits, moved) && contains(limits, moved.move(velocity.scale(0.05)));
+        }
+        return false;
     }
 
     private static boolean contains(AABB outer, AABB inner) {

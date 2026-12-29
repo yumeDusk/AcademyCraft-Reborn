@@ -33,6 +33,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 public final class ServerAeromanipProgramRuntime implements AeromanipProgramRuntime, ForwardingProgramTargetResolver {
     private final ProgramImpulseAccumulator impulses =
             new ProgramImpulseAccumulator();
@@ -113,7 +115,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             @Override
             public void validate() {
                 requireCasterReady(Skills.PNEUMATIC_GRASP.get());
-                target = requirePushTarget(entityReference, pushRange(power));
+                target = requirePushTarget(entityReference, power);
                 normalizedDirection = vector(direction);
                 forceMultiplier = requireForceMultiplier(target);
             }
@@ -122,7 +124,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             public ProgramActionTransaction.Undo apply() {
                 var skill = Skills.PNEUMATIC_GRASP.get();
                 requireCasterReady(skill);
-                target = requirePushTarget(entityReference, pushRange(power));
+                target = requirePushTarget(entityReference, power);
                 normalizedDirection = vector(direction);
                 forceMultiplier = requireForceMultiplier(target);
                 var previous = target.getDeltaMovement();
@@ -149,7 +151,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
         return () -> {
             var skill = Skills.PNEUMATIC_GRASP.get();
             requireCasterReady(skill);
-            var target = requirePushTarget(entityReference, pushRange(power));
+            var target = requirePushTarget(entityReference, power);
             if (speed == 0) return ProgramActionTransaction.Undo.NONE;
             var multiplier = requireForceMultiplier(target);
             var cap = airflowPushSpeed(power) * multiplier;
@@ -767,7 +769,8 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
         return targets.raycastEntity(origin, direction, maximumDistance);
     }
 
-    private Entity requirePushTarget(Object value, double range) {
+    private Entity requirePushTarget(Object value, float power) {
+        ProgramPowerScale.require(power);
         var projection = value instanceof ProgramProjection handle ? handle : null;
         if (projection != null) {
             value = projection.requireEntity(player);
@@ -918,7 +921,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             throw new IllegalArgumentException("Temporary nozzle block is outside program range");
         }
         var pos = new BlockPos(x, y, z);
-        if (!player.level().hasChunkAt(pos)) {
+        if (!hasChunkAt(player.level(), pos)) {
             throw new IllegalArgumentException("Temporary nozzle block is not loaded");
         }
         return pos;
@@ -934,7 +937,7 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             throw new IllegalArgumentException("Block structure seed is outside program range");
         }
         var position = new BlockPos(block.x(), block.y(), block.z());
-        if (!player.level().hasChunkAt(position)
+        if (!hasChunkAt(player.level(), position)
                 || !player.level().isInWorldBounds(position)) {
             throw new IllegalArgumentException("Block structure seed is unavailable");
         }
@@ -1001,11 +1004,6 @@ public final class ServerAeromanipProgramRuntime implements AeromanipProgramRunt
             throw new IllegalArgumentException("Direction is invalid");
         }
         return value.normalize();
-    }
-
-    private static double pushRange(float power) {
-        ProgramPowerScale.require(power);
-        return MAX_ACTION_RANGE;
     }
 
     private static double airflowPushSpeed(float power) {

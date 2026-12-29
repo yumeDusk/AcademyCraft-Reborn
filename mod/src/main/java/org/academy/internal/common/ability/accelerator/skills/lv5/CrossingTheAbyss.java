@@ -348,7 +348,7 @@ public final class CrossingTheAbyss extends Skill {
             var attacker = resolvePlayer(source);
             if (!(target.level() instanceof ServerLevel) || !isActive(attacker) || target == attacker || target.isRemoved()
                     || CtaFriendlyFireWhitelist.shouldProtect(attacker, target)) return;
-            var skill = Skills.CROSSING_THE_ABYSS.get();
+            Skills.CROSSING_THE_ABYSS.get();
             var duration = VitalSuppressionService.UNTIL_RELEASED;
             var key = new SuppressionKey(attacker.getUUID(), target.getUUID());
             var existing = SUPPRESSIONS.get(key);

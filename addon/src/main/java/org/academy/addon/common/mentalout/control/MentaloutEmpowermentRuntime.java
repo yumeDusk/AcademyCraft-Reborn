@@ -181,6 +181,16 @@ public final class MentaloutEmpowermentRuntime {
         session.appliedTargets.add(target.getUUID());
     }
 
+    private static void collectWideTarget(
+            List<LivingEntity> activeTargets, ServerPlayer controller, @Nullable LivingEntity living
+    ) {
+        if (living != null && living != controller && living.isAlive() && !living.isRemoved()
+                && living.level() == controller.level()
+                && living.distanceToSqr(controller) <= WideAreaInterference.MAX_COMMAND_RANGE * WideAreaInterference.MAX_COMMAND_RANGE) {
+            activeTargets.add(living);
+        }
+    }
+
     private static void syncWideArea(ServerPlayer controller, Session session) {
         var server = controller.serverLevel().getServer();
         var abilityPower = ABILITIES.system(controller)
@@ -191,20 +201,11 @@ public final class MentaloutEmpowermentRuntime {
         List<LivingEntity> activeTargets = new ArrayList<>();
         if (session.explicitWideTargets != null) {
             for (var id : session.explicitWideTargets) {
-                var living = findLiving(server, id);
-                if (living != null && living != controller && living.isAlive() && !living.isRemoved()
-                        && living.level() == controller.level()
-                        && living.distanceToSqr(controller) <= WideAreaInterference.MAX_COMMAND_RANGE * WideAreaInterference.MAX_COMMAND_RANGE) {
-                    activeTargets.add(living);
-                }
+                collectWideTarget(activeTargets, controller, findLiving(server, id));
             }
         } else {
             for (var living : MentaloutControlContext.subjects(controller)) {
-                if (living != null && living != controller && living.isAlive() && !living.isRemoved()
-                        && living.level() == controller.level()
-                        && living.distanceToSqr(controller) <= WideAreaInterference.MAX_COMMAND_RANGE * WideAreaInterference.MAX_COMMAND_RANGE) {
-                    activeTargets.add(living);
-                }
+                collectWideTarget(activeTargets, controller, living);
             }
         }
 

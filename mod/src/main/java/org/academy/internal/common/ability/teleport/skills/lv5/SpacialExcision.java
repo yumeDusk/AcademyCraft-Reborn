@@ -2139,7 +2139,7 @@ public final class SpacialExcision extends Skill {
                         float minimumW
                 ) {
                     var output = new ArrayList<MaskClipVertex>(4);
-                    var previous = input.get(input.size() - 1);
+                    var previous = input.getLast();
                     var previousInside = previous.clipW() >= minimumW;
                     for (var current : input) {
                         var currentInside = current.clipW() >= minimumW;
@@ -2202,17 +2202,10 @@ public final class SpacialExcision extends Skill {
                         VisibleCut visible,
                         CutCamera camera
                 ) {
-                    if (!putLineClipVertex(
-                            lineClipScratchA, 0, a, flowA, materialUA, 0.0f,
-                            alphaA, camera)
-                            || !putLineClipVertex(
-                            lineClipScratchA, 1, b, flowB, materialUB, 1.0f,
-                            alphaB, camera)
-                            || !putLineClipVertex(
-                            lineClipScratchA, 2, c, flowC, materialUC, materialVC,
-                            alphaC, camera)) {
-                        return 0;
-                    }
+                    var verticesReady = putLineClipVertex(lineClipScratchA, 0, a, flowA, materialUA, 0.0f, alphaA, camera)
+                            && putLineClipVertex(lineClipScratchA, 1, b, flowB, materialUB, 1.0f, alphaB, camera)
+                            && putLineClipVertex(lineClipScratchA, 2, c, flowC, materialUC, materialVC, alphaC, camera);
+                    if (!verticesReady) return 0;
                     var clippedCount = prepareLineVertices(visible, camera);
                     if (clippedCount < 3) return 0;
                     var clipped = visible.clipOriginalToCameraFront()
@@ -2780,8 +2773,9 @@ public final class SpacialExcision extends Skill {
             if (isNotOwnerTeleportExecution(event.context())) return;
             var recorded = pending.remove(event.context());
             removeTeleportExecutionByIdentity(event.context());
-            if (!event.successful() || recorded == null) return;
-            for (var teleport : recorded) recordSuccessfulTeleport(teleport);
+            if (event.successful() && recorded != null) {
+                for (var teleport : recorded) recordSuccessfulTeleport(teleport);
+            }
         }
 
         private void removeTeleportExecutionByIdentity(ActiveExecutionContext target) {

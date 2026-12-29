@@ -37,10 +37,6 @@ final class MentalControlProtection {
                 : ControlRejectionReason.PROTECTED_PLAYER;
     }
 
-    static @Nullable Kind kind(LivingEntity subject) {
-        return kind(subject, false);
-    }
-
     private static @Nullable Kind kind(LivingEntity subject, boolean intervention) {
         if (subject == null) return Kind.IMMUNE_TAG;
         if (MentalImmunity.isSuppressed(subject)) return null;
@@ -88,7 +84,7 @@ final class MentalControlProtection {
     }
 
     static boolean isBossCost(LivingEntity subject) {
-        return subject.getType().builtInRegistryHolder().is(BOSS_COST_ENTITY_TYPES);
+        return subject.getType().is(BOSS_COST_ENTITY_TYPES);
     }
 
     enum Kind {

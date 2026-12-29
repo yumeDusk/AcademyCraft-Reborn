@@ -218,14 +218,14 @@ public final class DarkmatterModifierRuntime {
 
     static float creatureBonus(LivingEntity target, ItemStack weapon) {
         var level = 0;
-        if (target.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD)) {
+        if (target.getType().is(EntityTypeTags.UNDEAD)) {
             level = DarkmatterItemUtil.modifierLevel(weapon, DarkmatterModifiers.HOLY);
-        } else if (target.getType().builtInRegistryHolder().is(EntityTypeTags.ARTHROPOD)) {
+        } else if (target.getType().is(EntityTypeTags.ARTHROPOD)) {
             level = DarkmatterItemUtil.modifierLevel(weapon, DarkmatterModifiers.DISMEMBER);
         } else if (target instanceof Player || target instanceof Villager
                 || target instanceof AbstractIllager) {
             level = DarkmatterItemUtil.modifierLevel(weapon, DarkmatterModifiers.SLAUGHTER);
-        } else if (target.getType().builtInRegistryHolder().is(EntityTypeTags.AQUATIC)) {
+        } else if (target.getType().is(EntityTypeTags.AQUATIC)) {
             level = DarkmatterItemUtil.modifierLevel(weapon, DarkmatterModifiers.DRYING);
         } else if (target.fireImmune()) {
             level = DarkmatterItemUtil.modifierLevel(weapon, DarkmatterModifiers.EXTINGUISH);

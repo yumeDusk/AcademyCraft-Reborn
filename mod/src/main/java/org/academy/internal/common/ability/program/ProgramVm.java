@@ -128,10 +128,10 @@ public final class ProgramVm {
                 invocation.get().captureAttention(player);
                 invocation.get().captureCasterSight(player);
             }
-            var library = invocation.map(ProgramInvocationContext::packages).orElse(null);
-            if (library != null) context.bindPackages((call, inputs, pure) ->
-                    invokePackage(context.nodeId(), call, inputs, pure, library, gameTime, budget, executors, attachment),
-                    packageFrame, packagePath);
+            invocation.map(ProgramInvocationContext::packages).ifPresent(library ->
+                    context.bindPackages((call, inputs, pure) ->
+                            invokePackage(context.nodeId(), call, inputs, pure, library, gameTime, budget, executors, attachment),
+                            packageFrame, packagePath));
             var trace = packageFrame == null ? invocation.map(ProgramInvocationContext::runTrace).orElse(null) : null;
             while (true) {
 
@@ -855,10 +855,6 @@ public final class ProgramVm {
         private final int nodeId;
         private final @Nullable String port;
         private final @Nullable String detail;
-
-        private ExecutionFailure(ProgramVmDiagnostic diagnostic) {
-            this(diagnostic, -1, null, null);
-        }
 
         private ExecutionFailure(ProgramVmDiagnostic diagnostic, int nodeId) {
             this(diagnostic, nodeId, null, null);

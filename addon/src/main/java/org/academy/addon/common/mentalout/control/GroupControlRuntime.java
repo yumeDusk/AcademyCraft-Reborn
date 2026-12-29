@@ -824,7 +824,7 @@ public final class GroupControlRuntime {
                 return;
             }
             if (settings != null) {
-                if (!subject.level().hasChunkAt(currentBlock)) { deferCurrentBlock(); return; }
+                if (!hasChunkAt(subject.level(), currentBlock)) { deferCurrentBlock(); return; }
                 var blockState = subject.level().getBlockState(currentBlock);
                 if (blockState.isAir() || !matchesWorkBlock(currentBlock, blockState)) { advanceBlock(); return; }
                 if (!isHarvestable(blockState, miningTool(blockState))
@@ -1012,7 +1012,7 @@ public final class GroupControlRuntime {
                 closeMovement();
                 return;
             }
-            if (!subject.level().hasChunkAt(currentBlock)) { deferCurrentBlock(); return; }
+            if (!hasChunkAt(subject.level(), currentBlock)) { deferCurrentBlock(); return; }
             if (settings != null && subject.level().getBlockState(currentBlock).isAir()) {
                 if (!subject.level().getBlockState(currentBlock.below()).is(Blocks.FARMLAND)
                         && !ControlledEquipment.tool(subject, Items.IRON_HOE).is(ItemTags.HOES)
@@ -1065,7 +1065,7 @@ public final class GroupControlRuntime {
             while (checked++ < 16 && (sharedWork != null ? sharedWork.hasPending() : !pendingBlocks.isEmpty())) {
                 var candidate = pollBlock();
                 if (candidate == null) return null;
-                if (!subject.level().hasChunkAt(candidate)) { enqueueBlock(candidate); return null; }
+                if (!hasChunkAt(subject.level(), candidate)) { enqueueBlock(candidate); return null; }
                 var state = subject.level().getBlockState(candidate);
                 if (!state.isAir() && (settings == null ? isHarvestable(state, miningTool(state))
                         : matchesWorkBlock(candidate, state))) return candidate;
@@ -2015,14 +2015,14 @@ public final class GroupControlRuntime {
             int visited = 0;
             while (!changedBlocks.isEmpty() && visited < 64 && budget.spend(WorkBudget.Operation.BLOCK)) {
                 var pos = changedBlocks.removeFirst();
-                if (!level.hasChunkAt(pos)) scanUnloaded = true;
+                if (!hasChunkAt(level, pos)) scanUnloaded = true;
                 else if (filter.test(pos, level.getBlockState(pos))) queue(pos);
                 else { pending.remove(pos); queued.remove(pos); }
                 visited++;
             }
             while (scan.hasNext() && visited++ < 64 && budget.spend(WorkBudget.Operation.BLOCK)) {
                 var pos = scan.next();
-                if (!level.hasChunkAt(pos)) { scanUnloaded = true; continue; }
+                if (!hasChunkAt(level, pos)) { scanUnloaded = true; continue; }
                 if (filter.test(pos, level.getBlockState(pos))) queue(pos);
                 else { pending.remove(pos); queued.remove(pos); }
             }

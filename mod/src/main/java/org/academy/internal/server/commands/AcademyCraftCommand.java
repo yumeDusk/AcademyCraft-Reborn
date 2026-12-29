@@ -665,7 +665,7 @@ public final class AcademyCraftCommand {
             return Command.SINGLE_SUCCESS;
         }
 
-        private static CompletableFuture<Suggestions> suggestStatus(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+        private static CompletableFuture<Suggestions> suggestStatus(CommandContext<CommandSourceStack> ignoredContext, SuggestionsBuilder builder) {
             return SharedSuggestionProvider.suggest(
                     Arrays.stream(AbilityData.Status.values()).map(Enum::name),
                     builder

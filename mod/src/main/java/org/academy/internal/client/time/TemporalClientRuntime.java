@@ -208,7 +208,7 @@ public final class TemporalClientRuntime {
 
     public static InputBoundaryScope beginKeyboardInput(long handle, int action, KeyEvent event) {
         var minecraft = Minecraft.getInstance();
-        if (minecraft == null || handle != minecraft.getWindow().getWindow() || !minecraft.isWindowActive()) {
+        if (rejectsWindowInput(minecraft, handle)) {
             return InputBoundaryScope.EMPTY;
         }
         AbilityAttackInput.observeInput(minecraft, InputConstants.getKey(event.key(), event.scancode()), action);
@@ -221,7 +221,7 @@ public final class TemporalClientRuntime {
 
     public static InputBoundaryScope beginMouseInput(long handle, MouseButtonInfo button, int action) {
         var minecraft = Minecraft.getInstance();
-        if (minecraft == null || handle != minecraft.getWindow().getWindow() || !minecraft.isWindowActive()) {
+        if (rejectsWindowInput(minecraft, handle)) {
             return InputBoundaryScope.EMPTY;
         }
         AbilityAttackInput.observeInput(minecraft, InputConstants.Type.MOUSE.getOrCreate(button.button()), action);
@@ -230,6 +230,10 @@ public final class TemporalClientRuntime {
                 minecraft.player != null && minecraft.screen == null && minecraft.getOverlay() == null,
                 worldInputFrozen(minecraft)));
         return scope.route(callback -> InputSystem.handleMouseButton(button.button(), action, button.modifiers(), callback));
+    }
+
+    private static boolean rejectsWindowInput(@Nullable Minecraft minecraft, long handle) {
+        return minecraft == null || handle != minecraft.getWindow().getWindow() || !minecraft.isWindowActive();
     }
 
     public static boolean guardInputWrite(Input input, boolean current, boolean requested) {
@@ -242,15 +246,19 @@ public final class TemporalClientRuntime {
         return shouldProtectInput(input) ? current : requested;
     }
 
+    private static boolean isLocalInput(@Nullable Minecraft minecraft, Input input) {
+        return minecraft != null && minecraft.player != null && minecraft.player.input == input;
+    }
+
     private static boolean frozenInput(Input input) {
         var minecraft = Minecraft.getInstance();
-        return minecraft != null && minecraft.player != null && minecraft.player.input == input
+        return isLocalInput(minecraft, input)
                 && worldInputFrozen(minecraft);
     }
 
     private static boolean shouldProtectInput(Input input) {
         var minecraft = Minecraft.getInstance();
-        return minecraft != null && minecraft.player != null && minecraft.player.input == input
+        return isLocalInput(minecraft, input)
                 && isExternallyImmune(minecraft.player) && !UiInputContext.isActive()
                 && TemporalControlProvenance.isExternalControl();
     }

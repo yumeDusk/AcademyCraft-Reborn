@@ -133,7 +133,7 @@ public final class NativeStructureChestSessions {
 
         for (var session : snapshot(server)) {
             if (session.ownsMenu() && session.chest.getLevel() == level
-                    && session.position.equals(position) && level.hasChunkAt(position)
+                    && session.position.equals(position) && hasChunkAt(level, position)
                     && level.getBlockEntity(position) == session.chest
                     && !viewers.contains(session.player)) viewers.add(session.player);
         }
@@ -232,7 +232,7 @@ public final class NativeStructureChestSessions {
                 lastPose = handle.pose();
                 if (!withinReach(lastPose, position, player.getEyePosition(), player.blockInteractionRange())) return false;
                 var worldPosition = BlockPos.containing(lastPose.localToWorldPoint(Vec3.atCenterOf(position)));
-                return player.level().hasChunkAt(worldPosition)
+                return hasChunkAt(player.level(), worldPosition)
                         && player.serverLevel().mayInteract(player, worldPosition)
                         && player.level().getWorldBorder().isWithinBounds(worldPosition);
             } catch (IllegalStateException unavailable) {

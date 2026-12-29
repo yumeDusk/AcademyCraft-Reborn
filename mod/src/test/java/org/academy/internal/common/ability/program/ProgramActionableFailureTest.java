@@ -127,7 +127,7 @@ class ProgramActionableFailureTest {
     @SuppressWarnings("unchecked")
     private static ProgramNodeStep run(ResourceLocation node, Object configuration, ProgramInputView inputs) {
         var executor = (ProgramNodeExecutor<Object>) CommonProgramExecutors.INSTANCE.executors().get(node);
-        return executor.execute(null, configuration, inputs);
+        return executor.execute(new ProgramVmContext(0, Map.of(), Map.of(), null), configuration, inputs);
     }
 
     private static void assertFailure(ProgramVmDiagnostic diagnostic, @Nullable String port, Runnable action) {

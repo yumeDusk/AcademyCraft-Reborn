@@ -17,6 +17,7 @@ import org.jspecify.annotations.Nullable;
 
 import static org.academy.AcademyServices.COMBAT;
 import static org.academy.AcademyServices.PROGRAM_RUNTIME;
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
 
 public final class MentaloutTargeting {
     static final double MAX_RANGE = 16.0;
@@ -26,10 +27,6 @@ public final class MentaloutTargeting {
     private static final double PROJECTED_SIGHT_RANGE = 4095.0;
 
     private MentaloutTargeting() {
-    }
-
-    static @Nullable LivingEntity findLookedAtLiving(ServerPlayer player) {
-        return findLookedAtLiving(player, MAX_RANGE);
     }
 
     public static @Nullable LivingEntity findLookedAtLiving(ServerPlayer player, double range) {
@@ -64,7 +61,7 @@ public final class MentaloutTargeting {
                     entity -> {
                         if (!isTargetableHitEntity(player, entity, player)) return false;
                         var pos = entity.blockPosition();
-                        return level.hasChunkAt(pos) && level.mayInteract(player, pos);
+                        return hasChunkAt(level, pos) && level.mayInteract(player, pos);
                     },
                     0.3f
             );
@@ -119,10 +116,6 @@ public final class MentaloutTargeting {
         return isValidTarget(player, living, range, maximumRange) ? living : null;
     }
 
-    static boolean isValidTarget(ServerPlayer player, LivingEntity target) {
-        return isValidTarget(player, target, MAX_RANGE);
-    }
-
     public static @Nullable ControlDestination findSightDestination(LivingEntity observer, double range) {
         return findSightDestination(observer, range, null);
     }
@@ -163,7 +156,7 @@ public final class MentaloutTargeting {
             var hit = WorldBlockTargets.clip(observer, eye, end, ClipContext.Block.COLLIDER);
             entityRayEnd = hit.position();
             destination = hit.terrainBlock() != null && hit.normal() != null
-                    && (!projected || (level.hasChunkAt(hit.terrainBlock())
+                    && (!projected || (hasChunkAt(level, hit.terrainBlock())
                             && level instanceof ServerLevel serverLevel
                             && serverLevel.mayInteract(pvpActor, hit.terrainBlock())))
                     ? Vec3.atBottomCenterOf(hit.terrainBlock()).add(hit.normal()) : null;
@@ -181,7 +174,7 @@ public final class MentaloutTargeting {
                         b,
                         new AABB(a, b).inflate(1.0),
                         entity -> isTargetableHitEntity(observer, entity, pvpActor)
-                                && level.hasChunkAt(entity.blockPosition())
+                                && hasChunkAt(level, entity.blockPosition())
                                 && level instanceof ServerLevel serverLevel
                                 && serverLevel.mayInteract(pvpActor, entity.blockPosition()),
                         0.3f

@@ -28,6 +28,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import org.academy.AcademyCraft;
 import org.academy.api.common.structure.*;
+import org.academy.api.server.util.ServerPlayerUtil;
 import org.academy.internal.common.structure.space.NativeStructureBreakDrops;
 import org.jspecify.annotations.Nullable;
 
@@ -603,6 +604,7 @@ public final class SubLevelInteractionController implements StructureInteraction
         var center = session.subLevel.pose().localToWorldPoint(Vec3.atCenterOf(session.local));
         int count = 0;
         for (var player : session.host.players()) {
+            if (!ServerPlayerUtil.isOnline(player)) continue;
             if (player == session.actor) continue;
             if (count >= MAX_OBSERVERS) break;
             if (player.position().distanceToSqr(center) <= OBSERVER_RANGE_SQUARED) {

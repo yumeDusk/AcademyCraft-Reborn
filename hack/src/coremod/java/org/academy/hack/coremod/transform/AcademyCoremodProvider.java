@@ -1,5 +1,6 @@
 package org.academy.hack.coremod.transform;
 
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforgespi.transformation.*;
 import org.objectweb.asm.tree.ClassNode;
 import org.slf4j.Logger;
@@ -15,6 +16,9 @@ public final class AcademyCoremodProvider implements ClassProcessorProvider {
 
     @Override
     public void createProcessors(Context context, Collector collector) {
+        var loader = FMLLoader.getCurrentOrNull();
+        if (loader != null && loader.getLoadingModList().hasErrors()) return;
+
         var startupIndexes = new StartupClassIndexes();
         var integrity = new VectorMixinIntegrity();
         collector.add(integrity.captureProcessor());

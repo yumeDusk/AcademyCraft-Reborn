@@ -16,10 +16,14 @@ import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.academy.AcademyCraft;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import org.academy.api.client.render.AvatarBackPose;
 import org.academy.api.client.render.post.WorldSurfaceMasks;
 import org.academy.api.common.geometry.EntityMaterialProfiles;
 import org.academy.internal.client.ability.mentalout.MentalIntrusionClientState;
 import org.academy.internal.client.ability.teleport.ChunkLeapGodView;
+import org.academy.internal.client.animation.GeckoPlayerModelAdapter;
+import org.academy.internal.client.render.vfx.WorldLineOverlayPass;
 import org.academy.internal.client.render.entitycut.EntityCutClient;
 import org.academy.internal.client.render.entitycut.VanillaEntitySnapshot;
 import org.academy.internal.client.time.ProtectedView;
@@ -87,6 +91,9 @@ public abstract class MixinEntityRenderDispatcher {
             PoseStack pose, SubmitNodeCollector ignoredCollector,
             CallbackInfo ignoredCi) {
         WorldSurfaceMasks.capture(state, camera, x, y, z, pose);
+        if (state instanceof AvatarRenderState avatar && WorldLineOverlayPass.collectingEntities()) {
+            AvatarBackPose.capture(avatar, pose, x, y, z, GeckoPlayerModelAdapter::backPose);
+        }
     }
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
     private <E extends Entity> void academy$hideMentalPerceptionTarget(

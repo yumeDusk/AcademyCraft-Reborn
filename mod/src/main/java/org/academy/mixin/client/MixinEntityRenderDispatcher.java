@@ -14,12 +14,16 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import org.academy.api.client.render.state.AvatarRenderState;
+import org.academy.api.client.render.AvatarBackPose;
 import org.academy.api.client.render.post.WorldSurfaceMasks;
 import org.academy.api.client.render.state.CameraRenderState;
 import org.academy.api.client.render.state.SubmitNodeCollector;
 import org.academy.api.common.geometry.EntityMaterialProfiles;
 import org.academy.internal.client.ability.teleport.ChunkLeapGodView;
 import org.academy.internal.client.animation.EntityRenderContext;
+import org.academy.internal.client.animation.GeckoPlayerModelAdapter;
+import org.academy.internal.client.render.overlay.WorldLineOverlayPass;
 import org.academy.internal.client.render.entitycut.EntityCutClient;
 import org.academy.internal.client.render.entitycut.VanillaEntitySnapshot;
 import org.academy.internal.common.attachment.AttachmentTypes;
@@ -53,6 +57,9 @@ public abstract class MixinEntityRenderDispatcher {
             x += state.x - Mth.lerp(partialTick, entity.xOld, entity.getX());
             y += state.y - Mth.lerp(partialTick, entity.yOld, entity.getY());
             z += state.z - Mth.lerp(partialTick, entity.zOld, entity.getZ());
+            if (state instanceof AvatarRenderState avatar && WorldLineOverlayPass.collectingEntities()) {
+                AvatarBackPose.capture(avatar, pose, x, y, z, GeckoPlayerModelAdapter::backPose);
+            }
             if (WorldSurfaceMasks.active()) {
                 WorldSurfaceMasks.capture(state, CameraRenderState.current(), x, y, z, pose);
             }

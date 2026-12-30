@@ -129,6 +129,7 @@
     "common.item.MixinMaceItemAirflowMomentum"
   ],
   "client": [
+    "client.MixinDragonMineZPlayerRenderer",
     "client.MixinPlayerRenderer",
     "client.MixinBlockEntityRenderDispatcher",
     "client.MixinCamera",

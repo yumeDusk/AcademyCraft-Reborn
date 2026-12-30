@@ -18,6 +18,7 @@ import org.academy.api.client.render.vfxgraph.instance.EffectInstanceGeometrySou
 import org.academy.api.client.render.vfxgraph.instance.InstanceGeometryFrame;
 import org.academy.api.client.render.vfxgraph.runtime.ActiveEffect;
 import org.academy.api.client.render.vfxgraph.runtime.VfxGraphManager;
+import org.academy.api.client.render.AvatarBackPose;
 import org.academy.api.client.render.vfxgraph.shape.HumanoidSurfacePose;
 import org.academy.api.client.resources.R;
 import org.academy.api.client.util.VertexUtil;
@@ -362,6 +363,13 @@ public final class Accelerator extends AbilityCategory {
                 var roots = WingAvatarRegistry.bodyEntries();
                 sampleBlackGraphs(ctx, roots);
                 WhiteWingVfxClient.sample(ctx, roots);
+                for (var avatar : AvatarBackPose.entries()) {
+                    int id = avatar.state().id;
+                    if (!roots.containsKey(id) && level.getEntity(id) instanceof Player player
+                            && isActive(player, WingKind.STORM)) {
+                        roots.put(id, avatar.torso());
+                    }
+                }
                 WingTornadoGraphVfx.sync(ctx, roots);
             }
 
@@ -1068,13 +1076,15 @@ public final class Accelerator extends AbilityCategory {
                         effect.stop();
                         STABLE_EFFECTS.remove(kind);
                     }
-                    geometry.setCamera(cameraPos);
+                    geometry.cameraPos = cameraPos;
+                    geometry.roots = roots;
                 }
             }
 
             private static final class TornadoGeometry implements EffectInstanceGeometrySource {
                 private final WingKind kind;
                 private Vec3 cameraPos = Vec3.ZERO;
+                private Map<Integer, Matrix4f> roots = Map.of();
                 private final ByteBuffer vertices;
                 private ByteBuffer instances;
 
@@ -1084,15 +1094,10 @@ public final class Accelerator extends AbilityCategory {
                     this.instances = BufferUtils.createByteBuffer(512 * MATRIX_STRIDE);
                 }
 
-                void setCamera(Vec3 position) {
-                    cameraPos = position;
-                }
-
                 @Override
                 public @Nullable InstanceGeometryFrame sample(float timeSeconds) {
                     var level = Minecraft.getInstance().level;
                     if (level == null) return null;
-                    var roots = WingAvatarRegistry.bodyEntries();
                     if (roots.isEmpty()) return null;
                     var partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
                     var currentTick = level.getGameTime() + partialTick;

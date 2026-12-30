@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.LightCoordsUtil;
 import org.academy.api.client.compatibility.IrisIntegration;
+import org.academy.api.client.render.AvatarBackPose;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -70,7 +71,12 @@ public final class WorldLineOverlayPass {
     }
 
     public static void beginEntities() {
+        AvatarBackPose.clear();
         collectingEntities = !IrisIntegration.isRenderingShadowPass();
+    }
+
+    public static boolean collectingEntities() {
+        return collectingEntities;
     }
 
     public static boolean endEntities() {

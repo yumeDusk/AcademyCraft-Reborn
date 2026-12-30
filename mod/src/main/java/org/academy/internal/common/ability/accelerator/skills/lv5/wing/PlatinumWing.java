@@ -166,10 +166,7 @@ public final class PlatinumWing extends Skill {
                 var target = level.getEntity(entityId);
                 if (target != null) target.setInvisible(true);
 
-                var previous = ACTIVE.remove(executionId);
-                if (previous != null) {
-                    VfxGraphManager.INSTANCE.stop(previous.effect);
-                }
+                stop(executionId);
                 var safeWidth = Math.max(0.3f, width);
                 var safeHeight = Math.max(0.5f, height);
                 var safeDuration = Math.max(1, durationTicks);

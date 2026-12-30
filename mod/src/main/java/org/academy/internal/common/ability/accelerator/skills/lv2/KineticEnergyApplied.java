@@ -77,6 +77,7 @@ import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.network.SkillVfxState;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.structure.upgrade.damage.LiveStructureDamage;
+import org.academy.internal.common.util.ServerHost;
 import org.academy.internal.common.world.damagesource.*;
 import org.academy.internal.server.ability.AbilityEffectPolicy;
 import org.academy.internal.server.ability.AbilitySystemServer;
@@ -507,7 +508,7 @@ public class KineticEnergyApplied extends Skill {
             }
         }
 
-        public static boolean tryReserveProgramImpacts(ServerPlayer player, @Nullable List<Integer> levels) {
+        public static boolean tryReserveProgramImpacts(ServerPlayer player, @Nullable List<@Nullable Integer> levels) {
             if (!canCreateProgramShockwave(player) || levels == null || levels.isEmpty()) return false;
             var costs = new ArrayList<Float>(levels.size());
             for (var level : levels) {
@@ -519,7 +520,7 @@ public class KineticEnergyApplied extends Skill {
 
         public static boolean tryReserveProgramImpactCosts(
                 ServerPlayer player,
-                @Nullable List<Float> costs
+                @Nullable List<@Nullable Float> costs
         ) {
             if (!canCreateProgramShockwave(player) || costs == null || costs.isEmpty()) return false;
             var charges = new ArrayList<ServerAbilities.TimedOccupationCharge>(costs.size());
@@ -642,7 +643,7 @@ public class KineticEnergyApplied extends Skill {
                 @Nullable Vec3 center,
                 @Nullable Vec3 direction
         ) {
-            return player.level() instanceof ServerLevel
+            return ServerHost.isServerLevel(player.level())
                     && center != null
                     && direction != null
                     && Double.isFinite(center.x)
@@ -816,7 +817,8 @@ public class KineticEnergyApplied extends Skill {
         private static void tickBreakTasks(ServerPlayer player) {
             var tasks = BREAK_TASKS.get(player.getUUID());
             if (tasks == null || tasks.isEmpty()) return;
-            if (!(player.level() instanceof ServerLevel level)) {
+            var level = player.level();
+            if (!ServerHost.isServerLevel(level)) {
                 tasks.clear();
                 return;
             }

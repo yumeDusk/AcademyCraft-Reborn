@@ -222,7 +222,7 @@ public final class AbilityProgramManager {
                 capabilities = learnedCapabilities(playerData);
             }
             var playerId = player.getUUID();
-            var firstSlot = NEXT_AUTOMATIC_SLOT.getOrDefault(playerId, 0);
+            int firstSlot = NEXT_AUTOMATIC_SLOT.getOrDefault(playerId, 0);
             for (var offset = 0; offset < SLOT_COUNT; offset++) {
                 var slot = (firstSlot + offset) % SLOT_COUNT;
                 ProgramAutomaticMetrics.count(ProgramAutomaticMetrics.Counter.SLOT_EXAMINED);
@@ -304,7 +304,7 @@ public final class AbilityProgramManager {
                     });
                 }
                 if (!invocation.runTrace().steps().isEmpty()) {
-                    var previousTraceTick = LAST_TRACE_TICK.getOrDefault(loopKey, Long.MIN_VALUE);
+                    long previousTraceTick = LAST_TRACE_TICK.getOrDefault(loopKey, Long.MIN_VALUE);
                     var traceInterval = trigger == ProgramTriggers.Type.LOOP
                             || trigger == ProgramTriggers.Type.HEALTH ? 100 : 20;
                     if (!outcome.successful() || previousTraceTick == Long.MIN_VALUE
@@ -1015,7 +1015,7 @@ public final class AbilityProgramManager {
     }
 
     private static byte[] readBytes(ByteBuf buf, int maximum) {
-        var length = ByteBufCodecs.VAR_INT.decode(buf);
+        int length = ByteBufCodecs.VAR_INT.decode(buf);
         if (length < 0 || length > maximum || length > buf.readableBytes()) {
             throw new DecoderException("Invalid ability program length");
         }

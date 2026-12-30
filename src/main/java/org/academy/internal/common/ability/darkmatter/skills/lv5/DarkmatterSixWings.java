@@ -5,7 +5,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,6 +49,7 @@ import org.academy.internal.common.ability.darkmatter.skills.lv4.DarkmatterCreat
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.attribute.PlayerAttributeRuntime;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.util.ServerHost;
 import org.academy.internal.server.ability.SkillFlightController;
 import org.jspecify.annotations.NonNull;
 import org.misaka.MisakaNetworkClient;
@@ -352,8 +352,9 @@ public final class DarkmatterSixWings extends Skill {
 
         @SubscribeEvent
         public static void onAttack(AttackEntityEvent event) {
-            if (!(event.getEntity() instanceof ServerPlayer player)
-                    || !(player.level() instanceof ServerLevel level)
+            if (!(event.getEntity() instanceof ServerPlayer player)) return;
+            var level = player.level();
+            if (!ServerHost.isServerLevel(level)
                     || !(event.getTarget() instanceof LivingEntity target)
                     || !DarkmatterTargeting.isAttackableBy(player, target)
                     || !Server.isActive(player)) return;

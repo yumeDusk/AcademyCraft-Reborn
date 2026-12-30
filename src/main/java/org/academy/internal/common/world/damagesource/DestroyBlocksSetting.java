@@ -16,6 +16,7 @@ import org.academy.api.server.ability.AbilityEffectPolicy;
 import org.academy.api.server.ability.SkillTuning;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.util.ServerHost;
 import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkServer;
 import org.misaka.api.common.network.ThreadType;
@@ -68,7 +69,7 @@ public final class DestroyBlocksSetting {
     /** Server-wide master gate; the client may never enable destruction past it. */
     public static boolean isServerBlockDestructionAllowed(Level level) {
         try {
-            var server = level.getServer();
+            var server = ServerHost.server(level);
             if (server == null || !server.hasAcademyCraftServer()) return true;
             return server.getAcademyCraftServer().getGenericConfig().general.blockDestruction;
         } catch (Throwable ignored) {
@@ -115,7 +116,7 @@ public final class DestroyBlocksSetting {
             return SkillTuning.clientBlockDestructionAllowed(skill);
         }
         try {
-            var server = player.level().getServer();
+            var server = ServerHost.server(player.level());
             if (server == null || !server.hasAcademyCraftServer()) return true;
             return SkillTuning.allowBlockDestruction(
                     server.getAcademyCraftServer().getAbilityConfig(), skill);

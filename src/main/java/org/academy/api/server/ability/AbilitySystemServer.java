@@ -1184,7 +1184,7 @@ public final class AbilitySystemServer {
         )) {
             return false;
         }
-        addPlayerSkillExp(uuid, skill, SkillDataManager.ExpEvent.ACT_EFFECTIVE);
+        addPlayerSkillProficiency(uuid, skill, ProficiencyEvent.TRIGGER);
         return true;
     }
 
@@ -1414,7 +1414,7 @@ public final class AbilitySystemServer {
         )) {
             return false;
         }
-        addPlayerSkillExp(uuid, castSkill, SkillDataManager.ExpEvent.ACT_EFFECTIVE);
+        addPlayerSkillProficiency(uuid, castSkill, ProficiencyEvent.TRIGGER);
         return true;
     }
 

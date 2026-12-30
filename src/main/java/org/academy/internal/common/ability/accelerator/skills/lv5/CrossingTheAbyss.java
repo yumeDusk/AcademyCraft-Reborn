@@ -49,6 +49,7 @@ import org.academy.api.server.damage.ShieldDamageIntentEvent;
 import org.academy.api.server.util.ServerPlayerUtil;
 import org.academy.internal.common.ability.program.ProgramDamage;
 import org.academy.internal.common.ability.program.ProgramReach;
+import org.academy.internal.common.skilldata.SkillData;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.sounds.SoundEvents;
 import org.academy.api.server.ability.AbilityActorContext;
@@ -340,7 +341,7 @@ public final class CrossingTheAbyss extends Skill {
                 active = AbilitySystemServer.getSystem(player).ensurePermanentOccupation(
                         player.getUUID(), skill.getMaintenanceCost(player), skill);
                 if (!active) forceDeactivate(player);
-            } else if (skill.getRuntimeData(player).map(data -> data.isEnabled()).orElse(false)) {
+            } else if (skill.getRuntimeData(player).map(SkillData::isEnabled).orElse(false)) {
                 forceDeactivate(player);
             }
             sync(player, active);

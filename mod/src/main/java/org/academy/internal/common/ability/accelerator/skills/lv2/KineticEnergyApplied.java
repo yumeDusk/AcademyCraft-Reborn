@@ -509,7 +509,7 @@ public class KineticEnergyApplied extends Skill {
             }
         }
 
-        public static boolean tryReserveProgramImpacts(ServerPlayer player, @Nullable List<Integer> levels) {
+        public static boolean tryReserveProgramImpacts(ServerPlayer player, @Nullable List<@Nullable Integer> levels) {
             if (!canCreateProgramShockwave(player) || levels == null || levels.isEmpty()) return false;
             var costs = new ArrayList<Float>(levels.size());
             for (var level : levels) {
@@ -521,7 +521,7 @@ public class KineticEnergyApplied extends Skill {
 
         public static boolean tryReserveProgramImpactCosts(
                 ServerPlayer player,
-                @Nullable List<Float> costs
+                @Nullable List<@Nullable Float> costs
         ) {
             if (!canCreateProgramShockwave(player) || costs == null || costs.isEmpty()) return false;
             var charges = new ArrayList<ServerAbilities.TimedOccupationCharge>(costs.size());

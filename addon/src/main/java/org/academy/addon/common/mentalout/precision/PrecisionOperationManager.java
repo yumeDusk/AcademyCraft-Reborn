@@ -185,7 +185,7 @@ public final class PrecisionOperationManager {
     }
 
     private static byte[] readBytes(ByteBuf buf, int maximum) {
-        var length = ByteBufCodecs.VAR_INT.decode(buf);
+        int length = ByteBufCodecs.VAR_INT.decode(buf);
         if (length < 0 || length > maximum || length > buf.readableBytes()) {
             throw new DecoderException("Invalid ability program length");
         }

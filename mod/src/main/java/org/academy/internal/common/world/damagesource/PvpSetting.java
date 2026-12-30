@@ -21,6 +21,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.util.ServerHost;
 import org.academy.internal.server.ability.AbilityEffectPolicy;
 import org.academy.internal.server.pvp.PvpCooldownData;
 import org.jspecify.annotations.Nullable;
@@ -139,7 +140,7 @@ public final class PvpSetting {
 
     public static boolean isServerPvpAllowed(Level level) {
         try {
-            var server = level.getServer();
+            var server = ServerHost.server(level);
             if (server == null) return true;
             return server.getAcademyCraftServer().getGenericConfig().general.pvp;
         } catch (Throwable ignored) {

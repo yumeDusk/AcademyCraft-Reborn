@@ -44,6 +44,10 @@ final class VectorHealthFieldIndex {
     void inspect(byte[] bytes) {
         var node = new ClassNode();
         new ClassReader(bytes).accept(node, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        inspect(node);
+    }
+
+    void inspect(ClassNode node) {
         fieldWrites.remove(node.name);
         var ancestry = new ArrayList<>(node.interfaces);
         if (node.superName != null) ancestry.add(node.superName);
@@ -78,10 +82,11 @@ final class VectorHealthFieldIndex {
         readers.clear();
         var queries = methodsByClass.values().stream().flatMap(methods -> methods.queries.stream()).toList();
         indexVirtualReaders(queries);
+        var required = requiredQueries(queries);
         boolean changed;
         do {
             changed = false;
-            for (var query : queries) {
+            for (var query : required) {
                 if (query.method.instructions.size() > 0) changed |= summarize(query, analyses);
             }
         } while (changed);
@@ -90,14 +95,39 @@ final class VectorHealthFieldIndex {
             for (var candidate : methods.deathCandidates) analyze(candidate, policies, analyses);
         }
         for (var query : queries) {
-            if (query.method.instructions.size() > 0 && query.method.desc.equals("()Z")
-                    && (query.method.name.equals("isAlive") || query.method.name.equals("isDeadOrDying"))
-                    && entityType(query.owner, new HashSet<>()))
-                analyze(query, policies, analyses);
+            if (isLifeCheck(query)) analyze(query, policies, analyses);
         }
         policies.keySet().removeIf(field -> field.owner.equals("@argument"));
         policies.remove(SPAWN_IMMUNITY);
         protectedFields = Map.copyOf(policies);
+        readers.clear();
+        virtualReaders.clear();
+    }
+
+    private boolean isLifeCheck(Candidate query) {
+        var method = query.method;
+        return method.instructions.size() > 0 && method.desc.equals("()Z")
+                && (method.name.equals("isAlive") || method.name.equals("isDeadOrDying"))
+                && entityType(query.owner, new HashSet<>());
+    }
+
+    private List<Candidate> requiredQueries(List<Candidate> queries) {
+        var byKey = new HashMap<MethodKey, Candidate>();
+        var pending = new ArrayDeque<Candidate>();
+        for (var methods : methodsByClass.values()) pending.addAll(methods.deathCandidates);
+        for (var query : queries) {
+            byKey.put(new MethodKey(query.owner, query.method.name, query.method.desc), query);
+            if (isLifeCheck(query)) pending.add(query);
+        }
+        var required = new HashSet<Candidate>();
+        while (!pending.isEmpty()) {
+            for (var instruction : pending.remove().method.instructions) {
+                if (!(instruction instanceof MethodInsnNode call)) continue;
+                var target = byKey.get(readerKey(call));
+                if (target != null && required.add(target)) pending.add(target);
+            }
+        }
+        return queries.stream().filter(required::contains).toList();
     }
 
     private void indexVirtualReaders(List<Candidate> queries) {
@@ -280,15 +310,20 @@ final class VectorHealthFieldIndex {
     }
 
     private Map<FieldKey, Integer> reader(MethodInsnNode call) {
+        var key = readerKey(call);
+        return key == null ? Map.of() : readers.getOrDefault(key, Map.of());
+    }
+
+    private @Nullable MethodKey readerKey(MethodInsnNode call) {
         var method = new MethodKey(call.owner, call.name, call.desc);
         if (call.getOpcode() == Opcodes.INVOKEVIRTUAL || call.getOpcode() == Opcodes.INVOKEINTERFACE) {
             var candidates = virtualReaders.get(method);
             if (candidates != null) {
-                if (candidates.size() != 1) return Map.of();
+                if (candidates.size() != 1) return null;
                 method = candidates.iterator().next();
             }
         }
-        return readers.getOrDefault(method, Map.of());
+        return method;
     }
 
     private static int inputDirection(AbstractInsnNode source, int input) {

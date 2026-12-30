@@ -54,6 +54,10 @@ public final class SkillTuning {
     public interface Provider {
         Optional<Entry> entry(MinecraftServer server, String skillId);
 
+        default boolean skillEnabled(MinecraftServer server, String skillId) {
+            return entry(server, skillId).map(Entry::enabled).orElse(true);
+        }
+
         float globalDamageMultiplier(MinecraftServer server);
 
         float maxHealthDamageMultiplier(MinecraftServer server, String skillId);
@@ -231,7 +235,8 @@ public final class SkillTuning {
     }
 
     private static boolean isSkillEnabled(@Nullable MinecraftServer server, @Nullable String skillId) {
-        return entry(server, skillId).map(Entry::enabled).orElse(true);
+        var current = provider;
+        return server == null || skillId == null || current == null || current.skillEnabled(server, skillId);
     }
 
     private static boolean allowBlockDestruction(@Nullable MinecraftServer server, @Nullable String skillId) {

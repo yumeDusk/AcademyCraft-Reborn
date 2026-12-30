@@ -222,11 +222,15 @@ public final class LaminarBuffer extends Skill {
         }
 
         static boolean isBufferActive(ServerPlayer player) {
-            var skillId = Skills.LAMINAR_BUFFER.get().getKeyString();
             var data = AbilitySystemServer.getSystem(player).findPlayerData(player.getUUID()).orElse(null);
-            return data != null && data.getCpOccupations().stream()
-                    .anyMatch(occupation -> occupation.isPermanent()
-                            && skillId.equals(occupation.getSkillId()));
+            if (data == null) return false;
+            var occupations = data.getCpOccupations();
+            if (occupations.isEmpty()) return false;
+            var skillId = Skills.LAMINAR_BUFFER.get().getKeyString();
+            for (var occupation : occupations) {
+                if (occupation.isPermanent() && skillId.equals(occupation.getSkillId())) return true;
+            }
+            return false;
         }
 
         private static final class ChargeContext extends AeromanipChargeContext {
@@ -446,8 +450,8 @@ public final class LaminarBuffer extends Skill {
                     || living.isRemoved()) return;
             var skill = Skills.LAMINAR_BUFFER.get();
             if (living instanceof ServerPlayer player
-                    && !skill.isEnabled(player)
-                    && Server.isBufferActive(player)) {
+                    && Server.isBufferActive(player)
+                    && !skill.isEnabled(player)) {
                 AbilitySystemServer.getSystem(player).releaseMaintenanceOccupation(
                         player.getUUID(), skill.getKeyString());
             }
@@ -476,10 +480,10 @@ public final class LaminarBuffer extends Skill {
                 LaminarBuffer skill
         ) {
             for (var owner : level.players()) {
-                if (!owner.isAlive() || !skill.isEnabled(owner) || !Server.isBufferActive(owner)) continue;
+                if (target != owner && owner.distanceToSqr(target) > ALLY_RADIUS * ALLY_RADIUS) continue;
+                if (!Server.isBufferActive(owner) || !owner.isAlive() || !skill.isEnabled(owner)) continue;
                 if (target == owner) return owner;
-                if (!skill.hasProficiencyMilestone(owner, 1)
-                        || owner.distanceToSqr(target) > ALLY_RADIUS * ALLY_RADIUS) continue;
+                if (!skill.hasProficiencyMilestone(owner, 1)) continue;
                 if (TeamRelations.areAllied(owner, target)
                         || target instanceof TamableAnimal animal && animal.isOwnedBy(owner)) {
                     return owner;

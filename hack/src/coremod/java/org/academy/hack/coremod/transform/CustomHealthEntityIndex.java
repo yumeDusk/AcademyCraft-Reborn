@@ -29,6 +29,10 @@ final class CustomHealthEntityIndex {
     void inspect(byte[] bytes) {
         var node = new ClassNode();
         new ClassReader(bytes).accept(node, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        inspect(node);
+    }
+
+    void inspect(ClassNode node) {
         if (node.name == null || node.superName == null) return;
         superNames.put(node.name, node.superName);
         if (node.name.equals(LIVING_ENTITY) || node.name.startsWith("org/academy/")

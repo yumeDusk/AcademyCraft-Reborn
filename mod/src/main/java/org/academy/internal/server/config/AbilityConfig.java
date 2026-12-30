@@ -103,7 +103,7 @@ public class AbilityConfig implements AbilitySettings {
     }
 
     public Map<String, SkillSettings> group(@Nullable String category) {
-        return skills.computeIfAbsent(category == null ? UNCATEGORIZED : category, unused -> new TreeMap<>());
+        return skills.computeIfAbsent(category == null ? UNCATEGORIZED : category, unused -> new LinkedHashMap<>());
     }
 
     public SkillSettings ensureSkill(String category, String skillPath) {
@@ -396,6 +396,7 @@ public class AbilityConfig implements AbilitySettings {
                     var config = delegate.fromJsonTree(element);
                     if (config != null) {
                         config.migrateLegacySkillKeys();
+                        config.skills.replaceAll((name, group) -> new LinkedHashMap<>(group));
                         config.seed("mining_beam");
                         config.seed("particle_wave_cannon");
                         config.seed("single_high_speed_electron_beam");

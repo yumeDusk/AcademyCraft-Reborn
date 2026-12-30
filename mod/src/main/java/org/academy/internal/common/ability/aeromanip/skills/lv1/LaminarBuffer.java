@@ -123,9 +123,11 @@ public final class LaminarBuffer extends Skill {
                 InputConstants.KEY_U,
                 InputSystem.ANY_ACTION,
                 0);
-        var configuredBinding = Client.CONFIG.getKeyBinding(
+        var configuredBinding = Client.CONFIG.getKeyBindingMigratingDefaults(
                 Client.KEY_NAME_CAST,
-                defaultBinding);
+                defaultBinding,
+                InputSystem.combo(InputSystem.InputType.KEYBOARD, InputConstants.KEY_V,
+                        InputSystem.ANY_ACTION, 0));
         if (configuredBinding.action() != InputSystem.ANY_ACTION) {
             configuredBinding = new InputSystem.KeyCombination(
                     configuredBinding.type(), configuredBinding.keys(), InputSystem.ANY_ACTION,

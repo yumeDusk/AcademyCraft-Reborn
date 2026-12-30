@@ -1218,6 +1218,7 @@ public final class AbilitySystemServer implements SkillSystem, ServerAbilities {
         return tryTimedOccupation(player.getUUID(), adjusted, skill, skill.getIterationTicks(player));
     }
 
+    @Override
     public boolean tryTimedOccupation(UUID uuid, float amount, Skill skill, int iterationPoints) {
         return tryTimedOccupation(uuid, amount, skill, iterationPoints, false);
     }

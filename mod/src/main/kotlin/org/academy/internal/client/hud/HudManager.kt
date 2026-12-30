@@ -99,6 +99,38 @@ object HudManager {
 
         val mc = Minecraft.getInstance()
         val main = mc.gameRenderer.mainRenderTarget()
+        if (!mc.gameRenderer.gameRenderState().guiRenderState.isHudHidden) {
+            AcademyProfiler.push("academy.hud.ability")
+            AbilityInfoHud.instance.render(main)
+            AcademyProfiler.popPush("academy.hud.toggle")
+            ToggleStatusHud.instance.render(main)
+            EquipmentLockHud.render(main)
+            MusicPlaybackHud.render(main)
+            for (overlay in ClientAddonHooks.hudOverlays()) {
+                overlay.render(main)
+            }
+            AcademyProfiler.pop()
+        }
+        ProfilerClientHooks.renderOverlay()
+        if (ImGuiUIDebugger.enabled) {
+            ImGuiUtilApi.submit {
+                for ((name, root) in inspectableRoots()) {
+                    ImGuiUIDebugger.renderContent(
+                        root,
+                        Component.translatable(
+                            "screen.academy.ui_debug.inspector.hud_title", name
+                        ).string
+                    )
+                }
+            }
+        }
+    }
+
+    fun renderTerminal() {
+        if (!AcademyCraftClient.isRenderInitialized() || !TerminalHud.isActive) return
+
+        val mc = Minecraft.getInstance()
+        val main = mc.gameRenderer.mainRenderTarget()
         val width = main.width
         val height = main.height
 
@@ -129,19 +161,11 @@ object HudManager {
             val drewStencil = AtomicBoolean()
 
             AcademyProfiler.push("academy.hud.terminal")
-            if (!mc.gameRenderer.gameRenderState().guiRenderState.isHudHidden) {
-                AcademyProfiler.popPush("academy.hud.ability")
-                AbilityInfoHud.instance.render(main)
-                AcademyProfiler.popPush("academy.hud.toggle")
-                ToggleStatusHud.instance.render(main)
-                EquipmentLockHud.render(main)
-                MusicPlaybackHud.render(main)
-                for (overlay in ClientAddonHooks.hudOverlays()) {
-                    overlay.render(main)
-                }
+            try {
+                TerminalHud.INSTANCE.render(width, height, uiColor, uiDepth, drewStencil)
+            } finally {
+                AcademyProfiler.pop()
             }
-            TerminalHud.INSTANCE.render(width, height, uiColor, uiDepth, drewStencil)
-            AcademyProfiler.pop()
 
             if (drewStencil.get()) {
                 applyGaussian(
@@ -175,20 +199,6 @@ object HudManager {
                 ), mutableListOf(),
                 false
             )
-
-            ProfilerClientHooks.renderOverlay()
-            if (ImGuiUIDebugger.enabled) {
-                ImGuiUtilApi.submit {
-                    for ((name, root) in inspectableRoots()) {
-                        ImGuiUIDebugger.renderContent(
-                            root,
-                            Component.translatable(
-                                "screen.academy.ui_debug.inspector.hud_title", name
-                            ).string
-                        )
-                    }
-                }
-            }
         } finally {
             pool.release(descTemp, ui)
             pool.release(descBlur, blur)

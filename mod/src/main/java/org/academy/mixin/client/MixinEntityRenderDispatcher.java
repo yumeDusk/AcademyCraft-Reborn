@@ -46,6 +46,7 @@ public abstract class MixinEntityRenderDispatcher {
             target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;createRenderState(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;"))
     private EntityRenderState academy$sampleTemporalPose(EntityRenderer<?, ?> renderer, Entity entity,
             float partialTick, Operation<EntityRenderState> original) {
+        if (!TemporalClientRuntime.extractingWorldEntities()) return original.call(renderer, entity, partialTick);
         if (TemporalClientRuntime.protectsLocalRender(entity)) return academy$renderLocal(renderer, entity);
         var state = original.call(renderer, entity, TemporalEntityPresentation.samplePhase(entity, partialTick));
         return academy$finishPose(entity, state, partialTick);

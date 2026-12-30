@@ -84,6 +84,8 @@ public final class CurrentRecharge extends Skill {
         var key = getKey();
         AcademyCraftConfig.registerTypeHandler(key, Client.Config.Action.INSTANCE);
         Client.CONFIG = AcademyCraftClient.Config.INSTANCE.getConfig(key);
+        Client.CONFIG.copyLegacyKeyBinding(Client.KEY_NAME_START, Client.OLD_KEY_NAME_START);
+        Client.CONFIG.copyLegacyKeyBinding(Client.KEY_NAME_END, Client.OLD_KEY_NAME_STOP);
         InputSystem.addKeyBinding(Client.KEY_NAME_START,
                 Client.CONFIG.getKeyBinding(Client.KEY_NAME_START,
                         InputSystem.combo(InputSystem.InputType.KEYBOARD, InputConstants.KEY_H,
@@ -115,6 +117,8 @@ public final class CurrentRecharge extends Skill {
         );
         public static final String KEY_NAME_START = SkillNames.CURRENT_RECHARGE + "_start";
         public static final String KEY_NAME_END = SkillNames.CURRENT_RECHARGE + "_end";
+        private static final String OLD_KEY_NAME_START = SkillNames.CURRENT_RECHARGE + ".use";
+        private static final String OLD_KEY_NAME_STOP = SkillNames.CURRENT_RECHARGE + ".stop";
         public static Config CONFIG = new Config();
         private static boolean active;
 

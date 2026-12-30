@@ -588,7 +588,7 @@ public final class VectorStructureService {
     }
 
     private static boolean isPhysical(ServerLevel level, StructureRef reference) {
-        if (SubLevelStructureRefs.isSubLevel(reference)) {
+        if (isIndependent(reference)) {
             return StructureDynamics.motion(level, reference).isPresent();
         }
         return StructurePhysics.activeRegion(level, reference)
@@ -635,7 +635,7 @@ public final class VectorStructureService {
         if (!StructureProjectileFlight.canObserveKinetic(player, reference)) return PressResult.rejected("kinetic_flight_unavailable");
         var skill = Skills.KINETIC_THROW.get();
         var speed = directThrowSpeed(motion.mass(), skill.hasProficiencyMilestone(player, 3));
-        var direct = SubLevelStructureRefs.isSubLevel(reference);
+        var direct = isIndependent(reference);
         StructurePhysicsRegion region = null;
         if (direct) {
             var owned = SESSIONS.get(player.getUUID());
@@ -953,7 +953,7 @@ public final class VectorStructureService {
         }
         int tier = capture.tier();
         var positions = capture.positions();
-        if (SubLevelStructureRefs.isSubLevel(reference)) {
+        if (isIndependent(reference)) {
             if (program) beginIndependentProgramExtract(player, reference, tier, positions);
             else beginSubLevelLift(player, reference, tier, positions);
             return;
@@ -1619,7 +1619,7 @@ public final class VectorStructureService {
     }
 
     private static boolean isIndependent(StructureRef reference) {
-        return SubLevelStructureRefs.isSubLevel(reference);
+        return StructureBackendRouter.supportsDirectControl(reference);
     }
 
     private static @Nullable NativeStructureProjectionEntity projection(ServerLevel level, StructureRef reference, AABB area) {

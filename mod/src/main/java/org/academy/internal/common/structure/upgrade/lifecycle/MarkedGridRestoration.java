@@ -584,6 +584,7 @@ public final class MarkedGridRestoration implements StructureGridRestoration {
     }
 
     private static Optional<CaptureTarget> target(ServerLevel host, StructureRef reference) {
+        if (reference.backend().equals(StructureBackendRouter.SABLE_ID)) return StructureBackendRouter.captureTarget(host.getServer());
         return SubLevelStructureRefs.isSubLevel(reference) ? Optional.of(new SubLevelCaptureTarget(host.getServer()))
                 : Optional.empty();
     }

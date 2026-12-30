@@ -326,7 +326,7 @@ public final class HighSpeedJetStructureService {
             return ProgramResult.completed("control_acquired", reference);
         }
         var level = player.serverLevel();
-        if (!SubLevelStructureRefs.isSubLevel(reference)) {
+        if (!StructureBackendRouter.supportsDirectControl(reference)) {
             return ProgramResult.rejected("no_matching_session");
         }
         var handle = StructureSpaces.resolve(level.getServer(), reference).orElse(null);
@@ -1145,7 +1145,7 @@ public final class HighSpeedJetStructureService {
             List<BlockPos> positions,
             ServerLevel level
     ) {
-        if (SubLevelStructureRefs.isSubLevel(reference)) {
+        if (StructureBackendRouter.supportsDirectControl(reference)) {
             attachNozzles(player.getUUID(), reference, nozzles);
             var subLevelSession = Session.programSubLevel(reference, level.dimension(),
                     request, List.copyOf(nozzles), targetNozzle, launchDirection, positions.size());
@@ -1224,6 +1224,28 @@ public final class HighSpeedJetStructureService {
         if (SubLevelStructureRefs.isSubLevel(reference)) {
             beginSubLevelSession(player, launchId, reference, request, nozzles,
                     targetNozzle, positions.size(), costMultiplier);
+            return;
+        }
+        if (StructureBackendRouter.SABLE_ID.equals(reference.backend())) {
+            var powerCost = ProgramPowerScale.costMultiplier(request.power);
+            var cpCost = (HighSpeedJet.activationCpCost(1) + positions.size() * 0.25f)
+                    * powerCost * costMultiplier;
+            var airCost = (HighSpeedJet.activationAirCost(1) + positions.size() * 0.5f) * powerCost;
+            if (!HighSpeedJet.Server.executeWithResources(player, cpCost, airCost, () -> {})) {
+                reject(player, "activation_rejected");
+                return;
+            }
+            attachNozzles(player.getUUID(), reference, nozzles);
+            var previousTicks = new HashMap<HighSpeedJetNozzle, Integer>();
+            for (var mount : nozzles) previousTicks.put(mount.nozzle, mount.nozzle.activeTicks());
+            targetNozzle.activate(request.durationTicks);
+            AbilityCastPresentation.triggerPose(player, SkillCastPoseId.AERO_BREEZE_FLICK, 9);
+            var session = new Session(launchId, reference, level.dimension(), request,
+                    previousTicks, nozzles, targetNozzle, launchDirection, positions.size(), null, false);
+            session.subLevelBody = true;
+            session.stage = Stage.SUBLEVEL_DIRECT;
+            session.positions = List.copyOf(positions);
+            SESSIONS.put(player.getUUID(), session);
             return;
         }
         var handle = StructureSpaces.resolve(level.getServer(), reference).orElse(null);

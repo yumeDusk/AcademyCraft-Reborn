@@ -205,7 +205,8 @@ public final class StructureCaptureCoordinator {
         var backend = StructureBackendRouter.captureTarget(host, request.physical()).orElse(null);
         if (backend == null) {
             return StructureCaptureResult.failure(transactionId, StructureCaptureResult.Status.BACKEND_UNAVAILABLE,
-                    "sublevel_runtime_unavailable");
+                    StructureBackendRouter.nativeEnabled(server) ? "sublevel_runtime_unavailable"
+                            : StructureBackendRouter.status(server).diagnostic());
         }
         var journal = journal();
         if (journal == null || !journal.healthy()) {
@@ -1044,7 +1045,7 @@ public final class StructureCaptureCoordinator {
     private void recoverPending() {
         requireRunning();
         var mode = StructureBackendRouter.status(server).mode();
-        if (mode != StructureBackendStatus.Mode.NATIVE) return;
+        if (mode != StructureBackendStatus.Mode.NATIVE && mode != StructureBackendStatus.Mode.SABLE) return;
         var journal = journal();
         if (journal == null || !journal.healthy()) {
             uncertainRecovery = true;
@@ -1140,6 +1141,7 @@ public final class StructureCaptureCoordinator {
     }
 
     private static @Nullable CaptureTarget targetFor(MinecraftServer server, ResourceLocation backendId) {
+        if (StructureBackendRouter.SABLE_ID.equals(backendId)) return StructureBackendRouter.captureTarget(server).orElse(null);
         if (NativeCaptureTarget.ID.equals(backendId)) return new NativeCaptureTarget(server);
         if (SubLevelStructureRefs.BACKEND.equals(backendId)) {
             return SubLevelServer.runtime(server).isPresent()
@@ -1210,7 +1212,7 @@ public final class StructureCaptureCoordinator {
     public static void started(ServerStartedEvent event) {
         var server = event.getServer();
         var mode = StructureBackendRouter.status(server).mode();
-        if (mode != StructureBackendStatus.Mode.NATIVE) return;
+        if (mode != StructureBackendStatus.Mode.NATIVE && mode != StructureBackendStatus.Mode.SABLE) return;
         coordinator(server).recoverPending();
     }
 

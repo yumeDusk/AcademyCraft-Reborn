@@ -107,6 +107,9 @@ val generateMissingPackageInfo = tasks.register("generateMissingPackageInfo") {
         layout.projectDirectory.dir("hack/src/coremod/java").asFile,
         layout.projectDirectory.dir("addon/src/main/java").asFile,
         layout.projectDirectory.dir("addon/src/test/java").asFile,
+        layout.projectDirectory.dir("sable-compat/src/main/java").asFile,
+        layout.projectDirectory.dir("sable-compat/src/test/java").asFile,
+        layout.projectDirectory.dir("sable-compat/src/gametest/java").asFile,
     ).filter { it.isDirectory }
 
     doLast {

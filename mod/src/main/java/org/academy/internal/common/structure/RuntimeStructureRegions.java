@@ -19,6 +19,7 @@ public final class RuntimeStructureRegions implements StructureServices.Regions 
         Objects.requireNonNull(server, "server");
         var status = StructureBackendRouter.status(server);
         return switch (status.mode()) {
+            case SABLE -> Optional.empty();
             case NATIVE -> {
                 try {
                     NativePhysicsRuntime.configuredArtifact();

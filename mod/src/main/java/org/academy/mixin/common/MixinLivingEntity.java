@@ -42,6 +42,7 @@ import org.academy.internal.common.world.damagesource.CategoryDamageRuntime;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.SkillDamageUtil;
 import org.academy.internal.common.world.damagesource.TrueDamageCompatibility;
+import org.academy.internal.common.world.effect.StatusEffects;
 import org.academy.internal.server.ability.VectorDefenseProtection;
 import org.academy.internal.server.damage.DefenseFeedbackSuppression;
 import org.academy.internal.server.entity.EntityDeathRuntime;
@@ -625,11 +626,12 @@ public abstract class MixinLivingEntity implements VectorHealthLedger.Access {
     }
 
     @Inject(method = "canBeAffected", at = @At("HEAD"), cancellable = true)
-    private void academy$protectVectorReflectionEffectApplicability(
+    private void academy$checkEffectApplicability(
             MobEffectInstance effect,
             CallbackInfoReturnable<Boolean> cir
     ) {
-        if (effect != null && VectorDefenseProtection.blocksEffect(LivingEntity.class.cast(this), effect)) {
+        if (effect != null && (effect.getEffect().value() instanceof StatusEffects.AnimationSignal
+                || VectorDefenseProtection.blocksEffect(LivingEntity.class.cast(this), effect))) {
             cir.setReturnValue(false);
         }
     }

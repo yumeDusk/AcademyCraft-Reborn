@@ -20,6 +20,7 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.*;
@@ -58,6 +59,7 @@ import org.academy.internal.client.ability.program.AbilityProgramEditorClient;
 import org.academy.internal.client.animation.AbilityDeveloperSleepClient;
 import org.academy.internal.client.animation.SkillCastAnimationClient;
 import org.academy.internal.client.animation.WingFlightAnimationClient;
+import org.academy.internal.client.animation.YsmAnimationClient;
 import org.academy.internal.client.app.misaka.MisakaDeviceQuotaApp;
 import org.academy.internal.client.app.music.backend.MusicPlayerBackend;
 import org.academy.internal.client.app.music.ui.MusicApp;
@@ -69,6 +71,7 @@ import org.academy.internal.client.app.settings.ui.SkillSettingsApp;
 import org.academy.internal.client.app.tutorial.TutorialApp;
 import org.academy.internal.client.commands.ClientMusicCommand;
 import org.academy.internal.client.commands.ClientProfileCommand;
+import org.academy.internal.client.commands.ClientYsmCommand;
 import org.academy.internal.client.gui.imgui.ImGuiUtilInternal;
 import org.academy.internal.client.gui.screen.AbilityDeveloperLayoutEditor;
 import org.academy.internal.client.gui.screen.MisakaDiningTableScreen;
@@ -234,6 +237,7 @@ public final class AcademyCraftClient {
         InputSystem.tickMaintainedKeyBindings();
         AbilityControlTabletSpecialRenderer.tickHeldItems();
         ImagPhaseDowsingRodClient.tick();
+        YsmAnimationClient.tick();
     }
 
     private static void synchronizePlayerInput() {
@@ -342,6 +346,7 @@ public final class AcademyCraftClient {
         );
         ClientProfileCommand.register(event.getDispatcher());
         ClientMusicCommand.register(event.getDispatcher());
+        if (ModList.get().isLoaded("yes_steve_model")) ClientYsmCommand.register(event.getDispatcher());
     }
 
     private static int setSkillGuiDebug(boolean enabled) {

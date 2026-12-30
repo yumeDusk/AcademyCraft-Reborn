@@ -47,7 +47,7 @@ public abstract class MixinEntityRenderDispatcher {
         }
         if (!shouldRenderShadow && entity instanceof LivingEntity living
                 && RenderSystem.getVertexSorting() == VertexSorting.ORTHOGRAPHIC_Z) {
-            try (var ignoredPreview = EntityRenderContext.inventoryPreview(living)) {
+            try (var ignoredPreview = EntityRenderContext.hudPreview(living, partialTick, light)) {
                 original.call(entity, x, y, z, yaw, partialTick, pose, buffers, light);
             }
             return;

@@ -2,6 +2,8 @@ package org.academy.internal.client.time;
 
 import com.github.exopandora.shouldersurfing.api.client.Perspective;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -20,6 +22,7 @@ import org.academy.api.common.ability.sovereignty.ControlSovereignty;
 import org.academy.api.server.time.TemporalAccumulator;
 import org.academy.api.server.time.TemporalPauseSource;
 import org.academy.internal.client.ability.AbilityAttackInput;
+import org.academy.internal.client.ability.VectorReflectionClientRuntime;
 import org.academy.internal.common.time.TemporalPlayerImmunity;
 import org.academy.internal.server.time.TemporalBoundaryProtection;
 import org.academy.internal.server.time.TemporalControlProvenance;
@@ -270,7 +273,8 @@ public final class TemporalClientRuntime {
     }
 
     public static boolean protectsLocalRender(Entity entity) {
-        return entity instanceof LocalPlayer player && Minecraft.getInstance().player == player && protectsView(player);
+        return entity instanceof LocalPlayer player && Minecraft.getInstance().player == player
+                && RenderSystem.getVertexSorting() != VertexSorting.ORTHOGRAPHIC_Z && protectsView(player);
     }
 
     public static boolean protectsView(LocalPlayer player) {
@@ -280,7 +284,9 @@ public final class TemporalClientRuntime {
     public static boolean protectsCamera(Camera camera) {
         var minecraft = Minecraft.getInstance();
         return minecraft != null && minecraft.gameRenderer != null && minecraft.player != null
-                && minecraft.gameRenderer.getMainCamera() == camera && protectsView(minecraft.player);
+                && minecraft.gameRenderer.getMainCamera() == camera
+                && minecraft.getCameraEntity() == minecraft.player && protectsView(minecraft.player)
+                && !VectorReflectionClientRuntime.isReflectionProtected(minecraft.player);
     }
 
     public static boolean useProtectedCameraSetup(Camera camera) {

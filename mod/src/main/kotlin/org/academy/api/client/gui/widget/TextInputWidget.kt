@@ -160,7 +160,7 @@ open class TextInputWidget(protected val maxLength: Int) : AbstractWidget(), Tex
         )
     }
 
-    private fun renderCaret(context: Canvas) {
+    internal fun caretBounds(): Widget.WidgetLayoutInfo {
         val blob = textLayout()
         val finalScale = 1f
 
@@ -176,13 +176,17 @@ open class TextInputWidget(protected val maxLength: Int) : AbstractWidget(), Tex
 
         val x = originX + (if (line != null) CaretGeometry.caretX(blob, line, caretUnit) else 0f) * finalScale
         val y = originY + (if (line != null) (line.baselineY - line.ascent) else 0f) * finalScale
+        return Widget.WidgetLayoutInfo(x, y, 0.5f, (ascent + descent) * finalScale)
+    }
 
+    private fun renderCaret(context: Canvas) {
+        val caret = caretBounds()
         context.pose().pushPose()
-        context.pose().translate(x, y)
+        context.pose().translate(caret.x, caret.y)
         context.submit(
             FillRectDrawCommand(
-                0.5f,
-                (ascent + descent) * finalScale,
+                caret.width,
+                caret.height,
                 1f,
                 1f,
                 1f,

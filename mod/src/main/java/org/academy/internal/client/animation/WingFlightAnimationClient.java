@@ -133,7 +133,7 @@ public final class WingFlightAnimationClient {
     private record BonePose(Map<String, BoneSnapshot> bones) {
     }
 
-    private static WingPose requestedPose(Player avatar) {
+    static WingPose requestedPose(Player avatar) {
         var override = ClientAddonHooks.wingFlightPoseOverride(avatar);
         if (override != null) return override;
         return WingFlightPose.hasActiveWing(avatar) ? avatar.getData(AttachmentTypes.WING_FLIGHT_POSE.get()) : WingPose.IDLE;

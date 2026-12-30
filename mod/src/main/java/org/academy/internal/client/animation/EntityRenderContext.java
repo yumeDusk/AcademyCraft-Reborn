@@ -37,6 +37,12 @@ public final class EntityRenderContext implements AutoCloseable {
         CURRENT.set(this);
     }
 
+    public static EntityRenderContext hudPreview(LivingEntity entity, float partialTick, int light) {
+        var state = extract(entity, partialTick, light);
+        state.outlineColor = 0;
+        return new EntityRenderContext(state, true);
+    }
+
     public static EntityRenderContext inventoryPreview(LivingEntity entity) {
         var body = entity.yBodyRot;
         var head = entity.yHeadRot;

@@ -174,6 +174,7 @@ public abstract class MixinGameRenderer {
             target = "Lnet/minecraft/client/gui/GuiGraphics;flush()V"))
     private void academy$endFrame(CallbackInfo ignoredCi) {
         NeoForge.EVENT_BUS.post(new WorldCompositeEvent());
+        HudManager.INSTANCE.renderTerminal();
     }
 
     @Inject(method = "close", at = @At("HEAD"))

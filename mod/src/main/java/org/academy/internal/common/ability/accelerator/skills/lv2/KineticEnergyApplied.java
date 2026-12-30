@@ -180,11 +180,7 @@ public class KineticEnergyApplied extends Skill {
         AcademyCraftConfig.registerTypeHandler(key, Client.Config.Action.INSTANCE);
         Client.CONFIG = AcademyCraftClient.Config.INSTANCE.getConfig(key);
         Client.registerSettings();
-        if (!Client.CONFIG.containsKeyBinding(Client.KEY_NAME_BLOCK_BREAK)
-                && Client.CONFIG.containsKeyBinding(Client.OLD_KEY_NAME_SHOCKWAVE_TOGGLE)) {
-            Client.CONFIG.setKeyBinding(Client.KEY_NAME_BLOCK_BREAK,
-                    Client.CONFIG.getKeyBinding(Client.OLD_KEY_NAME_SHOCKWAVE_TOGGLE));
-        }
+        Client.CONFIG.copyLegacyKeyBinding(Client.KEY_NAME_BLOCK_BREAK, Client.OLD_KEY_NAME_SHOCKWAVE_TOGGLE);
 
         InputSystem.addKeyBinding(Client.KEY_NAME_TOGGLE, Client.CONFIG.getKeyBinding(Client.KEY_NAME_TOGGLE,
                 InputSystem.combo(InputSystem.InputType.KEYBOARD, InputConstants.KEY_K,

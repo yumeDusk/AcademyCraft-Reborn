@@ -110,6 +110,7 @@ public final class LightShield extends Skill {
         var key = getKey();
         AcademyCraftConfig.registerTypeHandler(key, Client.Config.Action.INSTANCE);
         Client.CONFIG = AcademyCraftClient.Config.INSTANCE.getConfig(key);
+        Client.CONFIG.copyLegacyKeyBinding(Client.KEY_NAME_END, Client.OLD_KEY_NAME_STOP);
         InputSystem.addKeyBinding(Client.KEY_NAME_START, Client.CONFIG.getKeyBinding(
                 Client.KEY_NAME_START,
                 InputSystem.combo(InputSystem.InputType.KEYBOARD, InputConstants.KEY_H, InputConstants.PRESS, 0)
@@ -138,6 +139,7 @@ public final class LightShield extends Skill {
         );
         public static final String KEY_NAME_START = SkillNames.LIGHT_SHIELD + "_start";
         public static final String KEY_NAME_END = SkillNames.LIGHT_SHIELD + "_end";
+        private static final String OLD_KEY_NAME_STOP = SkillNames.LIGHT_SHIELD + "_stop";
         public static Config CONFIG = new Config();
 
         private static void start() {

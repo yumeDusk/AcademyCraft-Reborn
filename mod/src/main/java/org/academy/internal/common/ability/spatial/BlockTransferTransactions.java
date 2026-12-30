@@ -1,6 +1,7 @@
 package org.academy.internal.common.ability.spatial;
 
 import org.academy.api.common.data.TagValues;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -142,7 +143,7 @@ public final class BlockTransferTransactions {
         var directory = server.getWorldPath(LevelResource.ROOT).resolve("data/academy/zero_dimension_transfers");
         var result = new Context(TransferJournal.atomicOnly(directory));
         CONTEXTS.put(server, result);
-        for (var record : result.journal.records()) {
+        for (var record : result.journal.currentSnapshot().records()) {
             try {
                 var recovery = decode(server, record);
                 lock(recovery.source, recovery.destination, recovery.cells, record.transactionId());
@@ -259,7 +260,9 @@ public final class BlockTransferTransactions {
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {
         var context = CONTEXTS.get(event.getServer());
         if (context == null || event.getServer().getTickCount() % 20 != 0) return;
-        for (var record : context.journal.records()) {
+        var snapshot = context.journal.pollSnapshot(Util.ioPool());
+        if (!snapshot.readable()) return;
+        for (var record : snapshot.records()) {
             if (context.quarantined.contains(record.transactionId())) continue;
             try { recover(event.getServer(), context, record); }
             catch (RuntimeException | IOException failure) {

@@ -1,14 +1,18 @@
 package org.academy.internal.client.animation;
 
-import software.bernie.geckolib.animation.state.BoneSnapshot;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
-import org.academy.api.client.render.state.AvatarRenderState;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
+import org.academy.api.client.render.state.AvatarRenderState;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
+import software.bernie.geckolib.animation.state.BoneSnapshot;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.util.RenderUtil;
 
 import java.util.Map;
 
@@ -16,6 +20,40 @@ public final class GeckoPlayerModelAdapter {
     static final float ROOT_PIVOT_Y = 24.0f;
 
     private GeckoPlayerModelAdapter() {
+    }
+
+    public static boolean applyFlightBone(PoseStack pose, AbstractClientPlayer player, GeoBone bone) {
+        var part = switch (bone.getName()) {
+            case "root" -> "all";
+            case "waist" -> "torso";
+            case "body", "head" -> bone.getName();
+            case "left_arm" -> "leftArm";
+            case "right_arm" -> "rightArm";
+            case "left_leg" -> "leftLeg";
+            case "right_leg" -> "ringhtLeg";
+            default -> null;
+        };
+        if (part == null || !(EntityRenderContext.current(player) instanceof AvatarRenderState state)) return false;
+        var snapshots = WingFlightAnimationClient.modelPose(state, player);
+        if (snapshots == null) return false;
+        if ((state.isUsingItem || state.swingAnimation > 0) && part.endsWith("Arm")) return false;
+        var sample = snapshots.get(part);
+        float pitch = 0, yaw = 0, roll = 0;
+        if (sample != null) {
+            pose.translate(-sample.getOffsetX() / 16, sample.getOffsetY() / 16, sample.getOffsetZ() / 16);
+            pitch = -sample.getRotX();
+            yaw = -sample.getRotY();
+            roll = sample.getRotZ();
+        }
+        if (part.equals("head")) {
+            pitch -= state.xRot * Mth.DEG_TO_RAD;
+            yaw -= state.yRot * Mth.DEG_TO_RAD;
+        }
+        RenderUtil.translateToPivotPoint(pose, bone);
+        RenderUtil.optionalRotateZYX(pose, roll, yaw, pitch);
+        RenderUtil.scaleMatrixForBone(pose, bone);
+        RenderUtil.translateAwayFromPivotPoint(pose, bone);
+        return true;
     }
 
     public static Matrix4f backPose(Matrix4f origin, AvatarRenderState state) {

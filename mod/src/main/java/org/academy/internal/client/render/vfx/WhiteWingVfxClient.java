@@ -167,12 +167,14 @@ public final class WhiteWingVfxClient {
             visual.actorPosition = position;
             var captured = capturedRoots.get(actor.getId());
             var body = HumanoidSurfacePose.get(actor.getId());
-            visual.flightBlend = captured == null || body == null ? 0 : FeatheredWingGeometry.flightBlend(
-                    body[HumanoidSurfacePose.BODY].getUnnormalizedRotation(visual.bodyRotation)
-                            .getEulerAnglesZYX(visual.bodyEuler).x);
             if (captured != null) {
+                float pitch = body == null ? (float) Math.atan2(captured.m21(), -captured.m11())
+                        : body[HumanoidSurfacePose.BODY].getUnnormalizedRotation(visual.bodyRotation)
+                        .getEulerAnglesZYX(visual.bodyEuler).x;
+                visual.flightBlend = FeatheredWingGeometry.flightBlend(pitch);
                 visual.root.translation(camera).mul(captured).translate(0, .30f, .12f).rotateZ(Mth.PI);
             } else {
+                visual.flightBlend = 0;
                 float yaw = Mth.rotLerp(phase, actor.yBodyRotO, actor.yBodyRot);
                 visual.root.translation((float) position.x, (float) position.y + 1.125f, (float) position.z)
                         .rotateY(Mth.PI - yaw * Mth.DEG_TO_RAD).translate(0, 0, .16f);

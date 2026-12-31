@@ -81,6 +81,11 @@ public final class EntityRenderContext implements AutoCloseable {
         return state;
     }
 
+    static @Nullable AvatarRenderState currentAvatar() {
+        var context = CURRENT.get();
+        return context != null && context.state instanceof AvatarRenderState avatar ? avatar : null;
+    }
+
     public static @Nullable EntityRenderState current(Entity entity) {
         var context = CURRENT.get();
         return context != null && context.state.entity == entity ? context.state : null;

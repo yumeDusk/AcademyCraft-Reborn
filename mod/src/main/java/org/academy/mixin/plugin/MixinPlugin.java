@@ -1,5 +1,6 @@
 package org.academy.mixin.plugin;
 
+import net.neoforged.fml.loading.FMLLoader;
 import org.academy.api.client.compatibility.IrisIntegration;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
@@ -30,6 +31,11 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.startsWith("org.academy.mixin.client.MixinYsm")) {
+            return FMLLoader.getLoadingModList().getMods().stream().anyMatch(mod ->
+                    mod.getModId().equals("yes_steve_model")
+                            && mod.getVersion().toString().equals("2.6.5-neoforge+mc1.21.1"));
+        }
         return true;
     }
 

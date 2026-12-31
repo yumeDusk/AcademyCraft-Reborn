@@ -30,6 +30,7 @@ import org.academy.internal.client.render.vfx.WhiteWingVfxClient;
 import org.academy.internal.client.render.effect.TickingVfx;
 import org.academy.internal.client.render.effect.VfxContexts;
 import org.academy.internal.client.render.vfxgraph.wind.VortexRenderBudget;
+import org.academy.internal.common.ability.accelerator.flight.WingFlightPose;
 import org.academy.internal.common.ability.accelerator.skills.lv5.wing.VortexAttackPattern;
 import org.academy.api.common.ability.development.AbilityDevelopmentProfiles;
 import org.academy.internal.common.attachment.AttachmentTypes;
@@ -360,15 +361,15 @@ public final class Accelerator extends AbilityCategory {
                 var level = Minecraft.getInstance().level;
                 if (level == null) return;
                 var roots = WingAvatarRegistry.bodyEntries();
-                sampleBlackGraphs(ctx, roots);
-                WhiteWingVfxClient.sample(ctx, roots);
                 for (var avatar : AvatarBackPose.entries()) {
                     int id = avatar.state().id;
                     if (!roots.containsKey(id) && level.getEntity(id) instanceof Player player
-                            && isActive(player, WingKind.STORM)) {
+                            && WingFlightPose.hasActiveWing(player)) {
                         roots.put(id, avatar.torso());
                     }
                 }
+                sampleBlackGraphs(ctx, roots);
+                WhiteWingVfxClient.sample(ctx, roots);
                 WingTornadoGraphVfx.sync(ctx, roots);
             }
 

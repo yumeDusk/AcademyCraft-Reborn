@@ -133,6 +133,17 @@ public final class WingFlightAnimationClient {
     private record BonePose(Map<String, BoneSnapshot> bones) {
     }
 
+    static @Nullable Map<String, BoneSnapshot> modelPose(AvatarRenderState state, Player avatar) {
+        var flight = bonePose(state);
+        if (flight == null && hovering(avatar)) return Map.of();
+        return flight;
+    }
+
+    static boolean hovering(Player avatar) {
+        if (avatar.onGround() || avatar.isPassenger() || !avatar.isAlive()) return false;
+        return WingFlightPose.hasActiveWing(avatar) || ClientAddonHooks.wingFlightPoseOverride(avatar) != null;
+    }
+
     static WingPose requestedPose(Player avatar) {
         var override = ClientAddonHooks.wingFlightPoseOverride(avatar);
         if (override != null) return override;

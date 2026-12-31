@@ -15,11 +15,12 @@ import org.academy.internal.common.world.effect.StatusEffects;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 public final class YsmAnimations {
-    private static final Map<String, String> BONES = Map.of(
+    static final Map<String, String> BONES = Map.of(
             "all", "Root", "torso", "UpBody", "head", "Head", "rightArm", "RightArm",
             "leftArm", "LeftArm", "ringhtLeg", "RightLeg", "leftLeg", "LeftLeg"
     );
@@ -48,11 +49,15 @@ public final class YsmAnimations {
             if (source == null) continue;
             var name = "academy_" + phase.name().toLowerCase(Locale.ROOT);
             var clip = retarget(wings.getAsJsonObject(source), mapping, false);
+            alignFlight(clip);
             if (phase == Phase.STOP_FLYING_SLOW) reverse(clip);
+            resetFlightJoints(clip, names);
             install(animations, name, clip);
             flight.add(phase.ordinal(), name);
         }
-        controllers.add("player.post_main_academy_flight", flight.build());
+        var hover = animations.has("fly") ? "fly" : "academy_flying_slow";
+        flight.add(YsmAnimationClient.HOVER, hover);
+        controllers.add("player.parallel_academy_flight", flight.build());
 
         var cast = new Controller(StatusEffects.CAST_ANIMATION.getId());
         var skills = load(resources, SkillCastAnimations.ANIMATION_RESOURCE);
@@ -65,7 +70,7 @@ public final class YsmAnimations {
             cast.add(pose.ordinal(), name);
             cast.add(pose.ordinal() + YsmAnimationClient.MIRRORED, name + "_left");
         }
-        controllers.add("player.post_hold_academy_cast", cast.build());
+        controllers.add("player.parallel_academy_skill", cast.build());
         var result = new JsonObject();
         result.addProperty("format_version", "1.19.0");
         result.add("animation_controllers", controllers);
@@ -112,6 +117,33 @@ public final class YsmAnimations {
         return clip;
     }
 
+    private static void alignFlight(JsonObject clip) {
+        for (var bone : clip.getAsJsonObject("bones").entrySet()) {
+            var rotations = bone.getValue().getAsJsonObject().getAsJsonObject("rotation");
+            for (var frame : rotations.entrySet()) {
+                var value = frame.getValue();
+                var xyz = value.isJsonObject() ? value.getAsJsonObject().getAsJsonArray("vector") : value.getAsJsonArray();
+                xyz.set(0, new JsonPrimitive(-xyz.get(0).getAsDouble()));
+                xyz.set(1, new JsonPrimitive(-xyz.get(1).getAsDouble()));
+            }
+        }
+    }
+
+    private static void resetFlightJoints(JsonObject clip, Map<String, String> names) {
+        var bones = clip.getAsJsonObject("bones");
+        for (var key : List.of("leftlowerleg", "rightlowerleg", "leftforearm", "rightforearm")) {
+            var name = names.get(key);
+            if (name == null) continue;
+            var joint = new JsonObject();
+            var rotation = new JsonArray();
+            rotation.add(0);
+            rotation.add(0);
+            rotation.add(0);
+            joint.add("rotation", rotation);
+            bones.add(name, joint);
+        }
+    }
+
     private static void reverse(JsonObject clip) {
         var duration = clip.get("animation_length").getAsBigDecimal();
         for (var bone : clip.getAsJsonObject("bones").entrySet()) {
@@ -143,14 +175,15 @@ public final class YsmAnimations {
         }
 
         void add(int level, String name) {
-            choices.add(choice(name, query + " == " + level));
+            var stateName = "pose_" + level;
+            choices.add(choice(stateName, query + " == " + level));
             var state = new JsonObject();
             var animations = new JsonArray();
             animations.add(name);
             state.add("animations", animations);
             state.addProperty("blend_transition", 0.08);
             state.add("transitions", transition("default", query + " != " + level));
-            states.add(name, state);
+            states.add(stateName, state);
         }
 
         private static JsonObject choice(String target, String condition) {

@@ -187,7 +187,10 @@
     "client.MixinTemporalParticleEvents",
     "client.MixinTemporalSingleQuadParticle",
     "client.MixinTemporalTrackingEmitter",
-    "client.MixinWeatherEffectRenderer"
+    "client.MixinWeatherEffectRenderer",
+    "client.MixinYsmBone",
+    "client.MixinYsmModel",
+    "client.MixinYsmPlayerRenderer"
   ],
   "injectors": {
     "defaultRequire": 1

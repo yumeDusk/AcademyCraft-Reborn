@@ -34,7 +34,8 @@ public final class AvatarBackPose {
         if (state.isInvisible || state.isSpectator || AVATARS.containsKey(state.id)) return;
         var client = Minecraft.getInstance();
         var viewer = client.getCameraEntity();
-        if (viewer != null && viewer.getId() == state.id && client.options.getCameraType().isFirstPerson()) return;
+        if (viewer != null && client.options.getCameraType().isFirstPerson()
+                && client.level != null && client.level.getEntity(state.id) == viewer) return;
         var origin = new Matrix4f(pose.last().pose()).translate((float) x, (float) y, (float) z);
         AVATARS.put(state.id, new AvatarBackPose(state, origin, transform));
     }

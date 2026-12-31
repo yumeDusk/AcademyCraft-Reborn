@@ -190,6 +190,7 @@ public abstract class MixinGameRenderer {
     )
     private void afterGuiRender(DeltaTracker ignoredDeltaTracker, boolean ignoredAdvanceGameTime, CallbackInfo ignoredCi) {
         NeoForge.EVENT_BUS.post(new WorldCompositeEvent());
+        HudManager.INSTANCE.renderTerminal();
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/resource/CrossFrameResourcePool;endFrame()V"))

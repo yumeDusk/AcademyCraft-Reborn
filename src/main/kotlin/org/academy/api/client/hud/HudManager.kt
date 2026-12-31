@@ -93,6 +93,25 @@ object HudManager {
 
         val mc = Minecraft.getInstance()
         val main = mc.gameRenderer.mainRenderTarget()
+        AcademyProfiler.push("academy.hud.ability")
+        AbilityInfoHud.instance.render(main)
+        AcademyProfiler.popPush("academy.hud.toggle")
+        ToggleStatusHud.instance.render(main)
+        ControlledTargetsHud.instance.render(main)
+        EquipmentLockHud.render(main)
+        MusicPlaybackHud.render(main)
+        AcademyProfiler.pop()
+        ProfilerClientHooks.renderOverlay()
+        if (ImGuiUIDebugger.enabled) {
+            ImGuiUIDebugger.renderHud(main, inspectableRoots())
+        }
+    }
+
+    fun renderTerminal() {
+        if (!AcademyCraftClient.isRenderInitialized() || !TerminalHud.isActive) return
+
+        val mc = Minecraft.getInstance()
+        val main = mc.gameRenderer.mainRenderTarget()
         val width = main.width
         val height = main.height
 
@@ -113,15 +132,11 @@ object HudManager {
             val drewStencil = AtomicBoolean()
 
             AcademyProfiler.push("academy.hud.terminal")
-            AcademyProfiler.popPush("academy.hud.ability")
-            AbilityInfoHud.instance.render(main)
-            AcademyProfiler.popPush("academy.hud.toggle")
-            ToggleStatusHud.instance.render(main)
-            ControlledTargetsHud.instance.render(main)
-            EquipmentLockHud.render(main)
-            MusicPlaybackHud.render(main)
-            TerminalHud.INSTANCE.render(width, height, uiColor, uiDepth, drewStencil)
-            AcademyProfiler.pop()
+            try {
+                TerminalHud.INSTANCE.render(width, height, uiColor, uiDepth, drewStencil)
+            } finally {
+                AcademyProfiler.pop()
+            }
 
             if (drewStencil.get()) {
                 BackdropBlur.applyGaussian(
@@ -155,11 +170,6 @@ object HudManager {
                 ), mutableListOf(),
                 false
             )
-
-            ProfilerClientHooks.renderOverlay()
-            if (ImGuiUIDebugger.enabled) {
-                ImGuiUIDebugger.renderHud(main, inspectableRoots())
-            }
         } finally {
             pool.release(descTemp, ui)
             pool.release(descBlur, blur)

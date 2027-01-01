@@ -69,6 +69,8 @@ import org.misaka.api.common.network.packet.PacketType;
 import java.util.List;
 import java.util.Objects;
 
+import static org.academy.api.server.ability.WorldBlockTargets.hasChunkAt;
+
 public final class DefensiveTeleport extends Skill {
     static final double SELECTION_SIZE = 5.0;
     static final double MAX_SELECTION_DISTANCE = 20.0;
@@ -277,7 +279,7 @@ public final class DefensiveTeleport extends Skill {
             var mark = LocationTeleport.Server.getDefensiveMark(player);
             if (mark == null) return;
             var destinationLevel = LocationTeleport.Server.resolveLevel(player, mark);
-            if (destinationLevel == null || !player.serverLevel().isLoaded(BlockPos.containing(center))) {
+            if (destinationLevel == null || !hasChunkAt(player.serverLevel(), BlockPos.containing(center))) {
                 return;
             }
             LocationTeleport.Server.forceDestinationChunk(destinationLevel, mark.x(), mark.z(),

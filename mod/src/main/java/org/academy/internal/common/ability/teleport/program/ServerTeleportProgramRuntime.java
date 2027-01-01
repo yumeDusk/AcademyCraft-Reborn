@@ -272,9 +272,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
         var entity = requireEntityTarget(entityReference);
         var destination = targets.requireLocalPosition(position);
         var block = BlockPos.containing(destination);
-        if (!hasChunkAt(player.level(), block)
-                || block.getY() < player.level().getMinBuildHeight()
-                || block.getY() >= (player.level().getMaxBuildHeight() - 1)) return false;
+        if (!player.level().isLoaded(block)) return false;
         var moved = entity.getBoundingBox().move(destination.subtract(entity.position()));
         return player.level().getWorldBorder().isWithinBounds(moved)
                 && player.level().noCollision(entity, moved);
@@ -944,9 +942,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
                     target, level, requested, maximumDisplacement, limitDistance);
         }
         var block = BlockPos.containing(requested);
-        if (!hasChunkAt(level, block)
-                || block.getY() < level.getMinBuildHeight()
-                || block.getY() >= (level.getMaxBuildHeight() - 1)) {
+        if (!level.isLoaded(block)) {
             throw new IllegalArgumentException("Teleport destination is not loaded");
         }
         if (limitDistance && (!actionReach.permitsStep(target.position(), requested)
@@ -1084,9 +1080,7 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
             throw new IllegalArgumentException("Teleport block is in another dimension");
         }
         var position = new BlockPos(x, y, z);
-        if (!hasChunkAt(targets.level(), position)
-                || position.getY() < targets.level().getMinBuildHeight()
-                || position.getY() >= (targets.level().getMaxBuildHeight() - 1)
+        if (!targets.level().isLoaded(position)
                 || !actionReach.contains(Vec3.atCenterOf(position))) {
             throw new IllegalArgumentException("Teleport block is outside program range");
         }

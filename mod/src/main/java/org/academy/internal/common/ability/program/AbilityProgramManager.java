@@ -1257,6 +1257,14 @@ public final class AbilityProgramManager {
         }
 
         @SubscribePacket
+        public static void updateSight(ProgramSight.OffsetPacket packet) {
+            var player = packet.getPacketListener().getPlayer();
+            if (player.isAlive() && !player.isSpectator() && unlocked(player)) {
+                ProgramSight.accept(player, packet.offset);
+            }
+        }
+
+        @SubscribePacket
         public static void updateKeys(ProgramKeyState.InputPacket packet) {
             var player = packet.getPacketListener().getPlayer();
             if (player.isAlive() && !player.isSpectator() && unlocked(player)) {

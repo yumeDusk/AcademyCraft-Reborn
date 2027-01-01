@@ -107,6 +107,7 @@ import org.academy.internal.common.ability.mentalout.skills.lv5.MindDestruction;
 import org.academy.internal.common.ability.mentalout.skills.lv5.WideAreaInterference;
 import org.academy.internal.common.ability.program.AbilityProgramManager;
 import org.academy.internal.common.ability.program.ProgramKeyState;
+import org.academy.internal.common.ability.program.ProgramSight;
 import org.academy.internal.common.ability.teleport.chunk.ChunkLeapPackets;
 import org.academy.internal.common.ability.teleport.network.InstantTeleportSyncPacket;
 import org.academy.internal.common.ability.teleport.skills.lv1.ThreateningTeleport;
@@ -1168,6 +1169,9 @@ public final class PacketTypes {
             ABILITY_PROGRAM_KEYS = PACKET_TYPES.register("ability_program_keys",
             () -> new PacketType<>(ProgramKeyState.InputPacket.class,
                     ProgramKeyState.InputPacket.CODEC));
+    public static final DeferredHolder<PacketType<?, ?>, PacketType<ServerGamePacketListenerImpl, ProgramSight.OffsetPacket>>
+            ABILITY_PROGRAM_SIGHT = PACKET_TYPES.register("ability_program_sight",
+            () -> new PacketType<>(ProgramSight.OffsetPacket.class, ProgramSight.OffsetPacket.CODEC));
     public static final DeferredHolder<PacketType<?, ?>, PacketType<ClientPacketListener, AbilityProgramManager.SyncPacket>>
             ABILITY_PROGRAM_SYNC = PACKET_TYPES.register("ability_program_sync",
             () -> new PacketType<>(AbilityProgramManager.SyncPacket.class,

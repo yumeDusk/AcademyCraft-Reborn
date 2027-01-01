@@ -349,6 +349,8 @@ public final class WingVfx implements Vfx {
                 roots.put(id, avatar.torso());
             }
         }
+        var viewer = minecraft.getCameraEntity();
+        if (viewer != null && minecraft.options.getCameraType().isFirstPerson()) roots.remove(viewer.getId());
         if (roots.isEmpty()) return;
 
         var counts = new EnumMap<WingKind, Integer>(WingKind.class);

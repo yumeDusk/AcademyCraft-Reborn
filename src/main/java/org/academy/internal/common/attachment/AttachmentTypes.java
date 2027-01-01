@@ -214,6 +214,10 @@ public final class AttachmentTypes {
                     .sync(ByteBufCodecs.BOOL)
                     .build()
     );
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> COORDINATED_TARGET =
+            REGISTER.register("coordinated_target", () -> AttachmentType.builder(() -> -1)
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.VAR_INT).build());
+
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> DARKMATTER_SIX_WINGS = REGISTER.register("darkmatter_six_wings",
             () -> AttachmentType
                     .builder(DEFAULT_FALSE)

@@ -21,6 +21,7 @@ import org.academy.api.client.render.vfx.VfxSink;
 import org.academy.internal.client.time.TemporalEffectHistory;
 import org.academy.api.client.resources.R;
 import org.academy.internal.client.ability.mentalout.MentaloutRosterClientState;
+import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.client.time.TemporalEntityPresentation;
 import org.academy.internal.client.time.TemporalPresentationClock;
 import org.joml.Vector2f;
@@ -74,7 +75,9 @@ public final class MentalTargetStarVfx implements Vfx {
     public void sample(VfxFrameContext ctx, VfxSink sink) {
         if (Minecraft.getInstance().level != level) return;
         var entries = MentaloutRosterClientState.snapshot().entries();
-        if (entries.isEmpty()) return;
+        var client = Minecraft.getInstance();
+        var targetId = client.player == null ? -1 : client.player.getExistingData(AttachmentTypes.COORDINATED_TARGET.get()).orElse(-1);
+        if (entries.isEmpty() && targetId < 0) return;
 
         var camera = ctx.camera();
         var camPos = camera.pos();
@@ -83,6 +86,23 @@ public final class MentalTargetStarVfx implements Vfx {
         float partial = ctx.partialTick();
         var camEntity = Minecraft.getInstance().getCameraEntity();
 
+        if (targetId >= 0 && level.getEntity(targetId) instanceof LivingEntity linked && linked.isAlive()
+                && (linked != camEntity || !client.options.getCameraType().isFirstPerson())) {
+            var position = TemporalEntityPresentation.samplePosition(linked, partial);
+            var targetSink = TemporalEffectHistory.sink(sink, linked, position);
+            if (targetSink != null && VfxVisibility.sphere(camera, position, linked.getBbHeight() + 1)) {
+                var center = position.toVector3f();
+                center.y += linked.getBbHeight() * 0.72f;
+                var radius = linked.getBbWidth() * 0.5f + 0.18f;
+                var phase = (float) (TemporalPresentationClock.sampleEntityTicks(linked) * 0.095);
+                for (int side = -1; side <= 1; side += 2) {
+                    var point = new Vector3f(center).add(side * radius * Mth.cos(phase),
+                            side * 0.12f * Mth.sin(phase * 2), side * radius * Mth.sin(phase));
+                    drawStar(targetSink, point, right, up, 0.19f, new Vector4f(1, 0.95f, 0.64f, 1),
+                            new Vector4f(1, 0.70f, 0.13f, 0.82f));
+                }
+            }
+        }
         for (var entry : entries) {
             var entity = level.getEntity(entry.entityId());
             if (!(entity instanceof LivingEntity living) || living.isRemoved() || !living.isAlive()) continue;
@@ -133,18 +153,21 @@ public final class MentalTargetStarVfx implements Vfx {
                 glowColor = new Vector4f(1.0f, 0.64f, 0.14f, 0.66f);
             }
 
-            Vector3f center = new Vector3f((float) ex, (float) headY, (float) ez);
-            Vector3f rx = new Vector3f(right).mul(halfSize);
-            Vector3f ry = new Vector3f(up).mul(halfSize);
-            Vector3f c0 = new Vector3f(center).sub(rx).sub(ry);
-            Vector3f c1 = new Vector3f(center).add(rx).sub(ry);
-            Vector3f c2 = new Vector3f(center).add(rx).add(ry);
-            Vector3f c3 = new Vector3f(center).sub(rx).add(ry);
-
-            var texture = R.textures.ability.mentalout.mental_star_twin;
-            targetSink.push(new BaseQuad(texture, c0, c1, c2, c3, baseColor));
-            targetSink.push(new GlowQuad(texture, c0, c1, c2, c3, glowColor));
+            drawStar(targetSink, new Vector3f((float) ex, (float) headY, (float) ez), right, up, halfSize, baseColor, glowColor);
         }
+    }
+
+    private static void drawStar(VfxSink sink, Vector3f center, Vector3f right, Vector3f up, float halfSize,
+                                 Vector4f baseColor, Vector4f glowColor) {
+        var rx = new Vector3f(right).mul(halfSize);
+        var ry = new Vector3f(up).mul(halfSize);
+        var c0 = new Vector3f(center).sub(rx).sub(ry);
+        var c1 = new Vector3f(center).add(rx).sub(ry);
+        var c2 = new Vector3f(center).add(rx).add(ry);
+        var c3 = new Vector3f(center).sub(rx).add(ry);
+        var texture = R.textures.ability.mentalout.mental_star_twin;
+        sink.push(new BaseQuad(texture, c0, c1, c2, c3, baseColor));
+        sink.push(new GlowQuad(texture, c0, c1, c2, c3, glowColor));
     }
 
     @Override

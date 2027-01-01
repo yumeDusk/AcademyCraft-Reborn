@@ -51,6 +51,7 @@ import org.academy.internal.common.ability.accelerator.reflection.VectorHealthLe
 import org.academy.internal.common.ability.accelerator.reflection.ActorVectorReflection;
 import org.academy.internal.common.ability.accelerator.reflection.compat.*;
 import org.academy.internal.common.ability.accelerator.skills.lv3.VectorDeviation;
+import org.academy.internal.common.ability.accelerator.skills.lv5.wing.WingSurvivalRuntime;
 import org.academy.internal.common.attribute.PlayerAttributeRuntime;
 import org.academy.internal.common.entitycontrol.EntityControlApi;
 import org.academy.internal.common.network.PacketTypes;
@@ -631,6 +632,7 @@ public class VectorReflection extends Skill {
 
         public static void imaginebreaker(@Nullable ServerPlayer player, float amount) {
             if (player == null || !Float.isFinite(amount) || !(amount > 0.0f)) return;
+            if (WingSurvivalRuntime.interceptImagineBreaker(player, amount)) return;
             if (!isVectorDefenseActive(player)) return;
 
             VectorHealthLedger.arm(player);

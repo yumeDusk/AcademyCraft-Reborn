@@ -358,7 +358,8 @@ public final class Accelerator extends AbilityCategory {
 
             @Override
             public void tick(FrameContext ctx) {
-                var level = Minecraft.getInstance().level;
+                var minecraft = Minecraft.getInstance();
+                var level = minecraft.level;
                 if (level == null) return;
                 var roots = WingAvatarRegistry.bodyEntries();
                 sampleBlackGraphs(ctx, roots);
@@ -370,6 +371,8 @@ public final class Accelerator extends AbilityCategory {
                         roots.put(id, avatar.torso());
                     }
                 }
+                var viewer = minecraft.getCameraEntity();
+                if (viewer != null && minecraft.options.getCameraType().isFirstPerson()) roots.remove(viewer.getId());
                 WingTornadoGraphVfx.sync(ctx, roots);
             }
 

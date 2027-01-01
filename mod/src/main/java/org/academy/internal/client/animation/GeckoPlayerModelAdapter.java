@@ -18,6 +18,12 @@ public final class GeckoPlayerModelAdapter {
     private GeckoPlayerModelAdapter() {
     }
 
+    public static float capePitch(float vanillaPitch, float torsoPitch) {
+        float restPitch = 6.0f * Mth.DEG_TO_RAD;
+        float forwardLean = Math.max(0.0f, vanillaPitch - restPitch);
+        return vanillaPitch - Math.min(forwardLean, Math.max(0.0f, torsoPitch));
+    }
+
     public static Matrix4f backPose(Matrix4f origin, AvatarRenderState state) {
         var pose = origin.rotateY(Mth.PI - state.bodyRot * Mth.DEG_TO_RAD).scale(state.scale);
         if (state.isFallFlying) {

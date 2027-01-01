@@ -6,7 +6,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.academy.addon.client.AddonResources;
-import org.academy.addon.client.darkmatter.DarkmatterClientState;
 import org.academy.addon.common.darkmatter.*;
 import org.academy.addon.common.darkmatter.skills.lv1.DarkmatterShaping;
 import org.academy.addon.registry.AddonSkills;
@@ -142,6 +141,7 @@ public final class DarkmatterShapingScreen extends UiScreen {
     private DarkmatterBlockBehavior blockBehavior = DarkmatterBlockBehavior.NONE;
     private @Nullable DarkmatterLiquid blockLiquid;
     private boolean requestPending;
+    private int displayedLevel;
 
     public DarkmatterShapingScreen() {
         super(Component.translatable("screen.academy.darkmatter_shaping.title"));
@@ -221,19 +221,8 @@ public final class DarkmatterShapingScreen extends UiScreen {
                 .width(btnW).heightMode(SizeMode.WRAP_CONTENT));
         var index = 0;
         for (var shape : DarkmatterShape.values()) {
-            var unlocked = shape.isUnlockedAt(currentAbilityLevel());
-            var name = Component.translatable(shape.translationKey()).getString();
-            var button = textButton(unlocked ? name : Component.translatable(
-                    "screen.academy.darkmatter_shaping.locked.entry", name,
-                    shape.requiredAbilityLevel()).getString(), btnW, 18);
-            button.setOnClickListener(_ -> selectShape(shape));
-            button.setEnabled(unlocked);
-            button.setAlpha(unlocked ? 1.0f : 0.34f);
-            button.setTooltipText((unlocked
-                    ? Component.translatable("screen.academy.darkmatter_shaping.shape.tooltip",
-                    shape.baseMatterCost())
-                    : Component.translatable("screen.academy.darkmatter_shaping.shape.tooltip.locked",
-                    shape.baseMatterCost(), shape.requiredAbilityLevel())).getString());
+            var button = textButton("", btnW, 18);
+            button.setOnClickListener(unused -> selectShape(shape));
             shapeButtons.put(shape, button);
             content.addChild("shape_" + index++, button);
         }
@@ -529,8 +518,20 @@ public final class DarkmatterShapingScreen extends UiScreen {
     }
 
     private void refreshAll() {
+        displayedLevel = currentAbilityLevel();
         shapeButtons.forEach((shape, button) -> {
-            var unlocked = shape.isUnlockedAt(currentAbilityLevel());
+            var unlocked = shape.isUnlockedAt(displayedLevel);
+            var name = Component.translatable(shape.translationKey()).getString();
+            if (button.getChildren().get("label") instanceof TextWidget label) {
+                label.setText(unlocked ? name : Component.translatable(
+                        "screen.academy.darkmatter_shaping.locked.entry", name,
+                        shape.requiredAbilityLevel()).getString());
+            }
+            button.setTooltipText((unlocked
+                    ? Component.translatable("screen.academy.darkmatter_shaping.shape.tooltip",
+                    shape.baseMatterCost())
+                    : Component.translatable("screen.academy.darkmatter_shaping.shape.tooltip.locked",
+                    shape.baseMatterCost(), shape.requiredAbilityLevel())).getString());
             button.setSelected(unlocked && shape == selectedShape);
             button.setEnabled(unlocked);
             button.setAlpha(unlocked ? 1.0f : 0.34f);
@@ -705,6 +706,7 @@ public final class DarkmatterShapingScreen extends UiScreen {
     @Override
     public void tick() {
         super.tick();
+        if (displayedLevel != currentAbilityLevel()) refreshAll();
         if (Double.isFinite(lastModifierMouseX)
                 && Double.isFinite(lastModifierMouseY)) {
             updateModifierHover(lastModifierMouseX, lastModifierMouseY);
@@ -850,7 +852,7 @@ public final class DarkmatterShapingScreen extends UiScreen {
     }
 
     private DarkmatterShapingProfile previewProfile() {
-        var level = Math.clamp(DarkmatterClientState.level(), 1, 5);
+        var level = currentAbilityLevel();
         var total = level * 50;
         var alpha = Math.round(total * alphaPercent / 100.0f);
         return new DarkmatterShapingProfile(level, alpha, total - alpha, modifiers);
@@ -961,7 +963,7 @@ public final class DarkmatterShapingScreen extends UiScreen {
     }
 
     private static int currentAbilityLevel() {
-        return Math.clamp(DarkmatterClientState.level(), 1, 5);
+        return Math.clamp(AbilitySystemClient.getLevel().getLevelCode(), 1, 5);
     }
 
     public void acceptServerResult(DarkmatterShaping.Result result) {

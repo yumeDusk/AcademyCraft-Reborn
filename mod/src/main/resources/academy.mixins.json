@@ -133,6 +133,7 @@
     "client.MixinPlayerRenderer",
     "client.MixinBlockEntityRenderDispatcher",
     "client.MixinCamera",
+    "client.MixinCapeLayer",
     "client.MixinChunkSectionsSurfaceMask",
     "client.MixinClientEntity",
     "client.MixinClientEntityExecution",

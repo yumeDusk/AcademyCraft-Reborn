@@ -19,7 +19,13 @@ public final class YsmPlayerPose {
             "MAllBody", "AllBody", "DownBody", "UpperBody", "AllHead", "MHead", "Arm", "Leg",
             "LeftLowerLeg", "RightLowerLeg", "LeftFoot", "RightFoot"
     );
+    private static final List<List<String>> LONG_HAIR_CHAINS = List.of(
+            List.of("FLongHair", "MLongHair", "LongHair", "BackHair", "long_hair", "back_hair"),
+            List.of("FLongLeftHair", "MLongLeftHair", "LongLeftHair"),
+            List.of("FLongRightHair", "MLongRightHair", "LongRightHair")
+    );
     private final int length;
+    private final int[] longHairRoots;
     private final Map<String, Integer> offsets = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
     public interface Bone {
@@ -36,6 +42,9 @@ public final class YsmPlayerPose {
             if (bones.get(i) instanceof Bone bone) offsets.putIfAbsent(bone.academy$boneName(), i * STRIDE);
         }
         if (!offsets.keySet().containsAll(YsmAnimations.BONES.values())) offsets.clear();
+        longHairRoots = LONG_HAIR_CHAINS.stream()
+                .flatMapToInt(chain -> chain.stream().filter(offsets::containsKey).limit(1).mapToInt(offsets::get))
+                .toArray();
     }
 
     public static float[] apply(Object model, float[] pose) {
@@ -80,6 +89,13 @@ public final class YsmPlayerPose {
             frame[i + 5] = sample.getOffsetZ();
         }
         int head = offsets.get("Head");
+        float flightPitch = frame[head];
+        for (int root : longHairRoots) frame[root] -= flightPitch;
+        var cape = offsets.get("Cape");
+        if (cape != null) {
+            float torsoPitch = -frame[offsets.get("Root")] - frame[offsets.get("UpBody")];
+            frame[cape] = -GeckoPlayerModelAdapter.capePitch(-frame[cape], torsoPitch);
+        }
         frame[head] -= state.xRot * Mth.DEG_TO_RAD;
         frame[head + 1] -= state.yRot * Mth.DEG_TO_RAD;
     }

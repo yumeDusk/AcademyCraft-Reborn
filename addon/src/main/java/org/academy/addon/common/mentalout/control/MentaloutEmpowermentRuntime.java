@@ -1,6 +1,7 @@
 package org.academy.addon.common.mentalout.control;
 
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -21,9 +22,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.academy.AcademyCraft;
 import org.academy.addon.common.mentalout.skills.lv5.MindDestruction;
 import org.academy.addon.common.mentalout.skills.lv5.WideAreaInterference;
+import org.academy.addon.registry.AddonAttachmentTypes;
 import org.academy.addon.registry.AddonSkills;
 import org.academy.api.common.ability.program.ProgramActionTransaction;
 import org.academy.api.common.attribute.PlayerAttributes;
+import org.academy.api.server.ability.AbilityResourceAccount;
 import org.academy.api.server.ability.CoordinatedEmpowermentQuery;
 import org.academy.api.server.ability.CpSponsorshipService;
 import org.jspecify.annotations.Nullable;
@@ -67,7 +70,7 @@ public final class MentaloutEmpowermentRuntime {
         if (hooksInstalled) return;
         hooksInstalled = true;
         CoordinatedEmpowermentQuery.install(new QueryProvider());
-        CpSponsorshipService.install(MentaloutEmpowermentRuntime::payCpShortfall);
+        CpSponsorshipService.install(MentaloutEmpowermentRuntime::reserveCpShortfall);
     }
 
     public static Mode modeOf(ServerPlayer controller) {
@@ -134,6 +137,7 @@ public final class MentaloutEmpowermentRuntime {
         if (next == null) throw new IllegalStateException("No valid empowerment target");
         installHooks();
         var server = controller.serverLevel().getServer();
+        currentServer = server;
         var previous = BY_CONTROLLER.get(next.controllerId);
         var owner = next.coordinatedTarget == null ? null : COORDINATED_TARGET_TO_CONTROLLER.get(next.coordinatedTarget);
         var displaced = owner == null || owner.equals(next.controllerId) ? null : BY_CONTROLLER.get(owner);
@@ -167,6 +171,17 @@ public final class MentaloutEmpowermentRuntime {
             public void released() {
                 if (BY_CONTROLLER.get(next.controllerId) != next) return;
                 next.published = true;
+                if (next.coordinatedTarget != null) {
+                    var linked = findLiving(server, next.coordinatedTarget);
+                    if (linked != null) {
+                        controller.setData(AddonAttachmentTypes.COORDINATED_TARGET.get(), linked.getId());
+                        if (linked instanceof ServerPlayer player
+                                && (previous == null || !next.coordinatedTarget.equals(previous.coordinatedTarget))) {
+                            player.displayClientMessage(Component.translatable(
+                                    "message.academy.mentalout.coordinated_by", controller.getDisplayName()), true);
+                        }
+                    }
+                }
                 for (var id : next.appliedTargets) {
                     var target = findLiving(server, id);
                     if (target != null) mirrorEffects(controller, target, next);
@@ -192,6 +207,10 @@ public final class MentaloutEmpowermentRuntime {
                 || !eligible(controller, findLiving(server, previous.coordinatedTarget), MAX_LINK_RANGE))) return;
         if (previous.coordinatedTarget != null) {
             COORDINATED_TARGET_TO_CONTROLLER.put(previous.coordinatedTarget, previous.controllerId);
+            if (previous.published) {
+                var linked = findLiving(server, previous.coordinatedTarget);
+                if (linked != null) controller.setData(AddonAttachmentTypes.COORDINATED_TARGET.get(), linked.getId());
+            }
         }
         if (previous.mode == Mode.WIDE_AREA) {
             previous.appliedTargets.removeIf(id -> !eligible(controller, findLiving(server, id),
@@ -222,6 +241,10 @@ public final class MentaloutEmpowermentRuntime {
         if (session == null) return;
         if (session.coordinatedTarget != null) {
             COORDINATED_TARGET_TO_CONTROLLER.remove(session.coordinatedTarget, controllerId);
+            if (session.published && server != null) {
+                var controller = server.getPlayerList().getPlayer(controllerId);
+                if (controller != null) controller.removeData(AddonAttachmentTypes.COORDINATED_TARGET.get());
+            }
         }
         if (server != null) {
             for (var targetId : session.appliedTargets) {
@@ -231,23 +254,17 @@ public final class MentaloutEmpowermentRuntime {
         }
     }
 
-    private static boolean payCpShortfall(UUID targetPlayerId, float shortfall) {
-        var controllerId = COORDINATED_TARGET_TO_CONTROLLER.get(targetPlayerId);
-        if (controllerId == null) return false;
-        var session = BY_CONTROLLER.get(controllerId);
-        if (session == null || session.mode != Mode.COORDINATED) return false;
+    private static AbilityResourceAccount.@Nullable Debit reserveCpShortfall(UUID targetPlayerId, float shortfall) {
         var server = currentServer;
-        if (server == null) return false;
-        var controller = server.getPlayerList().getPlayer(controllerId);
+        if (server == null || !server.isSameThread()) return null;
         var target = server.getPlayerList().getPlayer(targetPlayerId);
-        if (controller == null || target == null || !controller.isAlive() || controller.hasDisconnected()
-                || controller.level() != target.level()
-                || controller.distanceToSqr(target) > MAX_LINK_RANGE * MAX_LINK_RANGE) {
-            return false;
-        }
-        var system = ABILITIES.system(controller);
-        if (system.getPlayerAvailableCP(controllerId) + 1.0e-4f < shortfall) return false;
-        return system.tryTimedOccupation(controllerId, shortfall, AddonSkills.WIDE_AREA_INTERFERENCE.get(), 20);
+        if (target == null || target.hasDisconnected()) return null;
+        var controller = CoordinatedEmpowermentQuery.coordinatorOf(target);
+        if (controller == null || !eligible(controller, target, MAX_LINK_RANGE)) return null;
+        var session = BY_CONTROLLER.get(controller.getUUID());
+        if (session == null || !session.published || !targetPlayerId.equals(session.coordinatedTarget)) return null;
+        return ABILITIES.system(controller).getPlayerCPManager()
+                .resourceAccount(controller, AddonSkills.WIDE_AREA_INTERFERENCE.get(), 20).debit(shortfall);
     }
 
     private static volatile @Nullable MinecraftServer currentServer;
@@ -432,7 +449,10 @@ public final class MentaloutEmpowermentRuntime {
     @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            stop(player.getUUID(), player.serverLevel().getServer());
+            var server = player.serverLevel().getServer();
+            stop(player.getUUID(), server);
+            var owner = COORDINATED_TARGET_TO_CONTROLLER.get(player.getUUID());
+            if (owner != null) stop(owner, server);
         }
     }
 

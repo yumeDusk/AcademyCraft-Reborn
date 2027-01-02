@@ -215,6 +215,11 @@ public final class AttachmentTypes {
                     .sync(MagneticWeapon.Data.CODEC)
                     .build()
     );
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> FORCED_EVOLUTION_START = REGISTER.register(
+            "forced_evolution_start", () -> AttachmentType.builder(() -> -1L).sync(ByteBufCodecs.VAR_LONG).build());
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> FORCED_EVOLUTION_COOLDOWN = REGISTER.register(
+            "forced_evolution_cooldown", () -> AttachmentType.builder(() -> 0L)
+                    .serialize(Codec.LONG.fieldOf("until")).copyOnDeath().build());
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<IronSandArsenal.Data>> IRON_SAND_DATA = REGISTER.register(
             "iron_sand_data",
             () -> AttachmentType.builder(() -> IronSandArsenal.Data.DEFAULT)

@@ -13,6 +13,9 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -39,7 +42,15 @@ import java.util.OptionalDouble;
 import java.util.function.Consumer;
 
 public final class WorldSurfaceMasks {
-    private static final class EntityMaskStorage extends SubmitNodeStorage {
+    private static class MaskStorage extends SubmitNodeStorage {
+        @Override
+        public void submitItem(PoseStack pose, ItemDisplayContext context, int light, int overlay, int outline,
+                               int[] tints, ItemQuads quads, ItemStackRenderState.FoilType foil) {
+            super.submitItem(pose, context, light, overlay, outline, tints, quads, ItemStackRenderState.FoilType.NONE);
+        }
+    }
+
+    private static final class EntityMaskStorage extends MaskStorage {
         private final Map<Identifier, RenderType> materials = new HashMap<>();
 
         @Override
@@ -179,7 +190,7 @@ public final class WorldSurfaceMasks {
         var depth = output.getDepthTextureView();
         if (color == null || depth == null) return;
         seedDepth(depth, sceneDepth);
-        var storage = IrisIntegration.isShaderPackInUse() ? new EntityMaskStorage() : new SubmitNodeStorage();
+        var storage = IrisIntegration.isShaderPackInUse() ? new EntityMaskStorage() : new MaskStorage();
         for (var draw : ENTITIES) {
             if (onlySelected && !draw.selected) continue;
             var state = draw.state;

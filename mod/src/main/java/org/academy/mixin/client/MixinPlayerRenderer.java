@@ -19,11 +19,13 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.academy.api.client.render.state.AvatarRenderState;
 import org.academy.api.client.render.state.CameraRenderState;
+import org.academy.api.client.render.state.SubmitNodeCollector;
 import org.academy.api.client.render.vfxgraph.shape.FirstPersonHandSurface;
 import org.academy.api.client.render.vfxgraph.shape.HumanoidSurfacePose;
 import org.academy.internal.client.animation.AbilityDeveloperSleepClient;
 import org.academy.internal.client.animation.EntityRenderContext;
 import org.academy.internal.client.animation.YsmAnimationClient;
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -94,6 +96,15 @@ public abstract class MixinPlayerRenderer {
         matrix.scale(0.9375f);
         matrix.translate(0.0f, -1.501f, 0.0f);
         HumanoidSurfacePose.captureRoot(player.getId(), matrix);
+    }
+
+    @Inject(method = "renderHand", at = @At(value = "INVOKE", ordinal = 0,
+            target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;II)V"),
+            cancellable = true)
+    private void academy$maskHand(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
+                                  ModelPart arm, ModelPart sleeve, CallbackInfo ci) {
+        boolean right = arm == PlayerRenderer.class.cast(this).getModel().rightArm;
+        if (ForcedEvolution.Client.hand(pose, new SubmitNodeCollector(buffers), arm, right)) ci.cancel();
     }
 
     @Inject(method = "renderHand", at = @At("RETURN"))

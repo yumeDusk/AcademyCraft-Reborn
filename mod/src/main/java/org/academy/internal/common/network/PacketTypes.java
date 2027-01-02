@@ -60,6 +60,7 @@ import org.academy.internal.common.ability.electromaster.skills.lv4.Electromagne
 import org.academy.internal.common.ability.electromaster.skills.lv4.IronSandArsenal;
 import org.academy.internal.common.ability.electromaster.skills.lv4.Railgun;
 import org.academy.internal.common.ability.electromaster.skills.lv5.BallLightning;
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.academy.internal.common.ability.electromaster.skills.lv5.LightningStorm;
 import org.academy.internal.common.ability.electromaster.skills.lv5.Thunderclap;
 import org.academy.internal.common.ability.electromaster.skystrike.SkyStrikeVisualPacket;
@@ -766,6 +767,9 @@ public final class PacketTypes {
     public static final DeferredHolder<PacketType<?, ?>, PacketType<ServerGamePacketListenerImpl, MagneticWeapon.TogglePacket>>
             MAGNETIC_WEAPON_TOGGLE = PACKET_TYPES.register("magnetic_weapon_toggle",
             () -> new PacketType<>(MagneticWeapon.TogglePacket.class, MagneticWeapon.TogglePacket.CODEC));
+    public static final DeferredHolder<PacketType<?, ?>, PacketType<ServerGamePacketListenerImpl, ForcedEvolution.HoldPacket>>
+            FORCED_EVOLUTION_HOLD = PACKET_TYPES.register("forced_evolution_hold",
+            () -> new PacketType<>(ForcedEvolution.HoldPacket.class, ForcedEvolution.HoldPacket.CODEC));
     public static final DeferredHolder<PacketType<?, ?>, PacketType<ServerGamePacketListenerImpl, Thunderclap.UsePacket>>
             THUNDERCLAP_USE = PACKET_TYPES.register("thunderclap_use",
             () -> new PacketType<>(Thunderclap.UsePacket.class, Thunderclap.UsePacket.CODEC));

@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.electromaster.skills.lv2;
 
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
@@ -161,7 +162,8 @@ public final class ThunderLance extends Skill {
             var level = player.serverLevel();
             var look = player.getLookAngle();
             var handPos = calculateHandPosition(player.position(), look);
-            var targetPos = player.getEyePosition().add(look.scale(Skills.THUNDER_LANCE.get()
+            var phase = ForcedEvolution.phase(player);
+            var targetPos = player.getEyePosition().add(look.scale(phase.range * Skills.THUNDER_LANCE.get()
                     .scaledRange(player, milestone >= 2 ? 40.0 : QUICK_RANGE)));
 
             var system = AbilitySystemServer.getSystem(player);
@@ -173,10 +175,10 @@ public final class ThunderLance extends Skill {
             var payload = LinearAttackPayload.builder(
                             player,
                             Skills.THUNDER_LANCE.get(),
-                            source,
-                            milestone >= 2 ? QUICK_RADIUS * 1.2f : QUICK_RADIUS
+                            phase.source(source),
+                            phase.range * (milestone >= 2 ? QUICK_RADIUS * 1.2f : QUICK_RADIUS)
                     )
-                    .damage(unused -> damage)
+                    .damage(unused -> damage * phase.damage)
                     .targetFilter(ElectromasterArcTargeting::canDamageAlongArc)
                     .build();
             var resolved = LinearReflectionResolver.resolve(
@@ -186,9 +188,9 @@ public final class ThunderLance extends Skill {
             );
 
             ElectromasterGraphEffects.spawnBolt(level, resolved.outbound().start(), resolved.outbound().end(),
-                    ElectromasterGraphEffects.BoltStyle.LANCE);
+                    ElectromasterGraphEffects.BoltStyle.LANCE, phase.range);
             resolved.returnSegment().ifPresent(segment -> ElectromasterGraphEffects.spawnBolt(
-                    level, segment.start(), segment.end(), ElectromasterGraphEffects.BoltStyle.LANCE));
+                    level, segment.start(), segment.end(), ElectromasterGraphEffects.BoltStyle.LANCE, phase.range));
             SkillSounds.THUNDER_LANCE_BOLT.play(level, handPos);
 
             var result = LinearAttackExecutor.execute(level, resolved, payload);
@@ -205,7 +207,7 @@ public final class ThunderLance extends Skill {
             var origin = hits.stream().filter(LivingEntity.class::isInstance)
                     .map(LivingEntity.class::cast).findFirst().orElse(null);
             if (origin == null) return;
-            var chainRadius = Skills.THUNDER_LANCE.get().scaledRange(player, 6.0f);
+            var chainRadius = ForcedEvolution.phase(player).range * Skills.THUNDER_LANCE.get().scaledRange(player, 6.0f);
             level.getEntitiesOfClass(LivingEntity.class,
                             origin.getBoundingBox().inflate(chainRadius), candidate -> candidate != player
                                     && !hits.contains(candidate) && candidate.isAlive()

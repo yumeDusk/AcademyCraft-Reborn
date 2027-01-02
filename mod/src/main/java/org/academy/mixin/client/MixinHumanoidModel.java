@@ -19,6 +19,7 @@ import org.academy.internal.client.animation.WingFlightAnimationClient;
 import org.academy.internal.client.misaka.MisakaCarryClient;
 import org.academy.internal.client.render.erosion.ErodedZombieModel;
 import org.academy.internal.client.time.TemporalAnimationHistory;
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -90,7 +91,10 @@ public abstract class MixinHumanoidModel {
         }
         if (snapshots != null) GeckoPlayerModelAdapter.applyRoot(model, snapshots);
         if (academy$modifiedPose) model.hat.copyFrom(model.head);
-        if (!preview) HumanoidSurfacePose.capture(state.id, model);
+        if (!preview) {
+            ForcedEvolution.Client.pose(model, state);
+            HumanoidSurfacePose.capture(state.id, model);
+        }
     }
 
     @Unique

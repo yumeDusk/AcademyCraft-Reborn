@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.electromaster.skills.lv2;
 
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
@@ -142,7 +143,8 @@ public class LightningNova extends Skill {
         private int ticks;
         private int phaseTicks;
         private final int milestone;
-        private final int maximumRadius;
+        private final ForcedEvolution.Phase phase;
+        private final float maximumRadius;
         private final int outwardDuration;
         private boolean echo;
         private final Set<UUID> outwardHits = new HashSet<>();
@@ -159,11 +161,12 @@ public class LightningNova extends Skill {
             this.milestone = milestone;
             castLevel = player.serverLevel();
             visualSeed = castLevel.getRandom().nextLong();
-            outwardSource = SkillDamageSource.of(player, Skills.LIGHTNING_NOVA.get(),
-                    DamageTypes.ELECTRO_DAMAGE).withElectricalChargePoints(2);
-            echoSource = SkillDamageSource.of(player, Skills.LIGHTNING_NOVA.get(),
-                    DamageTypes.ELECTRO_DAMAGE).withElectricalChargePoints(1);
-            maximumRadius = Math.round(Skills.LIGHTNING_NOVA.get().scaledRange(player,
+            phase = ForcedEvolution.phase(player);
+            outwardSource = phase.source(SkillDamageSource.of(player, Skills.LIGHTNING_NOVA.get(),
+                    DamageTypes.ELECTRO_DAMAGE).withElectricalChargePoints(2));
+            echoSource = phase.source(SkillDamageSource.of(player, Skills.LIGHTNING_NOVA.get(),
+                    DamageTypes.ELECTRO_DAMAGE).withElectricalChargePoints(1));
+            maximumRadius = phase.range * Math.round(Skills.LIGHTNING_NOVA.get().scaledRange(player,
                     milestone >= 2 ? Math.round(MAX_RADIUS * 1.25f) : MAX_RADIUS));
             outwardDuration = milestone >= 2
                     ? Math.max(1, Math.round(PULSE_DURATION * 1.25f / 1.15f))
@@ -199,8 +202,8 @@ public class LightningNova extends Skill {
             var currentRadius = echo
                     ? Math.max(0.0f, maximumRadius * (1.0f - progress))
                     : 1.0f + progress * maximumRadius;
-            var innerRadius = Math.max(0, currentRadius - 1.5f);
-            var outerRadius = echo ? currentRadius + 1.5f : currentRadius;
+            var innerRadius = Math.max(0, currentRadius - 1.5f * phase.range);
+            var outerRadius = echo ? currentRadius + 1.5f * phase.range : currentRadius;
 
             if (ticks >= nextVisualTick) {
                 var visualTicks = Math.min(VISUAL_INTERVAL, outwardDuration - phaseTicks);
@@ -226,7 +229,7 @@ public class LightningNova extends Skill {
                 for (var target : targets) {
                     phaseHits.add(target.getUUID());
                     SkillSounds.LIGHTNING_NOVA_HIT.pulse(player, target.position(), 3);
-                    target.hurt(source, damage * (echo ? 0.5f : 1.0f));
+                    target.hurt(source, damage * phase.damage * (echo ? 0.5f : 1.0f));
                 }
             }
         }

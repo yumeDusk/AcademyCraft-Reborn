@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.electromaster.skills.lv1;
 
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
@@ -156,11 +157,12 @@ unused -> Client.handler());
                         .add(new Vec3(up).scale(-0.8))
                         .add(new Vec3(look).scale(0.35));
 
+                var phase = ForcedEvolution.phase(player);
                 var length = LevelUtil.getValidViewDistance(player,
-                        Skills.ARC_GENERATE.get().scaledRange(player, rangeForMilestone(context.milestone())));
+                        phase.range * Skills.ARC_GENERATE.get().scaledRange(player, rangeForMilestone(context.milestone())));
                 var targetPos = eyePos.add(player.getLookAngle().scale(length));
 
-                var radius = context.milestone() >= 2 ? 0.15f : 0.125f;
+                var radius = phase.range * (context.milestone() >= 2 ? 0.15f : 0.125f);
                 var system = AbilitySystemServer.getSystem(player);
                 var src = SkillDamageSource.of(player, Skills.ARC_GENERATE.get());
                 var damage = getDamage(
@@ -170,10 +172,10 @@ unused -> Client.handler());
                 var payload = LinearAttackPayload.builder(
                                 player,
                                 Skills.ARC_GENERATE.get(),
-                                src,
+                                phase.source(src),
                                 radius
                         )
-                        .damage(ignoredDamageContext -> damage)
+                        .damage(ignoredDamageContext -> damage * phase.damage)
                         .targetFilter(ElectromasterArcTargeting::canDamageAlongArc)
                         .build();
                 var resolved = LinearReflectionResolver.resolve(
@@ -182,7 +184,7 @@ unused -> Client.handler());
                         payload
                 );
 
-                spawnArcVfx(level, handPos, targetPos, resolved);
+                spawnArcVfx(level, handPos, targetPos, resolved, phase.range);
 
                 var result = LinearAttackExecutor.execute(level, resolved, payload);
                 if (context.milestone() >= 3) {
@@ -193,14 +195,14 @@ unused -> Client.handler());
         }
 
         private static void spawnArcVfx(ServerLevel level, Vec3 handPos, Vec3 targetPos,
-                                        ResolvedLinearAttack resolved) {
+                                        ResolvedLinearAttack resolved, float scale) {
             if (resolved.isRedirected()) {
                 var mirrorPoint = resolved.mirrorPoint();
-                broadcastArc(level, handPos, mirrorPoint);
+                broadcastArc(level, handPos, mirrorPoint, scale);
                 var returnEnd = resolved.returnSegment().orElseThrow().end();
-                broadcastArc(level, mirrorPoint, returnEnd);
+                broadcastArc(level, mirrorPoint, returnEnd, scale);
             } else {
-                broadcastArc(level, handPos, targetPos);
+                broadcastArc(level, handPos, targetPos, scale);
             }
             level.playSound(
                     null,
@@ -214,8 +216,8 @@ unused -> Client.handler());
             );
         }
 
-        private static void broadcastArc(ServerLevel level, Vec3 from, Vec3 to) {
-            ElectromasterGraphEffects.spawnBolt(level, from, to, ElectromasterGraphEffects.BoltStyle.ARC);
+        private static void broadcastArc(ServerLevel level, Vec3 from, Vec3 to, float scale) {
+            ElectromasterGraphEffects.spawnBolt(level, from, to, ElectromasterGraphEffects.BoltStyle.ARC, scale);
         }
 
         private static void chainArc(ServerPlayer player,
@@ -229,7 +231,7 @@ unused -> Client.handler());
             var origin = hit.stream().filter(LivingEntity.class::isInstance)
                     .map(LivingEntity.class::cast).findFirst().orElse(null);
             if (origin == null) return;
-            var chainRadius = Skills.ARC_GENERATE.get().scaledRange(player, 4.0f);
+            var chainRadius = ForcedEvolution.phase(player).range * Skills.ARC_GENERATE.get().scaledRange(player, 4.0f);
             var candidates = level.getEntitiesOfClass(LivingEntity.class,
                     origin.getBoundingBox().inflate(chainRadius),
                     target -> target != player && target.isAlive() && !hit.contains(target)

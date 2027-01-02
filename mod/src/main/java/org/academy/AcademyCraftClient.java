@@ -110,6 +110,7 @@ import org.academy.internal.client.world.item.ImagPhaseDowsingRodClient;
 import org.academy.internal.common.ability.accelerator.Accelerator;
 import org.academy.internal.common.ability.accelerator.skills.lv5.PlasmaGeneration;
 import org.academy.internal.common.ability.electromaster.Electromaster;
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.academy.internal.common.ability.proficiency.ProficiencyPolicy;
 import org.academy.internal.common.ability.teleport.network.InstantTeleportSyncPacket;
 import org.academy.internal.common.ability.teleport.skills.lv5.SpacialExcision;
@@ -592,6 +593,7 @@ public final class AcademyCraftClient {
         event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
             @Override
             public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState renderState) {
+                ForcedEvolution.Client.extract(avatar, renderState, renderState.partialTick);
                 AbilityDeveloperSleepClient.extract(avatar, renderState);
                 if (!TemporalAnimationHistory.playing(avatar)) {
                     WingFlightAnimationClient.prepareRenderState(avatar, renderState, 0.0f);

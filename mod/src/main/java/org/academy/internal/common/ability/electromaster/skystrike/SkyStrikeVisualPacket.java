@@ -26,11 +26,13 @@ public final class SkyStrikeVisualPacket extends Packet<ClientPacketListener, Sk
                 Vec3.STREAM_CODEC.encode(buffer, packet.impact);
                 ByteBufCodecs.LONG.encode(buffer, packet.seed);
                 buffer.writeByte(packet.profile.wireId());
+                buffer.writeFloat(packet.radius);
             },
             buffer -> new SkyStrikeVisualPacket(
                     Vec3.STREAM_CODEC.decode(buffer),
                     ByteBufCodecs.LONG.decode(buffer),
-                    SkyStrikeProfile.fromWireId(buffer.readUnsignedByte())
+                    SkyStrikeProfile.fromWireId(buffer.readUnsignedByte()),
+                    buffer.isReadable(Float.BYTES) ? buffer.readFloat() : 0
             )
     );
     private static boolean clientInitialized;
@@ -38,8 +40,14 @@ public final class SkyStrikeVisualPacket extends Packet<ClientPacketListener, Sk
     private final Vec3 impact;
     private final long seed;
     private final SkyStrikeProfile profile;
+    private final float radius;
 
     public SkyStrikeVisualPacket(Vec3 impact, long seed, SkyStrikeProfile profile) {
+        this(impact, seed, profile, profile.ringEndRadius());
+    }
+
+    public SkyStrikeVisualPacket(Vec3 impact, long seed, SkyStrikeProfile profile, float radius) {
+        this.radius = Float.isFinite(radius) && radius > 0 ? radius : profile.ringEndRadius();
         this.impact = impact;
         this.seed = seed;
         this.profile = profile;
@@ -52,8 +60,12 @@ public final class SkyStrikeVisualPacket extends Packet<ClientPacketListener, Sk
     }
 
     public static long broadcast(ServerLevel level, Vec3 impact, SkyStrikeProfile profile) {
+        return broadcast(level, impact, profile, profile.ringEndRadius());
+    }
+
+    public static long broadcast(ServerLevel level, Vec3 impact, SkyStrikeProfile profile, float radius) {
         var seed = level.getRandom().nextLong();
-        var packet = new SkyStrikeVisualPacket(impact, seed, profile);
+        var packet = new SkyStrikeVisualPacket(impact, seed, profile, radius);
         var rangeSquared = BROADCAST_RANGE * BROADCAST_RANGE;
         for (var observer : level.players()) {
             if (!ServerPlayerUtil.isOnline(observer)) continue;
@@ -70,6 +82,10 @@ public final class SkyStrikeVisualPacket extends Packet<ClientPacketListener, Sk
 
     public long seed() {
         return seed;
+    }
+
+    public float radius() {
+        return radius;
     }
 
     public SkyStrikeProfile profile() {
@@ -94,7 +110,7 @@ public final class SkyStrikeVisualPacket extends Packet<ClientPacketListener, Sk
             }
             var minecraft = Minecraft.getInstance();
             if (minecraft.level == null) return;
-            Electromaster.Client.SkyStrike.spawn(packet.impact, packet.seed, packet.profile);
+            Electromaster.Client.SkyStrike.spawn(packet.impact, packet.seed, packet.profile, packet.radius);
         }
     }
 }

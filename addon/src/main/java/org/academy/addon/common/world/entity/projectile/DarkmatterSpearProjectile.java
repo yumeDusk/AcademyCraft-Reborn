@@ -1,8 +1,5 @@
 package org.academy.addon.common.world.entity.projectile;
 
-import org.academy.addon.registry.AddonSkills;
-import org.academy.addon.registry.AddonItems;
-
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,12 +18,14 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import org.academy.AcademyCraft;
-import org.academy.api.common.damage.SkillDamageSource;
+import org.academy.addon.common.darkmatter.skills.lv1.DarkmatterShaping;
+import org.academy.addon.common.darkmatter.skills.lv5.DarkmatterSixWings;
 
 import static org.academy.AcademyServices.ABILITIES;
 import org.academy.addon.common.darkmatter.targeting.DarkmatterTargeting;
-import org.academy.addon.common.darkmatter.skills.lv1.DarkmatterShaping;
-import org.academy.addon.common.darkmatter.skills.lv5.DarkmatterSixWings;
+import org.academy.addon.registry.AddonItems;
+import org.academy.addon.registry.AddonSkills;
+import org.academy.api.common.damage.SkillDamageSource;
 
 public final class DarkmatterSpearProjectile extends AbstractArrow implements ItemSupplier {
     private static final Identifier PENETRATION_ID =
@@ -45,6 +44,27 @@ public final class DarkmatterSpearProjectile extends AbstractArrow implements It
         super(type, level);
         pickup = Pickup.DISALLOWED;
         setNoGravity(true);
+    }
+
+    private static void hurtWithPenetration(ServerLevel level, LivingEntity target,
+                                            DamageSource source,
+                                            float damage, float penetration) {
+        var armor = target.getAttribute(Attributes.ARMOR);
+        if (armor == null || penetration <= 0.0f) {
+            DarkmatterTargeting.hurt(level, target, source, damage);
+            return;
+        }
+        var existing = armor.getModifier(PENETRATION_ID);
+        if (existing != null) armor.removeModifier(PENETRATION_ID);
+        armor.addTransientModifier(new AttributeModifier(PENETRATION_ID,
+                -Math.clamp(penetration, 0.0f, 0.50f),
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        try {
+            DarkmatterTargeting.hurt(level, target, source, damage);
+        } finally {
+            armor.removeModifier(PENETRATION_ID);
+            if (existing != null) armor.addTransientModifier(existing);
+        }
     }
 
     public void configure(ServerPlayer owner, float alphaPower, float betaPower, float gammaPower,
@@ -131,27 +151,6 @@ public final class DarkmatterSpearProjectile extends AbstractArrow implements It
                         && DarkmatterTargeting.isAttackableBy(owner, candidate))) {
             if (processed++ >= count) break;
             hurtWithPenetration(level, nearby, source, damage, penetration);
-        }
-    }
-
-    private static void hurtWithPenetration(ServerLevel level, LivingEntity target,
-                                               DamageSource source,
-                                               float damage, float penetration) {
-        var armor = target.getAttribute(Attributes.ARMOR);
-        if (armor == null || penetration <= 0.0f) {
-            DarkmatterTargeting.hurt(level, target, source, damage);
-            return;
-        }
-        var existing = armor.getModifier(PENETRATION_ID);
-        if (existing != null) armor.removeModifier(PENETRATION_ID);
-        armor.addTransientModifier(new AttributeModifier(PENETRATION_ID,
-                -Math.clamp(penetration, 0.0f, 0.50f),
-                AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-        try {
-            DarkmatterTargeting.hurt(level, target, source, damage);
-        } finally {
-            armor.removeModifier(PENETRATION_ID);
-            if (existing != null) armor.addTransientModifier(existing);
         }
     }
 

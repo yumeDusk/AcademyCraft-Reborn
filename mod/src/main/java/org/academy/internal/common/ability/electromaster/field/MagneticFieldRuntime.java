@@ -100,8 +100,6 @@ public final class MagneticFieldRuntime {
     }
 
     public static final class Flight extends ServerContext {
-        private enum Phase { WAITING, SUPPORTED, GRACE }
-
         private final MagneticLevitation movement = new MagneticLevitation();
         private final ResourceKey<Level> dimension;
         private int activeTicks;
@@ -109,7 +107,6 @@ public final class MagneticFieldRuntime {
         private double graceEntryVerticalVelocity;
         private Phase phase = Phase.WAITING;
         private boolean ended;
-
         Flight(ServerPlayer player) {
             super(player);
             dimension = player.level().dimension();
@@ -221,5 +218,7 @@ public final class MagneticFieldRuntime {
             SkillSounds.MAGNET_MANIPULATION_FLOAT.stop(player);
             SkillSounds.MAGNET_MANIPULATION_RELEASE.play(player);
         }
+
+        private enum Phase {WAITING, SUPPORTED, GRACE}
     }
 }

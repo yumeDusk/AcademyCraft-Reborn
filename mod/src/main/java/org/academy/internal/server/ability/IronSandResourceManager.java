@@ -1,7 +1,5 @@
 package org.academy.internal.server.ability;
 
-import org.academy.api.server.ability.AbilitySubsystem;
-import org.academy.api.common.ability.sovereignty.ControlSovereignty;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -12,7 +10,9 @@ import org.academy.AcademyCraft;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.ability.SkillProficiencyProfile;
 import org.academy.api.common.ability.SyncTypes;
+import org.academy.api.common.ability.sovereignty.ControlSovereignty;
 import org.academy.api.server.ability.AbilityResourceAccount;
+import org.academy.api.server.ability.AbilitySubsystem;
 import org.academy.api.server.ability.SkillAvailability;
 import org.academy.api.server.damage.HealthDamageObservations;
 import org.academy.internal.common.ability.AbilityCategories;
@@ -41,6 +41,34 @@ public final class IronSandResourceManager implements AbilitySubsystem, IronSand
         this.dataManager = dataManager;
         this.cpManager = cpManager;
         this.sync = sync;
+    }
+
+    private void installGuard(ServerPlayer player) {
+        double rate = IronSandTuning.massCostMultiplier(Skills.IRON_SAND_ARSENAL.get().getEffectiveProficiencyMilestone(player));
+        HealthLossGuards.set(player, DEFENSE_SOURCE, account(player), (current, requested, available) ->
+                        ForcedEvolution.age(player) < 0 ? HealthLossGuards.resolve(current, requested, available, rate)
+                                : guardHit(current, requested, available, rate, cpManager.getMaxMP(player.getUUID()),
+                                HealthDamageObservations.guardPayment(player, DEFENSE_SOURCE)),
+                resolution -> onAbsorbed(player, resolution), () -> isDefenseActive(player));
+    }
+
+    static HealthLossGuards.Resolution guardHit(double current, double requested, double available,
+                                                double rate, double capacity, double paid) {
+        var normal = HealthLossGuards.resolve(current, requested, available, rate);
+        double remaining = Math.max(0, capacity * .30 - paid);
+        double loss = current - Math.max(0, requested);
+        if (!(capacity > 0) || !Double.isFinite(capacity) || !(loss > 0) || !Double.isFinite(loss)
+                || !(rate > 0) || !Double.isFinite(rate) || !Double.isFinite(available)
+                || available < remaining || loss * rate <= remaining) return normal;
+        return new HealthLossGuards.Resolution(current, loss, remaining, true);
+    }
+
+    private static void onAbsorbed(ServerPlayer player, HealthLossGuards.Resolution resolution) {
+        if (ForcedEvolution.age(player) >= 0) {
+            HealthDamageObservations.recordGuardPayment(player, DEFENSE_SOURCE, resolution.cost());
+        }
+        if (resolution.fullyAbsorbed()) DefenseFeedbackSuppression.suppress(player);
+        IronSandArsenal.Server.absorbed(player, PlayerAttributeRuntime.currentDamageSource());
     }
 
     private boolean available(ServerPlayer player) {
@@ -135,10 +163,25 @@ public final class IronSandResourceManager implements AbilitySubsystem, IronSand
             return cpManager.mpAccount(player);
         }
         return new AbilityResourceAccount() {
-            @Override public double current() { return 0; }
-            @Override public double capacity() { return 0; }
-            @Override public boolean tryConsume(double amount) { return Double.isFinite(amount) && amount == 0; }
-            @Override public double recover(double amount) { return 0; }
+            @Override
+            public double current() {
+                return 0;
+            }
+
+            @Override
+            public double capacity() {
+                return 0;
+            }
+
+            @Override
+            public boolean tryConsume(double amount) {
+                return Double.isFinite(amount) && amount == 0;
+            }
+
+            @Override
+            public double recover(double amount) {
+                return 0;
+            }
         };
     }
 
@@ -186,34 +229,6 @@ public final class IronSandResourceManager implements AbilitySubsystem, IronSand
         else HealthLossGuards.remove(player, DEFENSE_SOURCE);
         IronSandArsenal.Server.syncData(player);
         return true;
-    }
-
-    private void installGuard(ServerPlayer player) {
-        double rate = IronSandTuning.massCostMultiplier(Skills.IRON_SAND_ARSENAL.get().getEffectiveProficiencyMilestone(player));
-        HealthLossGuards.set(player, DEFENSE_SOURCE, account(player), (current, requested, available) ->
-                        ForcedEvolution.age(player) < 0 ? HealthLossGuards.resolve(current, requested, available, rate)
-                                : guardHit(current, requested, available, rate, cpManager.getMaxMP(player.getUUID()),
-                                HealthDamageObservations.guardPayment(player, DEFENSE_SOURCE)),
-                resolution -> onAbsorbed(player, resolution), () -> isDefenseActive(player));
-    }
-
-    static HealthLossGuards.Resolution guardHit(double current, double requested, double available,
-                                                double rate, double capacity, double paid) {
-        var normal = HealthLossGuards.resolve(current, requested, available, rate);
-        double remaining = Math.max(0, capacity * .30 - paid);
-        double loss = current - Math.max(0, requested);
-        if (!(capacity > 0) || !Double.isFinite(capacity) || !(loss > 0) || !Double.isFinite(loss)
-                || !(rate > 0) || !Double.isFinite(rate) || !Double.isFinite(available)
-                || available < remaining || loss * rate <= remaining) return normal;
-        return new HealthLossGuards.Resolution(current, loss, remaining, true);
-    }
-
-    private static void onAbsorbed(ServerPlayer player, HealthLossGuards.Resolution resolution) {
-        if (ForcedEvolution.age(player) >= 0) {
-            HealthDamageObservations.recordGuardPayment(player, DEFENSE_SOURCE, resolution.cost());
-        }
-        if (resolution.fullyAbsorbed()) DefenseFeedbackSuppression.suppress(player);
-        IronSandArsenal.Server.absorbed(player, PlayerAttributeRuntime.currentDamageSource());
     }
 
     private boolean maintainDefense(ServerPlayer player) {

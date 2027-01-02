@@ -1,6 +1,7 @@
 package org.academy.api.client.render.post;
 
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import org.academy.api.client.render.gpu.Graphics;
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -19,6 +20,7 @@ import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -150,8 +152,19 @@ public final class WorldSurfaceMasks {
     private static void replay(TextureTarget output, boolean onlySelected, GpuTextureView sceneDepth) {
         prepare(output, sceneDepth);
         var dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-        try (var storage = new ByteBufferBuilder(65536)) {
-            var buffers = MultiBufferSource.immediate(storage);
+        try (var storage = new ByteBufferBuilder(65536);
+             var armor = new ByteBufferBuilder(1536);
+             var glint = new ByteBufferBuilder(1536);
+             var translucent = new ByteBufferBuilder(1536);
+             var entityGlint = new ByteBufferBuilder(1536);
+             var direct = new ByteBufferBuilder(1536)) {
+            var layers = new LinkedHashMap<RenderType, ByteBufferBuilder>();
+            layers.put(RenderType.armorEntityGlint(), armor);
+            layers.put(RenderType.glint(), glint);
+            layers.put(RenderType.glintTranslucent(), translucent);
+            layers.put(RenderType.entityGlint(), entityGlint);
+            layers.put(RenderType.entityGlintDirect(), direct);
+            var buffers = MultiBufferSource.immediateWithBuffers(layers, storage);
             for (var draw : ENTITIES) {
                 if (onlySelected && !draw.selected) continue;
                 var entity = draw.state.entity;

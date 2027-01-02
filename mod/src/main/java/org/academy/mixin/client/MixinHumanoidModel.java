@@ -62,7 +62,7 @@ public abstract class MixinHumanoidModel {
         KinematicPlayerRig.clearBends(model);
         if (entity instanceof Zombie zombie) {
             var wounds = zombie.getExistingDataOrNull(AttachmentTypes.ZOMBIE_EROSION.get());
-            ErodedZombieModel.apply(model, wounds == null ? Map.of() : wounds);
+            ErodedZombieModel.apply(model, wounds == null ? Map.of() : wounds, zombie);
         }
     }
 

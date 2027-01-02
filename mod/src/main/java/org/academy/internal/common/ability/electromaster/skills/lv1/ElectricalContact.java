@@ -1,12 +1,9 @@
 package org.academy.internal.common.ability.electromaster.skills.lv1;
 
-import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
-import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -20,6 +17,7 @@ import org.academy.api.client.input.InputSystem;
 import org.academy.api.common.ability.AbilityLevel;
 import org.academy.api.common.ability.Skill;
 import org.academy.api.common.ability.SkillCastPoseId;
+import org.academy.api.common.ability.effect.TimedSkillEffectRuntime;
 import org.academy.api.common.damage.DamageComposition;
 import org.academy.api.common.damage.SkillDamageSource;
 import org.academy.api.common.gson.TypeHandler;
@@ -29,8 +27,7 @@ import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
-import org.academy.api.common.ability.effect.TimedSkillEffectRuntime;
-import org.academy.internal.common.network.PacketTypes;
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.DamageRecursionGuard;
 import org.academy.internal.common.world.damagesource.DamageTypes;
@@ -38,14 +35,12 @@ import org.academy.internal.common.world.damagesource.FriendlyFireSetting;
 import org.academy.internal.common.world.damagesource.PvpSetting;
 import org.academy.internal.server.ability.AbilitySystemServer;
 import org.academy.internal.server.team.TeamRelations;
+import org.lwjgl.glfw.GLFW;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
-import org.misaka.api.common.network.ThreadType;
-import org.misaka.api.common.network.annotation.PacketTarget;
 import org.misaka.api.common.network.annotation.SubscribePacket;
-import org.misaka.api.common.network.packet.Packet;
-import org.misaka.api.common.network.packet.PacketType;
-
+import org.misaka.api.common.network.packet.Serverbound;
+import org.misaka.api.server.network.ServerReceiveContext;
 import java.util.Comparator;
 
 public class ElectricalContact extends Skill {
@@ -113,12 +108,13 @@ public class ElectricalContact extends Skill {
 
     public static final class Server {
         @SubscribePacket
-        public static void handleToggle(TogglePacket packet) {
-            var player = packet.getPacketListener().getPlayer();
+        public static void handleToggle(TogglePacket packet, ServerReceiveContext received) {
+            var player = received.player();
             var skill = Skills.ELECTRICAL_CONTACT.get();
             var wasEnabled = skill.isEnabled(player);
             skill.toggle(player);
-            if (wasEnabled != skill.isEnabled(player)) (wasEnabled ? SkillSounds.ELECTRICAL_CONTACT_OFF : SkillSounds.ELECTRICAL_CONTACT_ON).play(player);
+            if (wasEnabled != skill.isEnabled(player))
+                (wasEnabled ? SkillSounds.ELECTRICAL_CONTACT_OFF : SkillSounds.ELECTRICAL_CONTACT_ON).play(player);
             if (!wasEnabled && skill.isEnabled(player)) {
                 AbilityCastPresentation.triggerPose(player, SkillCastPoseId.ELECTRO_ARC_SNAP, 8);
             }
@@ -227,17 +223,11 @@ public class ElectricalContact extends Skill {
         }
     }
 
-    @PacketTarget(ThreadType.SERVER)
-    public static final class TogglePacket extends Packet<ServerGamePacketListenerImpl, TogglePacket> {
+    public static final class TogglePacket implements Serverbound {
         public static final TogglePacket INSTANCE = new TogglePacket();
         public static final StreamCodec<ByteBuf, TogglePacket> CODEC = StreamCodec.unit(INSTANCE);
 
         private TogglePacket() {
-        }
-
-        @Override
-        public PacketType<ServerGamePacketListenerImpl, TogglePacket> getPacketType() {
-            return PacketTypes.ELECTRICAL_CONTACT_TOGGLE.get();
         }
     }
 }

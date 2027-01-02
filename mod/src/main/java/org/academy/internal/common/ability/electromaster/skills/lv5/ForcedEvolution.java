@@ -15,7 +15,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -59,7 +58,6 @@ import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.electromaster.Electromaster;
 import org.academy.internal.common.ability.proficiency.ProficiencySkillSettings;
 import org.academy.internal.common.attachment.AttachmentTypes;
-import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.server.ability.AbilitySystemServer;
 import org.academy.internal.server.misaka.MisakaActiveNetworkData;
@@ -70,12 +68,9 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
-import org.misaka.api.common.network.ThreadType;
-import org.misaka.api.common.network.annotation.PacketTarget;
 import org.misaka.api.common.network.annotation.SubscribePacket;
-import org.misaka.api.common.network.packet.Packet;
-import org.misaka.api.common.network.packet.PacketType;
-
+import org.misaka.api.common.network.packet.Serverbound;
+import org.misaka.api.server.network.ServerReceiveContext;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -199,8 +194,7 @@ public final class ForcedEvolution extends Skill {
         Client.init(this);
     }
 
-    @PacketTarget(ThreadType.SERVER)
-    public static final class HoldPacket extends Packet<ServerGamePacketListenerImpl, HoldPacket> {
+    public static final class HoldPacket implements Serverbound {
         public static final StreamCodec<ByteBuf, HoldPacket> CODEC = StreamCodec.composite(
                 ByteBufCodecs.BOOL, packet -> packet.pressed, HoldPacket::new);
         private final boolean pressed;
@@ -208,19 +202,14 @@ public final class ForcedEvolution extends Skill {
         public HoldPacket(boolean pressed) {
             this.pressed = pressed;
         }
-
-        @Override
-        public PacketType<ServerGamePacketListenerImpl, HoldPacket> getPacketType() {
-            return PacketTypes.FORCED_EVOLUTION_HOLD.get();
-        }
     }
 
     public static final class Server {
         private static final Map<Player, EvolutionContext> CONTEXTS = createContextMap();
 
         @SubscribePacket
-        public static void handle(HoldPacket packet) {
-            hold(packet.getPacketListener().getPlayer(), packet.pressed);
+        public static void handle(HoldPacket packet, ServerReceiveContext received) {
+            hold(received.player(), packet.pressed);
         }
 
         public static void hold(ServerPlayer player, boolean pressed) {

@@ -13,7 +13,6 @@ import org.academy.internal.server.entity.EntityDeathRuntime;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -343,9 +342,10 @@ public final class VectorHealthLedger {
 
     private static boolean isSkillWriter() {
         var caller = CallerAuthority.after(VectorHealthLedger.class, "writeAuthorized");
-        return caller.isAcademy() && !caller.merged()
-                && (caller.isOriginalClass(VectorReflection.Server.class)
-                || caller.declaringClass().getName().equals("org.academy.internal.client.ability.VectorReflectionClientRuntime"));
+        var type = caller.declaringClass();
+        return type != null && caller.isAcademy() && !caller.merged()
+                && (type == VectorReflection.Server.class
+                || type.getName().equals("org.academy.internal.client.ability.VectorReflectionClientRuntime"));
     }
 
     public interface Access {

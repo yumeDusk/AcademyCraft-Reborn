@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import org.academy.api.client.render.state.SubmitNodeCollector;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -12,27 +11,28 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.academy.AcademyCraft;
+import org.academy.api.client.render.AvatarBackPose;
 import org.academy.api.client.render.graph.type.Value;
+import org.academy.api.client.render.state.SubmitNodeCollector;
 import org.academy.api.client.render.vfxgraph.instance.EffectInstanceGeometrySource;
 import org.academy.api.client.render.vfxgraph.instance.InstanceGeometryFrame;
 import org.academy.api.client.render.vfxgraph.runtime.ActiveEffect;
 import org.academy.api.client.render.vfxgraph.runtime.VfxGraphManager;
-import org.academy.api.client.render.AvatarBackPose;
 import org.academy.api.client.render.vfxgraph.shape.HumanoidSurfacePose;
 import org.academy.api.client.resources.R;
 import org.academy.api.client.util.VertexUtil;
 import org.academy.api.common.ability.AbilityCategory;
+import org.academy.api.common.ability.development.AbilityDevelopmentProfiles;
 import org.academy.api.common.util.ImprovedNoise;
 import org.academy.internal.client.animation.BoundedAnimationTimeline;
 import org.academy.internal.client.animation.SweepAnimationTimeline;
 import org.academy.internal.client.render.effect.FrameContext;
-import org.academy.internal.client.render.vfx.WhiteWingVfxClient;
 import org.academy.internal.client.render.effect.TickingVfx;
 import org.academy.internal.client.render.effect.VfxContexts;
+import org.academy.internal.client.render.vfx.WhiteWingVfxClient;
 import org.academy.internal.client.render.vfxgraph.wind.VortexRenderBudget;
 import org.academy.internal.common.ability.accelerator.flight.WingFlightPose;
 import org.academy.internal.common.ability.accelerator.skills.lv5.wing.VortexAttackPattern;
-import org.academy.api.common.ability.development.AbilityDevelopmentProfiles;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
@@ -40,11 +40,9 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.BufferUtils;
-
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.*;
-
 import static org.academy.api.client.render.Render.RenderTypes.*;
 
 public final class Accelerator extends AbilityCategory {
@@ -71,7 +69,7 @@ public final class Accelerator extends AbilityCategory {
         public static void registerWings() {
             if (wingRegistered) return;
             wingRegistered = true;
-            VfxContexts.register(new WingVfx());
+            VfxContexts.registerService(new WingVfx());
         }
 
         public static final class FirstPersonSweepGeometry {

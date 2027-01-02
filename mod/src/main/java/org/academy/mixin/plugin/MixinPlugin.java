@@ -31,6 +31,10 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.startsWith("org.academy.mixin.client.MixinSodium")) {
+            return FMLLoader.getLoadingModList().getMods().stream().anyMatch(mod ->
+                    mod.getModId().equals("sodium") && mod.getVersion().toString().split("\\+", 2)[0].equals("0.8.15"));
+        }
         if (mixinClassName.startsWith("org.academy.mixin.client.MixinYsm")) {
             return FMLLoader.getLoadingModList().getMods().stream().anyMatch(mod ->
                     mod.getModId().equals("yes_steve_model")

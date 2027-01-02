@@ -2,53 +2,9 @@ package org.academy.internal.common.entitycontrol;
 
 import org.academy.api.server.damage.HealthDamageObservations;
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class HealthGetterStorageCalibrationTest {
-
-    /** Simulates legendary_monsters IAnimatedBoss: getHealth() = max(0, maxHealth - totalDamageTaken). */
-    static final class InverseAccumulationBoss {
-        private final float maxHealth = 500.0f;
-        private float totalDamageTaken = 0.0f;
-
-        public float getMaxHealth() {
-            return maxHealth;
-        }
-
-        public float getHealth() {
-            return Math.max(0.0f, getMaxHealth() - this.totalDamageTaken);
-        }
-    }
-
-    /** Simulates sign-inverted storage: positive health is stored as a negative number (-negHp). */
-    static final class SignInvertedBoss {
-        private float negHp = -200.0f;
-
-        public float getHealth() {
-            return Math.max(0.0f, -this.negHp);
-        }
-    }
-
-    /** Simulates strict negative-to-zero boundary (hp < 0 ? 0 : hp, plus +1 offset at 0). */
-    static final class StrictNegativeZeroBoss {
-        private int rawHp = 100;
-
-        public float getHealth() {
-            return this.rawHp < 0 ? 0.0f : (this.rawHp + 1.0f);
-        }
-    }
-
-    /** Simulates a multi-phase boss that switches backing health fields mid-fight. */
-    static final class MultiPhaseStorageBoss {
-        private float phase1Damage = 0.0f;
-        private float phase2Hp = 300.0f;
-        boolean secondPhase;
-
-        public float getHealth() {
-            return secondPhase ? Math.max(0.0f, phase2Hp) : Math.max(0.0f, 400.0f - phase1Damage);
-        }
-    }
 
     @Test
     void calibratesAndWritesInverseAccumulationBoss() {
@@ -171,5 +127,56 @@ class HealthGetterStorageCalibrationTest {
         assertEquals(21.0f, HealthDamageObservations.bypassDamageCap(200.0f, 21.0f, 200.0f), 0.001f);
         assertEquals(5.0f, HealthDamageObservations.bypassDamageCap(5.0f, 21.0f, 5.0f), 0.001f);
         assertEquals(21.0, HealthDamageObservations.bypassDamageCap(21.0, 200.0, 200.0), 0.001);
+    }
+
+    /**
+     * Simulates legendary_monsters IAnimatedBoss: getHealth() = max(0, maxHealth - totalDamageTaken).
+     */
+    static final class InverseAccumulationBoss {
+        private final float maxHealth = 500.0f;
+        private float totalDamageTaken = 0.0f;
+
+        public float getMaxHealth() {
+            return maxHealth;
+        }
+
+        public float getHealth() {
+            return Math.max(0.0f, getMaxHealth() - this.totalDamageTaken);
+        }
+    }
+
+    /**
+     * Simulates sign-inverted storage: positive health is stored as a negative number (-negHp).
+     */
+    static final class SignInvertedBoss {
+        private float negHp = -200.0f;
+
+        public float getHealth() {
+            return Math.max(0.0f, -this.negHp);
+        }
+    }
+
+    /**
+     * Simulates strict negative-to-zero boundary (hp < 0 ? 0 : hp, plus +1 offset at 0).
+     */
+    static final class StrictNegativeZeroBoss {
+        private int rawHp = 100;
+
+        public float getHealth() {
+            return this.rawHp < 0 ? 0.0f : (this.rawHp + 1.0f);
+        }
+    }
+
+    /**
+     * Simulates a multi-phase boss that switches backing health fields mid-fight.
+     */
+    static final class MultiPhaseStorageBoss {
+        boolean secondPhase;
+        private float phase1Damage = 0.0f;
+        private float phase2Hp = 300.0f;
+
+        public float getHealth() {
+            return secondPhase ? Math.max(0.0f, phase2Hp) : Math.max(0.0f, 400.0f - phase1Damage);
+        }
     }
 }

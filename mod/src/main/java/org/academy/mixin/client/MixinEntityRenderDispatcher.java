@@ -75,7 +75,7 @@ public abstract class MixinEntityRenderDispatcher {
             var grid = entity.getExistingDataOrNull(AttachmentTypes.LIVING_EROSION.get());
             if (grid != null) {
                 var damage = new VanillaEntitySnapshot.Damage(LivingErosion.Frame.of(living, partialTick),
-                        grid, EntityMaterialProfiles.original(living), entity.getId(), partialTick);
+                        grid, EntityMaterialProfiles.original(living), living, partialTick);
                 if (VanillaEntitySnapshot.submitDamaged(damage, pose, new SubmitNodeCollector(buffers),
                         collector -> original.call(renderer, entity, yaw, partialTick,
                                 new PoseStack(), collector.buffers(), light))) return;

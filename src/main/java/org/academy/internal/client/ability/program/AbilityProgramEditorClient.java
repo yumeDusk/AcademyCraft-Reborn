@@ -56,7 +56,9 @@ public final class AbilityProgramEditorClient {
     public static final int SLOT_COUNT = AbilityProgramManager.SLOT_COUNT;
     private static final Map<String, State> STATES = new HashMap<>();
 
-    private static Config config;
+    private static final BitSet sentKeys = new BitSet();
+    private static final BitSet sampledKeys = new BitSet();
+    private static Config config = new Config();
     private static @Nullable ModularProgramScreen screen;
     private static @Nullable Session activeSession;
     private static long executionSequence;
@@ -66,7 +68,6 @@ public final class AbilityProgramEditorClient {
     private static final Identifier KEY_DOWN_NODE = AcademyCraft.academy("program/core/logic/key_down");
     private static @Nullable ProgramBook keySamplingBook;
     private static boolean keySamplingRequired;
-    private static BitSet sentKeys = new BitSet();
     private static int keyRefreshTicks;
     private static Vec3 sentSightOffset = Vec3.ZERO;
     private static int sightTick = -1;
@@ -187,6 +188,8 @@ public final class AbilityProgramEditorClient {
         var client = Minecraft.getInstance();
         if (client.player == null || !canUsePrecisionOperation()) {
             keySamplingBook = null;
+            keySamplingRequired = false;
+            keyRefreshTicks = 0;
             sentKeys.clear();
             return;
         }
@@ -200,16 +203,19 @@ public final class AbilityProgramEditorClient {
                     || book.packages().values().stream().map(ProgramPackage::program)
                     .anyMatch(AbilityProgramEditorClient::usesKeyFeedback));
         }
-        var down = new BitSet();
+        if (!keySamplingRequired && sentKeys.isEmpty()) return;
+        var down = sampledKeys;
+        down.clear();
         if (keySamplingRequired && client.isWindowActive() && client.gui.screen() == null && client.gui.overlay() == null) {
             for (int key = GLFW.GLFW_KEY_SPACE; key <= ProgramKeyState.LAST_KEY; key++) {
                 if (InputConstants.isKeyDown(client.getWindow(), key)) down.set(key);
             }
         }
         if (!down.equals(sentKeys) || !down.isEmpty() && ++keyRefreshTicks >= 25) {
-            sentKeys = down;
-            keyRefreshTicks = 0;
             MisakaNetworkClient.send(new ProgramKeyState.InputPacket(down.toByteArray()));
+            sentKeys.clear();
+            sentKeys.or(down);
+            keyRefreshTicks = 0;
         }
     }
 

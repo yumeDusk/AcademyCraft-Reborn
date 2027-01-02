@@ -124,7 +124,9 @@ public final class MentaloutEmpowermentRuntime {
 
     private static boolean start(ServerPlayer controller, @Nullable Session session) {
         if (session == null) return false;
-        replace(controller, session).released();
+        try (var change = replace(controller, session)) {
+            change.released();
+        }
         return true;
     }
 
@@ -137,7 +139,12 @@ public final class MentaloutEmpowermentRuntime {
         return () -> replace(controller, wideArea(controller, snapshot));
     }
 
-    private static ProgramActionTransaction.Undo replace(ServerPlayer controller, @Nullable Session next) {
+    private interface SessionChange extends ProgramActionTransaction.Undo {
+        @Override
+        void close();
+    }
+
+    private static SessionChange replace(ServerPlayer controller, @Nullable Session next) {
         if (next == null) throw new IllegalStateException("No valid empowerment target");
         installHooks();
         var server = controller.level().getServer();
@@ -155,10 +162,12 @@ public final class MentaloutEmpowermentRuntime {
             var target = findLiving(server, id);
             if (target != null) modifiers.put(id, Modifiers.capture(target));
         }
-        var undo = new ProgramActionTransaction.Undo() {
+        var undo = new SessionChange() {
+            private boolean released;
+
             @Override
             public void close() {
-                if (BY_CONTROLLER.get(next.controllerId) != next) return;
+                if (released || BY_CONTROLLER.get(next.controllerId) != next) return;
                 stop(next.controllerId, server);
                 restore(server, previous);
                 restore(server, displaced);
@@ -173,7 +182,7 @@ public final class MentaloutEmpowermentRuntime {
 
             @Override
             public void released() {
-                if (BY_CONTROLLER.get(next.controllerId) != next) return;
+                if (released || BY_CONTROLLER.get(next.controllerId) != next) return;
                 next.published = true;
                 if (next.coordinatedTarget != null) {
                     var linked = findLiving(server, next.coordinatedTarget);
@@ -190,6 +199,7 @@ public final class MentaloutEmpowermentRuntime {
                     var target = findLiving(server, id);
                     if (target != null) mirrorEffects(controller, target, next);
                 }
+                released = true;
             }
         };
         stop(next.controllerId, server);

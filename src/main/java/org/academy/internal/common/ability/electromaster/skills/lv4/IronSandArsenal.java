@@ -1,5 +1,8 @@
 package org.academy.internal.common.ability.electromaster.skills.lv4;
 
+import org.misaka.api.server.network.ServerReceiveContext;
+import org.misaka.api.common.network.packet.Serverbound;
+import org.misaka.api.common.network.packet.Clientbound;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import org.academy.api.common.ability.SkillCastPoseId;
@@ -7,12 +10,10 @@ import org.academy.api.common.ability.SkillCastPoseId;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.damagesource.DamageSource;
@@ -47,16 +48,11 @@ import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.academy.internal.common.attachment.AttachmentTypes;
-import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
-import org.misaka.api.common.network.ThreadType;
-import org.misaka.api.common.network.annotation.PacketTarget;
 import org.misaka.api.common.network.annotation.SubscribePacket;
-import org.misaka.api.common.network.packet.Packet;
-import org.misaka.api.common.network.packet.PacketType;
 
 import java.util.Locale;
 import java.util.Map;
@@ -216,14 +212,14 @@ public class IronSandArsenal extends Skill {
             return AbilityActorContext.of(player, Skills.IRON_SAND_ARSENAL.get(),
                     AbilitySystemServer.getSystem(player).getIronSandResourceService().account(player));
         }
-        @SubscribePacket public static void handleToggle(TogglePacket packet) {
-            var player = packet.getPacketListener().getPlayer();
+        @SubscribePacket public static void handleToggle(TogglePacket packet, ServerReceiveContext received) {
+            var player = received.player();
             var service = AbilitySystemServer.getSystem(player).getIronSandResourceService();
             service.setDefense(player, !service.isDefenseActive(player));
             (service.isDefenseActive(player) ? SkillSounds.IRON_SAND_ARSENAL_WALL : SkillSounds.IRON_SAND_ARSENAL_END).play(player);
         }
-        @SubscribePacket public static void handleAction(ActionPacket packet) {
-            var player = packet.getPacketListener().getPlayer();
+        @SubscribePacket public static void handleAction(ActionPacket packet, ServerReceiveContext received) {
+            var player = received.player();
             var now = player.level().getServer().getTickCount();
             var existing = CONTEXTS.get(player);
             if (packet.action == 0) {
@@ -368,18 +364,15 @@ public class IronSandArsenal extends Skill {
                 ByteBufCodecs.FLOAT, Data::whipRange, Data::new);
     }
 
-    @PacketTarget(ThreadType.SERVER)
-    public static final class ActionPacket extends Packet<ServerGamePacketListenerImpl, ActionPacket> {
+    public static final class ActionPacket implements Serverbound {
         public static final StreamCodec<ByteBuf, ActionPacket> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, value -> value.sequence, ByteBufCodecs.VAR_INT, value -> value.action, ActionPacket::new);
         private final int sequence;
         private final int action;
         public ActionPacket(int sequence, int action) { this.sequence = sequence; this.action = action; }
-        @Override public PacketType<ServerGamePacketListenerImpl, ActionPacket> getPacketType() { return PacketTypes.IRON_SAND_ACTION.get(); }
     }
 
-    @PacketTarget(ThreadType.CLIENT)
-    public static final class DefenseVisualPacket extends Packet<ClientPacketListener, DefenseVisualPacket> {
+    public static final class DefenseVisualPacket implements Clientbound {
         public static final StreamCodec<ByteBuf, DefenseVisualPacket> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, p -> p.entityId, ByteBufCodecs.BOOL, p -> p.intercept,
                 ByteBufCodecs.DOUBLE, p -> p.vector.x, ByteBufCodecs.DOUBLE, p -> p.vector.y,
@@ -393,30 +386,25 @@ public class IronSandArsenal extends Skill {
             this.intercept = intercept;
             this.vector = vector;
         }
-        @Override public PacketType<ClientPacketListener, DefenseVisualPacket> getPacketType() { return PacketTypes.IRON_SAND_DEFENSE_VISUAL.get(); }
     }
 
-    @PacketTarget(ThreadType.CLIENT)
-    public static final class SweepVisualPacket extends Packet<ClientPacketListener, SweepVisualPacket> {
+    public static final class SweepVisualPacket implements Clientbound {
         public static final StreamCodec<ByteBuf, SweepVisualPacket> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, SweepVisualPacket::entityId, SweepVisualPacket::new);
         private final int entityId;
         public SweepVisualPacket(int entityId) { this.entityId = entityId; }
         public int entityId() { return entityId; }
-        @Override public PacketType<ClientPacketListener, SweepVisualPacket> getPacketType() { return PacketTypes.IRON_SAND_ARSENAL_SWEEP_VISUAL.get(); }
     }
-    @PacketTarget(ThreadType.SERVER)
-    public static final class TogglePacket extends Packet<ServerGamePacketListenerImpl, TogglePacket> {
+
+    public static final class TogglePacket implements Serverbound {
         public static final TogglePacket INSTANCE = new TogglePacket();
         public static final StreamCodec<ByteBuf, TogglePacket> CODEC = StreamCodec.unit(INSTANCE);
         private TogglePacket() {}
-        @Override public PacketType<ServerGamePacketListenerImpl, TogglePacket> getPacketType() { return PacketTypes.IRON_SAND_ARSENAL_TOGGLE.get(); }
     }
-    @PacketTarget(ThreadType.SERVER)
-    public static final class FormSelectPacket extends Packet<ServerGamePacketListenerImpl, FormSelectPacket> {
+
+    public static final class FormSelectPacket implements Serverbound {
         public static final FormSelectPacket INSTANCE = new FormSelectPacket();
         public static final StreamCodec<ByteBuf, FormSelectPacket> CODEC = StreamCodec.unit(INSTANCE);
         private FormSelectPacket() {}
-        @Override public PacketType<ServerGamePacketListenerImpl, FormSelectPacket> getPacketType() { return PacketTypes.IRON_SAND_ARSENAL_FORM_SELECT.get(); }
     }
 }

@@ -1,5 +1,6 @@
 package org.academy.internal.common.ability.darkmatter.modifier;
 
+import net.minecraft.world.damagesource.DamageSource;
 import org.academy.internal.common.ability.darkmatter.damage.DarkmatterLawMark;
 import org.academy.internal.common.ability.darkmatter.targeting.DarkmatterTargeting;
 
@@ -431,24 +432,30 @@ public final class DarkmatterModifierRuntime {
         if (!(damage > 0.0f)) return;
         var penetration = DarkmatterShaping.Server.penetration(
                 shape, DarkmatterItemUtil.effectBetaPower(source));
+        hurtWithPenetration(owner.level(), target,
+                SkillDamageSource.of(owner, Skills.DARKMATTER_SHAPING.get()), damage,
+                PROJECTILE_PENETRATION_ID, Math.clamp(penetration, 0.0f, 0.5f));
+    }
+
+    public static boolean hurtWithPenetration(ServerLevel level, LivingEntity target, DamageSource source,
+                                              float damage, Identifier modifier, float penetration) {
+        if (penetration <= 0.0f) return DarkmatterTargeting.hurt(level, target, source, damage);
+        return hurtWithArmorModifier(level, target, source, damage, modifier, penetration);
+    }
+
+    public static boolean hurtWithArmorModifier(ServerLevel level, LivingEntity target, DamageSource source,
+                                               float damage, Identifier modifier, float penetration) {
         var armor = target.getAttribute(Attributes.ARMOR);
-        if (armor == null || penetration <= 0.0f) {
-            DarkmatterTargeting.hurt(owner.level(), target,
-                    SkillDamageSource.of(owner, Skills.DARKMATTER_SHAPING.get()), damage);
-            return;
-        }
-        var existing = armor.getModifier(PROJECTILE_PENETRATION_ID);
-        if (existing != null) armor.removeModifier(PROJECTILE_PENETRATION_ID);
-        armor.addTransientModifier(new AttributeModifier(
-                PROJECTILE_PENETRATION_ID,
-                -Math.clamp(penetration, 0.0f, 0.50f),
+        if (armor == null) return DarkmatterTargeting.hurt(level, target, source, damage);
+        var previous = armor.getModifier(modifier);
+        if (previous != null) armor.removeModifier(modifier);
+        armor.addTransientModifier(new AttributeModifier(modifier, -penetration,
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         try {
-            DarkmatterTargeting.hurt(owner.level(), target,
-                    SkillDamageSource.of(owner, Skills.DARKMATTER_SHAPING.get()), damage);
+            return DarkmatterTargeting.hurt(level, target, source, damage);
         } finally {
-            armor.removeModifier(PROJECTILE_PENETRATION_ID);
-            if (existing != null) armor.addTransientModifier(existing);
+            armor.removeModifier(modifier);
+            if (previous != null) armor.addTransientModifier(previous);
         }
     }
 
@@ -605,5 +612,14 @@ public final class DarkmatterModifierRuntime {
                     .add(delta.normalize().scale(0.32)));
             item.hurtMarked = true;
         }
+    }
+
+    public static void detonateAndWeaken(ServerPlayer player, LivingEntity target, SkillDamageSource source) {
+        var detonation = DarkmatterLawMark.detonate(player, target);
+        if (!(detonation > 0.0f)) return;
+        target.invulnerableTime = 0;
+        DarkmatterLawMark.damageDetonation(target, source, detonation);
+        target.invulnerableTime = 0;
+        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0));
     }
 }

@@ -1,5 +1,6 @@
 package org.academy.internal.server.ability;
 
+import org.academy.internal.server.util.PlayerSnapshotSync;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -63,6 +64,8 @@ public class PlayerCPManager implements AbilitySubsystem {
     private static final float CP_COST_MULTIPLIER = 1.0f;
 
     private final PlayerDataManager playerDataManager;
+    private final PlayerSnapshotSync<SyncAbilityDataPacket> snapshots =
+            new PlayerSnapshotSync<>(SyncAbilityDataPacket::sameState);
     private final SyncManager syncManager;
     private final AbilityConfig abilityConfig;
     private final Set<UUID> skillDebugPlayers = ConcurrentHashMap.newKeySet();
@@ -218,6 +221,7 @@ public class PlayerCPManager implements AbilitySubsystem {
 
     @Override
     public void onPlayerLogin(ServerPlayer player) {
+        snapshots.remove(player.getUUID());
         if (isAutomaticSkillDebugPlayer(player.getScoreboardName())) {
             skillDebugPlayers.add(player.getUUID());
         }
@@ -230,6 +234,7 @@ public class PlayerCPManager implements AbilitySubsystem {
 
     @Override
     public void onPlayerLogout(ServerPlayer player) {
+        snapshots.remove(player.getUUID());
         lastMpViews.remove(player.getUUID());
         for (var source : List.copyOf(equipmentMaxCpBonuses.getOrDefault(player.getUUID(), Map.of()).keySet())) {
             setEquipmentMaxCpBonus(player.getUUID(), source, 0);
@@ -315,11 +320,13 @@ public class PlayerCPManager implements AbilitySubsystem {
         var displayed = cpData.copyWithMaxCP(getMaxCP(serverPlayer.getUUID()));
         displayed.setMaxMP(mpView.capacity());
         displayed.setCurrMP(mpView.current());
-        MisakaNetworkServer.send(serverPlayer, new SyncAbilityDataPacket(
+        var packet = new SyncAbilityDataPacket(
                 displayed,
                 getCalculationIntensity(serverPlayer.getUUID()),
                 player.getMutableCpOccupations()
-        ));
+        );
+        snapshots.sync(serverPlayer.getUUID(), serverPlayer.level().getServer().getTickCount(), packet, false,
+                update -> MisakaNetworkServer.send(serverPlayer, update));
         cpData.clearDirty();
     }
 

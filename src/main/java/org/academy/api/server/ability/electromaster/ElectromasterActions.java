@@ -15,12 +15,10 @@ import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import java.util.*;
 import java.util.function.Predicate;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /** Electric effects shared by player skills, entity skills and precision-operation adapters.
  * Callers authorize casts and pay once; every target is admitted again at impact. */
 public final class ElectromasterActions {
-    private static final AtomicInteger VISUAL_IDS = new AtomicInteger();
     private ElectromasterActions() {}
 
     public static LinearAttackExecutor.ExecutionResult linearStrike(LivingEntity caster, Skill skill,
@@ -107,7 +105,7 @@ public final class ElectromasterActions {
     private static final class Nova implements AbilityExecutionHandle {
         private final AbilityActorContext actor;
         private final Predicate<LivingEntity> allowed;
-        private final int visualId = VISUAL_IDS.getAndIncrement() & 0xFFFFFF;
+        private final long visualId = ElectromasterGraphEffects.nextNovaId();
         private final long seed;
         private final int duration;
         private final float radius;
@@ -141,7 +139,7 @@ public final class ElectromasterActions {
             if (ticks >= nextVisual) {
                 int visualTicks = Math.min(10, duration - phaseTicks);
                 ElectromasterGraphEffects.spawnNovaRing(actor.level(), actor.subject().position(), actor.subject().getId(), 1,
-                        current, (echo ? -1 : 1) * radius * 20 / duration, visualTicks / 20f, ticks / 20f, seed, visualId);
+                        current, (echo ? -1 : 1) * radius * 20 / duration, visualTicks / 20f, ticks / 20f, seed, visualId, ticks);
                 nextVisual = ticks + visualTicks;
             }
             var source = phase.source(SkillDamageSource.of(actor.subject(), actor.skill(), DamageTypes.ELECTRO_DAMAGE)

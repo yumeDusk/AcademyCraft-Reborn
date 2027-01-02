@@ -1,5 +1,7 @@
 package org.academy.internal.common.ability.electromaster.skills.lv5;
 
+import org.misaka.api.server.network.ServerReceiveContext;
+import org.misaka.api.common.network.packet.Serverbound;
 import net.minecraft.server.level.ServerLevel;
 import org.academy.api.common.ability.SkillCastPoseId;
 import org.academy.api.server.ability.AbilityCastPresentation;
@@ -10,7 +12,6 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -48,7 +49,6 @@ import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
-import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.academy.internal.common.world.damagesource.DamageTypes;
 import org.academy.internal.common.world.damagesource.PvpSetting;
@@ -60,11 +60,7 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
-import org.misaka.api.common.network.ThreadType;
-import org.misaka.api.common.network.annotation.PacketTarget;
 import org.misaka.api.common.network.annotation.SubscribePacket;
-import org.misaka.api.common.network.packet.Packet;
-import org.misaka.api.common.network.packet.PacketType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -175,8 +171,8 @@ public class BallLightning extends Skill {
         }
 
         @SubscribePacket
-        public static void handle(ActivatePacket packet) {
-            var player = packet.getPacketListener().getPlayer();
+        public static void handle(ActivatePacket packet, ServerReceiveContext received) {
+            var player = received.player();
             if (ACTIVE.containsKey(player)) return;
             Skills.BALL_LIGHTNING.get().executeActive(player, (skillContext, _) -> {
                 var context = new Context(player, skillContext.milestone());
@@ -419,7 +415,7 @@ public class BallLightning extends Skill {
 
             private static void burst(ServerLevel level, Vec3 position, float radius) {
                 ElectromasterGraphEffects.spawnNovaRing(level, position, -1, 0, .1f, (radius - .1f) * 5,
-                        .2f, 0, level.getRandom().nextLong(), -1);
+                        .2f, 0, level.getRandom().nextLong(), ElectromasterGraphEffects.nextNovaId(), 0);
             }
 
             private void checkImpact() {
@@ -706,17 +702,11 @@ public class BallLightning extends Skill {
         }
     }
 
-    @PacketTarget(ThreadType.SERVER)
-    public static final class ActivatePacket extends Packet<ServerGamePacketListenerImpl, ActivatePacket> {
+    public static final class ActivatePacket implements Serverbound {
         public static final ActivatePacket INSTANCE = new ActivatePacket();
         public static final StreamCodec<ByteBuf, ActivatePacket> CODEC = StreamCodec.unit(INSTANCE);
 
         private ActivatePacket() {
-        }
-
-        @Override
-        public PacketType<ServerGamePacketListenerImpl, ActivatePacket> getPacketType() {
-            return PacketTypes.LIGHTNING_NOVA_ACTIVATE.get();
         }
     }
 }

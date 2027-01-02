@@ -1,5 +1,6 @@
 package org.academy.internal.server.ability.gametest;
 
+import org.misaka.api.server.network.ServerReceiveContext;
 import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -384,11 +385,10 @@ public final class HostileTargetGameTests {
 
     private static State request(ServerPlayer player, Command command) {
         var packet = new Request(command);
-        packet.setPacketListener(player.connection);
-        ZeroDimensionTransferServer.handle(packet);
+        ZeroDimensionTransferServer.handle(packet, new ServerReceiveContext(player.connection));
         var replies = new ArrayList<State>();
         readReplies(player, buffer -> {
-            if (VarInt.read(buffer) == PacketTypes.ZERO_DIMENSION_TRANSFER_RESPONSE.get().getPacketId()) {
+            if (VarInt.read(buffer) == PacketTypes.ZERO_DIMENSION_TRANSFER_RESPONSE.getPacketId()) {
                 replies.add(Response.CODEC.decode(buffer).state);
             }
         });
@@ -560,7 +560,7 @@ public final class HostileTargetGameTests {
     private static List<SkillVfxState.Beam> flashes(ServerPlayer player) {
         var beams = new ArrayList<SkillVfxState.Beam>();
         readReplies(player, buffer -> {
-            if (VarInt.read(buffer) == PacketTypes.SKILL_VFX.get().getPacketId()
+            if (VarInt.read(buffer) == PacketTypes.SKILL_VFX.getPacketId()
                     && SkillVfxPacket.CODEC.decode(buffer).state instanceof SkillVfxState.Beam beam) {
                 beams.add(beam);
             }

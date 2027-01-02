@@ -1,5 +1,7 @@
 package org.academy.internal.common.ability.accelerator.skills.lv5.wing;
 
+import org.misaka.api.server.network.ServerReceiveContext;
+import org.misaka.api.common.network.packet.Serverbound;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -19,7 +21,6 @@ import org.academy.api.common.ability.VortexAttackPattern;
 import org.academy.api.common.ability.WingControlIntent;
 import org.academy.api.common.ability.VortexAttackTargets;
 import org.academy.api.common.ability.VortexAttackSequence;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -47,16 +48,11 @@ import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.accelerator.skills.lv4.StormWing;
 import org.academy.internal.common.attachment.AttachmentTypes;
-import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.sounds.SkillSounds;
 import org.jspecify.annotations.Nullable;
 import org.misaka.MisakaNetworkClient;
 import org.misaka.MisakaNetworkServer;
-import org.misaka.api.common.network.ThreadType;
-import org.misaka.api.common.network.annotation.PacketTarget;
 import org.misaka.api.common.network.annotation.SubscribePacket;
-import org.misaka.api.common.network.packet.Packet;
-import org.misaka.api.common.network.packet.PacketType;
 
 import java.util.Collections;
 import java.util.List;
@@ -247,8 +243,8 @@ public final class BlackWing extends Skill {
         }
 
         @SubscribePacket
-        public static void handleToggle(TogglePacket packet) {
-            var player = packet.getPacketListener().getPlayer();
+        public static void handleToggle(TogglePacket packet, ServerReceiveContext received) {
+            var player = received.player();
             if (WingSurvivalRuntime.isBerserk(player)) return;
             var skill = Skills.BLACK_WING.get();
             if (!skill.isEnabled(player)) {
@@ -266,8 +262,8 @@ public final class BlackWing extends Skill {
         }
 
         @SubscribePacket
-        public static void handleControl(ControlPacket packet) {
-            var player = packet.getPacketListener().getPlayer();
+        public static void handleControl(ControlPacket packet, ServerReceiveContext received) {
+            var player = received.player();
             if (!isActive(player) || WingSurvivalRuntime.isBerserk(player)) return;
             var session = refreshSession(player);
             if (session == null || session.epoch != packet.epoch) return;
@@ -434,22 +430,15 @@ public final class BlackWing extends Skill {
         }
     }
 
-    @PacketTarget(ThreadType.SERVER)
-    public static final class TogglePacket extends Packet<ServerGamePacketListenerImpl, TogglePacket> {
+    public static final class TogglePacket implements Serverbound {
         public static final TogglePacket INSTANCE = new TogglePacket();
         public static final StreamCodec<ByteBuf, TogglePacket> CODEC = StreamCodec.unit(INSTANCE);
 
         private TogglePacket() {
         }
-
-        @Override
-        public PacketType<ServerGamePacketListenerImpl, TogglePacket> getPacketType() {
-            return PacketTypes.BLACK_WING_TOGGLE.get();
-        }
     }
 
-    @PacketTarget(ThreadType.SERVER)
-    public static final class ControlPacket extends Packet<ServerGamePacketListenerImpl, ControlPacket> {
+    public static final class ControlPacket implements Serverbound {
         public static final StreamCodec<ByteBuf, ControlPacket> CODEC = StreamCodec.of((buf, packet) -> {
             ByteBufCodecs.VAR_LONG.encode(buf, packet.epoch);
             ByteBufCodecs.VAR_LONG.encode(buf, packet.sequence);
@@ -460,11 +449,6 @@ public final class BlackWing extends Skill {
         final WingControlIntent input;
         public ControlPacket(long epoch, long sequence, WingControlIntent input) {
             this.epoch = epoch; this.sequence = sequence; this.input = Objects.requireNonNull(input);
-        }
-
-        @Override
-        public PacketType<ServerGamePacketListenerImpl, ControlPacket> getPacketType() {
-            return PacketTypes.BLACK_WING_CONTROL.get();
         }
     }
 }

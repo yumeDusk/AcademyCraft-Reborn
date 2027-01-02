@@ -13,6 +13,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -37,6 +40,14 @@ import java.util.*;
 /** Actual material/geometry masks, isolated from vanilla entity outlines and the main scene. */
 @EventBusSubscriber(modid = "academy", value = Dist.CLIENT)
 public final class WorldSurfaceMasks {
+    private static class MaskStorage extends SubmitNodeStorage {
+        @Override
+        public void submitItem(PoseStack pose, ItemDisplayContext context, int light, int overlay, int outline,
+                               int[] tints, List<BakedQuad> quads, ItemStackRenderState.FoilType foil) {
+            super.submitItem(pose, context, light, overlay, outline, tints, quads, ItemStackRenderState.FoilType.NONE);
+        }
+    }
+
     private record EntityDraw(EntityRenderState state, CameraRenderState camera, double x, double y, double z,
                               Matrix4f pose, Matrix3f normal, boolean selected) { }
     private static final List<EntityDraw> ENTITIES = new ArrayList<>();
@@ -162,7 +173,7 @@ public final class WorldSurfaceMasks {
             for (var draw : ENTITIES) if (draw.selected) { member = true; break; }
             if (!member) return;
         }
-        var storage = new SubmitNodeStorage();
+        var storage = new MaskStorage();
         replayTarget = output;
         try {
             for (var draw : ENTITIES) {

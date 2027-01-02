@@ -97,6 +97,7 @@ import org.academy.internal.client.renderer.entity.layers.quantum.QuantumInterfe
 import org.academy.internal.client.renderer.special.*;
 import org.academy.internal.client.time.TemporalClientRuntime;
 import org.academy.internal.client.world.item.ImagPhaseDowsingRodClient;
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.academy.internal.common.ability.proficiency.ProficiencyPolicy;
 import org.academy.internal.common.ability.teleport.network.InstantTeleportSyncPacket;
 import org.academy.internal.common.attachment.AttachmentTypes;
@@ -612,6 +613,7 @@ public final class AcademyCraftClient {
         event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
             @Override
             public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState renderState) {
+                ForcedEvolution.Client.extract(avatar, renderState, renderState.partialTick);
                 AbilityDeveloperSleepClient.extract(avatar, renderState);
                 renderState.setRenderData(CloudroomLayer.VISIBLE,
                         CloudroomLayer.shouldReveal(avatar));

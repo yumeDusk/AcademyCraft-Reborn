@@ -6,6 +6,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.academy.AcademyCraft;
 import org.academy.internal.common.ability.aeromanip.VacuumVisuals;
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.academy.internal.common.ability.meltdowner.spatial.ZeroDimensionTransferPackets;
 import org.academy.internal.common.network.misaka.MisakaEquipmentChargingPacket;
 import org.academy.internal.common.network.misaka.RenameMisakaNetworkPacket;
@@ -1013,6 +1014,9 @@ public final class PacketTypes {
     public static final DeferredHolder<PacketType<?, ?>, PacketType<ServerGamePacketListenerImpl, MagneticWeapon.TogglePacket>>
             MAGNETIC_WEAPON_TOGGLE = PACKET_TYPES.register("magnetic_weapon_toggle",
             () -> new PacketType<>(MagneticWeapon.TogglePacket.class, MagneticWeapon.TogglePacket.CODEC));
+    public static final DeferredHolder<PacketType<?, ?>, PacketType<ServerGamePacketListenerImpl, ForcedEvolution.HoldPacket>>
+            FORCED_EVOLUTION_HOLD = PACKET_TYPES.register("forced_evolution_hold",
+            () -> new PacketType<>(ForcedEvolution.HoldPacket.class, ForcedEvolution.HoldPacket.CODEC));
     public static final DeferredHolder<PacketType<?, ?>, PacketType<ServerGamePacketListenerImpl, Thunderclap.UsePacket>>
             THUNDERCLAP_USE = PACKET_TYPES.register("thunderclap_use",
             () -> new PacketType<>(Thunderclap.UsePacket.class, Thunderclap.UsePacket.CODEC));

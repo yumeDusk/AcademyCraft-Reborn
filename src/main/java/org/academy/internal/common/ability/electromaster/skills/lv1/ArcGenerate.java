@@ -31,6 +31,7 @@ import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.academy.internal.common.ability.shared.linear.LinearAttackExecutor;
 import org.academy.internal.common.ability.electromaster.arc.ElectromasterArcActions;
 import org.academy.api.server.ability.ElectromasterGraphEffects;
@@ -156,8 +157,9 @@ public final class ArcGenerate extends Skill {
                         .add(new Vec3(up).scale(-0.8))
                         .add(new Vec3(look).scale(0.35));
 
+                var phase = ForcedEvolution.phase(player);
                 var length = LevelUtil.getValidViewDistance(player,
-                        Skills.ARC_GENERATE.get().scaledRange(player, rangeForMilestone(context.milestone())));
+                        phase.range * Skills.ARC_GENERATE.get().scaledRange(player, rangeForMilestone(context.milestone())));
                 var targetPos = eyePos.add(player.getLookAngle().scale(length));
 
                 var radius = context.milestone() >= 2 ? 0.15f : 0.125f;
@@ -188,7 +190,7 @@ public final class ArcGenerate extends Skill {
             var origin = hit.stream().filter(LivingEntity.class::isInstance)
                     .map(LivingEntity.class::cast).findFirst().orElse(null);
             if (origin == null) return;
-            var chainRadius = Skills.ARC_GENERATE.get().scaledRange(player, 4.0f);
+            var chainRadius = ForcedEvolution.phase(player).range * Skills.ARC_GENERATE.get().scaledRange(player, 4.0f);
             var candidates = level.getEntitiesOfClass(LivingEntity.class,
                     origin.getBoundingBox().inflate(chainRadius),
                     target -> target != player && target.isAlive() && !hit.contains(target)

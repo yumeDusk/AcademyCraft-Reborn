@@ -249,7 +249,8 @@ public class LightningStorm extends Skill {
             cooldown = 3;
 
             strikesLeft--;
-            var radius = skill.scaledRange(player, milestone >= 2 ? 10.0f : RADIUS);
+            var phase = ForcedEvolution.phase(player);
+            var radius = phase.range * skill.scaledRange(player, milestone >= 2 ? 10.0f : RADIUS);
             var r = (float) Math.sqrt(Math.random()) * radius;
             var theta = Math.random() * 2 * Math.PI;
             var strikeX = center.x + r * Math.cos(theta);
@@ -274,20 +275,18 @@ public class LightningStorm extends Skill {
             var strikePos = new BlockPos((int) strikeX, (int) center.y, (int) strikeZ);
             var topPos = serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, strikePos);
             var impact = Vec3.atBottomCenterOf(topPos);
-            ElectromasterArcEffects.spawnSkyStrike(serverLevel, impact, SkyStrikeProfile.LIGHTNING_STORM);
+            var profile = SkyStrikeProfile.LIGHTNING_STORM;
+            float impactRadius = phase.range * skill.scaledRange(player, profile.ringEndRadius());
+            ElectromasterArcEffects.spawnSkyStrike(serverLevel, impact, profile, impactRadius);
             if (strikesLeft == 0) SkillSounds.LIGHTNING_STORM_TAIL.play(serverLevel, impact);
             VanillaLightningEffects.trigger(serverLevel, impact, player, ignite);
 
             var targets = AreaEffectTargets.inSphere(serverLevel, impact,
-                    skill.scaledRange(player, SkyStrikeProfile.LIGHTNING_STORM.ringEndRadius()),
+                    impactRadius,
                     entity -> entity != player);
             var system = AbilitySystemServer.getSystem(player);
-            var damageMultiplier = system.getPlayerDamageMultiplier(player.getUUID());
-            var source = SkillDamageSource.of(
-                    player,
-                    skill,
-                    DamageTypes.ELECTRO_DAMAGE
-            );
+            var damageMultiplier = phase.damage * system.getPlayerDamageMultiplier(player.getUUID());
+            var source = phase.source(SkillDamageSource.of(player, skill, DamageTypes.ELECTRO_DAMAGE));
             for (var target : targets) {
                 if (PvpSetting.shouldPrevent(player, target)) continue;
                 var damage = Server.calculateDamage(target.getMaxHealth(), 1.0f, damageMultiplier);

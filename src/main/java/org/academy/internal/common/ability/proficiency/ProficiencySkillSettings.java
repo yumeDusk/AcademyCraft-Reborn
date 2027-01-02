@@ -25,9 +25,11 @@ import java.util.Set;
 
 public final class ProficiencySkillSettings {
     public static final String DARKMATTER_SHAPING_AUTO_REPAIR = "darkmatter_shaping.auto_repair";
+    public static final String FORCED_EVOLUTION_KEEP_SASH = "forced_evolution.keep_sash";
     public static final String FLASHING_AUTO_ESCAPE = "flashing.auto_escape";
     public static final String MINING_BEAM_HARVEST_MODE = "mining_beam.harvest_mode";
     private static final Set<String> ALLOWED_OPTIONS = Set.of(
+            FORCED_EVOLUTION_KEEP_SASH,
             DARKMATTER_SHAPING_AUTO_REPAIR,
             FLASHING_AUTO_ESCAPE
     );
@@ -90,7 +92,10 @@ public final class ProficiencySkillSettings {
 
         @SubscribePacket
         public static void set(SetPacket packet) {
-            setEnabled(packet.getPacketListener().getPlayer(), packet.option, packet.enabled);
+            var player = packet.getPacketListener().getPlayer();
+            if (FORCED_EVOLUTION_KEEP_SASH.equals(packet.option)
+                    && !Skills.FORCED_EVOLUTION.get().hasProficiencyMilestone(player, 3)) return;
+            setEnabled(player, packet.option, packet.enabled);
         }
 
         @SubscribePacket

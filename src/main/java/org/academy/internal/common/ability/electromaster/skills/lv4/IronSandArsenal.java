@@ -45,6 +45,7 @@ import org.academy.internal.client.render.vfx.IronSandVfxClient;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.sounds.SkillSounds;
@@ -77,7 +78,7 @@ public class IronSandArsenal extends Skill {
     private void whip(ServerPlayer player) {
         executeActiveWithResource(player, _ -> 0, ctx -> (float) IronSandTuning.massCost(5, ctx.milestone()),
                 (_, _) -> {
-                    IronSandActions.whip(Server.actor(player), scaledRange(player,
+                    IronSandActions.whip(Server.actor(player), ForcedEvolution.phase(player).range * scaledRange(player,
                             IronSandTuning.whipRange(getEffectiveProficiencyMilestone(player))));
                     AbilityCastPresentation.triggerPose(player, SkillCastPoseId.ELECTRO_ARC_SNAP, 9);
                     SkillSounds.IRON_SAND_ARSENAL_WHIP.play(player);
@@ -103,7 +104,7 @@ public class IronSandArsenal extends Skill {
                     }
                     SkillSounds.IRON_SAND_ARSENAL_STORM.loop(player);
                     if (context.paidTicks % IronSandTuning.HIT_INTERVAL_TICKS == 0) {
-                        var hits = IronSandActions.cloudPulse(Server.actor(player), scaledRange(player,
+                        var hits = IronSandActions.cloudPulse(Server.actor(player), ForcedEvolution.phase(player).range * scaledRange(player,
                                 IronSandTuning.cloudRadius(getEffectiveProficiencyMilestone(player))));
                         if (hits > 0) reportActivity(player, true);
                         SkillSounds.IRON_SAND_ARSENAL_CUT.play(player);
@@ -251,9 +252,10 @@ public class IronSandArsenal extends Skill {
             var cloud = context != null && context.cloud;
             var milestone = Skills.IRON_SAND_ARSENAL.get().getEffectiveProficiencyMilestone(player);
             var skill = Skills.IRON_SAND_ARSENAL.get();
+            var range = ForcedEvolution.phase(player).range;
             var data = new Data(defense || cloud || swing > 0, swing, defense,
-                    cloud ? (float) skill.scaledRange(player, IronSandTuning.cloudRadius(milestone)) : 0,
-                    (float) skill.scaledRange(player, IronSandTuning.whipRange(milestone)));
+                    cloud ? range * (float) skill.scaledRange(player, IronSandTuning.cloudRadius(milestone)) : 0,
+                    range * (float) skill.scaledRange(player, IronSandTuning.whipRange(milestone)));
             if (!data.equals(player.getData(AttachmentTypes.IRON_SAND_DATA.get()))) {
                 player.setData(AttachmentTypes.IRON_SAND_DATA.get(), data);
                 player.syncData(AttachmentTypes.IRON_SAND_DATA.get());

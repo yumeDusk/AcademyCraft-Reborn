@@ -29,6 +29,7 @@ import org.academy.api.server.vanilla.MinecraftServerContext;
 import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.academy.internal.common.ability.shared.linear.LinearAttackExecutor;
 import org.academy.api.server.ability.ElectromasterGraphEffects;
 import org.academy.internal.common.ability.electromaster.arc.ElectromasterArcActions;
@@ -158,7 +159,8 @@ public class ThunderLance extends Skill {
             var level = player.level();
             var look = player.getLookAngle();
             var handPos = calculateHandPosition(player.position(), look);
-            var targetPos = player.getEyePosition().add(look.scale(Skills.THUNDER_LANCE.get()
+            var phase = ForcedEvolution.phase(player);
+            var targetPos = player.getEyePosition().add(look.scale(phase.range * Skills.THUNDER_LANCE.get()
                     .scaledRange(player, milestone >= 2 ? 40.0 : QUICK_RANGE)));
 
             var system = AbilitySystemServer.getSystem(player);
@@ -184,7 +186,7 @@ public class ThunderLance extends Skill {
             var origin = hits.stream().filter(LivingEntity.class::isInstance)
                     .map(LivingEntity.class::cast).findFirst().orElse(null);
             if (origin == null) return;
-            var chainRadius = Skills.THUNDER_LANCE.get().scaledRange(player, 6.0f);
+            var chainRadius = ForcedEvolution.phase(player).range * Skills.THUNDER_LANCE.get().scaledRange(player, 6.0f);
             var target = level.getEntitiesOfClass(LivingEntity.class,
                             origin.getBoundingBox().inflate(chainRadius), candidate -> candidate != player
                                     && !hits.contains(candidate) && candidate.isAlive()

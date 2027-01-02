@@ -37,6 +37,7 @@ import org.academy.api.common.structure.StructureDynamics;
 import org.academy.api.common.structure.StructureRef;
 import org.academy.api.common.structure.upgrade.StructureCaptureExtractions;
 import org.academy.api.server.ability.program.ProgramSpacePolicy;
+import org.academy.internal.common.ability.electromaster.skills.lv5.ForcedEvolution;
 import org.academy.internal.common.ability.program.ProgramImpulseAccumulator;
 import org.academy.internal.common.ability.program.ProgramStructureControlChecks;
 import org.academy.internal.common.ability.program.ProgramStructureExtraction;
@@ -241,12 +242,13 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
                 if (activeProjection != null || initialProjection != null || origin instanceof ProgramProjection) validate();
                 charge(Skills.ARC_GENERATE.get(), arcCost(power));
                 var system = AbilitySystemServer.getSystem(player);
-                var damage = ArcGenerate.programDamage(
+                var phase = ForcedEvolution.phase(player);
+                var damage = phase.damage * ArcGenerate.programDamage(
                         system.getPlayerAbilityPowerMultiplier(player.getUUID()),
                         system.getPlayerDamageMultiplier(player.getUUID()))
                         * arcDamageScale(power);
                 var level = activeProjection == null ? targets.level() : activeProjection.level();
-                var source = SkillDamageSource.of(player, Skills.ARC_GENERATE.get());
+                var source = phase.source(SkillDamageSource.of(player, Skills.ARC_GENERATE.get()));
                 if (damage > 0.0f && !ProgramDamage.hurt(ProgramDamage.capture(), target, source, damage, 0, activeProjection,
                         () -> target.hurtServer(level, source, damage))) {
                     throw new IllegalStateException("Arc discharge target rejected damage");
@@ -1201,7 +1203,8 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
             float power, @Nullable ProgramProjection projection
     ) {
         var system = AbilitySystemServer.getSystem(player);
-        var damage = 8.0f
+        var phase = ForcedEvolution.phase(player);
+        var damage = phase.damage * 8.0f
                 * system.getPlayerAbilityPowerMultiplier(player.getUUID())
                 * system.getPlayerDamageMultiplier(player.getUUID())
                 * ProgramPowerScale.damageMultiplier(power);
@@ -1211,7 +1214,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
         var direction = trajectoryLength > 1.0E-12
                 ? trajectory.scale(1.0 / trajectoryLength)
                 : new Vec3(0.0, 1.0, 0.0);
-        var source = SkillDamageSource.of(player, Skills.MAGNET_MANIPULATION.get());
+        var source = phase.source(SkillDamageSource.of(player, Skills.MAGNET_MANIPULATION.get()));
         var level = projection == null ? targets.level() : projection.level();
         var visited = new HashSet<UUID>();
         int steps = Math.max(1, (int) Math.ceil(trajectoryLength / 32.0));

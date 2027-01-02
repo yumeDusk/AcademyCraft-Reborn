@@ -39,6 +39,7 @@ public final class DarkmatterSixWingLayer extends RenderLayer<AvatarRenderState,
     private static final ContextKey<WingSample> FRAME = new ContextKey<>(AcademyCraft.academy("six_wing_frame"));
     private static final WingSample HIDDEN = new WingSample(null);
     private static final Map<Avatar, SixWingMotion> MOTIONS = new WeakHashMap<>();
+    private static final float[] LOWER_WING_PROBES = {-2.75f, -1.75f, 1.75f, 2.75f};
     private static @Nullable BakedGeoModel baked;
     private static @Nullable SixWingMesh mesh;
 
@@ -75,14 +76,12 @@ public final class DarkmatterSixWingLayer extends RenderLayer<AvatarRenderState,
         double x = Math.cos(yaw);
         double z = Math.sin(yaw);
         for (float distance : LOWER_WING_PROBES) {
-            var pos = BlockPos.containing(actor.getX() + distance*x, actor.getY() - .2,
-                    actor.getZ() + distance*z);
+            var pos = BlockPos.containing(actor.getX() + distance * x, actor.getY() - .2,
+                    actor.getZ() + distance * z);
             if (!actor.level().getBlockState(pos).getCollisionShape(actor.level(), pos).isEmpty()) return true;
         }
         return false;
     }
-
-    private static final float[] LOWER_WING_PROBES = {-2.75f, -1.75f, 1.75f, 2.75f};
 
     public static void strike(Avatar actor) {
         var motion = MOTIONS.get(actor);
@@ -131,11 +130,11 @@ public final class DarkmatterSixWingLayer extends RenderLayer<AvatarRenderState,
             mesh = new SixWingMesh(model);
             baked = model;
         }
-        poses.translate(0, 4f/16, 2.5f/16);
+        poses.translate(0, 4f / 16, 2.5f / 16);
         poses.scale(-1, -1, 1);
-        poses.translate(0, -6f/16, 0);
+        poses.translate(0, -6f / 16, 0);
         var geometry = mesh;
-        int color = Math.round(frame.opening()*255)<<24 | 0xffffff;
+        int color = Math.round(frame.opening() * 255) << 24 | 0xffffff;
         collector.submitCustomGeometry(poses, RenderTypes.entityTranslucent(ATLAS), (pose, buffer) ->
                 geometry.render(frame, pose, buffer, light, color));
     }

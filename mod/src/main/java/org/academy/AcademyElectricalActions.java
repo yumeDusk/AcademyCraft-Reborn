@@ -25,24 +25,23 @@ import org.academy.internal.server.ability.ElectromasterGraphEffects;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 
 public final class AcademyElectricalActions {
-    private static final AtomicInteger VISUAL_IDS = new AtomicInteger();
-    private AcademyElectricalActions() {}
+    private AcademyElectricalActions() {
+    }
 
     public static StrikeResult linearStrike(LivingEntity caster, Skill skill,
-            SkillDamageSource source, Vec3 start, Vec3 end, float radius, float damage,
-            Predicate<LivingEntity> allowed, BoltStyle style) {
+                                            SkillDamageSource source, Vec3 start, Vec3 end, float radius, float damage,
+                                            Predicate<LivingEntity> allowed, BoltStyle style) {
         var hits = linearStrike(caster, skill, source, start, end, radius, damage, allowed,
                 ElectromasterGraphEffects.BoltStyle.valueOf(style.name()));
         return new StrikeResult(hits.outboundHits(), hits.returnHits());
     }
 
     private static LinearAttackExecutor.ExecutionResult linearStrike(LivingEntity caster, Skill skill,
-            SkillDamageSource source, Vec3 start, Vec3 end, float radius, float damage,
-            Predicate<LivingEntity> allowed, ElectromasterGraphEffects.BoltStyle style) {
+                                                                     SkillDamageSource source, Vec3 start, Vec3 end, float radius, float damage,
+                                                                     Predicate<LivingEntity> allowed, ElectromasterGraphEffects.BoltStyle style) {
         var level = (ServerLevel) caster.level();
         var phase = ForcedEvolution.phase(caster);
         var payload = LinearAttackPayload.builder(caster, skill, phase.source(source), radius * phase.range)
@@ -101,6 +100,7 @@ public final class AcademyElectricalActions {
         return new AbilityExecutionHandle() {
             private int ticks;
             private boolean stopped;
+
             public boolean tick() {
                 if (stopped) return false;
                 if (++ticks % 20 == 0) {
@@ -113,7 +113,10 @@ public final class AcademyElectricalActions {
                 }
                 return true;
             }
-            public void stop() { stopped = true; }
+
+            public void stop() {
+                stopped = true;
+            }
         };
     }
 
@@ -124,7 +127,7 @@ public final class AcademyElectricalActions {
     private static final class Nova implements AbilityExecutionHandle {
         private final AbilityActorContext actor;
         private final Predicate<LivingEntity> allowed;
-        private final int visualId = VISUAL_IDS.getAndIncrement() & 0xFFFFFF;
+        private final long visualId = ElectromasterGraphEffects.nextNovaId();
         private final long seed;
         private final int duration;
         private final float radius;
@@ -132,6 +135,7 @@ public final class AcademyElectricalActions {
         private final Set<UUID> hits = new HashSet<>();
         private int ticks, phaseTicks, nextVisual = 1;
         private boolean echo, ended;
+
         private Nova(AbilityActorContext actor, Predicate<LivingEntity> allowed) {
             this.actor = actor;
             this.allowed = allowed;
@@ -140,6 +144,7 @@ public final class AcademyElectricalActions {
             phase = ForcedEvolution.phase(actor.subject());
             radius = phase.range * Math.round((actor.milestone() >= 2 ? 20 : 16) * SkillTuning.rangeMultiplier(actor.level(), actor.skill()));
         }
+
         public boolean tick() {
             if (ended || !actor.subject().isAlive()) return false;
             ticks++;
@@ -156,7 +161,7 @@ public final class AcademyElectricalActions {
             if (ticks >= nextVisual) {
                 int visualTicks = Math.min(10, duration - phaseTicks);
                 ElectromasterGraphEffects.spawnNovaRing(actor.level(), actor.subject().position(), actor.subject().getId(), 1,
-                        current, (echo ? -1 : 1) * radius * 20 / duration, visualTicks / 20f, ticks / 20f, seed, visualId);
+                        current, (echo ? -1 : 1) * radius * 20 / duration, visualTicks / 20f, ticks / 20f, seed, visualId, ticks);
                 nextVisual = ticks + visualTicks;
             }
             var source = phase.source(SkillDamageSource.of(actor.subject(), actor.skill(), DamageTypes.ELECTRO_DAMAGE)
@@ -171,6 +176,10 @@ public final class AcademyElectricalActions {
             }
             return true;
         }
-        public void stop() { ended = true; hits.clear(); }
+
+        public void stop() {
+            ended = true;
+            hits.clear();
+        }
     }
 }

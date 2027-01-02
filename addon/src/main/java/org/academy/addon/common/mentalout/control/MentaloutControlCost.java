@@ -1,11 +1,7 @@
 package org.academy.addon.common.mentalout.control;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ambient.AmbientCreature;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
@@ -42,6 +38,7 @@ public final class MentaloutControlCost {
             Player.class
     );
 
+    @SuppressWarnings("unused")
     private MentaloutControlCost() {
     }
 
@@ -78,7 +75,6 @@ public final class MentaloutControlCost {
         boolean includesSubject = false;
         if (roster != null) {
             for (var member : roster) {
-                if (member == null) continue;
                 if (member == subject || member.getUUID().equals(subject.getUUID())) {
                     includesSubject = true;
                 }

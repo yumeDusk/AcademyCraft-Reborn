@@ -71,7 +71,7 @@ public final class Accelerator extends AbilityCategory {
         public static void registerWings() {
             if (wingRegistered) return;
             wingRegistered = true;
-            VfxContexts.register(new WingVfx());
+            VfxContexts.registerService(new WingVfx());
         }
 
         public static final class FirstPersonSweepGeometry {

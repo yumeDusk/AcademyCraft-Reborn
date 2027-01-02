@@ -741,7 +741,8 @@ public final class InputSystem {
             }
         }
         var currentScope = RAW_INPUT.get();
-        if (currentScope != null && currentScope.independentOnly && currentScope.matches(eventType, input, action)) return;
+        if (currentScope != null && currentScope.independentOnly && currentScope.matches(eventType, input, action))
+            return;
         for (var entry : KEY_BINDINGS.entrySet()) {
             var keyName = entry.getKey();
             var binding = entry.getValue();
@@ -1095,7 +1096,8 @@ public final class InputSystem {
                 screenBlocksBindings, frozen && gameplayInput && !screenBlocksBindings && !UiInputContext.isActive());
         RAW_INPUT.set(scope);
         try {
-            if (!gameplayInput || screenBlocksBindings || UiInputContext.isActive() || rebindSession != null) return scope;
+            if (!gameplayInput || screenBlocksBindings || UiInputContext.isActive() || rebindSession != null)
+                return scope;
             for (var entry : EXCLUSIVE_BINDINGS.entrySet()) {
                 var binding = KEY_BINDINGS.get(entry.getKey());
                 if (binding != null && binding.enabled && entry.getValue().getAsBoolean()
@@ -1115,8 +1117,15 @@ public final class InputSystem {
         }
     }
 
+    public enum InputType {
+        MOUSE,
+        KEYBOARD
+    }
+
     public interface TemporalDispatchScope extends AutoCloseable {
-        @Override void close();
+        @Override
+        void close();
+
         void abort();
     }
 
@@ -1141,23 +1150,20 @@ public final class InputSystem {
             return context.type == type && context.input == input && context.action == action;
         }
 
-        @Override public void close() {
+        @Override
+        public void close() {
             if (closed) return;
             abort();
             afterInput.forEach(Runnable::run);
         }
 
-        @Override public void abort() {
+        @Override
+        public void abort() {
             if (closed) return;
             closed = true;
             if (previous == null) RAW_INPUT.remove();
             else RAW_INPUT.set(previous);
         }
-    }
-
-    public enum InputType {
-        MOUSE,
-        KEYBOARD
     }
 
     public record KeyCombination(

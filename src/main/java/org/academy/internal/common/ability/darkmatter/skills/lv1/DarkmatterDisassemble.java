@@ -391,7 +391,6 @@ public final class DarkmatterDisassemble extends Skill {
                 var system = AbilitySystemServer.getSystem(player);
                 var phase = DarkmatterPhase.weights(player);
                 var damage = (4.0f + 2.0f * phase.alpha())
-                        * system.getPlayerAbilityPowerMultiplier(player.getUUID())
                         * system.getPlayerDamageMultiplier(player.getUUID())
                         * damageScale;
                 var source = SkillDamageSource.of(player, skill);

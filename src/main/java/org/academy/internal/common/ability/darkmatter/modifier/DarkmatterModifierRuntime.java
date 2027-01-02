@@ -127,7 +127,9 @@ public final class DarkmatterModifierRuntime {
         }
 
         // A mob's creature bonus has already been folded into its incoming damage.
-        var extraDamage = attacker instanceof ServerPlayer ? creatureBonus(target, weapon) : 0.0f;
+        var extraDamage = attacker instanceof ServerPlayer player
+                ? creatureBonus(target, weapon) * AbilitySystemServer.getSystem(player).getPlayerDamageMultiplier(player.getUUID())
+                : 0.0f;
         if (extraDamage > 0.0f && target.level() instanceof ServerLevel level) {
             target.invulnerableTime = 0;
             DarkmatterTargeting.hurt(level, target, SkillDamageSource.of(attacker,
@@ -167,6 +169,8 @@ public final class DarkmatterModifierRuntime {
         var feathers = DarkmatterItemUtil.modifierLevel(
                 weapon, DarkmatterModifiers.FEATHER_PURSUIT);
         if (feathers > 0 && target.level() instanceof ServerLevel level) {
+            var featherMultiplier = attacker instanceof ServerPlayer player
+                    ? AbilitySystemServer.getSystem(player).getPlayerDamageMultiplier(player.getUUID()) : 1.0f;
             for (var index = 0; index < feathers; index++) {
                 var feather = EntityTypes
                         .DARKMATTER_FEATHER_PROJECTILE.get().create(
@@ -175,7 +179,7 @@ public final class DarkmatterModifierRuntime {
                 var angle = Math.PI * 2.0 * index / feathers;
                 feather.configure(attacker, target,
                         new Vec3(Math.cos(angle), 0.1, Math.sin(angle)),
-                        0.5f + 0.35f * DarkmatterItemUtil.effectAlphaPower(weapon),
+                        (0.5f + 0.35f * DarkmatterItemUtil.effectAlphaPower(weapon)) * featherMultiplier,
                         0.0f, true);
                 level.addFreshEntity(feather);
             }
@@ -188,8 +192,10 @@ public final class DarkmatterModifierRuntime {
         var echo = DarkmatterItemUtil.modifierLevel(weapon, DarkmatterModifiers.ECHO);
         if (echo > 0 && target.level() instanceof ServerLevel level) {
             var source = SkillDamageSource.of(attacker, Skills.DARKMATTER_SHAPING.get());
-            var damage = 0.75f * echo
-                    + 0.25f * DarkmatterItemUtil.effectAlphaPower(weapon);
+            var damage = (0.75f * echo
+                    + 0.25f * DarkmatterItemUtil.effectAlphaPower(weapon))
+                    * (attacker instanceof ServerPlayer player
+                    ? AbilitySystemServer.getSystem(player).getPlayerDamageMultiplier(player.getUUID()) : 1.0f);
             for (var nearby : level.getEntitiesOfClass(LivingEntity.class,
                     target.getBoundingBox().inflate(3.0), candidate -> candidate != attacker
                             && candidate != target && candidate.isAlive()

@@ -274,8 +274,10 @@ public final class MentaloutEmpowermentRuntime {
     private static volatile @Nullable MinecraftServer currentServer;
 
     private static void applyCoordinatedToTarget(ServerPlayer controller, LivingEntity target, Session session) {
-        var abilityPower = AbilitySystemServer.getSystem(controller)
-                .getPlayerAbilityPowerMultiplier(controller.getUUID());
+        var system = AbilitySystemServer.getSystem(controller);
+        var abilityPower = Math.max(
+                system.getPlayerAbilityPowerMultiplier(controller.getUUID()),
+                system.getPlayerDamageMultiplier(controller.getUUID()));
         double attackBonus = 5.0 * (1.0 + abilityPower);
         syncAddModifier(target.getAttribute(Attributes.ATTACK_DAMAGE), ATTACK_MOD_ID, attackBonus);
 
@@ -294,8 +296,10 @@ public final class MentaloutEmpowermentRuntime {
 
     private static void syncWideArea(ServerPlayer controller, Session session) {
         var server = controller.level().getServer();
-        var abilityPower = AbilitySystemServer.getSystem(controller)
-                .getPlayerAbilityPowerMultiplier(controller.getUUID());
+        var system = AbilitySystemServer.getSystem(controller);
+        var abilityPower = Math.max(
+                system.getPlayerAbilityPowerMultiplier(controller.getUUID()),
+                system.getPlayerDamageMultiplier(controller.getUUID()));
         double attackBonus = 2.0 * (1.0 + abilityPower);
         double trueResistance = effectiveTrueResistance(controller);
 

@@ -115,9 +115,12 @@ public final class MentaloutEffects {
                 || !Float.isFinite(costMultiplier) || costMultiplier <= 0) return false;
         return AbilitySystemServer.getSystem(caster).castCpIfPossible(caster, skill,
                 ctx -> skill.getCpCost(caster) * costMultiplier, (ctx, cost) -> {
+                    var playerDamageMultiplier = AbilitySystemServer.getSystem(caster).getPlayerDamageMultiplier(caster.getUUID());
+                    var pulseDamage = MindDestruction.damagePerPulse(subject.getMaxHealth(), playerDamageMultiplier) * damageMultiplier;
+                    var maxHealthPart = Math.max(0.0f, subject.getMaxHealth()) * MindDestruction.MAX_HEALTH_DAMAGE_RATIO * damageMultiplier;
                     var result = resolveMentalHit(caster, subject, stripProtectionOnLethalHit,
                             () -> SkillDamageUtil.apply(caster, subject, skill, DamageTypes.MENTAL_DAMAGE,
-                                    MindDestruction.damagePerPulse(subject.getMaxHealth()) * damageMultiplier));
+                                    pulseDamage, maxHealthPart));
                     if (result.value() && !result.preventedDeath()) MentaloutVisualEffects.mindDestruction(caster, subject, false);
                 });
     }

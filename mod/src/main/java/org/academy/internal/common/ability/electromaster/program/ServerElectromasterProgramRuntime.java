@@ -210,7 +210,7 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
                 var system = AbilitySystemServer.getSystem(player);
                 var phase = ForcedEvolution.phase(player);
                 var damage = phase.damage * ArcGenerate.programDamage(
-                        system.getPlayerAbilityPowerMultiplier(player.getUUID()),
+                        1.0f,
                         system.getPlayerDamageMultiplier(player.getUUID()))
                         * arcDamageScale(power);
                 var level = activeProjection == null ? targets.level() : activeProjection.level();
@@ -1163,7 +1163,6 @@ public final class ServerElectromasterProgramRuntime implements ElectromasterPro
         var system = AbilitySystemServer.getSystem(player);
         var phase = ForcedEvolution.phase(player);
         var damage = phase.damage * 8.0f
-                * system.getPlayerAbilityPowerMultiplier(player.getUUID())
                 * system.getPlayerDamageMultiplier(player.getUUID())
                 * ProgramPowerScale.damageMultiplier(power);
         if (damage <= 0.0f) return;

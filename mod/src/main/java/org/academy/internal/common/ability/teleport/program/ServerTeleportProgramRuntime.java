@@ -1256,7 +1256,10 @@ public final class ServerTeleportProgramRuntime implements TeleportProgramRuntim
             List<Entity> damageTargets
     ) {
         var result = new ArrayList<BlockItemDamage>();
-        var hardnessOrItemDamage = blockItemBaseDamage(rawDamage * damageScale);
+        var playerDamageMultiplier = AbilitySystemServer.getSystem(player)
+                .getPlayerDamageMultiplier(player.getUUID());
+        var hardnessOrItemDamage = blockItemBaseDamage(rawDamage * damageScale)
+                * playerDamageMultiplier;
         for (var entity : damageTargets) {
             if (!entity.isAlive() || PvpSetting.shouldPrevent(player, entity)) continue;
             if (entity instanceof LivingEntity living) {

@@ -41,7 +41,7 @@ public final class SkillProficiencyProfiles {
             Map.entry("tailwind_field", "release mode, field radius, duration and force milestones are resolved together"),
             Map.entry("rejecting_wind", "release-tier force, control effects and low-drag duration are resolved together"),
             Map.entry("high_speed_jet", "nozzle count, duration and stacked acceleration milestones are resolved together"),
-            Map.entry("forced_evolution", "fixed reservation and phase progression are independent of proficiency"),
+            Map.entry("forced_evolution", "mastery sustains full phase bonuses until manual release with selectable appearance"),
             Map.entry("flight", "creative-flight speed and compressed-air upkeep are resolved by its flight lease"),
             Map.entry("vacuum_domain", "compressed-air upkeep, oxygen depletion, and the final radius are resolved together"),
             Map.entry("radiation_intensify", "mark duration and damage segments are resolved by the mark runtime"),

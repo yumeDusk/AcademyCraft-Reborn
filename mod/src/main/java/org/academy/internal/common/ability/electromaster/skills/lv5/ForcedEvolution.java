@@ -57,6 +57,7 @@ import org.academy.internal.common.ability.AbilityCategories;
 import org.academy.internal.common.ability.SkillNames;
 import org.academy.internal.common.ability.Skills;
 import org.academy.internal.common.ability.electromaster.Electromaster;
+import org.academy.internal.common.ability.proficiency.ProficiencySkillSettings;
 import org.academy.internal.common.attachment.AttachmentTypes;
 import org.academy.internal.common.network.PacketTypes;
 import org.academy.internal.common.world.damagesource.DamageTypes;
@@ -83,9 +84,13 @@ import java.util.TreeSet;
 import java.util.function.Consumer;
 
 public final class ForcedEvolution extends Skill {
-    public static final int DURATION = 600;
+    private static final int SASH_TICKS = 90 * 20;
+    private static final int WING_TICKS = 60 * 20;
+    private static final int ABYSS_TICKS = 30 * 20;
+    private static final int RAMP_TICKS = 20;
+    public static final int DURATION = SASH_TICKS + WING_TICKS + ABYSS_TICKS;
     private static final int CONFIRM_TICKS = 10;
-    private static final int COOLDOWN = 1800;
+    public static final int COOLDOWN = 60 * 20;
     private static final int RESERVATION = 100;
 
     public ForcedEvolution() {
@@ -103,8 +108,8 @@ public final class ForcedEvolution extends Skill {
     public enum Phase {
         OFF(-1, 1, 1, 1, 1),
         SASH(0, 1.20f, 1.10f, 1.25f, 1.50f),
-        WING(240, 1.45f, 1.25f, 1.50f, 2),
-        ABYSS(440, 1.75f, 1.50f, 2, 3);
+        WING(SASH_TICKS, 1.50f, 1.25f, 1.50f, 2),
+        ABYSS(SASH_TICKS + WING_TICKS, 2.00f, 1.50f, 2, 3);
 
         public final int start;
         public final float damage;
@@ -144,19 +149,39 @@ public final class ForcedEvolution extends Skill {
         }
 
         public float capacity(int age) {
-            return Mth.lerp(Mth.clamp((age - start) / 20f, 0, 1), previous().capacity, capacity);
+            return Mth.lerp(Mth.clamp((age - start) / (float) RAMP_TICKS, 0, 1), previous().capacity, capacity);
         }
 
         public float recovery(int age) {
-            return Mth.lerp(Mth.clamp((age - start) / 20f, 0, 1), previous().recovery, recovery);
+            return Mth.lerp(Mth.clamp((age - start) / (float) RAMP_TICKS, 0, 1), previous().recovery, recovery);
         }
     }
 
+    public record State(long startedAt, boolean mastered) {
+        public static final State OFF = new State(-1, false);
+        public static final StreamCodec<ByteBuf, State> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_LONG, State::startedAt, ByteBufCodecs.BOOL, State::mastered, State::new);
+
+        public int effectAge(long now) {
+            if (startedAt < 0 || now < startedAt) return -1;
+            if (mastered) return Phase.ABYSS.start + RAMP_TICKS;
+            long elapsed = now - startedAt;
+            return elapsed < DURATION ? (int) elapsed : -1;
+        }
+
+        public int appearanceAge(long now, boolean keepSash) {
+            int age = effectAge(now);
+            return age >= 0 && mastered && keepSash ? Phase.SASH.start + RAMP_TICKS : age;
+        }
+    }
+
+    private static State state(Entity subject) {
+        var type = AttachmentTypes.FORCED_EVOLUTION_STATE.get();
+        return subject.hasData(type) ? subject.getData(type) : State.OFF;
+    }
+
     public static int age(Entity subject) {
-        if (!subject.hasData(AttachmentTypes.FORCED_EVOLUTION_START.get())) return -1;
-        long start = subject.getData(AttachmentTypes.FORCED_EVOLUTION_START.get());
-        long age = subject.level().getGameTime() - start;
-        return start >= 0 && age >= 0 && age < DURATION ? (int) age : -1;
+        return state(subject).effectAge(subject.level().getGameTime());
     }
 
     public static Phase phase(@Nullable Entity subject) {
@@ -200,7 +225,12 @@ public final class ForcedEvolution extends Skill {
         public static void hold(ServerPlayer player, boolean pressed) {
             var context = CONTEXTS.get(player);
             if (context != null) {
-                if (!pressed && !context.active) context.unregister();
+                if (!pressed) {
+                    context.released = true;
+                    if (!context.active) context.unregister();
+                } else if (context.released && state(player).mastered()) {
+                    context.unregister();
+                }
                 return;
             }
             var skill = Skills.FORCED_EVOLUTION.get();
@@ -230,6 +260,7 @@ public final class ForcedEvolution extends Skill {
         private final ResourceKey<Level> dimension;
         private final long pressedAt;
         private boolean active;
+        private boolean released;
         private boolean ended;
 
         private EvolutionContext(ServerPlayer player) {
@@ -243,12 +274,17 @@ public final class ForcedEvolution extends Skill {
             if (ended) return;
             var skill = Skills.FORCED_EVOLUTION.get();
             var id = player.getUUID();
-            if (player.hasDisconnected() || !dimension.equals(level().dimension())
+            if (player.hasDisconnected() || (!dimension.equals(level().dimension()) && !state(player).mastered())
                     || !SkillAvailability.requestExecution(player, skill, true)) {
                 unregister();
                 return;
             }
             if (active) {
+                var current = state(player);
+                boolean mastered = skill.hasProficiencyMilestone(player, 3);
+                if (current.mastered() != mastered) {
+                    applyState(new State(current.startedAt(), mastered));
+                }
                 if (age(player) < 0 || !AbilitySystemServer.getSystem(player).ensurePermanentOccupation(id, RESERVATION, skill)) {
                     unregister();
                 } else {
@@ -270,15 +306,19 @@ public final class ForcedEvolution extends Skill {
                 return;
             }
             active = true;
-            player.setData(AttachmentTypes.FORCED_EVOLUTION_START.get(), now);
-            player.setData(AttachmentTypes.FORCED_EVOLUTION_COOLDOWN.get(), now + DURATION + COOLDOWN);
+            skill.reportTrigger(player);
+            applyState(new State(now, skill.hasProficiencyMilestone(player, 3)));
             SkillFlightController.setSource(player, skill.getKey(), true);
             if (!player.onGround() && player.mayFly()) {
                 player.getAbilities().flying = true;
                 player.resetFallDistance();
                 player.onUpdateAbilities();
             }
-            skill.reportTrigger(player);
+        }
+
+        private void applyState(State next) {
+            player.setData(AttachmentTypes.FORCED_EVOLUTION_STATE.get(), next);
+            Electromaster.resourceService().reconcileCapacity(player);
         }
 
         @SubscribeEvent
@@ -292,11 +332,10 @@ public final class ForcedEvolution extends Skill {
             Server.CONTEXTS.remove(player, this);
             if (!active) return;
             var skill = Skills.FORCED_EVOLUTION.get();
-            player.setData(AttachmentTypes.FORCED_EVOLUTION_START.get(), -1L);
+            applyState(State.OFF);
             player.setData(AttachmentTypes.FORCED_EVOLUTION_COOLDOWN.get(), level().getGameTime() + COOLDOWN);
             AbilitySystemServer.getSystem(player).releaseMaintenanceOccupation(player.getUUID(), skill.getKeyString());
             SkillFlightController.setSource(player, skill.getKey(), false);
-            Electromaster.resourceService().reconcileCapacity(player);
             player.resetFallDistance();
         }
     }
@@ -312,18 +351,28 @@ public final class ForcedEvolution extends Skill {
                             InputSystem.combo(InputSystem.InputType.KEYBOARD, InputConstants.KEY_V,
                                     InputConstants.PRESS, InputConstants.MOD_ALT)),
                     _ -> {
-                        if (AbilitySystemClient.canUseSkill(skill)) MisakaNetworkClient.send(new HoldPacket(true));
+                        var player = Minecraft.getInstance().player;
+                        if (player != null && (state(player).mastered() || AbilitySystemClient.canUseSkill(skill))) {
+                            MisakaNetworkClient.send(new HoldPacket(true));
+                        }
                     }, _ -> {
                         if (Minecraft.getInstance().player != null) MisakaNetworkClient.send(new HoldPacket(false));
                     }, _ -> {}, () -> Minecraft.getInstance().player != null && Minecraft.getInstance().gui.screen() == null
-                            && AbilitySystemClient.canUseSkillSilently(skill));
+                            && (state(Minecraft.getInstance().player).mastered() || AbilitySystemClient.canUseSkillSilently(skill)));
             ToggleStatusHud.Companion.registerStateProvider(skill, () -> phase(Minecraft.getInstance().player) != Phase.OFF);
             ToggleStatusHud.Companion.registerDetailProvider(skill, () -> {
                 var player = Minecraft.getInstance().player;
                 int age = player == null ? -1 : age(player);
                 if (age < 0) return "";
-                int seconds = (DURATION - age + 19) / 20;
-                return (seconds <= 3 ? "!  " : "") + "PHASE 5." + Phase.at(age).ordinal() + "  " + seconds + "s";
+                if (state(player).mastered()) return "PHASE 5.3  ∞";
+                var phase = Phase.at(age);
+                int end = switch (phase) {
+                    case SASH -> Phase.WING.start;
+                    case WING -> Phase.ABYSS.start;
+                    default -> DURATION;
+                };
+                int seconds = (end - age + 19) / 20;
+                return (phase == Phase.ABYSS && seconds <= 3 ? "!  " : "") + "PHASE 5." + phase.ordinal() + "  " + seconds + "s";
             });
             VfxContexts.register(Client::sample);
             NeoForge.EVENT_BUS.addListener(Client::logout);
@@ -347,14 +396,21 @@ public final class ForcedEvolution extends Skill {
         private static final Map<Integer, Light> LIGHTS = new HashMap<>();
         private static final float PIXEL = 1f / 16;
 
-        private record Appearance(float age, float clearance, boolean slim) {
+        public static int appearanceAge(Entity entity) {
+            var current = state(entity);
+            boolean keepSash = current.mastered() && entity instanceof Player player
+                    && ProficiencySkillSettings.isEnabled(player, ProficiencySkillSettings.FORCED_EVOLUTION_KEEP_SASH);
+            return current.appearanceAge(entity.level().getGameTime(), keepSash);
+        }
+
+        private record Appearance(float age, float time, float clearance, boolean slim) {
             boolean masked() {
                 return age >= Phase.ABYSS.start + 4;
             }
         }
 
         public static void extract(Entity entity, AvatarRenderState state, float partialTick) {
-            int age = age(entity);
+            int age = appearanceAge(entity);
             if (age < Phase.WING.start || state.isInvisible || state.isSpectator) {
                 state.setRenderData(APPEARANCE, null);
                 return;
@@ -368,7 +424,7 @@ public final class ForcedEvolution extends Skill {
             }
             boolean slim = entity instanceof AbstractClientPlayer player
                     && player.getSkin().model() == PlayerModelType.SLIM;
-            state.setRenderData(APPEARANCE, new Appearance(age + partialTick, clearance, slim));
+            state.setRenderData(APPEARANCE, new Appearance(age + partialTick, entity.tickCount + partialTick, clearance, slim));
         }
 
         public static boolean masked(LivingEntityRenderState state) {
@@ -410,7 +466,7 @@ public final class ForcedEvolution extends Skill {
                 return true;
             });
             for (var player : level.players()) {
-                int age = age(player);
+                int age = appearanceAge(player);
                 if (age < 0 || age >= Phase.ABYSS.start + 10 || player.isInvisible() || player.isSpectator()
                         || !player.isAlive() || player == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
                 var root = HumanoidSurfacePose.root(player.getId());
@@ -429,6 +485,7 @@ public final class ForcedEvolution extends Skill {
             private final Vector3f scratch = new Vector3f();
             private final Map<String, ActiveEffect> effects = new HashMap<>();
             private float age;
+            private float time;
             private float lag;
             private int lod;
 
@@ -437,7 +494,7 @@ public final class ForcedEvolution extends Skill {
             }
 
             boolean visible() {
-                int age = age(actor);
+                int age = appearanceAge(actor);
                 return age >= 0 && age < Phase.ABYSS.start + 10 && actor.isAlive() && !actor.isSpectator()
                         && !actor.isInvisible() && HumanoidSurfacePose.root(actor.getId()) != null
                         && (actor != Minecraft.getInstance().player || !Minecraft.getInstance().options.getCameraType().isFirstPerson());
@@ -450,6 +507,7 @@ public final class ForcedEvolution extends Skill {
 
             void update(FrameContext ctx, Matrix4f root, Matrix4f[] parts, float age) {
                 this.age = age;
+                time = actor.tickCount + ctx.partialTick();
                 var camera = ctx.cameraPos();
                 world.translation(camera).mul(root).scale(PIXEL);
                 head.scaling(16).mul(parts[HumanoidSurfacePose.HEAD]).scale(PIXEL);
@@ -504,7 +562,7 @@ public final class ForcedEvolution extends Skill {
                 float main = unit((age - 3) / 5) * fade;
                 float tail = unit((age - 8) / 4) * fade;
                 for (int s = -1; s <= 1; s += 2) {
-                    float t = age + s * 6;
+                    float t = time + s * 6;
                     float pulse = .17f * Mth.sin(t * 1.6f);
                     float drift = .65f * Mth.sin(t * .105f);
                     var horn = out.add();
@@ -646,7 +704,7 @@ public final class ForcedEvolution extends Skill {
 
         public static boolean hand(PoseStack stack, SubmitNodeCollector collector, ModelPart arm, boolean right) {
             var player = Minecraft.getInstance().player;
-            if (player == null || age(player) < Phase.ABYSS.start + 4 || player.isInvisible()) return false;
+            if (player == null || appearanceAge(player) < Phase.ABYSS.start + 4 || player.isInvisible()) return false;
             boolean slim = player.getSkin().model() == PlayerModelType.SLIM;
             stack.pushPose();
             arm.translateAndRotate(stack);
@@ -793,9 +851,9 @@ public final class ForcedEvolution extends Skill {
             }
 
             private void draw(Appearance appearance, Matrix4f[] parts) {
-                float time = appearance.age;
-                float grow = unit((time - Phase.ABYSS.start - 4) / 10);
-                float fade = unit((DURATION - time) / 8);
+                float time = appearance.time;
+                float grow = unit((appearance.age - Phase.ABYSS.start - 4) / 10);
+                float fade = unit((DURATION - appearance.age) / 8);
                 bone(parts, HumanoidSurfacePose.BODY);
                 box(-3.65f, 0, -2, 3.65f, 12, 2, WHITE, RIM);
                 box(-3.71f, -.28f, -2.04f, 3.71f, 2.18f, 2.04f, INK, BLACK);
